@@ -3,6 +3,7 @@
 from pathlib import Path
 import argparse
 import zipfile
+import time
 from scene_assets import ROOT,compile_city,embedded_js
 
 FILES={
@@ -20,7 +21,11 @@ FILES={
 }
 
 def build(destination,city="tokyo",release=False,compiled=None):
-    if compiled is None:compiled=compile_city(city,release=release)
+    if compiled is None:
+        started = time.perf_counter()
+        compiled = compile_city(city, release=release)
+        print(f"Compiled {city}: {len(compiled['sprites']):,} sprites, "
+              f"{len(compiled['images']):,} pages in {time.perf_counter()-started:.2f}s", flush=True)
     elif release:raise ValueError("Release must compile and validate its own pack")
     page=(ROOT/"src/landscape/index.template.html").read_text(encoding="utf-8")
     sources={k:((ROOT/path).read_text(encoding="utf-8"),tag) for k,(path,tag) in FILES.items()}

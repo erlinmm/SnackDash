@@ -1,7 +1,7 @@
 name: Build and test
 on:
   push:
-    branches: [main, main2]
+    branches: [main, main2, main2-remove-atlas-overblown]
   pull_request:
   workflow_dispatch:
 permissions:
@@ -43,7 +43,13 @@ jobs:
           else
             python scripts/build.py --zip
           fi
-          python scripts/check_build.py
+          if [[ "$GITHUB_REF" == "refs/heads/main2-remove-atlas-overblown" ]]; then
+            # Budget for this refactor of the current illustrated pack:
+            # 25 MB HTML; no more than 110% of the prior decoded RGBA area.
+            python scripts/check_build.py --max-html-bytes 25000000 --max-decoded-rgba-bytes 252223488
+          else
+            python scripts/check_build.py
+          fi
       - name: Build explicit legacy regression target
         run: python scripts/build.py --legacy --zip
       - name: Install browser test dependencies
@@ -54,6 +60,13 @@ jobs:
         env:
           SNACKDASH_DEMO_HTML: dist/Snack_Dash.html
         run: python tests/demov2_smoke.py
+      - name: Cross-pack technical landscape regression for atlas refactor
+        if: github.ref == 'refs/heads/main2-remove-atlas-overblown'
+        run: |
+          python scripts/build_tokyo.py --zip
+          python scripts/build_city.py --city qa-london --zip
+          python tests/landscape_asset_smoke.py
+          python tests/tokyo_smoke.py
       - name: Original portrait regression (separate output)
         run: python tests/smoke.py
       - name: Build and test installable landscape PWA
@@ -70,7 +83,11 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: SnackDash-landscape-evidence
-          path: dist/demov2-evidence/
+          path: |
+            dist/demov2-evidence/
+            dist/atlas-compiler-report.json
+            dist/landscape-contract/
+            dist/tokyo-review/
           if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         with:
