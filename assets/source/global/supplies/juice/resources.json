@@ -1,0 +1,20 @@
+{
+  "demo/supply/juice": {
+    "path": "assets/source/global/supplies/shared/retained_atlases/supplies.webp",
+    "rect": [
+      328,
+      1,
+      72,
+      110
+    ],
+    "sourceSize": [
+      72,
+      110
+    ],
+    "trimOffset": [
+      0,
+      0
+    ],
+    "reviewFallback": true
+  }
+}

@@ -1,0 +1,272 @@
+{
+  "demo/runner/world1-adapted/r03/cheer/peak": {
+    "path": "assets/source/global/athletes/shared/retained_atlases/animation_10.webp",
+    "rect": [
+      195,
+      651,
+      168,
+      279
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      37,
+      26
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/world1-adapted/r03/disappointment/peak": {
+    "path": "assets/source/global/athletes/shared/retained_atlases/animation_10.webp",
+    "rect": [
+      365,
+      651,
+      157,
+      276
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      38,
+      29
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/world1-adapted/r03/pain/peak": {
+    "path": "assets/source/global/athletes/shared/retained_atlases/animation_10.webp",
+    "rect": [
+      524,
+      651,
+      151,
+      276
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      38,
+      29
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/world1-adapted/r03/receive_supply/peak": {
+    "path": "assets/source/global/athletes/shared/retained_atlases/animation_10.webp",
+    "rect": [
+      677,
+      651,
+      144,
+      276
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      37,
+      29
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/world1-adapted/r03/run/00": {
+    "path": "assets/source/global/athletes/shared/retained_atlases/animation_10.webp",
+    "rect": [
+      823,
+      651,
+      155,
+      289
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      37,
+      30
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/world1-adapted/r03/run/01": {
+    "path": "assets/source/global/athletes/shared/retained_atlases/animation_10.webp",
+    "rect": [
+      980,
+      651,
+      158,
+      290
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      37,
+      28
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/world1-adapted/r03/run/02": {
+    "path": "assets/source/global/athletes/shared/retained_atlases/animation_10.webp",
+    "rect": [
+      1140,
+      651,
+      160,
+      271
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      37,
+      30
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/world1-adapted/r03/run/03": {
+    "path": "assets/source/global/athletes/shared/retained_atlases/animation_10.webp",
+    "rect": [
+      1302,
+      651,
+      158,
+      280
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      37,
+      28
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/world1-adapted/r03/run/04": {
+    "path": "assets/source/global/athletes/shared/retained_atlases/animation_10.webp",
+    "rect": [
+      1,
+      973,
+      155,
+      289
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      37,
+      30
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/world1-adapted/r03/run/05": {
+    "path": "assets/source/global/athletes/shared/retained_atlases/animation_10.webp",
+    "rect": [
+      158,
+      973,
+      160,
+      289
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      37,
+      28
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/world1-adapted/r03/run/06": {
+    "path": "assets/source/global/athletes/shared/retained_atlases/animation_10.webp",
+    "rect": [
+      320,
+      973,
+      163,
+      271
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      37,
+      30
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/world1-adapted/r03/run/07": {
+    "path": "assets/source/global/athletes/shared/retained_atlases/animation_10.webp",
+    "rect": [
+      485,
+      973,
+      160,
+      280
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      37,
+      28
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/world1-adapted/r03/selected/peak": {
+    "path": "assets/source/global/athletes/shared/retained_atlases/animation_10.webp",
+    "rect": [
+      647,
+      973,
+      158,
+      276
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      37,
+      29
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/world1-adapted/r03/surprise/peak": {
+    "path": "assets/source/global/athletes/shared/retained_atlases/animation_10.webp",
+    "rect": [
+      807,
+      973,
+      164,
+      276
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      37,
+      29
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/world1-adapted/r03/thanks/peak": {
+    "path": "assets/source/global/athletes/shared/retained_atlases/animation_10.webp",
+    "rect": [
+      973,
+      973,
+      157,
+      279
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      37,
+      26
+    ],
+    "reviewFallback": true
+  }
+}

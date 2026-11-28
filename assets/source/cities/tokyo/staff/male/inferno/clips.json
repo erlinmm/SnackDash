@@ -1,0 +1,911 @@
+{
+  "demo/staff/male/inferno/idle": {
+    "frames": [
+      {
+        "image": "demo/staff/male/inferno_to_normal/0",
+        "durationMs": 420,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          124.7,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            262.9053947368421,
+            170.4060642570281
+          ],
+          "prop": [
+            250.00539473684208,
+            180.72606425702813
+          ],
+          "head": [
+            143.1126,
+            84.62400000000001
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/male/inferno/idle/01",
+        "durationMs": 460,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          124.7,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            262.9053947368421,
+            172.98606425702812
+          ],
+          "prop": [
+            250.00539473684208,
+            183.3060642570281
+          ],
+          "head": [
+            143.1126,
+            84.62400000000001
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/male/inferno_to_normal/0",
+        "durationMs": 450,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          124.7,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            262.9053947368421,
+            170.4060642570281
+          ],
+          "prop": [
+            250.00539473684208,
+            180.72606425702813
+          ],
+          "head": [
+            143.1126,
+            84.62400000000001
+          ]
+        }
+      }
+    ],
+    "playback": "loop"
+  },
+  "demo/staff/male/inferno/swap": {
+    "frames": [
+      {
+        "image": "demo/staff/male/inferno_to_normal/0",
+        "durationMs": 70,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          124.7,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            262.9053947368421,
+            170.4060642570281
+          ],
+          "prop": [
+            250.00539473684208,
+            180.72606425702813
+          ],
+          "head": [
+            143.1126,
+            84.62400000000001
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/male/inferno/swap/01",
+        "durationMs": 90,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          124.7,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            242.05150301371282,
+            212.8586295505413
+          ],
+          "prop": [
+            229.1515030137128,
+            223.1786295505413
+          ],
+          "head": [
+            143.1126,
+            84.62400000000001
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/male/inferno/swap/01",
+        "durationMs": 85,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          124.7,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            242.05150301371282,
+            212.8586295505413
+          ],
+          "prop": [
+            229.1515030137128,
+            223.1786295505413
+          ],
+          "head": [
+            143.1126,
+            84.62400000000001
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/male/inferno_to_normal/0",
+        "durationMs": 100,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          124.7,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            262.9053947368421,
+            170.4060642570281
+          ],
+          "prop": [
+            250.00539473684208,
+            180.72606425702813
+          ],
+          "head": [
+            143.1126,
+            84.62400000000001
+          ]
+        }
+      }
+    ],
+    "playback": "once",
+    "next": "idle"
+  },
+  "demo/staff/male/inferno/throw": {
+    "frames": [
+      {
+        "image": "demo/staff/male/inferno_to_normal/0",
+        "durationMs": 110,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          124.7,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            262.9053947368421,
+            170.4060642570281
+          ],
+          "prop": [
+            250.00539473684208,
+            180.72606425702813
+          ],
+          "head": [
+            143.1126,
+            84.62400000000001
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/male/inferno/throw/01",
+        "durationMs": 85,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          124.7,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            234.60368454116661,
+            146.57304514488038
+          ],
+          "prop": [
+            221.7036845411666,
+            156.89304514488038
+          ],
+          "head": [
+            143.1126,
+            84.62400000000001
+          ]
+        },
+        "marks": [
+          "release"
+        ]
+      },
+      {
+        "image": "demo/staff/male/inferno/throw/01",
+        "durationMs": 100,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          124.7,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            234.60368454116661,
+            146.57304514488038
+          ],
+          "prop": [
+            221.7036845411666,
+            156.89304514488038
+          ],
+          "head": [
+            143.1126,
+            84.62400000000001
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/male/inferno_to_normal/0",
+        "durationMs": 115,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          124.7,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            262.9053947368421,
+            170.4060642570281
+          ],
+          "prop": [
+            250.00539473684208,
+            180.72606425702813
+          ],
+          "head": [
+            143.1126,
+            84.62400000000001
+          ]
+        }
+      }
+    ],
+    "playback": "once",
+    "next": "idle"
+  },
+  "demo/staff/male/inferno/change": {
+    "frames": [
+      {
+        "image": "demo/staff/male/inferno_to_normal/0",
+        "durationMs": 80,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          124.7,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            262.9053947368421,
+            170.4060642570281
+          ],
+          "prop": [
+            250.00539473684208,
+            180.72606425702813
+          ],
+          "head": [
+            143.1126,
+            84.62400000000001
+          ]
+        },
+        "marks": [
+          "costume.changed"
+        ]
+      },
+      {
+        "image": "demo/staff/male/inferno_to_normal/0",
+        "durationMs": 100,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          124.7,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            262.9053947368421,
+            170.4060642570281
+          ],
+          "prop": [
+            250.00539473684208,
+            180.72606425702813
+          ],
+          "head": [
+            143.1126,
+            84.62400000000001
+          ]
+        }
+      }
+    ],
+    "playback": "once",
+    "next": "idle"
+  },
+  "demo/staff/male/inferno/climb": {
+    "frames": [
+      {
+        "image": "demo/staff/male/inferno_to_normal/0",
+        "durationMs": 85,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          124.7,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            262.9053947368421,
+            170.4060642570281
+          ],
+          "prop": [
+            250.00539473684208,
+            180.72606425702813
+          ],
+          "head": [
+            143.1126,
+            84.62400000000001
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/male/inferno/climb/01",
+        "durationMs": 130,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          124.7,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            253.2232307225321,
+            151.04173622840807
+          ],
+          "prop": [
+            240.3232307225321,
+            161.3617362284081
+          ],
+          "head": [
+            143.1126,
+            84.62400000000001
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/male/inferno/climb/01",
+        "durationMs": 100,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          124.7,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            253.2232307225321,
+            151.04173622840807
+          ],
+          "prop": [
+            240.3232307225321,
+            161.3617362284081
+          ],
+          "head": [
+            143.1126,
+            84.62400000000001
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/male/inferno_to_normal/0",
+        "durationMs": 80,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          124.7,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            262.9053947368421,
+            170.4060642570281
+          ],
+          "prop": [
+            250.00539473684208,
+            180.72606425702813
+          ],
+          "head": [
+            143.1126,
+            84.62400000000001
+          ]
+        },
+        "marks": [
+          "table.contact"
+        ]
+      }
+    ],
+    "playback": "once",
+    "next": "idle"
+  },
+  "demo/staff/male/inferno/kick": {
+    "frames": [
+      {
+        "image": "demo/staff/male/inferno_to_normal/0",
+        "durationMs": 35,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          124.7,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            262.9053947368421,
+            170.4060642570281
+          ],
+          "prop": [
+            250.00539473684208,
+            180.72606425702813
+          ],
+          "head": [
+            143.1126,
+            84.62400000000001
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/male/inferno/climb/01",
+        "durationMs": 45,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          124.7,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            253.2232307225321,
+            151.04173622840807
+          ],
+          "prop": [
+            240.3232307225321,
+            161.3617362284081
+          ],
+          "head": [
+            143.1126,
+            84.62400000000001
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/male/inferno/kick/01",
+        "durationMs": 105,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          227.9,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            103.4546052631579,
+            154.92606425702812
+          ],
+          "prop": [
+            116.35460526315791,
+            165.2460642570281
+          ],
+          "head": [
+            209.4874,
+            84.62400000000001
+          ]
+        },
+        "marks": [
+          "bottle.kick"
+        ]
+      },
+      {
+        "image": "demo/staff/male/inferno_to_normal/0",
+        "durationMs": 110,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          124.7,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            262.9053947368421,
+            170.4060642570281
+          ],
+          "prop": [
+            250.00539473684208,
+            180.72606425702813
+          ],
+          "head": [
+            143.1126,
+            84.62400000000001
+          ]
+        }
+      }
+    ],
+    "playback": "once",
+    "next": "idle"
+  },
+  "demo/staff/male/inferno/descend": {
+    "frames": [
+      {
+        "image": "demo/staff/male/inferno_to_normal/0",
+        "durationMs": 90,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          124.7,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            262.9053947368421,
+            170.4060642570281
+          ],
+          "prop": [
+            250.00539473684208,
+            180.72606425702813
+          ],
+          "head": [
+            143.1126,
+            84.62400000000001
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/male/inferno/descend/01",
+        "durationMs": 130,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          124.7,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            254.3053947368421,
+            192.76606425702812
+          ],
+          "prop": [
+            241.40539473684208,
+            203.0860642570281
+          ],
+          "head": [
+            143.1126,
+            84.62400000000001
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/male/inferno_to_normal/0",
+        "durationMs": 85,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          124.7,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            262.9053947368421,
+            170.4060642570281
+          ],
+          "prop": [
+            250.00539473684208,
+            180.72606425702813
+          ],
+          "head": [
+            143.1126,
+            84.62400000000001
+          ]
+        },
+        "marks": [
+          "ground.contact"
+        ]
+      }
+    ],
+    "playback": "once",
+    "next": "idle"
+  },
+  "demo/staff/male/inferno/stand": {
+    "frames": [
+      {
+        "image": "demo/staff/male/inferno_to_normal/0",
+        "durationMs": 95,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          124.7,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            262.9053947368421,
+            170.4060642570281
+          ],
+          "prop": [
+            250.00539473684208,
+            180.72606425702813
+          ],
+          "head": [
+            143.1126,
+            84.62400000000001
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/male/inferno/stand/01",
+        "durationMs": 95,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          124.7,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            262.9053947368421,
+            170.4060642570281
+          ],
+          "prop": [
+            250.00539473684208,
+            180.72606425702813
+          ],
+          "head": [
+            143.1126,
+            84.62400000000001
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/male/inferno_to_normal/0",
+        "durationMs": 100,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          124.7,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            262.9053947368421,
+            170.4060642570281
+          ],
+          "prop": [
+            250.00539473684208,
+            180.72606425702813
+          ],
+          "head": [
+            143.1126,
+            84.62400000000001
+          ]
+        }
+      }
+    ],
+    "playback": "once",
+    "next": "idle"
+  },
+  "demo/staff/male/inferno/pickup": {
+    "frames": [
+      {
+        "image": "demo/staff/male/inferno_to_normal/0",
+        "durationMs": 70,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          124.7,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            221.62539473684208,
+            148.04606425702812
+          ],
+          "prop": [
+            262.9053947368421,
+            170.4060642570281
+          ],
+          "head": [
+            143.1126,
+            84.62400000000001
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/male/inferno/pickup/01",
+        "durationMs": 80,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          124.7,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            186.3549084912571,
+            207.64102377543034
+          ],
+          "prop": [
+            227.6349084912571,
+            230.00102377543033
+          ],
+          "head": [
+            143.1126,
+            84.62400000000001
+          ]
+        },
+        "marks": [
+          "bottle.grab"
+        ]
+      },
+      {
+        "image": "demo/staff/male/inferno/pickup/02",
+        "durationMs": 90,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          124.7,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            171.7453947368421,
+            232.32606425702812
+          ],
+          "prop": [
+            213.0253947368421,
+            254.6860642570281
+          ],
+          "head": [
+            143.1126,
+            84.62400000000001
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/male/inferno/pickup/01",
+        "durationMs": 85,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          124.7,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            186.3549084912571,
+            207.64102377543034
+          ],
+          "prop": [
+            227.6349084912571,
+            230.00102377543033
+          ],
+          "head": [
+            143.1126,
+            84.62400000000001
+          ]
+        },
+        "marks": [
+          "bottle.lower"
+        ]
+      },
+      {
+        "image": "demo/staff/male/inferno_to_normal/0",
+        "durationMs": 75,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          124.7,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            221.62539473684208,
+            148.04606425702812
+          ],
+          "prop": [
+            262.9053947368421,
+            170.4060642570281
+          ],
+          "head": [
+            143.1126,
+            84.62400000000001
+          ]
+        },
+        "marks": [
+          "bottle.place"
+        ]
+      }
+    ],
+    "playback": "once",
+    "next": "idle"
+  }
+}

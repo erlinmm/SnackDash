@@ -702,7 +702,7 @@
         // that athlete in place. Do not let traffic or throws slow runners.
         r.y+=this.speed(r)*dt;
         const to=this.laneOffset(r,r.targetLaneIndex);
-        r.lane=window.SnackDashRunnerPilot&&window.SnackDashAssetPack?.manifest.id==='tokyo-demo'?window.SnackDashRunnerPilot.lane(r,to,dt,LANES[1]-LANES[0]):approach(r.lane,to,LANE_CHANGE_RATE*dt);
+        r.lane=window.SnackDashRunnerPilot&&window.SnackDashAssetPack?.manifest.runnerAnimationModule?window.SnackDashRunnerPilot.lane(r,to,dt,LANES[1]-LANES[0]):approach(r.lane,to,LANE_CHANGE_RATE*dt);
         if(Math.abs(r.lane-to)<.003){r.lane=to;r.laneIndex=r.targetLaneIndex;}
         r.speed=(r.y-beforeY)/Math.max(.000001,dt);
         r.lateralVelocity=(r.lane-beforeLane)/Math.max(.000001,dt);

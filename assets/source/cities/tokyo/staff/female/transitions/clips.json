@@ -1,0 +1,454 @@
+{
+  "demo/staff/female/fever_to_normal": {
+    "frames": [
+      {
+        "image": "demo/staff/female/fever_to_normal/0",
+        "durationMs": 45,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            217.7176,
+            145.254
+          ],
+          "prop": [
+            149.62279999999998,
+            198.17839999999998
+          ],
+          "head": [
+            131.2188,
+            73.6504
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/female/fever_to_normal/1",
+        "durationMs": 40,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            217.7176,
+            145.254
+          ],
+          "prop": [
+            149.62279999999998,
+            198.17839999999998
+          ],
+          "head": [
+            131.2188,
+            73.6504
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/female/fever_to_normal/2",
+        "durationMs": 75,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            202.5042,
+            160.777
+          ],
+          "prop": [
+            147.08579999999998,
+            200.46599999999998
+          ],
+          "head": [
+            131.6918,
+            78.34599999999999
+          ]
+        },
+        "marks": [
+          "costume.changed"
+        ]
+      },
+      {
+        "image": "demo/staff/female/normal/idle/00",
+        "durationMs": 55,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            202.5042,
+            160.777
+          ],
+          "prop": [
+            147.08579999999998,
+            200.46599999999998
+          ],
+          "head": [
+            131.6918,
+            78.34599999999999
+          ]
+        }
+      }
+    ],
+    "playback": "once",
+    "next": "idle"
+  },
+  "demo/staff/female/inferno_to_normal": {
+    "frames": [
+      {
+        "image": "demo/staff/female/inferno_to_normal/0",
+        "durationMs": 45,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            202.53,
+            185.33859999999999
+          ],
+          "prop": [
+            146.845,
+            218.7668
+          ],
+          "head": [
+            131.795,
+            115.9108
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/female/inferno_to_normal/1",
+        "durationMs": 40,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            202.53,
+            185.33859999999999
+          ],
+          "prop": [
+            146.845,
+            218.7668
+          ],
+          "head": [
+            131.795,
+            115.9108
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/female/fever_to_normal/2",
+        "durationMs": 75,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            202.5042,
+            160.777
+          ],
+          "prop": [
+            147.08579999999998,
+            200.46599999999998
+          ],
+          "head": [
+            131.6918,
+            78.34599999999999
+          ]
+        },
+        "marks": [
+          "costume.changed"
+        ]
+      },
+      {
+        "image": "demo/staff/female/normal/idle/00",
+        "durationMs": 55,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            202.5042,
+            160.777
+          ],
+          "prop": [
+            147.08579999999998,
+            200.46599999999998
+          ],
+          "head": [
+            131.6918,
+            78.34599999999999
+          ]
+        }
+      }
+    ],
+    "playback": "once",
+    "next": "idle"
+  },
+  "demo/staff/female/normal_to_fever": {
+    "frames": [
+      {
+        "image": "demo/staff/female/normal/idle/00",
+        "durationMs": 45,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            202.5042,
+            160.777
+          ],
+          "prop": [
+            147.08579999999998,
+            200.46599999999998
+          ],
+          "head": [
+            131.6918,
+            78.34599999999999
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/female/normal_to_fever/1",
+        "durationMs": 40,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            202.5042,
+            160.777
+          ],
+          "prop": [
+            147.08579999999998,
+            200.46599999999998
+          ],
+          "head": [
+            131.6918,
+            78.34599999999999
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/female/normal_to_fever/2",
+        "durationMs": 75,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            217.7176,
+            145.254
+          ],
+          "prop": [
+            149.62279999999998,
+            198.17839999999998
+          ],
+          "head": [
+            131.2188,
+            73.6504
+          ]
+        },
+        "marks": [
+          "costume.changed"
+        ]
+      },
+      {
+        "image": "demo/staff/female/fever_to_normal/0",
+        "durationMs": 55,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            217.7176,
+            145.254
+          ],
+          "prop": [
+            149.62279999999998,
+            198.17839999999998
+          ],
+          "head": [
+            131.2188,
+            73.6504
+          ]
+        }
+      }
+    ],
+    "playback": "once",
+    "next": "idle"
+  },
+  "demo/staff/female/fever_to_inferno": {
+    "frames": [
+      {
+        "image": "demo/staff/female/fever_to_normal/0",
+        "durationMs": 45,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            217.7176,
+            145.254
+          ],
+          "prop": [
+            149.62279999999998,
+            198.17839999999998
+          ],
+          "head": [
+            131.2188,
+            73.6504
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/female/fever_to_normal/1",
+        "durationMs": 40,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            217.7176,
+            145.254
+          ],
+          "prop": [
+            149.62279999999998,
+            198.17839999999998
+          ],
+          "head": [
+            131.2188,
+            73.6504
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/female/fever_to_inferno/2",
+        "durationMs": 75,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            202.53,
+            185.33859999999999
+          ],
+          "prop": [
+            146.845,
+            218.7668
+          ],
+          "head": [
+            131.795,
+            115.9108
+          ]
+        },
+        "marks": [
+          "costume.changed"
+        ]
+      },
+      {
+        "image": "demo/staff/female/inferno_to_normal/0",
+        "durationMs": 55,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            202.53,
+            185.33859999999999
+          ],
+          "prop": [
+            146.845,
+            218.7668
+          ],
+          "head": [
+            131.795,
+            115.9108
+          ]
+        }
+      }
+    ],
+    "playback": "once",
+    "next": "idle"
+  }
+}

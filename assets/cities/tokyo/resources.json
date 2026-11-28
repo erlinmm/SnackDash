@@ -1,15 +1,15 @@
 {
   "bg/normal": {
-    "path": "assets/source/approved-rebuild-r03/street/tokyo/normal_empty_environment_plate.webp",
+    "path": "assets/source/cities/tokyo/landscape/normal/environment_plate.webp",
     "standalone": true,
     "preserveBytes": true
   },
   "ambient/normal/normal": {
-    "path": "assets/source/fx/tokyo/normal/city_ambient_normal.svg",
+    "path": "assets/source/cities/tokyo/fx/ambient/normal/city_ambient_normal.svg",
     "reviewFallback": true
   },
   "ambient/normal/reduced": {
-    "path": "assets/source/fx/tokyo/normal/city_ambient_reduced.svg",
+    "path": "assets/source/cities/tokyo/fx/ambient/normal/city_ambient_reduced.svg",
     "reviewFallback": true
   },
   "crowd/normal/near/left": {
@@ -90,240 +90,240 @@
     "reviewFallback": true
   },
   "fx/normal/swap/normal/frame_0": {
-    "path": "assets/source/fx/tokyo/normal/swap/normal/frame_00.svg",
+    "path": "assets/source/global/fx/normal/swap/normal/frame_00.svg",
     "reviewFallback": true
   },
   "fx/normal/swap/normal/frame_1": {
-    "path": "assets/source/fx/tokyo/normal/swap/normal/frame_01.svg",
+    "path": "assets/source/global/fx/normal/swap/normal/frame_01.svg",
     "reviewFallback": true
   },
   "fx/normal/swap/normal/frame_2": {
-    "path": "assets/source/fx/tokyo/normal/swap/normal/frame_02.svg",
+    "path": "assets/source/global/fx/normal/swap/normal/frame_02.svg",
     "reviewFallback": true
   },
   "fx/normal/swap/normal/frame_3": {
-    "path": "assets/source/fx/tokyo/normal/swap/normal/frame_03.svg",
+    "path": "assets/source/global/fx/normal/swap/normal/frame_03.svg",
     "reviewFallback": true
   },
   "fx/normal/swap/normal/frame_4": {
-    "path": "assets/source/fx/tokyo/normal/swap/normal/frame_04.svg",
+    "path": "assets/source/global/fx/normal/swap/normal/frame_04.svg",
     "reviewFallback": true
   },
   "fx/normal/swap/reduced/frame_0": {
-    "path": "assets/source/fx/tokyo/normal/swap/reduced/frame_00.svg",
+    "path": "assets/source/global/fx/normal/swap/reduced/frame_00.svg",
     "reviewFallback": true
   },
   "fx/normal/swap/reduced/frame_1": {
-    "path": "assets/source/fx/tokyo/normal/swap/reduced/frame_01.svg",
+    "path": "assets/source/global/fx/normal/swap/reduced/frame_01.svg",
     "reviewFallback": true
   },
   "fx/normal/swap/reduced/frame_2": {
-    "path": "assets/source/fx/tokyo/normal/swap/reduced/frame_02.svg",
+    "path": "assets/source/global/fx/normal/swap/reduced/frame_02.svg",
     "reviewFallback": true
   },
   "fx/normal/throw/normal/frame_0": {
-    "path": "assets/source/fx/tokyo/normal/throw/normal/frame_00.svg",
+    "path": "assets/source/global/fx/normal/throw/normal/frame_00.svg",
     "reviewFallback": true
   },
   "fx/normal/throw/normal/frame_1": {
-    "path": "assets/source/fx/tokyo/normal/throw/normal/frame_01.svg",
+    "path": "assets/source/global/fx/normal/throw/normal/frame_01.svg",
     "reviewFallback": true
   },
   "fx/normal/throw/normal/frame_2": {
-    "path": "assets/source/fx/tokyo/normal/throw/normal/frame_02.svg",
+    "path": "assets/source/global/fx/normal/throw/normal/frame_02.svg",
     "reviewFallback": true
   },
   "fx/normal/throw/normal/frame_3": {
-    "path": "assets/source/fx/tokyo/normal/throw/normal/frame_03.svg",
+    "path": "assets/source/global/fx/normal/throw/normal/frame_03.svg",
     "reviewFallback": true
   },
   "fx/normal/throw/normal/frame_4": {
-    "path": "assets/source/fx/tokyo/normal/throw/normal/frame_04.svg",
+    "path": "assets/source/global/fx/normal/throw/normal/frame_04.svg",
     "reviewFallback": true
   },
   "fx/normal/throw/reduced/frame_0": {
-    "path": "assets/source/fx/tokyo/normal/throw/reduced/frame_00.svg",
+    "path": "assets/source/global/fx/normal/throw/reduced/frame_00.svg",
     "reviewFallback": true
   },
   "fx/normal/throw/reduced/frame_1": {
-    "path": "assets/source/fx/tokyo/normal/throw/reduced/frame_01.svg",
+    "path": "assets/source/global/fx/normal/throw/reduced/frame_01.svg",
     "reviewFallback": true
   },
   "fx/normal/throw/reduced/frame_2": {
-    "path": "assets/source/fx/tokyo/normal/throw/reduced/frame_02.svg",
+    "path": "assets/source/global/fx/normal/throw/reduced/frame_02.svg",
     "reviewFallback": true
   },
   "fx/normal/receive/normal/frame_0": {
-    "path": "assets/source/fx/tokyo/normal/receive/normal/frame_00.svg",
+    "path": "assets/source/global/fx/normal/receive/normal/frame_00.svg",
     "reviewFallback": true
   },
   "fx/normal/receive/normal/frame_1": {
-    "path": "assets/source/fx/tokyo/normal/receive/normal/frame_01.svg",
+    "path": "assets/source/global/fx/normal/receive/normal/frame_01.svg",
     "reviewFallback": true
   },
   "fx/normal/receive/normal/frame_2": {
-    "path": "assets/source/fx/tokyo/normal/receive/normal/frame_02.svg",
+    "path": "assets/source/global/fx/normal/receive/normal/frame_02.svg",
     "reviewFallback": true
   },
   "fx/normal/receive/normal/frame_3": {
-    "path": "assets/source/fx/tokyo/normal/receive/normal/frame_03.svg",
+    "path": "assets/source/global/fx/normal/receive/normal/frame_03.svg",
     "reviewFallback": true
   },
   "fx/normal/receive/normal/frame_4": {
-    "path": "assets/source/fx/tokyo/normal/receive/normal/frame_04.svg",
+    "path": "assets/source/global/fx/normal/receive/normal/frame_04.svg",
     "reviewFallback": true
   },
   "fx/normal/receive/reduced/frame_0": {
-    "path": "assets/source/fx/tokyo/normal/receive/reduced/frame_00.svg",
+    "path": "assets/source/global/fx/normal/receive/reduced/frame_00.svg",
     "reviewFallback": true
   },
   "fx/normal/receive/reduced/frame_1": {
-    "path": "assets/source/fx/tokyo/normal/receive/reduced/frame_01.svg",
+    "path": "assets/source/global/fx/normal/receive/reduced/frame_01.svg",
     "reviewFallback": true
   },
   "fx/normal/receive/reduced/frame_2": {
-    "path": "assets/source/fx/tokyo/normal/receive/reduced/frame_02.svg",
+    "path": "assets/source/global/fx/normal/receive/reduced/frame_02.svg",
     "reviewFallback": true
   },
   "fx/normal/score/normal/frame_0": {
-    "path": "assets/source/fx/tokyo/normal/score/normal/frame_00.svg",
+    "path": "assets/source/global/fx/normal/score/normal/frame_00.svg",
     "reviewFallback": true
   },
   "fx/normal/score/normal/frame_1": {
-    "path": "assets/source/fx/tokyo/normal/score/normal/frame_01.svg",
+    "path": "assets/source/global/fx/normal/score/normal/frame_01.svg",
     "reviewFallback": true
   },
   "fx/normal/score/normal/frame_2": {
-    "path": "assets/source/fx/tokyo/normal/score/normal/frame_02.svg",
+    "path": "assets/source/global/fx/normal/score/normal/frame_02.svg",
     "reviewFallback": true
   },
   "fx/normal/score/normal/frame_3": {
-    "path": "assets/source/fx/tokyo/normal/score/normal/frame_03.svg",
+    "path": "assets/source/global/fx/normal/score/normal/frame_03.svg",
     "reviewFallback": true
   },
   "fx/normal/score/normal/frame_4": {
-    "path": "assets/source/fx/tokyo/normal/score/normal/frame_04.svg",
+    "path": "assets/source/global/fx/normal/score/normal/frame_04.svg",
     "reviewFallback": true
   },
   "fx/normal/score/reduced/frame_0": {
-    "path": "assets/source/fx/tokyo/normal/score/reduced/frame_00.svg",
+    "path": "assets/source/global/fx/normal/score/reduced/frame_00.svg",
     "reviewFallback": true
   },
   "fx/normal/score/reduced/frame_1": {
-    "path": "assets/source/fx/tokyo/normal/score/reduced/frame_01.svg",
+    "path": "assets/source/global/fx/normal/score/reduced/frame_01.svg",
     "reviewFallback": true
   },
   "fx/normal/score/reduced/frame_2": {
-    "path": "assets/source/fx/tokyo/normal/score/reduced/frame_02.svg",
+    "path": "assets/source/global/fx/normal/score/reduced/frame_02.svg",
     "reviewFallback": true
   },
   "fx/normal/mode_enter/normal/frame_0": {
-    "path": "assets/source/fx/tokyo/normal/mode_enter/normal/frame_00.svg",
+    "path": "assets/source/global/fx/normal/mode_enter/normal/frame_00.svg",
     "reviewFallback": true
   },
   "fx/normal/mode_enter/normal/frame_1": {
-    "path": "assets/source/fx/tokyo/normal/mode_enter/normal/frame_01.svg",
+    "path": "assets/source/global/fx/normal/mode_enter/normal/frame_01.svg",
     "reviewFallback": true
   },
   "fx/normal/mode_enter/normal/frame_2": {
-    "path": "assets/source/fx/tokyo/normal/mode_enter/normal/frame_02.svg",
+    "path": "assets/source/global/fx/normal/mode_enter/normal/frame_02.svg",
     "reviewFallback": true
   },
   "fx/normal/mode_enter/normal/frame_3": {
-    "path": "assets/source/fx/tokyo/normal/mode_enter/normal/frame_03.svg",
+    "path": "assets/source/global/fx/normal/mode_enter/normal/frame_03.svg",
     "reviewFallback": true
   },
   "fx/normal/mode_enter/normal/frame_4": {
-    "path": "assets/source/fx/tokyo/normal/mode_enter/normal/frame_04.svg",
+    "path": "assets/source/global/fx/normal/mode_enter/normal/frame_04.svg",
     "reviewFallback": true
   },
   "fx/normal/mode_enter/reduced/frame_0": {
-    "path": "assets/source/fx/tokyo/normal/mode_enter/reduced/frame_00.svg",
+    "path": "assets/source/global/fx/normal/mode_enter/reduced/frame_00.svg",
     "reviewFallback": true
   },
   "fx/normal/mode_enter/reduced/frame_1": {
-    "path": "assets/source/fx/tokyo/normal/mode_enter/reduced/frame_01.svg",
+    "path": "assets/source/global/fx/normal/mode_enter/reduced/frame_01.svg",
     "reviewFallback": true
   },
   "fx/normal/mode_enter/reduced/frame_2": {
-    "path": "assets/source/fx/tokyo/normal/mode_enter/reduced/frame_02.svg",
+    "path": "assets/source/global/fx/normal/mode_enter/reduced/frame_02.svg",
     "reviewFallback": true
   },
   "fx/normal/mode_exit/normal/frame_0": {
-    "path": "assets/source/fx/tokyo/normal/mode_exit/normal/frame_00.svg",
+    "path": "assets/source/global/fx/normal/mode_exit/normal/frame_00.svg",
     "reviewFallback": true
   },
   "fx/normal/mode_exit/normal/frame_1": {
-    "path": "assets/source/fx/tokyo/normal/mode_exit/normal/frame_01.svg",
+    "path": "assets/source/global/fx/normal/mode_exit/normal/frame_01.svg",
     "reviewFallback": true
   },
   "fx/normal/mode_exit/normal/frame_2": {
-    "path": "assets/source/fx/tokyo/normal/mode_exit/normal/frame_02.svg",
+    "path": "assets/source/global/fx/normal/mode_exit/normal/frame_02.svg",
     "reviewFallback": true
   },
   "fx/normal/mode_exit/normal/frame_3": {
-    "path": "assets/source/fx/tokyo/normal/mode_exit/normal/frame_03.svg",
+    "path": "assets/source/global/fx/normal/mode_exit/normal/frame_03.svg",
     "reviewFallback": true
   },
   "fx/normal/mode_exit/normal/frame_4": {
-    "path": "assets/source/fx/tokyo/normal/mode_exit/normal/frame_04.svg",
+    "path": "assets/source/global/fx/normal/mode_exit/normal/frame_04.svg",
     "reviewFallback": true
   },
   "fx/normal/mode_exit/reduced/frame_0": {
-    "path": "assets/source/fx/tokyo/normal/mode_exit/reduced/frame_00.svg",
+    "path": "assets/source/global/fx/normal/mode_exit/reduced/frame_00.svg",
     "reviewFallback": true
   },
   "fx/normal/mode_exit/reduced/frame_1": {
-    "path": "assets/source/fx/tokyo/normal/mode_exit/reduced/frame_01.svg",
+    "path": "assets/source/global/fx/normal/mode_exit/reduced/frame_01.svg",
     "reviewFallback": true
   },
   "fx/normal/mode_exit/reduced/frame_2": {
-    "path": "assets/source/fx/tokyo/normal/mode_exit/reduced/frame_02.svg",
+    "path": "assets/source/global/fx/normal/mode_exit/reduced/frame_02.svg",
     "reviewFallback": true
   },
   "fx/normal/miss/normal/frame_0": {
-    "path": "assets/source/fx/tokyo/normal/miss/normal/frame_00.svg",
+    "path": "assets/source/global/fx/normal/miss/normal/frame_00.svg",
     "reviewFallback": true
   },
   "fx/normal/miss/normal/frame_1": {
-    "path": "assets/source/fx/tokyo/normal/miss/normal/frame_01.svg",
+    "path": "assets/source/global/fx/normal/miss/normal/frame_01.svg",
     "reviewFallback": true
   },
   "fx/normal/miss/normal/frame_2": {
-    "path": "assets/source/fx/tokyo/normal/miss/normal/frame_02.svg",
+    "path": "assets/source/global/fx/normal/miss/normal/frame_02.svg",
     "reviewFallback": true
   },
   "fx/normal/miss/normal/frame_3": {
-    "path": "assets/source/fx/tokyo/normal/miss/normal/frame_03.svg",
+    "path": "assets/source/global/fx/normal/miss/normal/frame_03.svg",
     "reviewFallback": true
   },
   "fx/normal/miss/normal/frame_4": {
-    "path": "assets/source/fx/tokyo/normal/miss/normal/frame_04.svg",
+    "path": "assets/source/global/fx/normal/miss/normal/frame_04.svg",
     "reviewFallback": true
   },
   "fx/normal/miss/reduced/frame_0": {
-    "path": "assets/source/fx/tokyo/normal/miss/reduced/frame_00.svg",
+    "path": "assets/source/global/fx/normal/miss/reduced/frame_00.svg",
     "reviewFallback": true
   },
   "fx/normal/miss/reduced/frame_1": {
-    "path": "assets/source/fx/tokyo/normal/miss/reduced/frame_01.svg",
+    "path": "assets/source/global/fx/normal/miss/reduced/frame_01.svg",
     "reviewFallback": true
   },
   "fx/normal/miss/reduced/frame_2": {
-    "path": "assets/source/fx/tokyo/normal/miss/reduced/frame_02.svg",
+    "path": "assets/source/global/fx/normal/miss/reduced/frame_02.svg",
     "reviewFallback": true
   },
   "bg/fever": {
-    "path": "assets/source/approved-rebuild-r03/street/tokyo/fever_empty_environment_plate.webp",
+    "path": "assets/source/cities/tokyo/landscape/fever/environment_plate.webp",
     "standalone": true,
     "preserveBytes": true
   },
   "ambient/fever/normal": {
-    "path": "assets/source/fx/tokyo/fever/city_ambient_normal.svg",
+    "path": "assets/source/cities/tokyo/fx/ambient/fever/city_ambient_normal.svg",
     "reviewFallback": true
   },
   "ambient/fever/reduced": {
-    "path": "assets/source/fx/tokyo/fever/city_ambient_reduced.svg",
+    "path": "assets/source/cities/tokyo/fx/ambient/fever/city_ambient_reduced.svg",
     "reviewFallback": true
   },
   "crowd/fever/near/left": {
@@ -404,67 +404,67 @@
     "reviewFallback": true
   },
   "fx/fever/swap/normal/frame_0": {
-    "path": "assets/source/fx/tokyo/fever/swap/normal/frame_00.svg",
+    "path": "assets/source/global/fx/fever/swap/normal/frame_00.svg",
     "reviewFallback": true
   },
   "fx/fever/swap/normal/frame_1": {
-    "path": "assets/source/fx/tokyo/fever/swap/normal/frame_01.svg",
+    "path": "assets/source/global/fx/fever/swap/normal/frame_01.svg",
     "reviewFallback": true
   },
   "fx/fever/swap/normal/frame_2": {
-    "path": "assets/source/fx/tokyo/fever/swap/normal/frame_02.svg",
+    "path": "assets/source/global/fx/fever/swap/normal/frame_02.svg",
     "reviewFallback": true
   },
   "fx/fever/swap/normal/frame_3": {
-    "path": "assets/source/fx/tokyo/fever/swap/normal/frame_03.svg",
+    "path": "assets/source/global/fx/fever/swap/normal/frame_03.svg",
     "reviewFallback": true
   },
   "fx/fever/swap/normal/frame_4": {
-    "path": "assets/source/fx/tokyo/fever/swap/normal/frame_04.svg",
+    "path": "assets/source/global/fx/fever/swap/normal/frame_04.svg",
     "reviewFallback": true
   },
   "fx/fever/swap/reduced/frame_0": {
-    "path": "assets/source/fx/tokyo/fever/swap/reduced/frame_00.svg",
+    "path": "assets/source/global/fx/fever/swap/reduced/frame_00.svg",
     "reviewFallback": true
   },
   "fx/fever/swap/reduced/frame_1": {
-    "path": "assets/source/fx/tokyo/fever/swap/reduced/frame_01.svg",
+    "path": "assets/source/global/fx/fever/swap/reduced/frame_01.svg",
     "reviewFallback": true
   },
   "fx/fever/swap/reduced/frame_2": {
-    "path": "assets/source/fx/tokyo/fever/swap/reduced/frame_02.svg",
+    "path": "assets/source/global/fx/fever/swap/reduced/frame_02.svg",
     "reviewFallback": true
   },
   "fx/fever/throw/normal/frame_0": {
-    "path": "assets/source/fx/tokyo/fever/throw/normal/frame_00.svg",
+    "path": "assets/source/global/fx/fever/throw/normal/frame_00.svg",
     "reviewFallback": true
   },
   "fx/fever/throw/normal/frame_1": {
-    "path": "assets/source/fx/tokyo/fever/throw/normal/frame_01.svg",
+    "path": "assets/source/global/fx/fever/throw/normal/frame_01.svg",
     "reviewFallback": true
   },
   "fx/fever/throw/normal/frame_2": {
-    "path": "assets/source/fx/tokyo/fever/throw/normal/frame_02.svg",
+    "path": "assets/source/global/fx/fever/throw/normal/frame_02.svg",
     "reviewFallback": true
   },
   "fx/fever/throw/normal/frame_3": {
-    "path": "assets/source/fx/tokyo/fever/throw/normal/frame_03.svg",
+    "path": "assets/source/global/fx/fever/throw/normal/frame_03.svg",
     "reviewFallback": true
   },
   "fx/fever/throw/normal/frame_4": {
-    "path": "assets/source/fx/tokyo/fever/throw/normal/frame_04.svg",
+    "path": "assets/source/global/fx/fever/throw/normal/frame_04.svg",
     "reviewFallback": true
   },
   "fx/fever/throw/reduced/frame_0": {
-    "path": "assets/source/fx/tokyo/fever/throw/reduced/frame_00.svg",
+    "path": "assets/source/global/fx/fever/throw/reduced/frame_00.svg",
     "reviewFallback": true
   },
   "fx/fever/throw/reduced/frame_1": {
-    "path": "assets/source/fx/tokyo/fever/throw/reduced/frame_01.svg",
+    "path": "assets/source/global/fx/fever/throw/reduced/frame_01.svg",
     "reviewFallback": true
   },
   "fx/fever/throw/reduced/frame_2": {
-    "path": "assets/source/fx/tokyo/fever/throw/reduced/frame_02.svg",
+    "path": "assets/source/global/fx/fever/throw/reduced/frame_02.svg",
     "reviewFallback": true
   },
   "fx/fever/receive/normal/frame_0": {
@@ -564,71 +564,71 @@
     "reviewFallback": true
   },
   "fx/fever/mode_exit/normal/frame_0": {
-    "path": "assets/source/fx/tokyo/fever/mode_exit/normal/frame_00.svg",
+    "path": "assets/source/global/fx/fever/mode_exit/normal/frame_00.svg",
     "reviewFallback": true
   },
   "fx/fever/mode_exit/normal/frame_1": {
-    "path": "assets/source/fx/tokyo/fever/mode_exit/normal/frame_01.svg",
+    "path": "assets/source/global/fx/fever/mode_exit/normal/frame_01.svg",
     "reviewFallback": true
   },
   "fx/fever/mode_exit/normal/frame_2": {
-    "path": "assets/source/fx/tokyo/fever/mode_exit/normal/frame_02.svg",
+    "path": "assets/source/global/fx/fever/mode_exit/normal/frame_02.svg",
     "reviewFallback": true
   },
   "fx/fever/mode_exit/normal/frame_3": {
-    "path": "assets/source/fx/tokyo/fever/mode_exit/normal/frame_03.svg",
+    "path": "assets/source/global/fx/fever/mode_exit/normal/frame_03.svg",
     "reviewFallback": true
   },
   "fx/fever/mode_exit/normal/frame_4": {
-    "path": "assets/source/fx/tokyo/fever/mode_exit/normal/frame_04.svg",
+    "path": "assets/source/global/fx/fever/mode_exit/normal/frame_04.svg",
     "reviewFallback": true
   },
   "fx/fever/mode_exit/reduced/frame_0": {
-    "path": "assets/source/fx/tokyo/fever/mode_exit/reduced/frame_00.svg",
+    "path": "assets/source/global/fx/fever/mode_exit/reduced/frame_00.svg",
     "reviewFallback": true
   },
   "fx/fever/mode_exit/reduced/frame_1": {
-    "path": "assets/source/fx/tokyo/fever/mode_exit/reduced/frame_01.svg",
+    "path": "assets/source/global/fx/fever/mode_exit/reduced/frame_01.svg",
     "reviewFallback": true
   },
   "fx/fever/mode_exit/reduced/frame_2": {
-    "path": "assets/source/fx/tokyo/fever/mode_exit/reduced/frame_02.svg",
+    "path": "assets/source/global/fx/fever/mode_exit/reduced/frame_02.svg",
     "reviewFallback": true
   },
   "fx/fever/miss/normal/frame_0": {
-    "path": "assets/source/fx/tokyo/fever/miss/normal/frame_00.svg",
+    "path": "assets/source/global/fx/fever/miss/normal/frame_00.svg",
     "reviewFallback": true
   },
   "fx/fever/miss/normal/frame_1": {
-    "path": "assets/source/fx/tokyo/fever/miss/normal/frame_01.svg",
+    "path": "assets/source/global/fx/fever/miss/normal/frame_01.svg",
     "reviewFallback": true
   },
   "fx/fever/miss/normal/frame_2": {
-    "path": "assets/source/fx/tokyo/fever/miss/normal/frame_02.svg",
+    "path": "assets/source/global/fx/fever/miss/normal/frame_02.svg",
     "reviewFallback": true
   },
   "fx/fever/miss/normal/frame_3": {
-    "path": "assets/source/fx/tokyo/fever/miss/normal/frame_03.svg",
+    "path": "assets/source/global/fx/fever/miss/normal/frame_03.svg",
     "reviewFallback": true
   },
   "fx/fever/miss/normal/frame_4": {
-    "path": "assets/source/fx/tokyo/fever/miss/normal/frame_04.svg",
+    "path": "assets/source/global/fx/fever/miss/normal/frame_04.svg",
     "reviewFallback": true
   },
   "fx/fever/miss/reduced/frame_0": {
-    "path": "assets/source/fx/tokyo/fever/miss/reduced/frame_00.svg",
+    "path": "assets/source/global/fx/fever/miss/reduced/frame_00.svg",
     "reviewFallback": true
   },
   "fx/fever/miss/reduced/frame_1": {
-    "path": "assets/source/fx/tokyo/fever/miss/reduced/frame_01.svg",
+    "path": "assets/source/global/fx/fever/miss/reduced/frame_01.svg",
     "reviewFallback": true
   },
   "fx/fever/miss/reduced/frame_2": {
-    "path": "assets/source/fx/tokyo/fever/miss/reduced/frame_02.svg",
+    "path": "assets/source/global/fx/fever/miss/reduced/frame_02.svg",
     "reviewFallback": true
   },
   "bg/inferno": {
-    "path": "assets/source/approved-rebuild-r03/street/tokyo/inferno_empty_environment_plate.webp",
+    "path": "assets/source/cities/tokyo/landscape/inferno/environment_plate.webp",
     "standalone": true,
     "preserveBytes": true
   },
@@ -718,67 +718,67 @@
     "reviewFallback": true
   },
   "fx/inferno/swap/normal/frame_0": {
-    "path": "assets/source/fx/tokyo/inferno/swap/normal/frame_00.svg",
+    "path": "assets/source/global/fx/inferno/swap/normal/frame_00.svg",
     "reviewFallback": true
   },
   "fx/inferno/swap/normal/frame_1": {
-    "path": "assets/source/fx/tokyo/inferno/swap/normal/frame_01.svg",
+    "path": "assets/source/global/fx/inferno/swap/normal/frame_01.svg",
     "reviewFallback": true
   },
   "fx/inferno/swap/normal/frame_2": {
-    "path": "assets/source/fx/tokyo/inferno/swap/normal/frame_02.svg",
+    "path": "assets/source/global/fx/inferno/swap/normal/frame_02.svg",
     "reviewFallback": true
   },
   "fx/inferno/swap/normal/frame_3": {
-    "path": "assets/source/fx/tokyo/inferno/swap/normal/frame_03.svg",
+    "path": "assets/source/global/fx/inferno/swap/normal/frame_03.svg",
     "reviewFallback": true
   },
   "fx/inferno/swap/normal/frame_4": {
-    "path": "assets/source/fx/tokyo/inferno/swap/normal/frame_04.svg",
+    "path": "assets/source/global/fx/inferno/swap/normal/frame_04.svg",
     "reviewFallback": true
   },
   "fx/inferno/swap/reduced/frame_0": {
-    "path": "assets/source/fx/tokyo/inferno/swap/reduced/frame_00.svg",
+    "path": "assets/source/global/fx/inferno/swap/reduced/frame_00.svg",
     "reviewFallback": true
   },
   "fx/inferno/swap/reduced/frame_1": {
-    "path": "assets/source/fx/tokyo/inferno/swap/reduced/frame_01.svg",
+    "path": "assets/source/global/fx/inferno/swap/reduced/frame_01.svg",
     "reviewFallback": true
   },
   "fx/inferno/swap/reduced/frame_2": {
-    "path": "assets/source/fx/tokyo/inferno/swap/reduced/frame_02.svg",
+    "path": "assets/source/global/fx/inferno/swap/reduced/frame_02.svg",
     "reviewFallback": true
   },
   "fx/inferno/throw/normal/frame_0": {
-    "path": "assets/source/fx/tokyo/inferno/throw/normal/frame_00.svg",
+    "path": "assets/source/global/fx/inferno/throw/normal/frame_00.svg",
     "reviewFallback": true
   },
   "fx/inferno/throw/normal/frame_1": {
-    "path": "assets/source/fx/tokyo/inferno/throw/normal/frame_01.svg",
+    "path": "assets/source/global/fx/inferno/throw/normal/frame_01.svg",
     "reviewFallback": true
   },
   "fx/inferno/throw/normal/frame_2": {
-    "path": "assets/source/fx/tokyo/inferno/throw/normal/frame_02.svg",
+    "path": "assets/source/global/fx/inferno/throw/normal/frame_02.svg",
     "reviewFallback": true
   },
   "fx/inferno/throw/normal/frame_3": {
-    "path": "assets/source/fx/tokyo/inferno/throw/normal/frame_03.svg",
+    "path": "assets/source/global/fx/inferno/throw/normal/frame_03.svg",
     "reviewFallback": true
   },
   "fx/inferno/throw/normal/frame_4": {
-    "path": "assets/source/fx/tokyo/inferno/throw/normal/frame_04.svg",
+    "path": "assets/source/global/fx/inferno/throw/normal/frame_04.svg",
     "reviewFallback": true
   },
   "fx/inferno/throw/reduced/frame_0": {
-    "path": "assets/source/fx/tokyo/inferno/throw/reduced/frame_00.svg",
+    "path": "assets/source/global/fx/inferno/throw/reduced/frame_00.svg",
     "reviewFallback": true
   },
   "fx/inferno/throw/reduced/frame_1": {
-    "path": "assets/source/fx/tokyo/inferno/throw/reduced/frame_01.svg",
+    "path": "assets/source/global/fx/inferno/throw/reduced/frame_01.svg",
     "reviewFallback": true
   },
   "fx/inferno/throw/reduced/frame_2": {
-    "path": "assets/source/fx/tokyo/inferno/throw/reduced/frame_02.svg",
+    "path": "assets/source/global/fx/inferno/throw/reduced/frame_02.svg",
     "reviewFallback": true
   },
   "fx/inferno/receive/normal/frame_0": {
@@ -878,67 +878,67 @@
     "reviewFallback": true
   },
   "fx/inferno/mode_exit/normal/frame_0": {
-    "path": "assets/source/fx/tokyo/inferno/mode_exit/normal/frame_00.svg",
+    "path": "assets/source/global/fx/inferno/mode_exit/normal/frame_00.svg",
     "reviewFallback": true
   },
   "fx/inferno/mode_exit/normal/frame_1": {
-    "path": "assets/source/fx/tokyo/inferno/mode_exit/normal/frame_01.svg",
+    "path": "assets/source/global/fx/inferno/mode_exit/normal/frame_01.svg",
     "reviewFallback": true
   },
   "fx/inferno/mode_exit/normal/frame_2": {
-    "path": "assets/source/fx/tokyo/inferno/mode_exit/normal/frame_02.svg",
+    "path": "assets/source/global/fx/inferno/mode_exit/normal/frame_02.svg",
     "reviewFallback": true
   },
   "fx/inferno/mode_exit/normal/frame_3": {
-    "path": "assets/source/fx/tokyo/inferno/mode_exit/normal/frame_03.svg",
+    "path": "assets/source/global/fx/inferno/mode_exit/normal/frame_03.svg",
     "reviewFallback": true
   },
   "fx/inferno/mode_exit/normal/frame_4": {
-    "path": "assets/source/fx/tokyo/inferno/mode_exit/normal/frame_04.svg",
+    "path": "assets/source/global/fx/inferno/mode_exit/normal/frame_04.svg",
     "reviewFallback": true
   },
   "fx/inferno/mode_exit/reduced/frame_0": {
-    "path": "assets/source/fx/tokyo/inferno/mode_exit/reduced/frame_00.svg",
+    "path": "assets/source/global/fx/inferno/mode_exit/reduced/frame_00.svg",
     "reviewFallback": true
   },
   "fx/inferno/mode_exit/reduced/frame_1": {
-    "path": "assets/source/fx/tokyo/inferno/mode_exit/reduced/frame_01.svg",
+    "path": "assets/source/global/fx/inferno/mode_exit/reduced/frame_01.svg",
     "reviewFallback": true
   },
   "fx/inferno/mode_exit/reduced/frame_2": {
-    "path": "assets/source/fx/tokyo/inferno/mode_exit/reduced/frame_02.svg",
+    "path": "assets/source/global/fx/inferno/mode_exit/reduced/frame_02.svg",
     "reviewFallback": true
   },
   "fx/inferno/miss/normal/frame_0": {
-    "path": "assets/source/fx/tokyo/inferno/miss/normal/frame_00.svg",
+    "path": "assets/source/global/fx/inferno/miss/normal/frame_00.svg",
     "reviewFallback": true
   },
   "fx/inferno/miss/normal/frame_1": {
-    "path": "assets/source/fx/tokyo/inferno/miss/normal/frame_01.svg",
+    "path": "assets/source/global/fx/inferno/miss/normal/frame_01.svg",
     "reviewFallback": true
   },
   "fx/inferno/miss/normal/frame_2": {
-    "path": "assets/source/fx/tokyo/inferno/miss/normal/frame_02.svg",
+    "path": "assets/source/global/fx/inferno/miss/normal/frame_02.svg",
     "reviewFallback": true
   },
   "fx/inferno/miss/normal/frame_3": {
-    "path": "assets/source/fx/tokyo/inferno/miss/normal/frame_03.svg",
+    "path": "assets/source/global/fx/inferno/miss/normal/frame_03.svg",
     "reviewFallback": true
   },
   "fx/inferno/miss/normal/frame_4": {
-    "path": "assets/source/fx/tokyo/inferno/miss/normal/frame_04.svg",
+    "path": "assets/source/global/fx/inferno/miss/normal/frame_04.svg",
     "reviewFallback": true
   },
   "fx/inferno/miss/reduced/frame_0": {
-    "path": "assets/source/fx/tokyo/inferno/miss/reduced/frame_00.svg",
+    "path": "assets/source/global/fx/inferno/miss/reduced/frame_00.svg",
     "reviewFallback": true
   },
   "fx/inferno/miss/reduced/frame_1": {
-    "path": "assets/source/fx/tokyo/inferno/miss/reduced/frame_01.svg",
+    "path": "assets/source/global/fx/inferno/miss/reduced/frame_01.svg",
     "reviewFallback": true
   },
   "fx/inferno/miss/reduced/frame_2": {
-    "path": "assets/source/fx/tokyo/inferno/miss/reduced/frame_02.svg",
+    "path": "assets/source/global/fx/inferno/miss/reduced/frame_02.svg",
     "reviewFallback": true
   },
   "slot": {
@@ -3116,15 +3116,15 @@
     "reviewFallback": true
   },
   "supply/gel/hand": {
-    "path": "assets/source/approved-rebuild-r03/supply/gel/hand.png",
+    "path": "assets/source/global/supplies/gel/hand.png",
     "reviewFallback": true
   },
   "supply/gel/slot": {
-    "path": "assets/source/approved-rebuild-r03/supply/gel/slot.png",
+    "path": "assets/source/global/supplies/gel/slot.png",
     "reviewFallback": true
   },
   "supply/gel/flight": {
-    "path": "assets/source/approved-rebuild-r03/supply/gel/flight.png",
+    "path": "assets/source/global/supplies/gel/flight.png",
     "reviewFallback": true
   },
   "supply/apple/legacy": {

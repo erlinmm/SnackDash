@@ -1,0 +1,272 @@
+{
+  "demo/runner/gold-haired-adapted/r03/cheer/peak": {
+    "path": "assets/source/global/athletes/shared/retained_atlases/animation_07.webp",
+    "rect": [
+      1,
+      1,
+      228,
+      312
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      7,
+      15
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/gold-haired-adapted/r03/disappointment/peak": {
+    "path": "assets/source/global/athletes/shared/retained_atlases/animation_07.webp",
+    "rect": [
+      231,
+      1,
+      193,
+      321
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      23,
+      6
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/gold-haired-adapted/r03/pain/peak": {
+    "path": "assets/source/global/athletes/shared/retained_atlases/animation_07.webp",
+    "rect": [
+      426,
+      1,
+      193,
+      321
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      23,
+      6
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/gold-haired-adapted/r03/receive_supply/peak": {
+    "path": "assets/source/global/athletes/shared/retained_atlases/animation_07.webp",
+    "rect": [
+      621,
+      1,
+      228,
+      312
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      7,
+      15
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/gold-haired-adapted/r03/run/00": {
+    "path": "assets/source/global/athletes/shared/retained_atlases/animation_07.webp",
+    "rect": [
+      851,
+      1,
+      192,
+      320
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      17,
+      7
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/gold-haired-adapted/r03/run/01": {
+    "path": "assets/source/global/athletes/shared/retained_atlases/animation_07.webp",
+    "rect": [
+      1045,
+      1,
+      196,
+      320
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      15,
+      7
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/gold-haired-adapted/r03/run/02": {
+    "path": "assets/source/global/athletes/shared/retained_atlases/animation_07.webp",
+    "rect": [
+      1243,
+      1,
+      214,
+      312
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      13,
+      15
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/gold-haired-adapted/r03/run/03": {
+    "path": "assets/source/global/athletes/shared/retained_atlases/animation_07.webp",
+    "rect": [
+      1,
+      324,
+      218,
+      312
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      11,
+      15
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/gold-haired-adapted/r03/run/04": {
+    "path": "assets/source/global/athletes/shared/retained_atlases/animation_07.webp",
+    "rect": [
+      221,
+      324,
+      181,
+      321
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      29,
+      6
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/gold-haired-adapted/r03/run/05": {
+    "path": "assets/source/global/athletes/shared/retained_atlases/animation_07.webp",
+    "rect": [
+      404,
+      324,
+      185,
+      321
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      27,
+      6
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/gold-haired-adapted/r03/run/06": {
+    "path": "assets/source/global/athletes/shared/retained_atlases/animation_07.webp",
+    "rect": [
+      591,
+      324,
+      208,
+      314
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      11,
+      13
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/gold-haired-adapted/r03/run/07": {
+    "path": "assets/source/global/athletes/shared/retained_atlases/animation_07.webp",
+    "rect": [
+      801,
+      324,
+      212,
+      314
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      9,
+      13
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/gold-haired-adapted/r03/selected/peak": {
+    "path": "assets/source/global/athletes/shared/retained_atlases/animation_07.webp",
+    "rect": [
+      1015,
+      324,
+      193,
+      321
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      23,
+      6
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/gold-haired-adapted/r03/surprise/peak": {
+    "path": "assets/source/global/athletes/shared/retained_atlases/animation_07.webp",
+    "rect": [
+      426,
+      1,
+      193,
+      321
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      23,
+      6
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/gold-haired-adapted/r03/thanks/peak": {
+    "path": "assets/source/global/athletes/shared/retained_atlases/animation_07.webp",
+    "rect": [
+      1210,
+      324,
+      227,
+      312
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      7,
+      15
+    ],
+    "reviewFallback": true
+  }
+}

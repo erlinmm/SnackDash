@@ -321,18 +321,18 @@
 | 群像与 FX | 同一群人 3 态、远中近层；换物、投掷、命中、连击、模式进出各有预览；东京樱花、夜间花火与减少动态版本 |
 | 审片与交接 | 6 张同机位样张，男女各 1 段三态连续预览、1 段低动态对照、1 张压力图；母稿、导出图、JSON、缩略总览和验收记录随对应资产交付 |
 
-**分层与命名。** 沿用现有 `assets/source/`、`exports/`、`previews/`、`references/`。以下是建议交件路径。跑者的身体素材用独立外观 ID，国家代码留在选角索引。路径中的 `r02` 表示制作版次，具体图片可有各自的修订号。
+**分层与命名。** 沿用现有 `assets/source/`、`exports/`、`previews/`、`references/`。以下是现行素材库的交件路径示例（不是对尚未存在的 PSD 文件的承诺）。跑者的身体素材用独立外观 ID，国家代码留在选角索引。制作版次和评审状态记录在 metadata 与 Git 历史中，不使用版次作为活跃源目录。
 
 ```text
-assets/source/street/tokyo/normal/street_master.psd
-assets/source/station/tokyo/table_master.psd
-assets/source/runner/body_01/run_front/runner_master.psd
-assets/source/volunteer/tokyo/female/inferno/outfit_master.psd
-assets/source/crowd/tokyo/fever/near/crowd_master.psd
-assets/source/supply/gel/flight/gel_master.psd
-assets/source/fx/tokyo/inferno/fireworks_master.psd
-assets/exports/volunteer/tokyo/female/inferno/throw/atlas.png
-assets/exports/volunteer/tokyo/female/inferno/throw/atlas.json
+assets/source/cities/tokyo/landscape/normal/street_master.psd
+assets/source/cities/tokyo/landscape/shared/station/table_master.psd
+assets/source/global/athletes/pink/animations/run_front/runner_master.psd
+assets/source/cities/tokyo/staff/female/inferno/outfit_master.psd
+assets/source/cities/tokyo/crowd/fever/near/crowd_master.psd
+assets/source/global/supplies/gel/gel_master.psd
+assets/source/cities/tokyo/fx/inferno/fireworks_master.psd
+assets/exports/cities/tokyo/staff/female/inferno/throw/atlas.png
+assets/exports/cities/tokyo/staff/female/inferno/throw/atlas.json
 assets/previews/tokyo_female_inferno_gameplay_r02.png
 assets/references/tokyo/event_sources.md
 ```
@@ -398,3 +398,8 @@ assets/references/tokyo/event_sources.md
 **每轮审一次什么。** 第一轮只审横屏机位、两格补给和四位数胸牌；第二轮审东京六套人设与一次完整投掷；第三轮审三态、群像、爆燃和低动态；第四轮审伦敦与柏林的跨城复用；随后分批完成剩余七城。美术样包通过后，再按项目约定确认 GitHub 代码变更所在分支与东京样机的接入范围。
 
 **历史基线。** r01 素材归档来自 `feature/main2-art-assets-r01`；角色索引和制作规范取自其 `main2` 基线。旧 `assets/catalog.json` 的 `stage.targetCanvas`、`character-briefs.json` 的 `visualContract.portraitCanvas` 及若干 README／评审说明仍记载竖屏。查表时沿用人物、城市、道具与状态条目；为 V2 新建画板、生成提示、合成样张与审片时统一采用本文横屏口径。[原角色清单](https://github.com/erlinmm/SnackDash/blob/da52244ddab30a1336d28dc33d6f5234c60e56af/assets/characters/character-briefs.json) · [原制作里程碑](https://github.com/erlinmm/SnackDash/blob/da52244ddab30a1336d28dc33d6f5234c60e56af/docs/main2-production-roadmap.md) · [数字与母语气泡约定](https://github.com/erlinmm/SnackDash/blob/da52244ddab30a1336d28dc33d6f5234c60e56af/docs/main2-character-i18n-contract.md)
+
+
+## 现行素材库与编译（迁移后）
+
+以 `assets/catalog.json`、`assets/source/README.md` 和 `docs/asset-library-migration.md` 为准。全球运动员、通用补给品、动作模板与通用效果独立于东京；东京景观、观众、补给员及节庆效果留在 `assets/source/cities/tokyo/`。已有 WebP 图集是权威保留输入，不因目录重构而拆分；运行时 ID、帧序列、锚点、审查状态保持不变。角色选择按原有阵容顺序，国籍与外观独立。新增城市复用同一全局运动员 catalog，由 `scripts/scene_assets.py` 在构建时合成 pack；不需要另建运行时资源加载机制。

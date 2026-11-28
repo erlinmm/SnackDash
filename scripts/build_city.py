@@ -4,7 +4,7 @@ from pathlib import Path
 import argparse
 import zipfile
 import time
-from scene_assets import ROOT,compile_city,embedded_js
+from scene_assets import ROOT,compile_city,embedded_js,local
 
 FILES={
  "CSS":("src/landscape/app.css","style"),
@@ -29,8 +29,9 @@ def build(destination,city="tokyo",release=False,compiled=None):
     elif release:raise ValueError("Release must compile and validate its own pack")
     page=(ROOT/"src/landscape/index.template.html").read_text(encoding="utf-8")
     sources={k:((ROOT/path).read_text(encoding="utf-8"),tag) for k,(path,tag) in FILES.items()}
-    if city == "tokyo-demo":
-        pilot=(ROOT/"src/landscape/runner-pilot.js").read_text(encoding="utf-8")
+    module=compiled["manifest"].get("runnerAnimationModule")
+    if module:
+        pilot=local(module).read_text(encoding="utf-8")
         sources["RENDERER"]=(pilot+"\n"+sources["RENDERER"][0],"script")
     sources["PACK"]=(embedded_js(compiled),"script")
     for name,(content,tag) in sources.items():

@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "storage": "Retained authoritative WebP pages; no re-encoding.",
+  "pages": [
+    {
+      "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+      "gitBlob": "6f8d340f03409e6abdd7a0486062832c32a9af63",
+      "owners": [
+        "assets/source/cities/tokyo/crowd",
+        "assets/source/cities/tokyo/fx"
+      ],
+      "resourceCount": 139
+    }
+  ]
+}

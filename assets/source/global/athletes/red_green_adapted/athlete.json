@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "red-green-adapted",
+  "actor": {
+    "id": "red-green-adapted",
+    "gender": "male",
+    "sourceSlot": "body_20",
+    "modes": {
+      "normal": {
+        "run": "demo/runner/red-green-adapted/normal/run",
+        "receive_supply": "demo/runner/red-green-adapted/normal/receive_supply",
+        "thanks": "demo/runner/red-green-adapted/normal/thanks",
+        "pain": "demo/runner/red-green-adapted/normal/pain",
+        "surprise": "demo/runner/red-green-adapted/normal/surprise",
+        "disappointment": "demo/runner/red-green-adapted/normal/disappointment",
+        "cheer": "demo/runner/red-green-adapted/normal/cheer",
+        "selected": "demo/runner/red-green-adapted/normal/selected"
+      },
+      "fever": {
+        "run": "demo/runner/red-green-adapted/fever/run",
+        "receive_supply": "demo/runner/red-green-adapted/fever/receive_supply",
+        "thanks": "demo/runner/red-green-adapted/fever/thanks",
+        "pain": "demo/runner/red-green-adapted/fever/pain",
+        "surprise": "demo/runner/red-green-adapted/fever/surprise",
+        "disappointment": "demo/runner/red-green-adapted/fever/disappointment",
+        "cheer": "demo/runner/red-green-adapted/fever/cheer",
+        "selected": "demo/runner/red-green-adapted/fever/selected"
+      },
+      "inferno": {
+        "run": "demo/runner/red-green-adapted/inferno/run",
+        "receive_supply": "demo/runner/red-green-adapted/inferno/receive_supply",
+        "thanks": "demo/runner/red-green-adapted/inferno/thanks",
+        "pain": "demo/runner/red-green-adapted/inferno/pain",
+        "surprise": "demo/runner/red-green-adapted/inferno/surprise",
+        "disappointment": "demo/runner/red-green-adapted/inferno/disappointment",
+        "cheer": "demo/runner/red-green-adapted/inferno/cheer",
+        "selected": "demo/runner/red-green-adapted/inferno/selected"
+      }
+    }
+  },
+  "appearance": {
+    "gender": "male",
+    "sourceSlot": "body_20",
+    "baseAppearance": "red-green",
+    "artKind": "derived illustration",
+    "nationality": null,
+    "casting": "Independent gameplay nationality/native-language identity; no appearance-to-nationality mapping."
+  },
+  "reviewStatus": "review",
+  "artRevision": "demov2-illustrated-r03-polish",
+  "provenance": {
+    "id": "red-green-adapted",
+    "sourceSlot": "body_20",
+    "base": "red-green",
+    "kind": "derived illustration"
+  },
+  "master": "master/resources.json",
+  "clips": "animations/clips.json"
+}

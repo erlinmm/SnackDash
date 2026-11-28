@@ -1,0 +1,20 @@
+{
+  "demo/supply/water": {
+    "path": "assets/source/global/supplies/shared/retained_atlases/supplies.webp",
+    "rect": [
+      512,
+      1,
+      43,
+      104
+    ],
+    "sourceSize": [
+      43,
+      104
+    ],
+    "trimOffset": [
+      0,
+      0
+    ],
+    "reviewFallback": true
+  }
+}

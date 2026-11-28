@@ -1,0 +1,1374 @@
+{
+  "schemaVersion": 1,
+  "baseCommit": "dede222b4874d9d0115c382efe4f16c5fd46de50",
+  "resourceCount": 1077,
+  "clipCount": 696,
+  "frameCount": 2797,
+  "athleteCount": 22,
+  "moves": [
+    {
+      "from": "assets/characters/README.md",
+      "to": "assets/references/character_briefs/README.md",
+      "sha": "ed4be442ff0697d20e5f9b34138f52a06f1f0f9b"
+    },
+    {
+      "from": "assets/characters/character-briefs.json",
+      "to": "assets/references/character_briefs/character-briefs.json",
+      "sha": "6ff64368c6b0b8416ed1c4991341d1b04a99fd43"
+    },
+    {
+      "from": "assets/hud/themes/technical-london.json",
+      "to": "assets/cities/qa-london/hud.json",
+      "sha": "6e3bf3ed1b52300131fbf73f4c8157600e898f4e"
+    },
+    {
+      "from": "assets/hud/themes/technical-tokyo.json",
+      "to": "assets/cities/tokyo/hud.json",
+      "sha": "237537d1e910a01efadea9e865ea8dfe8036ebb2"
+    },
+    {
+      "from": "assets/source/approved-rebuild-r03/README-STEP09-10.md",
+      "to": "assets/references/historical/step01_04/README-STEP09-10.md",
+      "sha": "b62c35e09be06b0f0bb3b7f93aa786b118a6c6b9"
+    },
+    {
+      "from": "assets/source/approved-rebuild-r03/README.md",
+      "to": "assets/references/historical/step01_04/README.md",
+      "sha": "2f1e390ced4cedeb51031f4f6f05cd1e1e24c0da"
+    },
+    {
+      "from": "assets/source/approved-rebuild-r03/camera/approved_camera_coordinates.json",
+      "to": "assets/source/cities/tokyo/landscape/shared/camera/camera_coordinates.json",
+      "sha": "61a44531e99ccac9483dcd7e9103cdbfea85471f"
+    },
+    {
+      "from": "assets/source/approved-rebuild-r03/camera/approved_road_geometry.svg",
+      "to": "assets/source/cities/tokyo/landscape/shared/camera/road_geometry.svg",
+      "sha": "3380d603c221e9d344e06c5edbdded2e8b988b1c"
+    },
+    {
+      "from": "assets/source/approved-rebuild-r03/camera/camera_A_grey_master.svg",
+      "to": "assets/source/cities/tokyo/landscape/shared/camera/camera_A_grey_master.svg",
+      "sha": "97021f69d46a43941cd32210a501d781ab027bcf"
+    },
+    {
+      "from": "assets/source/approved-rebuild-r03/camera/camera_B_grey_master.svg",
+      "to": "assets/source/cities/tokyo/landscape/shared/camera/camera_B_grey_master.svg",
+      "sha": "120faedebb3a6ee615f5ce69bece7b676ba4a465"
+    },
+    {
+      "from": "assets/source/approved-rebuild-r03/make_assets.py",
+      "to": "assets/references/historical/step01_04/make_assets.py",
+      "sha": "3c9087332a6b2aac2e6da4ae75b35196bd68f9dc"
+    },
+    {
+      "from": "assets/source/approved-rebuild-r03/street/tokyo/ambient_fever.svg",
+      "to": "assets/source/cities/tokyo/fx/ambient/ambient_fever.svg",
+      "sha": "fd41743b5dc5d6e0c6988b8bfe0eacbbded650af"
+    },
+    {
+      "from": "assets/source/approved-rebuild-r03/street/tokyo/ambient_inferno.svg",
+      "to": "assets/source/cities/tokyo/fx/ambient/ambient_inferno.svg",
+      "sha": "08757a0c5663320658afdb12345b6cef5e487950"
+    },
+    {
+      "from": "assets/source/approved-rebuild-r03/street/tokyo/editable_rail_guides.svg",
+      "to": "assets/source/cities/tokyo/landscape/shared/editable_rail_guides.svg",
+      "sha": "37053b17dd5b0d9289848f1af1683c4dbafc7f9f"
+    },
+    {
+      "from": "assets/source/approved-rebuild-r03/street/tokyo/empty_plate_seed.webp",
+      "to": "assets/source/cities/tokyo/landscape/shared/empty_plate_seed.webp",
+      "sha": "3573b52bccf68c1ae1c3bb08beefb9d83ce2b2f5"
+    },
+    {
+      "from": "assets/source/approved-rebuild-r03/street/tokyo/fever_empty_environment_plate.webp",
+      "to": "assets/source/cities/tokyo/landscape/fever/environment_plate.webp",
+      "sha": "0f6e77273aab10b0094f4d09cf9d35b118602457"
+    },
+    {
+      "from": "assets/source/approved-rebuild-r03/street/tokyo/inferno_empty_environment_plate.webp",
+      "to": "assets/source/cities/tokyo/landscape/inferno/environment_plate.webp",
+      "sha": "18bd898a509c24e03d015f6c4d65728d0969f360"
+    },
+    {
+      "from": "assets/source/approved-rebuild-r03/street/tokyo/layers/left_street_master.webp",
+      "to": "assets/source/cities/tokyo/landscape/shared/layers/left_street_master.webp",
+      "sha": "6640d6dd6d4ae4edab2fbf8d0483cdc154b675fe"
+    },
+    {
+      "from": "assets/source/approved-rebuild-r03/street/tokyo/layers/region_layers_manifest.json",
+      "to": "assets/source/cities/tokyo/landscape/shared/layers/region_layers_manifest.json",
+      "sha": "8e644e59c01b8c5c33fd426d30d6ff77b6c4ad5a"
+    },
+    {
+      "from": "assets/source/approved-rebuild-r03/street/tokyo/layers/right_river_master.webp",
+      "to": "assets/source/cities/tokyo/landscape/shared/layers/right_river_master.webp",
+      "sha": "80d33188bc05274af52835cba5efc12531f899db"
+    },
+    {
+      "from": "assets/source/approved-rebuild-r03/street/tokyo/layers/road_far_master.webp",
+      "to": "assets/source/cities/tokyo/landscape/shared/layers/road_far_master.webp",
+      "sha": "451f24b5032ac3b3a68365f7eeb39d6c28d619f0"
+    },
+    {
+      "from": "assets/source/approved-rebuild-r03/street/tokyo/layers/road_near_master.webp",
+      "to": "assets/source/cities/tokyo/landscape/shared/layers/road_near_master.webp",
+      "sha": "1e3a1c33f2aef61de3c676b7b3163bd616078ea2"
+    },
+    {
+      "from": "assets/source/approved-rebuild-r03/street/tokyo/layers/skyline_master.webp",
+      "to": "assets/source/cities/tokyo/landscape/shared/layers/skyline_master.webp",
+      "sha": "d60105eabf32bfd8d9277330a55b88089a147630"
+    },
+    {
+      "from": "assets/source/approved-rebuild-r03/street/tokyo/normal_empty_environment_plate.webp",
+      "to": "assets/source/cities/tokyo/landscape/normal/environment_plate.webp",
+      "sha": "60588c58778072eeee7375a85c4081a885c1955d"
+    },
+    {
+      "from": "assets/source/approved-rebuild-r03/street/tokyo/shared_empty_environment_plate.webp",
+      "to": "assets/source/cities/tokyo/landscape/normal/environment_plate.webp",
+      "sha": "60588c58778072eeee7375a85c4081a885c1955d"
+    },
+    {
+      "from": "assets/source/approved-rebuild-r03/style/approved_character_ratio.json",
+      "to": "assets/source/global/design/style/character_ratio.json",
+      "sha": "9839a813df07674da83c8d9acc4e5f0014086442"
+    },
+    {
+      "from": "assets/source/approved-rebuild-r03/style/approved_palette.json",
+      "to": "assets/source/global/design/style/palette.json",
+      "sha": "cf72fbec1d392e7aef24d2b9c088b1844c703600"
+    },
+    {
+      "from": "assets/source/approved-rebuild-r03/supply/gel/flight.png",
+      "to": "assets/source/global/supplies/gel/flight.png",
+      "sha": "9cdd15e73634eebe257e0b11839e7ec02a39822f"
+    },
+    {
+      "from": "assets/source/approved-rebuild-r03/supply/gel/flight.svg",
+      "to": "assets/source/global/supplies/gel/flight.svg",
+      "sha": "11810b0a7ed9485837f1332aaf6d737f5132d560"
+    },
+    {
+      "from": "assets/source/approved-rebuild-r03/supply/gel/hand.png",
+      "to": "assets/source/global/supplies/gel/hand.png",
+      "sha": "dae39c6eded66c27c5e8c4243500d576975b76ed"
+    },
+    {
+      "from": "assets/source/approved-rebuild-r03/supply/gel/hand.svg",
+      "to": "assets/source/global/supplies/gel/hand.svg",
+      "sha": "eba996328066ef955dbe4e5a79226e4f62711d44"
+    },
+    {
+      "from": "assets/source/approved-rebuild-r03/supply/gel/master.svg",
+      "to": "assets/source/global/supplies/gel/master.svg",
+      "sha": "8e0bdc5f846aae45ba8cea7fcbd9a7b49d9513b7"
+    },
+    {
+      "from": "assets/source/approved-rebuild-r03/supply/gel/slot.png",
+      "to": "assets/source/global/supplies/gel/slot.png",
+      "sha": "6b2529835037b13a138b7147723f3503f6026c4e"
+    },
+    {
+      "from": "assets/source/approved-rebuild-r03/supply/gel/slot.svg",
+      "to": "assets/source/global/supplies/gel/slot.svg",
+      "sha": "3380d46379c3c80a7d571366f45bc8227beb98b2"
+    },
+    {
+      "from": "assets/source/audio/cues/fever_enter_review_r03.wav",
+      "to": "assets/source/global/audio/cues/fever_enter.wav",
+      "sha": "8d213ab6233c8bce94f6fb923926f9c40e29308b"
+    },
+    {
+      "from": "assets/source/audio/cues/inferno_enter_review_r03.wav",
+      "to": "assets/source/global/audio/cues/inferno_enter.wav",
+      "sha": "804c6b167fb9f1a81be2d5f482c062353a9775a7"
+    },
+    {
+      "from": "assets/source/audio/cues/manifest_r03.json",
+      "to": "assets/source/global/audio/cues/metadata.json",
+      "sha": "8e4de4d38b5c7e41a5fb9199e9e7b6329f4ff757"
+    },
+    {
+      "from": "assets/source/audio/cues/miss_soft_review_r03.wav",
+      "to": "assets/source/global/audio/cues/miss_soft.wav",
+      "sha": "36bc64458977f396084cd0d3f2e11178560c6374"
+    },
+    {
+      "from": "assets/source/audio/cues/supply_catch_review_r03.wav",
+      "to": "assets/source/global/audio/cues/supply_catch.wav",
+      "sha": "1378280b42c58db6f078445045372c35e3133bae"
+    },
+    {
+      "from": "assets/source/audio/cues/supply_swap_review_r03.wav",
+      "to": "assets/source/global/audio/cues/supply_swap.wav",
+      "sha": "4a79d0ef4ebf53f7e986246168cbc6aa54c61ea8"
+    },
+    {
+      "from": "assets/source/demo-v2/tokyo/README.md",
+      "to": "assets/references/historical/illustrated_tokyo/README.md",
+      "sha": "837815d45fd8014f76345f44d011e12de5c1dddf"
+    },
+    {
+      "from": "assets/source/demo-v2/tokyo/audio.json",
+      "to": "assets/cities/tokyo-demo/audio.json",
+      "sha": "a42914125ebb070ffdd001fdb149dd49bf742e1d"
+    },
+    {
+      "from": "assets/source/demo-v2/tokyo/bindings.json",
+      "to": "assets/cities/tokyo-demo/bindings.json",
+      "sha": "730dd8093e781960da1a1350dda2e0b284d82bfe"
+    },
+    {
+      "from": "assets/source/demo-v2/tokyo/crowd-00.webp",
+      "to": "assets/source/cities/tokyo/crowd/shared/retained_atlases/crowd_00.webp",
+      "sha": "41f3c35be328c1591ba994efe95b8b0223df9ad4"
+    },
+    {
+      "from": "assets/source/demo-v2/tokyo/crowd-01.webp",
+      "to": "assets/source/cities/tokyo/crowd/shared/retained_atlases/crowd_01.webp",
+      "sha": "9da395e79a8ea6fcaabb28764e8de24ddd3174f9"
+    },
+    {
+      "from": "assets/source/demo-v2/tokyo/demo-ui-avatar-female.webp",
+      "to": "assets/source/cities/tokyo/staff/female/avatar.webp",
+      "sha": "0297669f7f6ad339967d346f7dedddf1eebf3ff9"
+    },
+    {
+      "from": "assets/source/demo-v2/tokyo/demo-ui-avatar-male.webp",
+      "to": "assets/source/cities/tokyo/staff/male/avatar.webp",
+      "sha": "c8303a7546fd402bd2c02222f1b30a629e76b012"
+    },
+    {
+      "from": "assets/source/demo-v2/tokyo/fx.json",
+      "to": "assets/cities/tokyo-demo/fx.json",
+      "sha": "2d9b599da19d2a409cbfee87e07434e90dc04412"
+    },
+    {
+      "from": "assets/source/demo-v2/tokyo/hud.json",
+      "to": "assets/cities/tokyo-demo/hud.json",
+      "sha": "f559d77d1d406cc4443548df1454bb110ba9fe2b"
+    },
+    {
+      "from": "assets/source/demo-v2/tokyo/manifest-meta.json",
+      "to": "assets/references/historical/illustrated_tokyo/manifest-meta.json",
+      "sha": "3249d97a102508b967a32c2ea53a4784282d3695"
+    },
+    {
+      "from": "assets/source/demo-v2/tokyo/new-resources.json",
+      "to": "assets/references/historical/illustrated_tokyo/new-resources.json",
+      "sha": "5f26cc17ab0adde55256b78a691ecac01a2cf87a"
+    },
+    {
+      "from": "assets/source/demo-v2/tokyo/polish-provenance.json",
+      "to": "assets/source/global/athletes/shared/provenance.json",
+      "sha": "ff36187336c75cca47ba1c9d32e75bf0ced8ea3d"
+    },
+    {
+      "from": "assets/source/demo-v2/tokyo/polish-r03-00.webp",
+      "to": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+      "sha": "11f006379ceb7ba1393efacf5648871b456e31bc"
+    },
+    {
+      "from": "assets/source/demo-v2/tokyo/polish-r03-01.webp",
+      "to": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+      "sha": "6f8d340f03409e6abdd7a0486062832c32a9af63"
+    },
+    {
+      "from": "assets/source/demo-v2/tokyo/polish-r03-02.webp",
+      "to": "assets/source/cities/tokyo/fx/retained_atlases/festival_02.webp",
+      "sha": "4de7999f8d39d6f830e8327c2bccf9949055499e"
+    },
+    {
+      "from": "assets/source/demo-v2/tokyo/polish-r03-03.webp",
+      "to": "assets/source/cities/tokyo/fx/retained_atlases/festival_03.webp",
+      "sha": "7a397ca2d9af8e46f82ba65e134dd44fa17459cb"
+    },
+    {
+      "from": "assets/source/demo-v2/tokyo/polish-r03-04.webp",
+      "to": "assets/source/cities/tokyo/fx/retained_atlases/festival_04.webp",
+      "sha": "34eaa814510b0ec68514b54b0051014906991729"
+    },
+    {
+      "from": "assets/source/demo-v2/tokyo/polish-r03-05.webp",
+      "to": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+      "sha": "f2afef02c53478de8a95aa38f0bbb1fd5cb98124"
+    },
+    {
+      "from": "assets/source/demo-v2/tokyo/polish-r03-06.webp",
+      "to": "assets/source/global/shared_atlases/athletes_tokyo_festival.webp",
+      "sha": "0656db00f7f5ba978972fd8c06296a31c03d4505"
+    },
+    {
+      "from": "assets/source/demo-v2/tokyo/polish-r03-07.webp",
+      "to": "assets/source/global/athletes/shared/retained_atlases/animation_07.webp",
+      "sha": "d7be2efb419187ab8f7470232fb0d56b7d7f5e66"
+    },
+    {
+      "from": "assets/source/demo-v2/tokyo/polish-r03-08.webp",
+      "to": "assets/source/global/athletes/shared/retained_atlases/animation_08.webp",
+      "sha": "605b9839689bf07177566f21803c30127fbb8dd5"
+    },
+    {
+      "from": "assets/source/demo-v2/tokyo/polish-r03-09.webp",
+      "to": "assets/source/global/athletes/shared/retained_atlases/animation_09.webp",
+      "sha": "b9de335a2891764245a712423c0e2e486a9d0842"
+    },
+    {
+      "from": "assets/source/demo-v2/tokyo/polish-r03-10.webp",
+      "to": "assets/source/global/athletes/shared/retained_atlases/animation_10.webp",
+      "sha": "8ca0db5fac85aa74e311f0e3ec6bd035703302ce"
+    },
+    {
+      "from": "assets/source/demo-v2/tokyo/polish-r03-11.webp",
+      "to": "assets/source/global/athletes/shared/retained_atlases/animation_11.webp",
+      "sha": "d8a3ec033eeb136df775f48c7f9b609a6b52ca64"
+    },
+    {
+      "from": "assets/source/demo-v2/tokyo/polish-r03-12.webp",
+      "to": "assets/source/global/athletes/shared/retained_atlases/animation_12.webp",
+      "sha": "fe8740f60b89c0b0f7e031d20aff477b0cf11433"
+    },
+    {
+      "from": "assets/source/demo-v2/tokyo/polish-r03-13.webp",
+      "to": "assets/source/global/athletes/shared/retained_atlases/animation_13.webp",
+      "sha": "45512740eb6effbf45aea7554be54ad1627c4609"
+    },
+    {
+      "from": "assets/source/demo-v2/tokyo/polish-resources.json",
+      "to": "assets/references/historical/illustrated_tokyo/polish-resources.json",
+      "sha": "1ef9fb0fc1c733de91cf16d75dd3dd857f99b96f"
+    },
+    {
+      "from": "assets/source/demo-v2/tokyo/props-00.webp",
+      "to": "assets/source/global/supplies/shared/retained_atlases/supplies.webp",
+      "sha": "0961ee4326e2aedd4c3571d03018029153c56cf3"
+    },
+    {
+      "from": "assets/source/demo-v2/tokyo/retained-resources.json",
+      "to": "assets/references/historical/illustrated_tokyo/retained-resources.json",
+      "sha": "114888ede410acb12346879b63d7f8784d42666b"
+    },
+    {
+      "from": "assets/source/demo-v2/tokyo/runners-00.webp",
+      "to": "assets/source/global/athletes/shared/retained_atlases/runner_00.webp",
+      "sha": "abff6a0ce5eb624fe99535df0e4baa5216f6975e"
+    },
+    {
+      "from": "assets/source/demo-v2/tokyo/runners-01.webp",
+      "to": "assets/source/global/athletes/shared/retained_atlases/runner_01.webp",
+      "sha": "37e59bda6d2c4f2f8859f0407656ceeba5021f84"
+    },
+    {
+      "from": "assets/source/demo-v2/tokyo/runners-02.webp",
+      "to": "assets/source/global/athletes/shared/retained_atlases/runner_02.webp",
+      "sha": "33439ace350482c3910665d9cb4bde4d1d8052d1"
+    },
+    {
+      "from": "assets/source/demo-v2/tokyo/runners-03.webp",
+      "to": "assets/source/global/athletes/shared/retained_atlases/runner_03.webp",
+      "sha": "5d3d3fcb9b9d7a2d1ef7a277f6f8ce4d46b1532e"
+    },
+    {
+      "from": "assets/source/demo-v2/tokyo/scene.json",
+      "to": "assets/cities/tokyo-demo/scene.json",
+      "sha": "547459d9f3591616a4f3e07c1768d30d8c96a970"
+    },
+    {
+      "from": "assets/source/demo-v2/tokyo/sounds.json",
+      "to": "assets/source/global/audio/sounds.json",
+      "sha": "8b484caaa016cd979bcc12eb3fdf6de2023539f2"
+    },
+    {
+      "from": "assets/source/demo-v2/tokyo/staff-00.webp",
+      "to": "assets/source/cities/tokyo/staff/shared/retained_atlases/staff_00.webp",
+      "sha": "a2e850e47c34839c9f41fae0211221580911a446"
+    },
+    {
+      "from": "assets/source/demo-v2/tokyo/staff-01.webp",
+      "to": "assets/source/cities/tokyo/staff/shared/retained_atlases/staff_01.webp",
+      "sha": "75859255708c180e87b3e97cc1b8e00919a289dd"
+    },
+    {
+      "from": "assets/source/demo-v2/tokyo/supplies.json",
+      "to": "assets/source/global/supplies/supplies.json",
+      "sha": "2346340f0b311ba1828afdea7563b4d4e36fe0e1"
+    },
+    {
+      "from": "assets/source/demo-v2/tokyo/transitions.json",
+      "to": "assets/cities/tokyo-demo/transitions.json",
+      "sha": "ae0fb1bc67b560e3bf69ca004d44b72b2696fb93"
+    },
+    {
+      "from": "assets/source/demo-v2/tokyo/ui-00.webp",
+      "to": "assets/source/global/shared_atlases/hud_city_ui.webp",
+      "sha": "fd16d593763e89cb06dd786aefba243ba9150d98"
+    },
+    {
+      "from": "assets/source/demo-v2/tokyo/ui.json",
+      "to": "assets/cities/tokyo-demo/ui.json",
+      "sha": "3b095a1e673613d5ca64926f7671f183aaeeb198"
+    },
+    {
+      "from": "assets/source/demo-v2/tokyo/world-00.webp",
+      "to": "assets/source/global/shared_atlases/station_city_landscape.webp",
+      "sha": "5b188dcc9f360785710257559c5bbebedc966ccb"
+    },
+    {
+      "from": "assets/source/demo-v2/tokyo/world.json",
+      "to": "assets/cities/tokyo-demo/world.json",
+      "sha": "835a5861e5b9fc57e29986902613f6279cad3668"
+    },
+    {
+      "from": "assets/source/fx/tokyo/README-r03.md",
+      "to": "assets/references/historical/step09_fx/README-r03.md",
+      "sha": "889e448bd6fd865efdb9fda9f29f3879a0f54d62"
+    },
+    {
+      "from": "assets/source/fx/tokyo/fever/city_ambient_normal.svg",
+      "to": "assets/source/cities/tokyo/fx/ambient/fever/city_ambient_normal.svg",
+      "sha": "6e7e81fb270017ebf8bf071e15cf5a3b7593f8d9"
+    },
+    {
+      "from": "assets/source/fx/tokyo/fever/city_ambient_reduced.svg",
+      "to": "assets/source/cities/tokyo/fx/ambient/fever/city_ambient_reduced.svg",
+      "sha": "66038255ebf227bad282cb3878520f48fcde01a5"
+    },
+    {
+      "from": "assets/source/fx/tokyo/fever/miss/normal/frame_00.svg",
+      "to": "assets/source/global/fx/fever/miss/normal/frame_00.svg",
+      "sha": "2c2bd9cf4827f2a77b2d917ba9e74e0697d78aa3"
+    },
+    {
+      "from": "assets/source/fx/tokyo/fever/miss/normal/frame_01.svg",
+      "to": "assets/source/global/fx/fever/miss/normal/frame_01.svg",
+      "sha": "70fb89e7821f57247e8e17ef36061784fe036e6b"
+    },
+    {
+      "from": "assets/source/fx/tokyo/fever/miss/normal/frame_02.svg",
+      "to": "assets/source/global/fx/fever/miss/normal/frame_02.svg",
+      "sha": "3a89dfb30634f4a9ccf8186b78858afd5539232e"
+    },
+    {
+      "from": "assets/source/fx/tokyo/fever/miss/normal/frame_03.svg",
+      "to": "assets/source/global/fx/fever/miss/normal/frame_03.svg",
+      "sha": "5de9be016476b3af20ed92658e7938e994dbf6b8"
+    },
+    {
+      "from": "assets/source/fx/tokyo/fever/miss/normal/frame_04.svg",
+      "to": "assets/source/global/fx/fever/miss/normal/frame_04.svg",
+      "sha": "e323293d7df2d09495ef067d5af90f040412a358"
+    },
+    {
+      "from": "assets/source/fx/tokyo/fever/miss/normal/master.svg",
+      "to": "assets/source/global/fx/fever/miss/normal/master.svg",
+      "sha": "3a89dfb30634f4a9ccf8186b78858afd5539232e"
+    },
+    {
+      "from": "assets/source/fx/tokyo/fever/miss/normal/timeline.json",
+      "to": "assets/source/global/fx/fever/miss/normal/timeline.json",
+      "sha": "10fa23918f4275c4b2e0ac684b482a7abf96105e"
+    },
+    {
+      "from": "assets/source/fx/tokyo/fever/miss/reduced/frame_00.svg",
+      "to": "assets/source/global/fx/fever/miss/reduced/frame_00.svg",
+      "sha": "abaab2d76cf455280ddcd37e731a24f05e655052"
+    },
+    {
+      "from": "assets/source/fx/tokyo/fever/miss/reduced/frame_01.svg",
+      "to": "assets/source/global/fx/fever/miss/reduced/frame_01.svg",
+      "sha": "abaab2d76cf455280ddcd37e731a24f05e655052"
+    },
+    {
+      "from": "assets/source/fx/tokyo/fever/miss/reduced/frame_02.svg",
+      "to": "assets/source/global/fx/fever/miss/reduced/frame_02.svg",
+      "sha": "abaab2d76cf455280ddcd37e731a24f05e655052"
+    },
+    {
+      "from": "assets/source/fx/tokyo/fever/miss/reduced/master.svg",
+      "to": "assets/source/global/fx/fever/miss/reduced/master.svg",
+      "sha": "abaab2d76cf455280ddcd37e731a24f05e655052"
+    },
+    {
+      "from": "assets/source/fx/tokyo/fever/miss/reduced/timeline.json",
+      "to": "assets/source/global/fx/fever/miss/reduced/timeline.json",
+      "sha": "899826030ac66cbe78bbb09025b4085136f1e92f"
+    },
+    {
+      "from": "assets/source/fx/tokyo/fever/mode_exit/normal/frame_00.svg",
+      "to": "assets/source/global/fx/fever/mode_exit/normal/frame_00.svg",
+      "sha": "43587882d3395fa1acafd1c5f7a2c9fc3400d746"
+    },
+    {
+      "from": "assets/source/fx/tokyo/fever/mode_exit/normal/frame_01.svg",
+      "to": "assets/source/global/fx/fever/mode_exit/normal/frame_01.svg",
+      "sha": "638b1a59957b10f118000db8bc688dab720b8f75"
+    },
+    {
+      "from": "assets/source/fx/tokyo/fever/mode_exit/normal/frame_02.svg",
+      "to": "assets/source/global/fx/fever/mode_exit/normal/frame_02.svg",
+      "sha": "60b7ce3232312ff83e7f358ff197864f3b19e2a1"
+    },
+    {
+      "from": "assets/source/fx/tokyo/fever/mode_exit/normal/frame_03.svg",
+      "to": "assets/source/global/fx/fever/mode_exit/normal/frame_03.svg",
+      "sha": "93cfd06d5ea37ae22a821629e1330f46dd20ac4f"
+    },
+    {
+      "from": "assets/source/fx/tokyo/fever/mode_exit/normal/frame_04.svg",
+      "to": "assets/source/global/fx/fever/mode_exit/normal/frame_04.svg",
+      "sha": "ebd2af7a5e7be1b73f4d586970b62cb548e5ef4d"
+    },
+    {
+      "from": "assets/source/fx/tokyo/fever/mode_exit/normal/master.svg",
+      "to": "assets/source/global/fx/fever/mode_exit/normal/master.svg",
+      "sha": "60b7ce3232312ff83e7f358ff197864f3b19e2a1"
+    },
+    {
+      "from": "assets/source/fx/tokyo/fever/mode_exit/normal/timeline.json",
+      "to": "assets/source/global/fx/fever/mode_exit/normal/timeline.json",
+      "sha": "427d3c69addf8d7f31d3e885bf6c385417d45f43"
+    },
+    {
+      "from": "assets/source/fx/tokyo/fever/mode_exit/reduced/frame_00.svg",
+      "to": "assets/source/global/fx/fever/mode_exit/reduced/frame_00.svg",
+      "sha": "ddde6d4537b8ebaebe9151619b88a49134d5724d"
+    },
+    {
+      "from": "assets/source/fx/tokyo/fever/mode_exit/reduced/frame_01.svg",
+      "to": "assets/source/global/fx/fever/mode_exit/reduced/frame_01.svg",
+      "sha": "ddde6d4537b8ebaebe9151619b88a49134d5724d"
+    },
+    {
+      "from": "assets/source/fx/tokyo/fever/mode_exit/reduced/frame_02.svg",
+      "to": "assets/source/global/fx/fever/mode_exit/reduced/frame_02.svg",
+      "sha": "ddde6d4537b8ebaebe9151619b88a49134d5724d"
+    },
+    {
+      "from": "assets/source/fx/tokyo/fever/mode_exit/reduced/master.svg",
+      "to": "assets/source/global/fx/fever/mode_exit/reduced/master.svg",
+      "sha": "ddde6d4537b8ebaebe9151619b88a49134d5724d"
+    },
+    {
+      "from": "assets/source/fx/tokyo/fever/mode_exit/reduced/timeline.json",
+      "to": "assets/source/global/fx/fever/mode_exit/reduced/timeline.json",
+      "sha": "6fe06968dd7e4fba5e52abe7b520b64f03f49edd"
+    },
+    {
+      "from": "assets/source/fx/tokyo/fever/swap/normal/frame_00.svg",
+      "to": "assets/source/global/fx/fever/swap/normal/frame_00.svg",
+      "sha": "82aed4baf1960aa655a2660ec3fc5bb441238f35"
+    },
+    {
+      "from": "assets/source/fx/tokyo/fever/swap/normal/frame_01.svg",
+      "to": "assets/source/global/fx/fever/swap/normal/frame_01.svg",
+      "sha": "5800a6770c76c258b5d8d7cdfccf98a773627bb6"
+    },
+    {
+      "from": "assets/source/fx/tokyo/fever/swap/normal/frame_02.svg",
+      "to": "assets/source/global/fx/fever/swap/normal/frame_02.svg",
+      "sha": "c14be03eef42847be06d65ee91c82965389f645e"
+    },
+    {
+      "from": "assets/source/fx/tokyo/fever/swap/normal/frame_03.svg",
+      "to": "assets/source/global/fx/fever/swap/normal/frame_03.svg",
+      "sha": "6e6f70ac9e0f49fe4b8eb1cbd1e3b4a9e4c37aa8"
+    },
+    {
+      "from": "assets/source/fx/tokyo/fever/swap/normal/frame_04.svg",
+      "to": "assets/source/global/fx/fever/swap/normal/frame_04.svg",
+      "sha": "5e54937eb63199b154487915c1fc839f62d06aea"
+    },
+    {
+      "from": "assets/source/fx/tokyo/fever/swap/normal/master.svg",
+      "to": "assets/source/global/fx/fever/swap/normal/master.svg",
+      "sha": "c14be03eef42847be06d65ee91c82965389f645e"
+    },
+    {
+      "from": "assets/source/fx/tokyo/fever/swap/normal/timeline.json",
+      "to": "assets/source/global/fx/fever/swap/normal/timeline.json",
+      "sha": "0adff042702d56097443ef2b5972a83a54ab74f4"
+    },
+    {
+      "from": "assets/source/fx/tokyo/fever/swap/reduced/frame_00.svg",
+      "to": "assets/source/global/fx/fever/swap/reduced/frame_00.svg",
+      "sha": "ea6998cc345fd8b5e107da964ad1d34904e860f4"
+    },
+    {
+      "from": "assets/source/fx/tokyo/fever/swap/reduced/frame_01.svg",
+      "to": "assets/source/global/fx/fever/swap/reduced/frame_01.svg",
+      "sha": "ea6998cc345fd8b5e107da964ad1d34904e860f4"
+    },
+    {
+      "from": "assets/source/fx/tokyo/fever/swap/reduced/frame_02.svg",
+      "to": "assets/source/global/fx/fever/swap/reduced/frame_02.svg",
+      "sha": "ea6998cc345fd8b5e107da964ad1d34904e860f4"
+    },
+    {
+      "from": "assets/source/fx/tokyo/fever/swap/reduced/master.svg",
+      "to": "assets/source/global/fx/fever/swap/reduced/master.svg",
+      "sha": "ea6998cc345fd8b5e107da964ad1d34904e860f4"
+    },
+    {
+      "from": "assets/source/fx/tokyo/fever/swap/reduced/timeline.json",
+      "to": "assets/source/global/fx/fever/swap/reduced/timeline.json",
+      "sha": "cebd5e8d43c2e7a2b3fcaf384615a47890811dc3"
+    },
+    {
+      "from": "assets/source/fx/tokyo/fever/throw/normal/frame_00.svg",
+      "to": "assets/source/global/fx/fever/throw/normal/frame_00.svg",
+      "sha": "6c5a08aadde4473ea2f6cc3def77b50c648fca80"
+    },
+    {
+      "from": "assets/source/fx/tokyo/fever/throw/normal/frame_01.svg",
+      "to": "assets/source/global/fx/fever/throw/normal/frame_01.svg",
+      "sha": "7f0e3771ed48832cd08316e8510b782c84f6caaa"
+    },
+    {
+      "from": "assets/source/fx/tokyo/fever/throw/normal/frame_02.svg",
+      "to": "assets/source/global/fx/fever/throw/normal/frame_02.svg",
+      "sha": "3c0d31f06d84b5e7625c7015bed749ccb4574c85"
+    },
+    {
+      "from": "assets/source/fx/tokyo/fever/throw/normal/frame_03.svg",
+      "to": "assets/source/global/fx/fever/throw/normal/frame_03.svg",
+      "sha": "596039ce7a21275129445bb49f39cced7f8a00bd"
+    },
+    {
+      "from": "assets/source/fx/tokyo/fever/throw/normal/frame_04.svg",
+      "to": "assets/source/global/fx/fever/throw/normal/frame_04.svg",
+      "sha": "00f5ffcd78081ef5e4311d62b6c15f5c55996303"
+    },
+    {
+      "from": "assets/source/fx/tokyo/fever/throw/normal/master.svg",
+      "to": "assets/source/global/fx/fever/throw/normal/master.svg",
+      "sha": "3c0d31f06d84b5e7625c7015bed749ccb4574c85"
+    },
+    {
+      "from": "assets/source/fx/tokyo/fever/throw/normal/timeline.json",
+      "to": "assets/source/global/fx/fever/throw/normal/timeline.json",
+      "sha": "40873e39a9be2c84d9746e1e5f4afaddeffa735e"
+    },
+    {
+      "from": "assets/source/fx/tokyo/fever/throw/reduced/frame_00.svg",
+      "to": "assets/source/global/fx/fever/throw/reduced/frame_00.svg",
+      "sha": "d7b1563939b4ed89d51651ca00858a1ecfa34e6c"
+    },
+    {
+      "from": "assets/source/fx/tokyo/fever/throw/reduced/frame_01.svg",
+      "to": "assets/source/global/fx/fever/throw/reduced/frame_01.svg",
+      "sha": "d7b1563939b4ed89d51651ca00858a1ecfa34e6c"
+    },
+    {
+      "from": "assets/source/fx/tokyo/fever/throw/reduced/frame_02.svg",
+      "to": "assets/source/global/fx/fever/throw/reduced/frame_02.svg",
+      "sha": "d7b1563939b4ed89d51651ca00858a1ecfa34e6c"
+    },
+    {
+      "from": "assets/source/fx/tokyo/fever/throw/reduced/master.svg",
+      "to": "assets/source/global/fx/fever/throw/reduced/master.svg",
+      "sha": "d7b1563939b4ed89d51651ca00858a1ecfa34e6c"
+    },
+    {
+      "from": "assets/source/fx/tokyo/fever/throw/reduced/timeline.json",
+      "to": "assets/source/global/fx/fever/throw/reduced/timeline.json",
+      "sha": "1f4e510c72dbaf022dbff45629922eb7b3a7e11a"
+    },
+    {
+      "from": "assets/source/fx/tokyo/fx_index_r03.json",
+      "to": "assets/references/historical/step09_fx/fx_index_r03.json",
+      "sha": "869cac4f1ed38b9ee5fad9c0f72505715cf88c5e"
+    },
+    {
+      "from": "assets/source/fx/tokyo/inferno/miss/normal/frame_00.svg",
+      "to": "assets/source/global/fx/inferno/miss/normal/frame_00.svg",
+      "sha": "304a3863c54ca4f1d7542f1bc932d2509b3e8aba"
+    },
+    {
+      "from": "assets/source/fx/tokyo/inferno/miss/normal/frame_01.svg",
+      "to": "assets/source/global/fx/inferno/miss/normal/frame_01.svg",
+      "sha": "5a4a44831a635cda5e61c1d59fcd7f6100218936"
+    },
+    {
+      "from": "assets/source/fx/tokyo/inferno/miss/normal/frame_02.svg",
+      "to": "assets/source/global/fx/inferno/miss/normal/frame_02.svg",
+      "sha": "ba566f9e5bb4a0f4b05fe20dd8d1a07caf21959a"
+    },
+    {
+      "from": "assets/source/fx/tokyo/inferno/miss/normal/frame_03.svg",
+      "to": "assets/source/global/fx/inferno/miss/normal/frame_03.svg",
+      "sha": "a303cd8fc9c4ee4d5ce809c9cc45c83d7e71fec6"
+    },
+    {
+      "from": "assets/source/fx/tokyo/inferno/miss/normal/frame_04.svg",
+      "to": "assets/source/global/fx/inferno/miss/normal/frame_04.svg",
+      "sha": "9fb211d861ab5a0beb4b0274f72833183209ac6d"
+    },
+    {
+      "from": "assets/source/fx/tokyo/inferno/miss/normal/master.svg",
+      "to": "assets/source/global/fx/inferno/miss/normal/master.svg",
+      "sha": "ba566f9e5bb4a0f4b05fe20dd8d1a07caf21959a"
+    },
+    {
+      "from": "assets/source/fx/tokyo/inferno/miss/normal/timeline.json",
+      "to": "assets/source/global/fx/inferno/miss/normal/timeline.json",
+      "sha": "e261541cc09f02f046598c1ba736d1f2176f9df4"
+    },
+    {
+      "from": "assets/source/fx/tokyo/inferno/miss/reduced/frame_00.svg",
+      "to": "assets/source/global/fx/inferno/miss/reduced/frame_00.svg",
+      "sha": "e73be6dc151463bcec081ce649948d85134d0b6c"
+    },
+    {
+      "from": "assets/source/fx/tokyo/inferno/miss/reduced/frame_01.svg",
+      "to": "assets/source/global/fx/inferno/miss/reduced/frame_01.svg",
+      "sha": "e73be6dc151463bcec081ce649948d85134d0b6c"
+    },
+    {
+      "from": "assets/source/fx/tokyo/inferno/miss/reduced/frame_02.svg",
+      "to": "assets/source/global/fx/inferno/miss/reduced/frame_02.svg",
+      "sha": "e73be6dc151463bcec081ce649948d85134d0b6c"
+    },
+    {
+      "from": "assets/source/fx/tokyo/inferno/miss/reduced/master.svg",
+      "to": "assets/source/global/fx/inferno/miss/reduced/master.svg",
+      "sha": "e73be6dc151463bcec081ce649948d85134d0b6c"
+    },
+    {
+      "from": "assets/source/fx/tokyo/inferno/miss/reduced/timeline.json",
+      "to": "assets/source/global/fx/inferno/miss/reduced/timeline.json",
+      "sha": "e1add1328130ca8b0301946e4d8c090d0840c247"
+    },
+    {
+      "from": "assets/source/fx/tokyo/inferno/mode_exit/normal/frame_00.svg",
+      "to": "assets/source/global/fx/inferno/mode_exit/normal/frame_00.svg",
+      "sha": "2abb95212d986cd36beca33b84782cf745dca8f7"
+    },
+    {
+      "from": "assets/source/fx/tokyo/inferno/mode_exit/normal/frame_01.svg",
+      "to": "assets/source/global/fx/inferno/mode_exit/normal/frame_01.svg",
+      "sha": "59914ace77e253c1374cc71bc6909322b0681173"
+    },
+    {
+      "from": "assets/source/fx/tokyo/inferno/mode_exit/normal/frame_02.svg",
+      "to": "assets/source/global/fx/inferno/mode_exit/normal/frame_02.svg",
+      "sha": "395818b198c4a9522ed212719dbcd41643190907"
+    },
+    {
+      "from": "assets/source/fx/tokyo/inferno/mode_exit/normal/frame_03.svg",
+      "to": "assets/source/global/fx/inferno/mode_exit/normal/frame_03.svg",
+      "sha": "769bcf5f4c341d4fc845e8e52ab94607ff4f3d88"
+    },
+    {
+      "from": "assets/source/fx/tokyo/inferno/mode_exit/normal/frame_04.svg",
+      "to": "assets/source/global/fx/inferno/mode_exit/normal/frame_04.svg",
+      "sha": "88738991ce39d1ecc7ccadac4e6b5cab381ea4f6"
+    },
+    {
+      "from": "assets/source/fx/tokyo/inferno/mode_exit/normal/master.svg",
+      "to": "assets/source/global/fx/inferno/mode_exit/normal/master.svg",
+      "sha": "395818b198c4a9522ed212719dbcd41643190907"
+    },
+    {
+      "from": "assets/source/fx/tokyo/inferno/mode_exit/normal/timeline.json",
+      "to": "assets/source/global/fx/inferno/mode_exit/normal/timeline.json",
+      "sha": "0461b2e6218954347c6aa07f2c199d21b1832249"
+    },
+    {
+      "from": "assets/source/fx/tokyo/inferno/mode_exit/reduced/frame_00.svg",
+      "to": "assets/source/global/fx/inferno/mode_exit/reduced/frame_00.svg",
+      "sha": "0a442e4feecc6696563cf2876abfc62db70affea"
+    },
+    {
+      "from": "assets/source/fx/tokyo/inferno/mode_exit/reduced/frame_01.svg",
+      "to": "assets/source/global/fx/inferno/mode_exit/reduced/frame_01.svg",
+      "sha": "0a442e4feecc6696563cf2876abfc62db70affea"
+    },
+    {
+      "from": "assets/source/fx/tokyo/inferno/mode_exit/reduced/frame_02.svg",
+      "to": "assets/source/global/fx/inferno/mode_exit/reduced/frame_02.svg",
+      "sha": "0a442e4feecc6696563cf2876abfc62db70affea"
+    },
+    {
+      "from": "assets/source/fx/tokyo/inferno/mode_exit/reduced/master.svg",
+      "to": "assets/source/global/fx/inferno/mode_exit/reduced/master.svg",
+      "sha": "0a442e4feecc6696563cf2876abfc62db70affea"
+    },
+    {
+      "from": "assets/source/fx/tokyo/inferno/mode_exit/reduced/timeline.json",
+      "to": "assets/source/global/fx/inferno/mode_exit/reduced/timeline.json",
+      "sha": "14abb311a4d500949c603c8f5758799b8b203cd4"
+    },
+    {
+      "from": "assets/source/fx/tokyo/inferno/swap/normal/frame_00.svg",
+      "to": "assets/source/global/fx/inferno/swap/normal/frame_00.svg",
+      "sha": "fcf2c3b87e1ac2d9b87fa6c7f05851c36f39c06e"
+    },
+    {
+      "from": "assets/source/fx/tokyo/inferno/swap/normal/frame_01.svg",
+      "to": "assets/source/global/fx/inferno/swap/normal/frame_01.svg",
+      "sha": "4311c6f406100976bfeae367f6c6b6663052eade"
+    },
+    {
+      "from": "assets/source/fx/tokyo/inferno/swap/normal/frame_02.svg",
+      "to": "assets/source/global/fx/inferno/swap/normal/frame_02.svg",
+      "sha": "417b4dc36727cc51cabb1b947231d23c20f78b32"
+    },
+    {
+      "from": "assets/source/fx/tokyo/inferno/swap/normal/frame_03.svg",
+      "to": "assets/source/global/fx/inferno/swap/normal/frame_03.svg",
+      "sha": "2a7aa1602801b8ae7217aaaf428f67653ba3e747"
+    },
+    {
+      "from": "assets/source/fx/tokyo/inferno/swap/normal/frame_04.svg",
+      "to": "assets/source/global/fx/inferno/swap/normal/frame_04.svg",
+      "sha": "66afcc79ce1b1143763f094e27b1d7bdaac72a37"
+    },
+    {
+      "from": "assets/source/fx/tokyo/inferno/swap/normal/master.svg",
+      "to": "assets/source/global/fx/inferno/swap/normal/master.svg",
+      "sha": "417b4dc36727cc51cabb1b947231d23c20f78b32"
+    },
+    {
+      "from": "assets/source/fx/tokyo/inferno/swap/normal/timeline.json",
+      "to": "assets/source/global/fx/inferno/swap/normal/timeline.json",
+      "sha": "5b0edebc3477bf9a955e58b306b7caf2d4d2f070"
+    },
+    {
+      "from": "assets/source/fx/tokyo/inferno/swap/reduced/frame_00.svg",
+      "to": "assets/source/global/fx/inferno/swap/reduced/frame_00.svg",
+      "sha": "ed0b1bfe283865617d6e0b2df9b9f3a679641be7"
+    },
+    {
+      "from": "assets/source/fx/tokyo/inferno/swap/reduced/frame_01.svg",
+      "to": "assets/source/global/fx/inferno/swap/reduced/frame_01.svg",
+      "sha": "ed0b1bfe283865617d6e0b2df9b9f3a679641be7"
+    },
+    {
+      "from": "assets/source/fx/tokyo/inferno/swap/reduced/frame_02.svg",
+      "to": "assets/source/global/fx/inferno/swap/reduced/frame_02.svg",
+      "sha": "ed0b1bfe283865617d6e0b2df9b9f3a679641be7"
+    },
+    {
+      "from": "assets/source/fx/tokyo/inferno/swap/reduced/master.svg",
+      "to": "assets/source/global/fx/inferno/swap/reduced/master.svg",
+      "sha": "ed0b1bfe283865617d6e0b2df9b9f3a679641be7"
+    },
+    {
+      "from": "assets/source/fx/tokyo/inferno/swap/reduced/timeline.json",
+      "to": "assets/source/global/fx/inferno/swap/reduced/timeline.json",
+      "sha": "4f8220d1e9dfb24b2ff02b38adee636cabb923f4"
+    },
+    {
+      "from": "assets/source/fx/tokyo/inferno/throw/normal/frame_00.svg",
+      "to": "assets/source/global/fx/inferno/throw/normal/frame_00.svg",
+      "sha": "7656d61f3efc630b248e4b42433bacbb83bfb653"
+    },
+    {
+      "from": "assets/source/fx/tokyo/inferno/throw/normal/frame_01.svg",
+      "to": "assets/source/global/fx/inferno/throw/normal/frame_01.svg",
+      "sha": "16833400b3d482b6b727a94a4d85ab1e1864ad35"
+    },
+    {
+      "from": "assets/source/fx/tokyo/inferno/throw/normal/frame_02.svg",
+      "to": "assets/source/global/fx/inferno/throw/normal/frame_02.svg",
+      "sha": "d54feb77cd1a072a9170d0b881e0053e1b4d6462"
+    },
+    {
+      "from": "assets/source/fx/tokyo/inferno/throw/normal/frame_03.svg",
+      "to": "assets/source/global/fx/inferno/throw/normal/frame_03.svg",
+      "sha": "8cc9bec5bef89ca649f5b8ddad9ecfda1a8d6223"
+    },
+    {
+      "from": "assets/source/fx/tokyo/inferno/throw/normal/frame_04.svg",
+      "to": "assets/source/global/fx/inferno/throw/normal/frame_04.svg",
+      "sha": "5363ffdb9c33fc91e2f5206808722346b16ac271"
+    },
+    {
+      "from": "assets/source/fx/tokyo/inferno/throw/normal/master.svg",
+      "to": "assets/source/global/fx/inferno/throw/normal/master.svg",
+      "sha": "d54feb77cd1a072a9170d0b881e0053e1b4d6462"
+    },
+    {
+      "from": "assets/source/fx/tokyo/inferno/throw/normal/timeline.json",
+      "to": "assets/source/global/fx/inferno/throw/normal/timeline.json",
+      "sha": "882d423659708dbda9233b7e14f6cf944a40152c"
+    },
+    {
+      "from": "assets/source/fx/tokyo/inferno/throw/reduced/frame_00.svg",
+      "to": "assets/source/global/fx/inferno/throw/reduced/frame_00.svg",
+      "sha": "8d433072924859d3cbe34a67c9c220c9d4587f5c"
+    },
+    {
+      "from": "assets/source/fx/tokyo/inferno/throw/reduced/frame_01.svg",
+      "to": "assets/source/global/fx/inferno/throw/reduced/frame_01.svg",
+      "sha": "8d433072924859d3cbe34a67c9c220c9d4587f5c"
+    },
+    {
+      "from": "assets/source/fx/tokyo/inferno/throw/reduced/frame_02.svg",
+      "to": "assets/source/global/fx/inferno/throw/reduced/frame_02.svg",
+      "sha": "8d433072924859d3cbe34a67c9c220c9d4587f5c"
+    },
+    {
+      "from": "assets/source/fx/tokyo/inferno/throw/reduced/master.svg",
+      "to": "assets/source/global/fx/inferno/throw/reduced/master.svg",
+      "sha": "8d433072924859d3cbe34a67c9c220c9d4587f5c"
+    },
+    {
+      "from": "assets/source/fx/tokyo/inferno/throw/reduced/timeline.json",
+      "to": "assets/source/global/fx/inferno/throw/reduced/timeline.json",
+      "sha": "e4c03f3c1769c314f162524ee60fd2686887fc18"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/city_ambient_normal.svg",
+      "to": "assets/source/cities/tokyo/fx/ambient/normal/city_ambient_normal.svg",
+      "sha": "7956b27c7d34519aee7f4adb51fed1844fbc0a80"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/city_ambient_reduced.svg",
+      "to": "assets/source/cities/tokyo/fx/ambient/normal/city_ambient_reduced.svg",
+      "sha": "86caf14a6e4f2813da1f2b2c44a411cf7a0e3a6c"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/miss/normal/frame_00.svg",
+      "to": "assets/source/global/fx/normal/miss/normal/frame_00.svg",
+      "sha": "122838cc549254314c671eee6d5fdfadd5c9ac05"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/miss/normal/frame_01.svg",
+      "to": "assets/source/global/fx/normal/miss/normal/frame_01.svg",
+      "sha": "a22f1166a2fad7bbc36b096ca81a18982b699541"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/miss/normal/frame_02.svg",
+      "to": "assets/source/global/fx/normal/miss/normal/frame_02.svg",
+      "sha": "c1385f6cfd180c888104a126b584e2ea108e5016"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/miss/normal/frame_03.svg",
+      "to": "assets/source/global/fx/normal/miss/normal/frame_03.svg",
+      "sha": "b5f9d71b3d15a8a2ffd4b9896a0159552547594e"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/miss/normal/frame_04.svg",
+      "to": "assets/source/global/fx/normal/miss/normal/frame_04.svg",
+      "sha": "179f688bd7c504566a01376bf852917b4d8bf3e3"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/miss/normal/master.svg",
+      "to": "assets/source/global/fx/normal/miss/normal/master.svg",
+      "sha": "c1385f6cfd180c888104a126b584e2ea108e5016"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/miss/normal/timeline.json",
+      "to": "assets/source/global/fx/normal/miss/normal/timeline.json",
+      "sha": "d449ba6984ccbb19734655c1ff7bc90885dd6a98"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/miss/reduced/frame_00.svg",
+      "to": "assets/source/global/fx/normal/miss/reduced/frame_00.svg",
+      "sha": "af135e249b8e95af1821986a2464c0239f7d9220"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/miss/reduced/frame_01.svg",
+      "to": "assets/source/global/fx/normal/miss/reduced/frame_01.svg",
+      "sha": "af135e249b8e95af1821986a2464c0239f7d9220"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/miss/reduced/frame_02.svg",
+      "to": "assets/source/global/fx/normal/miss/reduced/frame_02.svg",
+      "sha": "af135e249b8e95af1821986a2464c0239f7d9220"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/miss/reduced/master.svg",
+      "to": "assets/source/global/fx/normal/miss/reduced/master.svg",
+      "sha": "af135e249b8e95af1821986a2464c0239f7d9220"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/miss/reduced/timeline.json",
+      "to": "assets/source/global/fx/normal/miss/reduced/timeline.json",
+      "sha": "4bb23efdf8ec375e4f54186ee2c9312a562a27de"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/mode_enter/normal/frame_00.svg",
+      "to": "assets/source/global/fx/normal/mode_enter/normal/frame_00.svg",
+      "sha": "118bf3529efa629d52e9524c8d66665d5e3d1742"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/mode_enter/normal/frame_01.svg",
+      "to": "assets/source/global/fx/normal/mode_enter/normal/frame_01.svg",
+      "sha": "81671887e42c907e43deb214db7861dddb31b3ee"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/mode_enter/normal/frame_02.svg",
+      "to": "assets/source/global/fx/normal/mode_enter/normal/frame_02.svg",
+      "sha": "571ebadd7c1f99c992ba2c379f151e87eae071de"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/mode_enter/normal/frame_03.svg",
+      "to": "assets/source/global/fx/normal/mode_enter/normal/frame_03.svg",
+      "sha": "18761eae2cbf2f7f4e5a5f029f67646293a52ee2"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/mode_enter/normal/frame_04.svg",
+      "to": "assets/source/global/fx/normal/mode_enter/normal/frame_04.svg",
+      "sha": "60045ddb72ad2f5f6230ae3357f7b4fd92a44ae7"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/mode_enter/normal/master.svg",
+      "to": "assets/source/global/fx/normal/mode_enter/normal/master.svg",
+      "sha": "571ebadd7c1f99c992ba2c379f151e87eae071de"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/mode_enter/normal/timeline.json",
+      "to": "assets/source/global/fx/normal/mode_enter/normal/timeline.json",
+      "sha": "38562cc1a33dbaade5ac7c65fd08f26779acd58e"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/mode_enter/reduced/frame_00.svg",
+      "to": "assets/source/global/fx/normal/mode_enter/reduced/frame_00.svg",
+      "sha": "bbe03dbd445ef601c00a7a2bc8095d857f6d0ff8"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/mode_enter/reduced/frame_01.svg",
+      "to": "assets/source/global/fx/normal/mode_enter/reduced/frame_01.svg",
+      "sha": "bbe03dbd445ef601c00a7a2bc8095d857f6d0ff8"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/mode_enter/reduced/frame_02.svg",
+      "to": "assets/source/global/fx/normal/mode_enter/reduced/frame_02.svg",
+      "sha": "bbe03dbd445ef601c00a7a2bc8095d857f6d0ff8"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/mode_enter/reduced/master.svg",
+      "to": "assets/source/global/fx/normal/mode_enter/reduced/master.svg",
+      "sha": "bbe03dbd445ef601c00a7a2bc8095d857f6d0ff8"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/mode_enter/reduced/timeline.json",
+      "to": "assets/source/global/fx/normal/mode_enter/reduced/timeline.json",
+      "sha": "e2da7fcda1b2b1314dd7d61b035eceecbf745500"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/mode_exit/normal/frame_00.svg",
+      "to": "assets/source/global/fx/normal/mode_exit/normal/frame_00.svg",
+      "sha": "403065eb16254ebc4c4cec743bc52f655c9f25bc"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/mode_exit/normal/frame_01.svg",
+      "to": "assets/source/global/fx/normal/mode_exit/normal/frame_01.svg",
+      "sha": "e4208055e79e019d9b265914d325550478433a60"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/mode_exit/normal/frame_02.svg",
+      "to": "assets/source/global/fx/normal/mode_exit/normal/frame_02.svg",
+      "sha": "949ab6160d51e21b3ecf8a09b51a7f4c3c259eef"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/mode_exit/normal/frame_03.svg",
+      "to": "assets/source/global/fx/normal/mode_exit/normal/frame_03.svg",
+      "sha": "7fcdf4578f8190ba222f9cf50247c158df62d864"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/mode_exit/normal/frame_04.svg",
+      "to": "assets/source/global/fx/normal/mode_exit/normal/frame_04.svg",
+      "sha": "5151dc5089624152e2cd5abf26c1d93f6a4f1220"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/mode_exit/normal/master.svg",
+      "to": "assets/source/global/fx/normal/mode_exit/normal/master.svg",
+      "sha": "949ab6160d51e21b3ecf8a09b51a7f4c3c259eef"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/mode_exit/normal/timeline.json",
+      "to": "assets/source/global/fx/normal/mode_exit/normal/timeline.json",
+      "sha": "5222195536edc1f1ee511f0fde30ef873a0cebff"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/mode_exit/reduced/frame_00.svg",
+      "to": "assets/source/global/fx/normal/mode_exit/reduced/frame_00.svg",
+      "sha": "1a4b7eed027d656e9cc0f41d2d885f0acacb158a"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/mode_exit/reduced/frame_01.svg",
+      "to": "assets/source/global/fx/normal/mode_exit/reduced/frame_01.svg",
+      "sha": "1a4b7eed027d656e9cc0f41d2d885f0acacb158a"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/mode_exit/reduced/frame_02.svg",
+      "to": "assets/source/global/fx/normal/mode_exit/reduced/frame_02.svg",
+      "sha": "1a4b7eed027d656e9cc0f41d2d885f0acacb158a"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/mode_exit/reduced/master.svg",
+      "to": "assets/source/global/fx/normal/mode_exit/reduced/master.svg",
+      "sha": "1a4b7eed027d656e9cc0f41d2d885f0acacb158a"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/mode_exit/reduced/timeline.json",
+      "to": "assets/source/global/fx/normal/mode_exit/reduced/timeline.json",
+      "sha": "6ef8a082b9ad5a74d29f3617f010eace3683b138"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/receive/normal/frame_00.svg",
+      "to": "assets/source/global/fx/normal/receive/normal/frame_00.svg",
+      "sha": "0ecd253da8d93ecefbe95bc3571093c712b0fe56"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/receive/normal/frame_01.svg",
+      "to": "assets/source/global/fx/normal/receive/normal/frame_01.svg",
+      "sha": "8731aedbba084ca5d9feeaf127c7a47854e6b60c"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/receive/normal/frame_02.svg",
+      "to": "assets/source/global/fx/normal/receive/normal/frame_02.svg",
+      "sha": "7a15a0ca3e755410bb73f44923f0554fdfc289ee"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/receive/normal/frame_03.svg",
+      "to": "assets/source/global/fx/normal/receive/normal/frame_03.svg",
+      "sha": "d249ddb95e3de94fa1618abcac77eb9dd3ea3e9d"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/receive/normal/frame_04.svg",
+      "to": "assets/source/global/fx/normal/receive/normal/frame_04.svg",
+      "sha": "d679490384721d509af7d321bda74537d5cb1c11"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/receive/normal/master.svg",
+      "to": "assets/source/global/fx/normal/receive/normal/master.svg",
+      "sha": "7a15a0ca3e755410bb73f44923f0554fdfc289ee"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/receive/normal/timeline.json",
+      "to": "assets/source/global/fx/normal/receive/normal/timeline.json",
+      "sha": "578bba76fee6853c537d6505f63dddeb975f2d7a"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/receive/reduced/frame_00.svg",
+      "to": "assets/source/global/fx/normal/receive/reduced/frame_00.svg",
+      "sha": "a0d546e093d091fd52169ec9be384441619ff816"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/receive/reduced/frame_01.svg",
+      "to": "assets/source/global/fx/normal/receive/reduced/frame_01.svg",
+      "sha": "a0d546e093d091fd52169ec9be384441619ff816"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/receive/reduced/frame_02.svg",
+      "to": "assets/source/global/fx/normal/receive/reduced/frame_02.svg",
+      "sha": "a0d546e093d091fd52169ec9be384441619ff816"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/receive/reduced/master.svg",
+      "to": "assets/source/global/fx/normal/receive/reduced/master.svg",
+      "sha": "a0d546e093d091fd52169ec9be384441619ff816"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/receive/reduced/timeline.json",
+      "to": "assets/source/global/fx/normal/receive/reduced/timeline.json",
+      "sha": "8d9fa5739082c50c1f64a4899ea64d252a7e4ae4"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/score/normal/frame_00.svg",
+      "to": "assets/source/global/fx/normal/score/normal/frame_00.svg",
+      "sha": "d8b490285373844460e2d2b70cfb5e32fd5b68b1"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/score/normal/frame_01.svg",
+      "to": "assets/source/global/fx/normal/score/normal/frame_01.svg",
+      "sha": "bd0dbea4371ab0fd737a4231d680b2251dd68aad"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/score/normal/frame_02.svg",
+      "to": "assets/source/global/fx/normal/score/normal/frame_02.svg",
+      "sha": "3d4167d4987702844dc15108b5e0b46cf197931f"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/score/normal/frame_03.svg",
+      "to": "assets/source/global/fx/normal/score/normal/frame_03.svg",
+      "sha": "8023ba6c6e932047d4a695b4380ec74886b50bd3"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/score/normal/frame_04.svg",
+      "to": "assets/source/global/fx/normal/score/normal/frame_04.svg",
+      "sha": "3130026f812cf1e11882763acc2455ae2e8850c1"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/score/normal/master.svg",
+      "to": "assets/source/global/fx/normal/score/normal/master.svg",
+      "sha": "3d4167d4987702844dc15108b5e0b46cf197931f"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/score/normal/timeline.json",
+      "to": "assets/source/global/fx/normal/score/normal/timeline.json",
+      "sha": "babfbdd741776a605e21e1525fb054cb5866a1a5"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/score/reduced/frame_00.svg",
+      "to": "assets/source/global/fx/normal/score/reduced/frame_00.svg",
+      "sha": "071baaba1c376b847c016ae65a629d1637d920a7"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/score/reduced/frame_01.svg",
+      "to": "assets/source/global/fx/normal/score/reduced/frame_01.svg",
+      "sha": "071baaba1c376b847c016ae65a629d1637d920a7"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/score/reduced/frame_02.svg",
+      "to": "assets/source/global/fx/normal/score/reduced/frame_02.svg",
+      "sha": "071baaba1c376b847c016ae65a629d1637d920a7"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/score/reduced/master.svg",
+      "to": "assets/source/global/fx/normal/score/reduced/master.svg",
+      "sha": "071baaba1c376b847c016ae65a629d1637d920a7"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/score/reduced/timeline.json",
+      "to": "assets/source/global/fx/normal/score/reduced/timeline.json",
+      "sha": "b3bff1b3a21f3cf91a25ab78c5e209d6b202cdd4"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/swap/normal/frame_00.svg",
+      "to": "assets/source/global/fx/normal/swap/normal/frame_00.svg",
+      "sha": "944cfc6c9aea10a7d6ab9a8356a427d1f7d25632"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/swap/normal/frame_01.svg",
+      "to": "assets/source/global/fx/normal/swap/normal/frame_01.svg",
+      "sha": "505acf4f19d95f2fd7990696e9d7cf285c213b36"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/swap/normal/frame_02.svg",
+      "to": "assets/source/global/fx/normal/swap/normal/frame_02.svg",
+      "sha": "4bb2f21fc3db8f1d36f655017e6d0708625ea9f3"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/swap/normal/frame_03.svg",
+      "to": "assets/source/global/fx/normal/swap/normal/frame_03.svg",
+      "sha": "0227d20c2933609ecf6f26be1338170f77b7edca"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/swap/normal/frame_04.svg",
+      "to": "assets/source/global/fx/normal/swap/normal/frame_04.svg",
+      "sha": "d74ff0ff081fc26f2d64558ce82f08b1a66cc64a"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/swap/normal/master.svg",
+      "to": "assets/source/global/fx/normal/swap/normal/master.svg",
+      "sha": "4bb2f21fc3db8f1d36f655017e6d0708625ea9f3"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/swap/normal/timeline.json",
+      "to": "assets/source/global/fx/normal/swap/normal/timeline.json",
+      "sha": "908a3d15b120904e190a6518e34f0ea98bcd1286"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/swap/reduced/frame_00.svg",
+      "to": "assets/source/global/fx/normal/swap/reduced/frame_00.svg",
+      "sha": "78e2c7af10f9f8b04e2901995d5874c1aa8df5ed"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/swap/reduced/frame_01.svg",
+      "to": "assets/source/global/fx/normal/swap/reduced/frame_01.svg",
+      "sha": "78e2c7af10f9f8b04e2901995d5874c1aa8df5ed"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/swap/reduced/frame_02.svg",
+      "to": "assets/source/global/fx/normal/swap/reduced/frame_02.svg",
+      "sha": "78e2c7af10f9f8b04e2901995d5874c1aa8df5ed"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/swap/reduced/master.svg",
+      "to": "assets/source/global/fx/normal/swap/reduced/master.svg",
+      "sha": "78e2c7af10f9f8b04e2901995d5874c1aa8df5ed"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/swap/reduced/timeline.json",
+      "to": "assets/source/global/fx/normal/swap/reduced/timeline.json",
+      "sha": "dc8458e46793ecc4e3ba0d9a508a47363fe5cc0e"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/throw/normal/frame_00.svg",
+      "to": "assets/source/global/fx/normal/throw/normal/frame_00.svg",
+      "sha": "894f97569e33e0c62c5c8f2c27571a0800433df1"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/throw/normal/frame_01.svg",
+      "to": "assets/source/global/fx/normal/throw/normal/frame_01.svg",
+      "sha": "40239cc7f2c34370954712f20ec5bea229a544b7"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/throw/normal/frame_02.svg",
+      "to": "assets/source/global/fx/normal/throw/normal/frame_02.svg",
+      "sha": "7aac744956f882c771ca2c523b468a4ba443aa4f"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/throw/normal/frame_03.svg",
+      "to": "assets/source/global/fx/normal/throw/normal/frame_03.svg",
+      "sha": "fc72d01c4b12e6606c05e9f3d39c142041b6ae66"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/throw/normal/frame_04.svg",
+      "to": "assets/source/global/fx/normal/throw/normal/frame_04.svg",
+      "sha": "936cfd9ed31e5d76b8082c8c44c2924ed6724147"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/throw/normal/master.svg",
+      "to": "assets/source/global/fx/normal/throw/normal/master.svg",
+      "sha": "7aac744956f882c771ca2c523b468a4ba443aa4f"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/throw/normal/timeline.json",
+      "to": "assets/source/global/fx/normal/throw/normal/timeline.json",
+      "sha": "fbbb3b09a44c2ed8733b881338015d7b78b857e8"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/throw/reduced/frame_00.svg",
+      "to": "assets/source/global/fx/normal/throw/reduced/frame_00.svg",
+      "sha": "942cebbe409754391b721707474ba22c2b3a7f6b"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/throw/reduced/frame_01.svg",
+      "to": "assets/source/global/fx/normal/throw/reduced/frame_01.svg",
+      "sha": "942cebbe409754391b721707474ba22c2b3a7f6b"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/throw/reduced/frame_02.svg",
+      "to": "assets/source/global/fx/normal/throw/reduced/frame_02.svg",
+      "sha": "942cebbe409754391b721707474ba22c2b3a7f6b"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/throw/reduced/master.svg",
+      "to": "assets/source/global/fx/normal/throw/reduced/master.svg",
+      "sha": "942cebbe409754391b721707474ba22c2b3a7f6b"
+    },
+    {
+      "from": "assets/source/fx/tokyo/normal/throw/reduced/timeline.json",
+      "to": "assets/source/global/fx/normal/throw/reduced/timeline.json",
+      "sha": "01d658cf977dbc478ad4f0cafc6b379f56c198a7"
+    },
+    {
+      "from": "src/landscape/runner-pilot.js",
+      "to": "assets/source/global/athletes/shared/animation_templates/runner_animation.js",
+      "sha": "ca22fc0e17b3af34df42ea650d845578cd16688a"
+    },
+    {
+      "from": "assets/catalog.json",
+      "to": "assets/references/historical/design_catalog.json",
+      "sha": "3c549b319a70234c2a5f03adeecb0e25ba63f93c"
+    }
+  ],
+  "splitDefinitions": [
+    "assets/source/demo-v2/tokyo/resources.json",
+    "assets/source/demo-v2/tokyo/clips.json",
+    "assets/source/demo-v2/tokyo/actors.json"
+  ],
+  "deduplicated": [
+    "assets/cities/tokyo/sounds.json"
+  ],
+  "notes": "Git blob SHA refers to original bytes. Moved metadata can have updated paths. Historical references retain original strings. Normal and shared environment plates are identical and share one path."
+}

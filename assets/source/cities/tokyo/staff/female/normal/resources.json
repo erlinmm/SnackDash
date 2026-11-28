@@ -1,0 +1,146 @@
+{
+  "demo/staff/female/normal/idle/00": {
+    "path": "assets/source/cities/tokyo/staff/shared/retained_atlases/staff_00.webp",
+    "rect": [
+      691,
+      318,
+      159,
+      309
+    ],
+    "sourceSize": [
+      353,
+      335
+    ],
+    "trimOffset": [
+      57,
+      9
+    ],
+    "reviewFallback": true
+  },
+  "demo/staff/female/normal/idle/01": {
+    "path": "assets/source/cities/tokyo/staff/shared/retained_atlases/staff_00.webp",
+    "rect": [
+      852,
+      318,
+      177,
+      308
+    ],
+    "sourceSize": [
+      353,
+      335
+    ],
+    "trimOffset": [
+      49,
+      9
+    ],
+    "reviewFallback": true
+  },
+  "demo/staff/female/normal/idle/02": {
+    "path": "assets/source/cities/tokyo/staff/shared/retained_atlases/staff_00.webp",
+    "rect": [
+      1031,
+      318,
+      158,
+      307
+    ],
+    "sourceSize": [
+      353,
+      335
+    ],
+    "trimOffset": [
+      58,
+      11
+    ],
+    "reviewFallback": true
+  },
+  "demo/staff/female/normal/pickup/03": {
+    "path": "assets/source/cities/tokyo/staff/shared/retained_atlases/staff_00.webp",
+    "rect": [
+      1191,
+      318,
+      234,
+      314
+    ],
+    "sourceSize": [
+      353,
+      335
+    ],
+    "trimOffset": [
+      45,
+      4
+    ],
+    "reviewFallback": true
+  },
+  "demo/staff/female/normal/swap/01": {
+    "path": "assets/source/cities/tokyo/staff/shared/retained_atlases/staff_00.webp",
+    "rect": [
+      1,
+      634,
+      191,
+      276
+    ],
+    "sourceSize": [
+      353,
+      335
+    ],
+    "trimOffset": [
+      43,
+      42
+    ],
+    "reviewFallback": true
+  },
+  "demo/staff/female/normal/throw/00": {
+    "path": "assets/source/cities/tokyo/staff/shared/retained_atlases/staff_00.webp",
+    "rect": [
+      194,
+      634,
+      184,
+      313
+    ],
+    "sourceSize": [
+      353,
+      335
+    ],
+    "trimOffset": [
+      45,
+      5
+    ],
+    "reviewFallback": true
+  },
+  "demo/staff/female/normal/throw/01": {
+    "path": "assets/source/cities/tokyo/staff/shared/retained_atlases/staff_00.webp",
+    "rect": [
+      380,
+      634,
+      206,
+      314
+    ],
+    "sourceSize": [
+      353,
+      335
+    ],
+    "trimOffset": [
+      55,
+      5
+    ],
+    "reviewFallback": true
+  },
+  "demo/staff/female/normal/throw/02": {
+    "path": "assets/source/cities/tokyo/staff/shared/retained_atlases/staff_00.webp",
+    "rect": [
+      588,
+      634,
+      255,
+      312
+    ],
+    "sourceSize": [
+      353,
+      335
+    ],
+    "trimOffset": [
+      37,
+      7
+    ],
+    "reviewFallback": true
+  }
+}

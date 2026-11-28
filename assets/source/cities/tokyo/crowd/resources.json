@@ -1,0 +1,4322 @@
+{
+  "demo/crowd/spectators-0/fever/miss/00": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/crowd_00.webp",
+    "rect": [
+      1211,
+      152,
+      241,
+      141
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      36,
+      15
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/fever/miss/01": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/crowd_00.webp",
+    "rect": [
+      1,
+      303,
+      240,
+      143
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      36,
+      13
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/fever/miss/02": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/crowd_00.webp",
+    "rect": [
+      243,
+      303,
+      242,
+      145
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      35,
+      13
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/fever/miss/03": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/crowd_00.webp",
+    "rect": [
+      487,
+      303,
+      241,
+      141
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      36,
+      15
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/inferno/miss/00": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/crowd_00.webp",
+    "rect": [
+      485,
+      605,
+      241,
+      141
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      36,
+      15
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/inferno/miss/01": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/crowd_00.webp",
+    "rect": [
+      728,
+      605,
+      240,
+      143
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      36,
+      13
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/inferno/miss/02": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/crowd_00.webp",
+    "rect": [
+      970,
+      605,
+      242,
+      145
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      35,
+      13
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/inferno/miss/03": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/crowd_00.webp",
+    "rect": [
+      1214,
+      605,
+      241,
+      141
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      36,
+      15
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/normal/miss/00": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/crowd_00.webp",
+    "rect": [
+      1211,
+      903,
+      241,
+      141
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      36,
+      15
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/normal/miss/01": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/crowd_00.webp",
+    "rect": [
+      1,
+      1054,
+      240,
+      143
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      36,
+      13
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/normal/miss/02": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/crowd_00.webp",
+    "rect": [
+      243,
+      1054,
+      242,
+      145
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      35,
+      13
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/normal/miss/03": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/crowd_00.webp",
+    "rect": [
+      487,
+      1054,
+      241,
+      141
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      36,
+      15
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/fever/miss/00": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/crowd_00.webp",
+    "rect": [
+      1329,
+      1201,
+      189,
+      98
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      16,
+      13
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/fever/miss/01": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/crowd_00.webp",
+    "rect": [
+      1,
+      1310,
+      188,
+      100
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      16,
+      12
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/fever/miss/02": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/crowd_00.webp",
+    "rect": [
+      191,
+      1310,
+      189,
+      99
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      15,
+      13
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/fever/miss/03": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/crowd_00.webp",
+    "rect": [
+      382,
+      1310,
+      189,
+      98
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      16,
+      13
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/inferno/miss/00": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/crowd_00.webp",
+    "rect": [
+      1140,
+      1417,
+      189,
+      98
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      16,
+      13
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/inferno/miss/01": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/crowd_00.webp",
+    "rect": [
+      1331,
+      1417,
+      188,
+      100
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      16,
+      12
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/inferno/miss/02": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/crowd_01.webp",
+    "rect": [
+      1,
+      1,
+      189,
+      99
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      15,
+      13
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/inferno/miss/03": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/crowd_01.webp",
+    "rect": [
+      192,
+      1,
+      189,
+      98
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      16,
+      13
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/normal/miss/00": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/crowd_01.webp",
+    "rect": [
+      950,
+      108,
+      189,
+      98
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      16,
+      13
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/normal/miss/01": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/crowd_01.webp",
+    "rect": [
+      1141,
+      108,
+      188,
+      100
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      16,
+      12
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/normal/miss/02": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/crowd_01.webp",
+    "rect": [
+      1331,
+      108,
+      189,
+      99
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      15,
+      13
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/normal/miss/03": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/crowd_01.webp",
+    "rect": [
+      1,
+      217,
+      189,
+      98
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      16,
+      13
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/fever/miss/00": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/crowd_01.webp",
+    "rect": [
+      131,
+      317,
+      128,
+      54
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      12,
+      13
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/fever/miss/01": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/crowd_01.webp",
+    "rect": [
+      261,
+      317,
+      127,
+      57
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      13,
+      12
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/fever/miss/02": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/crowd_01.webp",
+    "rect": [
+      390,
+      317,
+      127,
+      55
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      13,
+      14
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/fever/miss/03": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/crowd_01.webp",
+    "rect": [
+      519,
+      317,
+      128,
+      54
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      12,
+      13
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/inferno/miss/00": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/crowd_01.webp",
+    "rect": [
+      650,
+      378,
+      128,
+      54
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      12,
+      13
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/inferno/miss/01": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/crowd_01.webp",
+    "rect": [
+      780,
+      378,
+      127,
+      57
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      13,
+      12
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/inferno/miss/02": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/crowd_01.webp",
+    "rect": [
+      909,
+      378,
+      127,
+      55
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      13,
+      14
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/inferno/miss/03": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/crowd_01.webp",
+    "rect": [
+      1038,
+      378,
+      128,
+      54
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      12,
+      13
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/normal/miss/00": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/crowd_01.webp",
+    "rect": [
+      1169,
+      443,
+      128,
+      54
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      12,
+      13
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/normal/miss/01": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/crowd_01.webp",
+    "rect": [
+      1299,
+      443,
+      127,
+      57
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      13,
+      12
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/normal/miss/02": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/crowd_01.webp",
+    "rect": [
+      1,
+      508,
+      127,
+      55
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      13,
+      14
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/normal/miss/03": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/crowd_01.webp",
+    "rect": [
+      130,
+      508,
+      128,
+      54
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      12,
+      13
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/fever/miss/00": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/crowd_01.webp",
+    "rect": [
+      1113,
+      508,
+      75,
+      35
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      11,
+      12
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/fever/miss/01": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/crowd_01.webp",
+    "rect": [
+      1190,
+      508,
+      75,
+      36
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      11,
+      13
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/fever/miss/02": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/crowd_01.webp",
+    "rect": [
+      1267,
+      508,
+      75,
+      36
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      11,
+      13
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/fever/miss/03": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/crowd_01.webp",
+    "rect": [
+      1344,
+      508,
+      75,
+      35
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      11,
+      12
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/inferno/miss/00": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/crowd_01.webp",
+    "rect": [
+      777,
+      565,
+      75,
+      35
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      11,
+      12
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/inferno/miss/01": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/crowd_01.webp",
+    "rect": [
+      854,
+      565,
+      75,
+      36
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      11,
+      13
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/inferno/miss/02": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/crowd_01.webp",
+    "rect": [
+      931,
+      565,
+      75,
+      36
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      11,
+      13
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/inferno/miss/03": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/crowd_01.webp",
+    "rect": [
+      1008,
+      565,
+      75,
+      35
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      11,
+      12
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/normal/miss/00": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/crowd_01.webp",
+    "rect": [
+      467,
+      613,
+      75,
+      35
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      11,
+      12
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/normal/miss/01": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/crowd_01.webp",
+    "rect": [
+      544,
+      613,
+      75,
+      36
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      11,
+      13
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/normal/miss/02": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/crowd_01.webp",
+    "rect": [
+      621,
+      613,
+      75,
+      36
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      11,
+      13
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/normal/miss/03": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/crowd_01.webp",
+    "rect": [
+      698,
+      613,
+      75,
+      35
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      11,
+      12
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/r03/fever/cheer/00": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      1,
+      1,
+      240,
+      150
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      36,
+      6
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/r03/fever/cheer/01": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      243,
+      1,
+      239,
+      147
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      37,
+      9
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/r03/fever/cheer/02": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      484,
+      1,
+      238,
+      141
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      38,
+      10
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/r03/fever/cheer/03": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      724,
+      1,
+      242,
+      153
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      35,
+      4
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/r03/fever/cheer/04": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      968,
+      1,
+      243,
+      157
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      34,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/r03/fever/cheer/05": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      1213,
+      1,
+      244,
+      153
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      32,
+      3
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/r03/fever/idle/00": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      1,
+      160,
+      240,
+      148
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      36,
+      8
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/r03/fever/idle/01": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      243,
+      160,
+      240,
+      146
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      36,
+      10
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/r03/fever/idle/02": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      485,
+      160,
+      239,
+      144
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      37,
+      12
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/r03/fever/idle/03": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      726,
+      160,
+      239,
+      143
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      37,
+      13
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/r03/fever/idle/04": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      967,
+      160,
+      240,
+      146
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      36,
+      10
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/r03/fever/idle/05": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      1209,
+      160,
+      240,
+      148
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      36,
+      8
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/r03/fever/idle/06": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      1,
+      310,
+      243,
+      151
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      34,
+      5
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/r03/fever/idle/07": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      246,
+      310,
+      244,
+      151
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      33,
+      5
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/r03/fever/idle/08": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      492,
+      310,
+      244,
+      151
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      33,
+      5
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/r03/fever/idle/09": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      738,
+      310,
+      243,
+      150
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      34,
+      6
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/r03/inferno/cheer/00": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      983,
+      310,
+      241,
+      156
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      35,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/r03/inferno/cheer/01": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      1226,
+      310,
+      240,
+      155
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      36,
+      1
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/r03/inferno/cheer/02": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      1,
+      468,
+      239,
+      141
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      36,
+      10
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/r03/inferno/cheer/03": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      242,
+      468,
+      241,
+      156
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      35,
+      1
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/r03/inferno/cheer/04": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      485,
+      468,
+      253,
+      157
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      25,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/r03/inferno/cheer/05": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      740,
+      468,
+      252,
+      156
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      25,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/r03/inferno/idle/00": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      994,
+      468,
+      241,
+      154
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      35,
+      2
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/r03/inferno/idle/01": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      1237,
+      468,
+      240,
+      154
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      36,
+      2
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/r03/inferno/idle/02": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      1,
+      627,
+      240,
+      151
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      36,
+      5
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/r03/inferno/idle/03": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      243,
+      627,
+      240,
+      149
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      36,
+      7
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/r03/inferno/idle/04": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      485,
+      627,
+      240,
+      146
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      36,
+      10
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/r03/inferno/idle/05": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      727,
+      627,
+      240,
+      147
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      36,
+      9
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/r03/inferno/idle/06": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      969,
+      627,
+      241,
+      151
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      35,
+      5
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/r03/inferno/idle/07": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      1212,
+      627,
+      247,
+      155
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      30,
+      1
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/r03/inferno/idle/08": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      1,
+      784,
+      252,
+      156
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      25,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/r03/inferno/idle/09": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      255,
+      784,
+      254,
+      156
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      23,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/r03/inferno/idle/10": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      511,
+      784,
+      252,
+      156
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      25,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/r03/inferno/idle/11": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      765,
+      784,
+      247,
+      156
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      30,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/r03/normal/cheer/00": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      1014,
+      784,
+      240,
+      146
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      36,
+      10
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/r03/normal/cheer/01": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      1256,
+      784,
+      240,
+      144
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      36,
+      12
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/r03/normal/cheer/02": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      1,
+      942,
+      240,
+      141
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      36,
+      10
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/r03/normal/cheer/03": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      243,
+      942,
+      242,
+      151
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      35,
+      6
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/r03/normal/cheer/04": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      487,
+      942,
+      243,
+      153
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      34,
+      4
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/r03/normal/cheer/05": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      732,
+      942,
+      242,
+      147
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      34,
+      9
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/r03/normal/idle/00": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      976,
+      942,
+      240,
+      145
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      36,
+      11
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/r03/normal/idle/01": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      1218,
+      942,
+      240,
+      144
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      36,
+      12
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/r03/normal/idle/02": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      1,
+      1097,
+      240,
+      143
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      36,
+      13
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/r03/normal/idle/03": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      243,
+      1097,
+      240,
+      145
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      36,
+      11
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/r03/normal/idle/04": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      485,
+      1097,
+      240,
+      146
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      36,
+      10
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/r03/normal/idle/05": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      727,
+      1097,
+      241,
+      148
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      35,
+      8
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/r03/normal/idle/06": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      970,
+      1097,
+      242,
+      146
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      34,
+      10
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-0/r03/normal/idle/07": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      1214,
+      1097,
+      241,
+      146
+    ],
+    "sourceSize": [
+      291,
+      166
+    ],
+    "trimOffset": [
+      35,
+      10
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/r03/fever/cheer/00": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      1,
+      1247,
+      187,
+      105
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      17,
+      6
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/r03/fever/cheer/01": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      190,
+      1247,
+      186,
+      102
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      18,
+      9
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/r03/fever/cheer/02": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      378,
+      1247,
+      187,
+      100
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      17,
+      7
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/r03/fever/cheer/03": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      567,
+      1247,
+      191,
+      111
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      15,
+      1
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/r03/fever/cheer/04": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      760,
+      1247,
+      192,
+      112
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      14,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/r03/fever/cheer/05": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      954,
+      1247,
+      191,
+      105
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      14,
+      6
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/r03/fever/idle/00": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      1147,
+      1247,
+      187,
+      105
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      17,
+      6
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/r03/fever/idle/01": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      1336,
+      1247,
+      186,
+      104
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      18,
+      7
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/r03/fever/idle/02": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      1,
+      1361,
+      187,
+      102
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      17,
+      9
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/r03/fever/idle/03": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      190,
+      1361,
+      187,
+      101
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      17,
+      10
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/r03/fever/idle/04": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      379,
+      1361,
+      189,
+      104
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      15,
+      7
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/r03/fever/idle/05": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      570,
+      1361,
+      191,
+      105
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      14,
+      6
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/r03/fever/idle/06": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      763,
+      1361,
+      192,
+      107
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      13,
+      4
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/r03/fever/idle/07": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      957,
+      1361,
+      191,
+      106
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      13,
+      5
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/r03/fever/idle/08": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      1150,
+      1361,
+      190,
+      105
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      14,
+      6
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/r03/fever/idle/09": {
+    "path": "assets/source/cities/tokyo/crowd/shared/retained_atlases/animation_00.webp",
+    "rect": [
+      1342,
+      1361,
+      188,
+      106
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      16,
+      5
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/r03/inferno/cheer/00": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      1,
+      1,
+      186,
+      111
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      18,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/r03/inferno/cheer/01": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      189,
+      1,
+      186,
+      108
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      18,
+      3
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/r03/inferno/cheer/02": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      377,
+      1,
+      187,
+      103
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      17,
+      4
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/r03/inferno/cheer/03": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      566,
+      1,
+      192,
+      112
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      14,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/r03/inferno/cheer/04": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      760,
+      1,
+      196,
+      112
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      11,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/r03/inferno/cheer/05": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      958,
+      1,
+      192,
+      111
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      13,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/r03/inferno/idle/00": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      1152,
+      1,
+      186,
+      110
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      18,
+      1
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/r03/inferno/idle/01": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      1340,
+      1,
+      186,
+      106
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      18,
+      5
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/r03/inferno/idle/02": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      1,
+      115,
+      186,
+      103
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      18,
+      8
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/r03/inferno/idle/03": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      189,
+      115,
+      186,
+      102
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      18,
+      9
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/r03/inferno/idle/04": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      377,
+      115,
+      187,
+      106
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      17,
+      5
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/r03/inferno/idle/05": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      566,
+      115,
+      189,
+      108
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      15,
+      3
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/r03/inferno/idle/06": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      757,
+      115,
+      192,
+      109
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      13,
+      2
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/r03/inferno/idle/07": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      951,
+      115,
+      194,
+      111
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      11,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/r03/inferno/idle/08": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      1147,
+      115,
+      194,
+      111
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      10,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/r03/inferno/idle/09": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      1,
+      228,
+      193,
+      111
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      11,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/r03/inferno/idle/10": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      196,
+      228,
+      190,
+      111
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      14,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/r03/inferno/idle/11": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      388,
+      228,
+      188,
+      111
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      16,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/r03/normal/cheer/00": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      578,
+      228,
+      188,
+      101
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      16,
+      10
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/r03/normal/cheer/01": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      768,
+      228,
+      187,
+      99
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      17,
+      12
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/r03/normal/cheer/02": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      957,
+      228,
+      188,
+      98
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      16,
+      9
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/r03/normal/cheer/03": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      1147,
+      228,
+      190,
+      108
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      16,
+      4
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/r03/normal/cheer/04": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      1339,
+      228,
+      190,
+      109
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      16,
+      3
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/r03/normal/cheer/05": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      1,
+      341,
+      190,
+      101
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      15,
+      10
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/r03/normal/idle/00": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      193,
+      341,
+      188,
+      102
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      16,
+      9
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/r03/normal/idle/01": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      383,
+      341,
+      188,
+      101
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      16,
+      10
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/r03/normal/idle/02": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      573,
+      341,
+      188,
+      100
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      16,
+      11
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/r03/normal/idle/03": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      763,
+      341,
+      188,
+      102
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      16,
+      9
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/r03/normal/idle/04": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      953,
+      341,
+      190,
+      103
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      15,
+      8
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/r03/normal/idle/05": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      1145,
+      341,
+      191,
+      103
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      14,
+      8
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/r03/normal/idle/06": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      1338,
+      341,
+      189,
+      102
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      15,
+      9
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-1/r03/normal/idle/07": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      1,
+      446,
+      188,
+      102
+    ],
+    "sourceSize": [
+      217,
+      121
+    ],
+    "trimOffset": [
+      16,
+      9
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/r03/fever/cheer/00": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      191,
+      446,
+      126,
+      62
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      14,
+      5
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/r03/fever/cheer/01": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      319,
+      446,
+      126,
+      63
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      13,
+      4
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/r03/fever/cheer/02": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      447,
+      446,
+      129,
+      54
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      11,
+      7
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/r03/fever/cheer/03": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      578,
+      446,
+      130,
+      62
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      10,
+      5
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/r03/fever/cheer/04": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      710,
+      446,
+      130,
+      63
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      11,
+      4
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/r03/fever/cheer/05": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      842,
+      446,
+      127,
+      60
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      13,
+      7
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/r03/fever/idle/00": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      971,
+      446,
+      128,
+      58
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      13,
+      9
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/r03/fever/idle/01": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      1101,
+      446,
+      127,
+      58
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      13,
+      9
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/r03/fever/idle/02": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      1230,
+      446,
+      127,
+      58
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      13,
+      9
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/r03/fever/idle/03": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      1359,
+      446,
+      128,
+      59
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      12,
+      8
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/r03/fever/idle/04": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      1,
+      550,
+      129,
+      60
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      11,
+      7
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/r03/fever/idle/05": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      132,
+      550,
+      130,
+      60
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      10,
+      7
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/r03/fever/idle/06": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      264,
+      550,
+      131,
+      61
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      10,
+      6
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/r03/fever/idle/07": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      397,
+      550,
+      130,
+      59
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      11,
+      8
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/r03/fever/idle/08": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      529,
+      550,
+      129,
+      59
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      12,
+      8
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/r03/fever/idle/09": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      660,
+      550,
+      128,
+      59
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      13,
+      8
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/r03/inferno/cheer/00": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      790,
+      550,
+      126,
+      66
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      14,
+      1
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/r03/inferno/cheer/01": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      918,
+      550,
+      125,
+      66
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      14,
+      1
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/r03/inferno/cheer/02": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      1045,
+      550,
+      130,
+      55
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      10,
+      6
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/r03/inferno/cheer/03": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      1177,
+      550,
+      132,
+      66
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      8,
+      1
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/r03/inferno/cheer/04": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      1311,
+      550,
+      132,
+      67
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      9,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/r03/inferno/cheer/05": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      1,
+      619,
+      128,
+      61
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      13,
+      6
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/r03/inferno/idle/00": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      131,
+      619,
+      127,
+      61
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      14,
+      6
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/r03/inferno/idle/01": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      260,
+      619,
+      126,
+      62
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      14,
+      5
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/r03/inferno/idle/02": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      388,
+      619,
+      127,
+      61
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      13,
+      6
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/r03/inferno/idle/03": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      517,
+      619,
+      128,
+      62
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      12,
+      5
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/r03/inferno/idle/04": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      647,
+      619,
+      129,
+      60
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      11,
+      7
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/r03/inferno/idle/05": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      778,
+      619,
+      131,
+      62
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      9,
+      5
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/r03/inferno/idle/06": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      911,
+      619,
+      132,
+      63
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      8,
+      4
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/r03/inferno/idle/07": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      1045,
+      619,
+      132,
+      64
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      9,
+      3
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/r03/inferno/idle/08": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      1179,
+      619,
+      131,
+      61
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      10,
+      6
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/r03/inferno/idle/09": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      1312,
+      619,
+      131,
+      62
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      11,
+      5
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/r03/inferno/idle/10": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      1,
+      685,
+      129,
+      62
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      13,
+      5
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/r03/inferno/idle/11": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      132,
+      685,
+      127,
+      61
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      14,
+      6
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/r03/normal/cheer/00": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      261,
+      685,
+      127,
+      59
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      13,
+      8
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/r03/normal/cheer/01": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      390,
+      685,
+      127,
+      60
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      12,
+      7
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/r03/normal/cheer/02": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      519,
+      685,
+      129,
+      52
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      11,
+      9
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/r03/normal/cheer/03": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      650,
+      685,
+      129,
+      60
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      11,
+      7
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/r03/normal/cheer/04": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      781,
+      685,
+      130,
+      61
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      11,
+      6
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/r03/normal/cheer/05": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      913,
+      685,
+      128,
+      58
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      12,
+      9
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/r03/normal/idle/00": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      1043,
+      685,
+      128,
+      56
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      13,
+      11
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/r03/normal/idle/01": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      1173,
+      685,
+      128,
+      56
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      12,
+      11
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/r03/normal/idle/02": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      1303,
+      685,
+      128,
+      56
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      12,
+      11
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/r03/normal/idle/03": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      1,
+      749,
+      128,
+      58
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      12,
+      9
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/r03/normal/idle/04": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      131,
+      749,
+      129,
+      59
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      11,
+      8
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/r03/normal/idle/05": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      262,
+      749,
+      130,
+      59
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      11,
+      8
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/r03/normal/idle/06": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      394,
+      749,
+      129,
+      57
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      12,
+      10
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-2/r03/normal/idle/07": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      525,
+      749,
+      129,
+      57
+    ],
+    "sourceSize": [
+      154,
+      76
+    ],
+    "trimOffset": [
+      12,
+      10
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/r03/fever/cheer/00": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      656,
+      749,
+      75,
+      43
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      11,
+      4
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/r03/fever/cheer/01": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      733,
+      749,
+      75,
+      43
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      11,
+      4
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/r03/fever/cheer/02": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      810,
+      749,
+      78,
+      38
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      8,
+      6
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/r03/fever/cheer/03": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      890,
+      749,
+      76,
+      46
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      10,
+      4
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/r03/fever/cheer/04": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      968,
+      749,
+      77,
+      47
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      10,
+      3
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/r03/fever/cheer/05": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      1047,
+      749,
+      75,
+      43
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      11,
+      4
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/r03/fever/idle/00": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      1124,
+      749,
+      75,
+      39
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      11,
+      8
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/r03/fever/idle/01": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      1201,
+      749,
+      75,
+      40
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      11,
+      7
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/r03/fever/idle/02": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      1278,
+      749,
+      76,
+      40
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      10,
+      7
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/r03/fever/idle/03": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      1356,
+      749,
+      77,
+      39
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      9,
+      8
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/r03/fever/idle/04": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      1435,
+      749,
+      77,
+      38
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      9,
+      9
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/r03/fever/idle/05": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      1,
+      810,
+      77,
+      39
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      9,
+      8
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/r03/fever/idle/06": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      80,
+      810,
+      76,
+      40
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      10,
+      7
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/r03/fever/idle/07": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      158,
+      810,
+      75,
+      39
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      11,
+      8
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/r03/fever/idle/08": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      235,
+      810,
+      75,
+      39
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      11,
+      8
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/r03/fever/idle/09": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      312,
+      810,
+      75,
+      40
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      11,
+      7
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/r03/inferno/cheer/00": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      389,
+      810,
+      75,
+      46
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      11,
+      1
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/r03/inferno/cheer/01": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      466,
+      810,
+      78,
+      46
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      8,
+      1
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/r03/inferno/cheer/02": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      546,
+      810,
+      79,
+      41
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      7,
+      3
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/r03/inferno/cheer/03": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      627,
+      810,
+      79,
+      48
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      8,
+      2
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/r03/inferno/cheer/04": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      708,
+      810,
+      77,
+      50
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      10,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/r03/inferno/cheer/05": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      787,
+      810,
+      75,
+      45
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      11,
+      2
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/r03/inferno/idle/00": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      864,
+      810,
+      75,
+      42
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      11,
+      5
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/r03/inferno/idle/01": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      941,
+      810,
+      77,
+      42
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      9,
+      5
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/r03/inferno/idle/02": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      1020,
+      810,
+      78,
+      42
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      8,
+      5
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/r03/inferno/idle/03": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      1100,
+      810,
+      79,
+      42
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      7,
+      5
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/r03/inferno/idle/04": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      1181,
+      810,
+      79,
+      39
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      7,
+      8
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/r03/inferno/idle/05": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      1262,
+      810,
+      78,
+      39
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      8,
+      8
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/r03/inferno/idle/06": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      1342,
+      810,
+      78,
+      40
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      8,
+      7
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/r03/inferno/idle/07": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      1422,
+      810,
+      77,
+      41
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      9,
+      6
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/r03/inferno/idle/08": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      1,
+      862,
+      75,
+      41
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      11,
+      6
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/r03/inferno/idle/09": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      78,
+      862,
+      75,
+      41
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      11,
+      6
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/r03/inferno/idle/10": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      155,
+      862,
+      75,
+      41
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      11,
+      6
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/r03/inferno/idle/11": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      232,
+      862,
+      75,
+      42
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      11,
+      5
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/r03/normal/cheer/00": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      309,
+      862,
+      75,
+      41
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      11,
+      6
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/r03/normal/cheer/01": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      386,
+      862,
+      75,
+      41
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      11,
+      6
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/r03/normal/cheer/02": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      463,
+      862,
+      77,
+      36
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      9,
+      8
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/r03/normal/cheer/03": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      542,
+      862,
+      76,
+      44
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      10,
+      6
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/r03/normal/cheer/04": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      620,
+      862,
+      76,
+      45
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      10,
+      5
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/r03/normal/cheer/05": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      698,
+      862,
+      75,
+      41
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      11,
+      6
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/r03/normal/idle/00": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      775,
+      862,
+      75,
+      38
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      11,
+      9
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/r03/normal/idle/01": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      852,
+      862,
+      75,
+      38
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      11,
+      9
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/r03/normal/idle/02": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      929,
+      862,
+      76,
+      38
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      10,
+      9
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/r03/normal/idle/03": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      1007,
+      862,
+      76,
+      38
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      10,
+      9
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/r03/normal/idle/04": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      1085,
+      862,
+      76,
+      38
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      10,
+      9
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/r03/normal/idle/05": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      1163,
+      862,
+      76,
+      38
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      10,
+      9
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/r03/normal/idle/06": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      1241,
+      862,
+      75,
+      37
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      11,
+      10
+    ],
+    "reviewFallback": true
+  },
+  "demo/crowd/spectators-3/r03/normal/idle/07": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      1318,
+      862,
+      75,
+      38
+    ],
+    "sourceSize": [
+      95,
+      57
+    ],
+    "trimOffset": [
+      11,
+      9
+    ],
+    "reviewFallback": true
+  }
+}

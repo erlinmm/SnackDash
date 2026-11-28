@@ -1,0 +1,272 @@
+{
+  "demo/runner/blue-adapted/r03/cheer/peak": {
+    "path": "assets/source/global/shared_atlases/athletes_tokyo_festival.webp",
+    "rect": [
+      1,
+      684,
+      163,
+      281
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      49,
+      49
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/blue-adapted/r03/disappointment/peak": {
+    "path": "assets/source/global/shared_atlases/athletes_tokyo_festival.webp",
+    "rect": [
+      166,
+      684,
+      145,
+      277
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      52,
+      53
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/blue-adapted/r03/pain/peak": {
+    "path": "assets/source/global/shared_atlases/athletes_tokyo_festival.webp",
+    "rect": [
+      313,
+      684,
+      133,
+      277
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      53,
+      53
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/blue-adapted/r03/receive_supply/peak": {
+    "path": "assets/source/global/shared_atlases/athletes_tokyo_festival.webp",
+    "rect": [
+      448,
+      684,
+      136,
+      277
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      52,
+      53
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/blue-adapted/r03/run/00": {
+    "path": "assets/source/global/shared_atlases/athletes_tokyo_festival.webp",
+    "rect": [
+      586,
+      684,
+      143,
+      277
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      52,
+      53
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/blue-adapted/r03/run/01": {
+    "path": "assets/source/global/shared_atlases/athletes_tokyo_festival.webp",
+    "rect": [
+      731,
+      684,
+      145,
+      279
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      53,
+      51
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/blue-adapted/r03/run/02": {
+    "path": "assets/source/global/shared_atlases/athletes_tokyo_festival.webp",
+    "rect": [
+      878,
+      684,
+      150,
+      277
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      51,
+      53
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/blue-adapted/r03/run/03": {
+    "path": "assets/source/global/shared_atlases/athletes_tokyo_festival.webp",
+    "rect": [
+      1030,
+      684,
+      145,
+      279
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      53,
+      51
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/blue-adapted/r03/run/04": {
+    "path": "assets/source/global/shared_atlases/athletes_tokyo_festival.webp",
+    "rect": [
+      1177,
+      684,
+      143,
+      277
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      52,
+      53
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/blue-adapted/r03/run/05": {
+    "path": "assets/source/global/shared_atlases/athletes_tokyo_festival.webp",
+    "rect": [
+      1322,
+      684,
+      147,
+      279
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      52,
+      51
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/blue-adapted/r03/run/06": {
+    "path": "assets/source/global/shared_atlases/athletes_tokyo_festival.webp",
+    "rect": [
+      1,
+      967,
+      154,
+      277
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      48,
+      53
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/blue-adapted/r03/run/07": {
+    "path": "assets/source/global/shared_atlases/athletes_tokyo_festival.webp",
+    "rect": [
+      157,
+      967,
+      148,
+      279
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      52,
+      51
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/blue-adapted/r03/selected/peak": {
+    "path": "assets/source/global/shared_atlases/athletes_tokyo_festival.webp",
+    "rect": [
+      307,
+      967,
+      148,
+      277
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      51,
+      53
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/blue-adapted/r03/surprise/peak": {
+    "path": "assets/source/global/shared_atlases/athletes_tokyo_festival.webp",
+    "rect": [
+      457,
+      967,
+      154,
+      277
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      49,
+      53
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/blue-adapted/r03/thanks/peak": {
+    "path": "assets/source/global/shared_atlases/athletes_tokyo_festival.webp",
+    "rect": [
+      613,
+      967,
+      147,
+      281
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      52,
+      49
+    ],
+    "reviewFallback": true
+  }
+}

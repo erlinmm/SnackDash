@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "reviewStatus": "review",
+  "artRevision": "demov2-illustrated-r03-polish",
+  "sourceCommit": "f53cb7a9fc3f2c2173765568f6161f6bc59dbf7c",
+  "animationModule": "shared/animation_templates/runner_animation.js",
+  "athletes": [
+    "blue/athlete.json",
+    "pink/athlete.json",
+    "yellow/athlete.json",
+    "world1/athlete.json",
+    "world2/athlete.json",
+    "world3/athlete.json",
+    "world4/athlete.json",
+    "world5/athlete.json",
+    "world6/athlete.json",
+    "red_green/athlete.json",
+    "sakura_visor/athlete.json",
+    "gold_haired/athlete.json",
+    "teal_braid/athlete.json",
+    "blue_adapted/athlete.json",
+    "yellow_adapted/athlete.json",
+    "world2_adapted/athlete.json",
+    "world4_adapted/athlete.json",
+    "red_green_adapted/athlete.json",
+    "gold_haired_adapted/athlete.json",
+    "world1_adapted/athlete.json",
+    "world5_adapted/athlete.json",
+    "teal_braid_adapted/athlete.json"
+  ]
+}

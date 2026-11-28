@@ -1,0 +1,272 @@
+{
+  "demo/runner/sakura-visor/r03/cheer/peak": {
+    "path": "assets/source/global/athletes/shared/retained_atlases/animation_09.webp",
+    "rect": [
+      377,
+      1,
+      208,
+      328
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      5,
+      6
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/sakura-visor/r03/disappointment/peak": {
+    "path": "assets/source/global/athletes/shared/retained_atlases/animation_09.webp",
+    "rect": [
+      587,
+      1,
+      205,
+      334
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      4,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/sakura-visor/r03/pain/peak": {
+    "path": "assets/source/global/athletes/shared/retained_atlases/animation_09.webp",
+    "rect": [
+      794,
+      1,
+      205,
+      334
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      4,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/sakura-visor/r03/receive_supply/peak": {
+    "path": "assets/source/global/athletes/shared/retained_atlases/animation_09.webp",
+    "rect": [
+      1001,
+      1,
+      209,
+      328
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      5,
+      6
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/sakura-visor/r03/run/00": {
+    "path": "assets/source/global/athletes/shared/retained_atlases/animation_09.webp",
+    "rect": [
+      1212,
+      1,
+      200,
+      334
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      4,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/sakura-visor/r03/run/01": {
+    "path": "assets/source/global/athletes/shared/retained_atlases/animation_09.webp",
+    "rect": [
+      1,
+      337,
+      200,
+      334
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      4,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/sakura-visor/r03/run/02": {
+    "path": "assets/source/global/athletes/shared/retained_atlases/animation_09.webp",
+    "rect": [
+      203,
+      337,
+      201,
+      328
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      5,
+      6
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/sakura-visor/r03/run/03": {
+    "path": "assets/source/global/athletes/shared/retained_atlases/animation_09.webp",
+    "rect": [
+      406,
+      337,
+      203,
+      328
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      5,
+      6
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/sakura-visor/r03/run/04": {
+    "path": "assets/source/global/athletes/shared/retained_atlases/animation_09.webp",
+    "rect": [
+      611,
+      337,
+      205,
+      334
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      4,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/sakura-visor/r03/run/05": {
+    "path": "assets/source/global/athletes/shared/retained_atlases/animation_09.webp",
+    "rect": [
+      818,
+      337,
+      205,
+      334
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      4,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/sakura-visor/r03/run/06": {
+    "path": "assets/source/global/athletes/shared/retained_atlases/animation_09.webp",
+    "rect": [
+      1025,
+      337,
+      199,
+      327
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      0,
+      7
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/sakura-visor/r03/run/07": {
+    "path": "assets/source/global/athletes/shared/retained_atlases/animation_09.webp",
+    "rect": [
+      1226,
+      337,
+      200,
+      327
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      0,
+      7
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/sakura-visor/r03/selected/peak": {
+    "path": "assets/source/global/athletes/shared/retained_atlases/animation_09.webp",
+    "rect": [
+      1,
+      673,
+      205,
+      334
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      4,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/sakura-visor/r03/surprise/peak": {
+    "path": "assets/source/global/athletes/shared/retained_atlases/animation_09.webp",
+    "rect": [
+      794,
+      1,
+      205,
+      334
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      4,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/runner/sakura-visor/r03/thanks/peak": {
+    "path": "assets/source/global/athletes/shared/retained_atlases/animation_09.webp",
+    "rect": [
+      208,
+      673,
+      208,
+      328
+    ],
+    "sourceSize": [
+      258,
+      334
+    ],
+    "trimOffset": [
+      5,
+      6
+    ],
+    "reviewFallback": true
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "sakura-visor",
+  "actor": {
+    "id": "sakura-visor",
+    "gender": "female",
+    "sourceSlot": "body_11",
+    "modes": {
+      "normal": {
+        "run": "demo/runner/sakura-visor/normal/run",
+        "receive_supply": "demo/runner/sakura-visor/normal/receive_supply",
+        "thanks": "demo/runner/sakura-visor/normal/thanks",
+        "pain": "demo/runner/sakura-visor/normal/pain",
+        "surprise": "demo/runner/sakura-visor/normal/surprise",
+        "disappointment": "demo/runner/sakura-visor/normal/disappointment",
+        "cheer": "demo/runner/sakura-visor/normal/cheer",
+        "selected": "demo/runner/sakura-visor/normal/selected"
+      },
+      "fever": {
+        "run": "demo/runner/sakura-visor/fever/run",
+        "receive_supply": "demo/runner/sakura-visor/fever/receive_supply",
+        "thanks": "demo/runner/sakura-visor/fever/thanks",
+        "pain": "demo/runner/sakura-visor/fever/pain",
+        "surprise": "demo/runner/sakura-visor/fever/surprise",
+        "disappointment": "demo/runner/sakura-visor/fever/disappointment",
+        "cheer": "demo/runner/sakura-visor/fever/cheer",
+        "selected": "demo/runner/sakura-visor/fever/selected"
+      },
+      "inferno": {
+        "run": "demo/runner/sakura-visor/inferno/run",
+        "receive_supply": "demo/runner/sakura-visor/inferno/receive_supply",
+        "thanks": "demo/runner/sakura-visor/inferno/thanks",
+        "pain": "demo/runner/sakura-visor/inferno/pain",
+        "surprise": "demo/runner/sakura-visor/inferno/surprise",
+        "disappointment": "demo/runner/sakura-visor/inferno/disappointment",
+        "cheer": "demo/runner/sakura-visor/inferno/cheer",
+        "selected": "demo/runner/sakura-visor/inferno/selected"
+      }
+    }
+  },
+  "appearance": {
+    "gender": "female",
+    "sourceSlot": "body_11",
+    "baseAppearance": "sakura-visor",
+    "artKind": "new four-key-pose painted sheet",
+    "nationality": null,
+    "casting": "Independent gameplay nationality/native-language identity; no appearance-to-nationality mapping."
+  },
+  "reviewStatus": "review",
+  "artRevision": "demov2-illustrated-r03-polish",
+  "provenance": {
+    "id": "sakura-visor",
+    "sourceSlot": "body_11",
+    "base": "sakura-visor",
+    "kind": "new four-key-pose painted sheet"
+  },
+  "master": "master/resources.json",
+  "clips": "animations/clips.json",
+  "animationTemplate": "../shared/animation_templates/runner_animation.js",
+  "animationStatus": "review; procedural phase-registered illustrated layers"
+}

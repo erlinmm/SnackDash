@@ -1,0 +1,92 @@
+{
+  "demo/hud/button": {
+    "path": "assets/source/global/shared_atlases/hud_city_ui.webp",
+    "rect": [
+      1,
+      1,
+      76,
+      72
+    ],
+    "sourceSize": [
+      76,
+      72
+    ],
+    "trimOffset": [
+      0,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/hud/logo": {
+    "path": "assets/source/global/shared_atlases/hud_city_ui.webp",
+    "rect": [
+      79,
+      1,
+      280,
+      110
+    ],
+    "sourceSize": [
+      292,
+      115
+    ],
+    "trimOffset": [
+      8,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/hud/panel": {
+    "path": "assets/source/global/shared_atlases/hud_city_ui.webp",
+    "rect": [
+      361,
+      1,
+      144,
+      70
+    ],
+    "sourceSize": [
+      144,
+      70
+    ],
+    "trimOffset": [
+      0,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/ui/bubble": {
+    "path": "assets/source/global/shared_atlases/hud_city_ui.webp",
+    "rect": [
+      1,
+      113,
+      145,
+      138
+    ],
+    "sourceSize": [
+      149,
+      140
+    ],
+    "trimOffset": [
+      1,
+      2
+    ],
+    "reviewFallback": true
+  },
+  "demo/ui/slot": {
+    "path": "assets/source/global/shared_atlases/hud_city_ui.webp",
+    "rect": [
+      148,
+      113,
+      170,
+      90
+    ],
+    "sourceSize": [
+      172,
+      92
+    ],
+    "trimOffset": [
+      1,
+      1
+    ],
+    "reviewFallback": true
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "gold-haired-adapted",
+  "actor": {
+    "id": "gold-haired-adapted",
+    "gender": "male",
+    "sourceSlot": "body_22",
+    "modes": {
+      "normal": {
+        "run": "demo/runner/gold-haired-adapted/normal/run",
+        "receive_supply": "demo/runner/gold-haired-adapted/normal/receive_supply",
+        "thanks": "demo/runner/gold-haired-adapted/normal/thanks",
+        "pain": "demo/runner/gold-haired-adapted/normal/pain",
+        "surprise": "demo/runner/gold-haired-adapted/normal/surprise",
+        "disappointment": "demo/runner/gold-haired-adapted/normal/disappointment",
+        "cheer": "demo/runner/gold-haired-adapted/normal/cheer",
+        "selected": "demo/runner/gold-haired-adapted/normal/selected"
+      },
+      "fever": {
+        "run": "demo/runner/gold-haired-adapted/fever/run",
+        "receive_supply": "demo/runner/gold-haired-adapted/fever/receive_supply",
+        "thanks": "demo/runner/gold-haired-adapted/fever/thanks",
+        "pain": "demo/runner/gold-haired-adapted/fever/pain",
+        "surprise": "demo/runner/gold-haired-adapted/fever/surprise",
+        "disappointment": "demo/runner/gold-haired-adapted/fever/disappointment",
+        "cheer": "demo/runner/gold-haired-adapted/fever/cheer",
+        "selected": "demo/runner/gold-haired-adapted/fever/selected"
+      },
+      "inferno": {
+        "run": "demo/runner/gold-haired-adapted/inferno/run",
+        "receive_supply": "demo/runner/gold-haired-adapted/inferno/receive_supply",
+        "thanks": "demo/runner/gold-haired-adapted/inferno/thanks",
+        "pain": "demo/runner/gold-haired-adapted/inferno/pain",
+        "surprise": "demo/runner/gold-haired-adapted/inferno/surprise",
+        "disappointment": "demo/runner/gold-haired-adapted/inferno/disappointment",
+        "cheer": "demo/runner/gold-haired-adapted/inferno/cheer",
+        "selected": "demo/runner/gold-haired-adapted/inferno/selected"
+      }
+    }
+  },
+  "appearance": {
+    "gender": "male",
+    "sourceSlot": "body_22",
+    "baseAppearance": "gold-haired",
+    "artKind": "derived illustration",
+    "nationality": null,
+    "casting": "Independent gameplay nationality/native-language identity; no appearance-to-nationality mapping."
+  },
+  "reviewStatus": "review",
+  "artRevision": "demov2-illustrated-r03-polish",
+  "provenance": {
+    "id": "gold-haired-adapted",
+    "sourceSlot": "body_22",
+    "base": "gold-haired",
+    "kind": "derived illustration"
+  },
+  "master": "master/resources.json",
+  "clips": "animations/clips.json"
+}

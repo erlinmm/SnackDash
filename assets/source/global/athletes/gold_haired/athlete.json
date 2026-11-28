@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "gold-haired",
+  "actor": {
+    "id": "gold-haired",
+    "gender": "male",
+    "sourceSlot": "body_12",
+    "modes": {
+      "normal": {
+        "run": "demo/runner/gold-haired/normal/run",
+        "receive_supply": "demo/runner/gold-haired/normal/receive_supply",
+        "thanks": "demo/runner/gold-haired/normal/thanks",
+        "pain": "demo/runner/gold-haired/normal/pain",
+        "surprise": "demo/runner/gold-haired/normal/surprise",
+        "disappointment": "demo/runner/gold-haired/normal/disappointment",
+        "cheer": "demo/runner/gold-haired/normal/cheer",
+        "selected": "demo/runner/gold-haired/normal/selected"
+      },
+      "fever": {
+        "run": "demo/runner/gold-haired/fever/run",
+        "receive_supply": "demo/runner/gold-haired/fever/receive_supply",
+        "thanks": "demo/runner/gold-haired/fever/thanks",
+        "pain": "demo/runner/gold-haired/fever/pain",
+        "surprise": "demo/runner/gold-haired/fever/surprise",
+        "disappointment": "demo/runner/gold-haired/fever/disappointment",
+        "cheer": "demo/runner/gold-haired/fever/cheer",
+        "selected": "demo/runner/gold-haired/fever/selected"
+      },
+      "inferno": {
+        "run": "demo/runner/gold-haired/inferno/run",
+        "receive_supply": "demo/runner/gold-haired/inferno/receive_supply",
+        "thanks": "demo/runner/gold-haired/inferno/thanks",
+        "pain": "demo/runner/gold-haired/inferno/pain",
+        "surprise": "demo/runner/gold-haired/inferno/surprise",
+        "disappointment": "demo/runner/gold-haired/inferno/disappointment",
+        "cheer": "demo/runner/gold-haired/inferno/cheer",
+        "selected": "demo/runner/gold-haired/inferno/selected"
+      }
+    }
+  },
+  "appearance": {
+    "gender": "male",
+    "sourceSlot": "body_12",
+    "baseAppearance": "gold-haired",
+    "artKind": "new four-key-pose painted sheet",
+    "nationality": null,
+    "casting": "Independent gameplay nationality/native-language identity; no appearance-to-nationality mapping."
+  },
+  "reviewStatus": "review",
+  "artRevision": "demov2-illustrated-r03-polish",
+  "provenance": {
+    "id": "gold-haired",
+    "sourceSlot": "body_12",
+    "base": "gold-haired",
+    "kind": "new four-key-pose painted sheet"
+  },
+  "master": "master/resources.json",
+  "clips": "animations/clips.json"
+}

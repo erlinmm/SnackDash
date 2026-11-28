@@ -76,4 +76,4 @@ Cross-cutting design targets to verify on model sheets (not racial classificatio
 
 `runner/body`, `runner/face`, `runner/hair`, `runner/sportswear`, `runner/pose`, `runner/reaction` and `runner/accessory`. Keep country/voice identities in data and art cast references separately. Country labels on the concept board are labels for review, not outfit requirements.
 
-See [volunteers](main2-volunteer-casting.md), [spectators](main2-crowd-casting.md), and the [machine-readable planning index](../assets/characters/character-briefs.json). Everything in these documents is awaiting art approval.
+See [volunteers](main2-volunteer-casting.md), [spectators](main2-crowd-casting.md), and the [machine-readable planning index](../assets/references/character_briefs/character-briefs.json). Everything in these documents is awaiting art approval.

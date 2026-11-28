@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "teal-braid",
+  "actor": {
+    "id": "teal-braid",
+    "gender": "female",
+    "sourceSlot": "body_13",
+    "modes": {
+      "normal": {
+        "run": "demo/runner/teal-braid/normal/run",
+        "receive_supply": "demo/runner/teal-braid/normal/receive_supply",
+        "thanks": "demo/runner/teal-braid/normal/thanks",
+        "pain": "demo/runner/teal-braid/normal/pain",
+        "surprise": "demo/runner/teal-braid/normal/surprise",
+        "disappointment": "demo/runner/teal-braid/normal/disappointment",
+        "cheer": "demo/runner/teal-braid/normal/cheer",
+        "selected": "demo/runner/teal-braid/normal/selected"
+      },
+      "fever": {
+        "run": "demo/runner/teal-braid/fever/run",
+        "receive_supply": "demo/runner/teal-braid/fever/receive_supply",
+        "thanks": "demo/runner/teal-braid/fever/thanks",
+        "pain": "demo/runner/teal-braid/fever/pain",
+        "surprise": "demo/runner/teal-braid/fever/surprise",
+        "disappointment": "demo/runner/teal-braid/fever/disappointment",
+        "cheer": "demo/runner/teal-braid/fever/cheer",
+        "selected": "demo/runner/teal-braid/fever/selected"
+      },
+      "inferno": {
+        "run": "demo/runner/teal-braid/inferno/run",
+        "receive_supply": "demo/runner/teal-braid/inferno/receive_supply",
+        "thanks": "demo/runner/teal-braid/inferno/thanks",
+        "pain": "demo/runner/teal-braid/inferno/pain",
+        "surprise": "demo/runner/teal-braid/inferno/surprise",
+        "disappointment": "demo/runner/teal-braid/inferno/disappointment",
+        "cheer": "demo/runner/teal-braid/inferno/cheer",
+        "selected": "demo/runner/teal-braid/inferno/selected"
+      }
+    }
+  },
+  "appearance": {
+    "gender": "female",
+    "sourceSlot": "body_13",
+    "baseAppearance": "teal-braid",
+    "artKind": "new four-key-pose painted sheet",
+    "nationality": null,
+    "casting": "Independent gameplay nationality/native-language identity; no appearance-to-nationality mapping."
+  },
+  "reviewStatus": "review",
+  "artRevision": "demov2-illustrated-r03-polish",
+  "provenance": {
+    "id": "teal-braid",
+    "sourceSlot": "body_13",
+    "base": "teal-braid",
+    "kind": "new four-key-pose painted sheet"
+  },
+  "master": "master/resources.json",
+  "clips": "animations/clips.json"
+}

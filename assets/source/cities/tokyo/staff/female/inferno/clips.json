@@ -1,0 +1,911 @@
+{
+  "demo/staff/female/inferno/idle": {
+    "frames": [
+      {
+        "image": "demo/staff/female/inferno_to_normal/0",
+        "durationMs": 420,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            202.53,
+            185.33859999999999
+          ],
+          "prop": [
+            146.845,
+            218.7668
+          ],
+          "head": [
+            131.795,
+            115.9108
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/female/inferno/idle/01",
+        "durationMs": 460,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            246.39,
+            137.08399999999997
+          ],
+          "prop": [
+            171.226,
+            219.09359999999998
+          ],
+          "head": [
+            151.446,
+            116.5816
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/female/inferno_to_normal/0",
+        "durationMs": 450,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            202.53,
+            185.33859999999999
+          ],
+          "prop": [
+            146.845,
+            218.7668
+          ],
+          "head": [
+            131.795,
+            115.9108
+          ]
+        }
+      }
+    ],
+    "playback": "loop"
+  },
+  "demo/staff/female/inferno/swap": {
+    "frames": [
+      {
+        "image": "demo/staff/female/inferno_to_normal/0",
+        "durationMs": 70,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            202.53,
+            185.33859999999999
+          ],
+          "prop": [
+            146.845,
+            218.7668
+          ],
+          "head": [
+            131.795,
+            115.9108
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/female/inferno/swap/01",
+        "durationMs": 90,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            189.13119999999998,
+            183.6616
+          ],
+          "prop": [
+            146.2344,
+            219.42039999999997
+          ],
+          "head": [
+            131.44239999999996,
+            117.2524
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/female/inferno/idle/01",
+        "durationMs": 85,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            246.39,
+            137.08399999999997
+          ],
+          "prop": [
+            171.226,
+            219.09359999999998
+          ],
+          "head": [
+            151.446,
+            116.5816
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/female/inferno_to_normal/0",
+        "durationMs": 100,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            202.53,
+            185.33859999999999
+          ],
+          "prop": [
+            146.845,
+            218.7668
+          ],
+          "head": [
+            131.795,
+            115.9108
+          ]
+        }
+      }
+    ],
+    "playback": "once",
+    "next": "idle"
+  },
+  "demo/staff/female/inferno/throw": {
+    "frames": [
+      {
+        "image": "demo/staff/female/inferno_to_normal/0",
+        "durationMs": 110,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            202.53,
+            185.33859999999999
+          ],
+          "prop": [
+            146.845,
+            218.7668
+          ],
+          "head": [
+            131.795,
+            115.9108
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/female/inferno/idle/01",
+        "durationMs": 85,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            246.39,
+            137.08399999999997
+          ],
+          "prop": [
+            171.226,
+            219.09359999999998
+          ],
+          "head": [
+            151.446,
+            116.5816
+          ]
+        },
+        "marks": [
+          "release"
+        ]
+      },
+      {
+        "image": "demo/staff/female/inferno/idle/01",
+        "durationMs": 100,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            246.39,
+            137.08399999999997
+          ],
+          "prop": [
+            171.226,
+            219.09359999999998
+          ],
+          "head": [
+            151.446,
+            116.5816
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/female/inferno_to_normal/0",
+        "durationMs": 115,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            202.53,
+            185.33859999999999
+          ],
+          "prop": [
+            146.845,
+            218.7668
+          ],
+          "head": [
+            131.795,
+            115.9108
+          ]
+        }
+      }
+    ],
+    "playback": "once",
+    "next": "idle"
+  },
+  "demo/staff/female/inferno/change": {
+    "frames": [
+      {
+        "image": "demo/staff/female/inferno_to_normal/0",
+        "durationMs": 80,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            202.53,
+            185.33859999999999
+          ],
+          "prop": [
+            146.845,
+            218.7668
+          ],
+          "head": [
+            131.795,
+            115.9108
+          ]
+        },
+        "marks": [
+          "costume.changed"
+        ]
+      },
+      {
+        "image": "demo/staff/female/inferno/swap/01",
+        "durationMs": 100,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            189.13119999999998,
+            183.6616
+          ],
+          "prop": [
+            146.2344,
+            219.42039999999997
+          ],
+          "head": [
+            131.44239999999996,
+            117.2524
+          ]
+        }
+      }
+    ],
+    "playback": "once",
+    "next": "idle"
+  },
+  "demo/staff/female/inferno/climb": {
+    "frames": [
+      {
+        "image": "demo/staff/female/inferno_to_normal/0",
+        "durationMs": 85,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            202.53,
+            185.33859999999999
+          ],
+          "prop": [
+            146.845,
+            218.7668
+          ],
+          "head": [
+            131.795,
+            115.9108
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/female/inferno/swap/01",
+        "durationMs": 130,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            189.13119999999998,
+            183.6616
+          ],
+          "prop": [
+            146.2344,
+            219.42039999999997
+          ],
+          "head": [
+            131.44239999999996,
+            117.2524
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/female/inferno/swap/01",
+        "durationMs": 100,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            189.13119999999998,
+            183.6616
+          ],
+          "prop": [
+            146.2344,
+            219.42039999999997
+          ],
+          "head": [
+            131.44239999999996,
+            117.2524
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/female/inferno_to_normal/0",
+        "durationMs": 80,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            202.53,
+            185.33859999999999
+          ],
+          "prop": [
+            146.845,
+            218.7668
+          ],
+          "head": [
+            131.795,
+            115.9108
+          ]
+        },
+        "marks": [
+          "table.contact"
+        ]
+      }
+    ],
+    "playback": "once",
+    "next": "idle"
+  },
+  "demo/staff/female/inferno/kick": {
+    "frames": [
+      {
+        "image": "demo/staff/female/inferno_to_normal/0",
+        "durationMs": 35,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            202.53,
+            185.33859999999999
+          ],
+          "prop": [
+            146.845,
+            218.7668
+          ],
+          "head": [
+            131.795,
+            115.9108
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/female/inferno/swap/01",
+        "durationMs": 45,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            189.13119999999998,
+            183.6616
+          ],
+          "prop": [
+            146.2344,
+            219.42039999999997
+          ],
+          "head": [
+            131.44239999999996,
+            117.2524
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/female/inferno/kick/00",
+        "durationMs": 105,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          221.02,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            129.172,
+            174.40800000000002
+          ],
+          "prop": [
+            176.12800000000001,
+            220.074
+          ],
+          "head": [
+            198.488,
+            118.59400000000001
+          ]
+        },
+        "marks": [
+          "bottle.kick"
+        ]
+      },
+      {
+        "image": "demo/staff/female/inferno_to_normal/0",
+        "durationMs": 110,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            202.53,
+            185.33859999999999
+          ],
+          "prop": [
+            146.845,
+            218.7668
+          ],
+          "head": [
+            131.795,
+            115.9108
+          ]
+        }
+      }
+    ],
+    "playback": "once",
+    "next": "idle"
+  },
+  "demo/staff/female/inferno/descend": {
+    "frames": [
+      {
+        "image": "demo/staff/female/inferno_to_normal/0",
+        "durationMs": 90,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            202.53,
+            185.33859999999999
+          ],
+          "prop": [
+            146.845,
+            218.7668
+          ],
+          "head": [
+            131.795,
+            115.9108
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/female/inferno/swap/01",
+        "durationMs": 130,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            189.13119999999998,
+            183.6616
+          ],
+          "prop": [
+            146.2344,
+            219.42039999999997
+          ],
+          "head": [
+            131.44239999999996,
+            117.2524
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/female/inferno_to_normal/0",
+        "durationMs": 85,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            202.53,
+            185.33859999999999
+          ],
+          "prop": [
+            146.845,
+            218.7668
+          ],
+          "head": [
+            131.795,
+            115.9108
+          ]
+        },
+        "marks": [
+          "ground.contact"
+        ]
+      }
+    ],
+    "playback": "once",
+    "next": "idle"
+  },
+  "demo/staff/female/inferno/stand": {
+    "frames": [
+      {
+        "image": "demo/staff/female/inferno_to_normal/0",
+        "durationMs": 95,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            202.53,
+            185.33859999999999
+          ],
+          "prop": [
+            146.845,
+            218.7668
+          ],
+          "head": [
+            131.795,
+            115.9108
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/female/inferno/idle/01",
+        "durationMs": 95,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            246.39,
+            137.08399999999997
+          ],
+          "prop": [
+            171.226,
+            219.09359999999998
+          ],
+          "head": [
+            151.446,
+            116.5816
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/female/inferno_to_normal/0",
+        "durationMs": 100,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            202.53,
+            185.33859999999999
+          ],
+          "prop": [
+            146.845,
+            218.7668
+          ],
+          "head": [
+            131.795,
+            115.9108
+          ]
+        }
+      }
+    ],
+    "playback": "once",
+    "next": "idle"
+  },
+  "demo/staff/female/inferno/pickup": {
+    "frames": [
+      {
+        "image": "demo/staff/female/inferno_to_normal/0",
+        "durationMs": 70,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            161.25,
+            162.9786
+          ],
+          "prop": [
+            202.53,
+            185.33859999999999
+          ],
+          "head": [
+            131.795,
+            115.9108
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/female/inferno/swap/01",
+        "durationMs": 80,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            147.85119999999998,
+            161.3016
+          ],
+          "prop": [
+            189.13119999999998,
+            183.6616
+          ],
+          "head": [
+            131.44239999999996,
+            117.2524
+          ]
+        },
+        "marks": [
+          "bottle.grab"
+        ]
+      },
+      {
+        "image": "demo/staff/female/inferno/idle/01",
+        "durationMs": 90,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            205.10999999999999,
+            114.72399999999998
+          ],
+          "prop": [
+            246.39,
+            137.08399999999997
+          ],
+          "head": [
+            151.446,
+            116.5816
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/female/inferno_to_normal/0",
+        "durationMs": 85,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            161.25,
+            162.9786
+          ],
+          "prop": [
+            202.53,
+            185.33859999999999
+          ],
+          "head": [
+            131.795,
+            115.9108
+          ]
+        },
+        "marks": [
+          "bottle.lower"
+        ]
+      },
+      {
+        "image": "demo/staff/female/inferno_to_normal/0",
+        "durationMs": 75,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            161.25,
+            162.9786
+          ],
+          "prop": [
+            202.53,
+            185.33859999999999
+          ],
+          "head": [
+            131.795,
+            115.9108
+          ]
+        },
+        "marks": [
+          "bottle.place"
+        ]
+      }
+    ],
+    "playback": "once",
+    "next": "idle"
+  }
+}

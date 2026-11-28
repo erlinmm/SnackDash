@@ -91,7 +91,7 @@ test('miss effects select the previous mode even when combo resets',()=>{
 });
 
 // Tokyo pilot timing and direction are independent of the browser and artwork.
-require('../src/landscape/runner-pilot.js');
+require('../assets/source/global/athletes/shared/animation_templates/runner_animation.js');
 require('node:test')('Tokyo pilot preserves stride across action and boost; freezes under reduced motion',()=>{
  const assert=require('node:assert/strict'), p=new globalThis.SnackDashRunnerPilot.Player(0);
  p.advance(0,1,1,false); const a=p.advance(100,1,1,false);p.reach(true,100);

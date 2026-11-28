@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "world1-adapted",
+  "actor": {
+    "id": "world1-adapted",
+    "gender": "female",
+    "sourceSlot": "body_17",
+    "modes": {
+      "normal": {
+        "run": "demo/runner/world1-adapted/normal/run",
+        "receive_supply": "demo/runner/world1-adapted/normal/receive_supply",
+        "thanks": "demo/runner/world1-adapted/normal/thanks",
+        "pain": "demo/runner/world1-adapted/normal/pain",
+        "surprise": "demo/runner/world1-adapted/normal/surprise",
+        "disappointment": "demo/runner/world1-adapted/normal/disappointment",
+        "cheer": "demo/runner/world1-adapted/normal/cheer",
+        "selected": "demo/runner/world1-adapted/normal/selected"
+      },
+      "fever": {
+        "run": "demo/runner/world1-adapted/fever/run",
+        "receive_supply": "demo/runner/world1-adapted/fever/receive_supply",
+        "thanks": "demo/runner/world1-adapted/fever/thanks",
+        "pain": "demo/runner/world1-adapted/fever/pain",
+        "surprise": "demo/runner/world1-adapted/fever/surprise",
+        "disappointment": "demo/runner/world1-adapted/fever/disappointment",
+        "cheer": "demo/runner/world1-adapted/fever/cheer",
+        "selected": "demo/runner/world1-adapted/fever/selected"
+      },
+      "inferno": {
+        "run": "demo/runner/world1-adapted/inferno/run",
+        "receive_supply": "demo/runner/world1-adapted/inferno/receive_supply",
+        "thanks": "demo/runner/world1-adapted/inferno/thanks",
+        "pain": "demo/runner/world1-adapted/inferno/pain",
+        "surprise": "demo/runner/world1-adapted/inferno/surprise",
+        "disappointment": "demo/runner/world1-adapted/inferno/disappointment",
+        "cheer": "demo/runner/world1-adapted/inferno/cheer",
+        "selected": "demo/runner/world1-adapted/inferno/selected"
+      }
+    }
+  },
+  "appearance": {
+    "gender": "female",
+    "sourceSlot": "body_17",
+    "baseAppearance": "world1",
+    "artKind": "derived illustration",
+    "nationality": null,
+    "casting": "Independent gameplay nationality/native-language identity; no appearance-to-nationality mapping."
+  },
+  "reviewStatus": "review",
+  "artRevision": "demov2-illustrated-r03-polish",
+  "provenance": {
+    "id": "world1-adapted",
+    "sourceSlot": "body_17",
+    "base": "world1",
+    "kind": "derived illustration"
+  },
+  "master": "master/resources.json",
+  "clips": "animations/clips.json"
+}

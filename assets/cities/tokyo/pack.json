@@ -15,9 +15,9 @@
     "transitions": "transitions.json",
     "fx": "effects.json",
     "audio": "audio.json",
-    "hud": "../../hud/themes/technical-tokyo.json",
+    "hud": "hud.json",
     "supplies": "supplies.json",
     "ui": "ui.json",
-    "sounds": "sounds.json"
+    "sounds": "../../source/global/audio/sounds.json"
   }
 }

@@ -1,0 +1,454 @@
+{
+  "demo/staff/male/fever_to_normal": {
+    "frames": [
+      {
+        "image": "demo/staff/male/fever_to_normal/0",
+        "durationMs": 45,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          124.7,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            249.1551674641148,
+            152.99790909090908
+          ],
+          "prop": [
+            236.2551674641148,
+            163.3179090909091
+          ],
+          "head": [
+            141.5818,
+            57.964000000000006
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/male/fever_to_normal/1",
+        "durationMs": 40,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          124.7,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            243.19691268607787,
+            144.06052692385367
+          ],
+          "prop": [
+            230.29691268607786,
+            154.3805269238537
+          ],
+          "head": [
+            141.5818,
+            57.964000000000006
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/male/fever_to_normal/2",
+        "durationMs": 75,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          124.7,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            251.30156544668213,
+            144.57067213158712
+          ],
+          "prop": [
+            238.40156544668213,
+            154.8906721315871
+          ],
+          "head": [
+            142.72560000000001,
+            57.964000000000006
+          ]
+        },
+        "marks": [
+          "costume.changed"
+        ]
+      },
+      {
+        "image": "demo/staff/male/normal/idle/00",
+        "durationMs": 55,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          124.7,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            257.2598202247191,
+            153.50805429864252
+          ],
+          "prop": [
+            244.3598202247191,
+            163.8280542986425
+          ],
+          "head": [
+            142.72560000000001,
+            57.964000000000006
+          ]
+        }
+      }
+    ],
+    "playback": "once",
+    "next": "idle"
+  },
+  "demo/staff/male/inferno_to_normal": {
+    "frames": [
+      {
+        "image": "demo/staff/male/inferno_to_normal/0",
+        "durationMs": 45,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          124.7,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            262.9053947368421,
+            170.4060642570281
+          ],
+          "prop": [
+            250.00539473684208,
+            180.72606425702813
+          ],
+          "head": [
+            143.1126,
+            84.62400000000001
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/male/inferno_to_normal/1",
+        "durationMs": 40,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          124.7,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            256.9471399588051,
+            161.4686820899727
+          ],
+          "prop": [
+            244.04713995880513,
+            171.78868208997272
+          ],
+          "head": [
+            143.1126,
+            84.62400000000001
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/male/fever_to_normal/2",
+        "durationMs": 75,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          124.7,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            251.30156544668213,
+            144.57067213158712
+          ],
+          "prop": [
+            238.40156544668213,
+            154.8906721315871
+          ],
+          "head": [
+            142.72560000000001,
+            57.964000000000006
+          ]
+        },
+        "marks": [
+          "costume.changed"
+        ]
+      },
+      {
+        "image": "demo/staff/male/normal/idle/00",
+        "durationMs": 55,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          124.7,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            257.2598202247191,
+            153.50805429864252
+          ],
+          "prop": [
+            244.3598202247191,
+            163.8280542986425
+          ],
+          "head": [
+            142.72560000000001,
+            57.964000000000006
+          ]
+        }
+      }
+    ],
+    "playback": "once",
+    "next": "idle"
+  },
+  "demo/staff/male/normal_to_fever": {
+    "frames": [
+      {
+        "image": "demo/staff/male/normal/idle/00",
+        "durationMs": 45,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          124.7,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            257.2598202247191,
+            153.50805429864252
+          ],
+          "prop": [
+            244.3598202247191,
+            163.8280542986425
+          ],
+          "head": [
+            142.72560000000001,
+            57.964000000000006
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/male/normal_to_fever/1",
+        "durationMs": 40,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          124.7,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            251.30156544668213,
+            144.57067213158712
+          ],
+          "prop": [
+            238.40156544668213,
+            154.8906721315871
+          ],
+          "head": [
+            142.72560000000001,
+            57.964000000000006
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/male/normal_to_fever/2",
+        "durationMs": 75,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          124.7,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            243.19691268607787,
+            144.06052692385367
+          ],
+          "prop": [
+            230.29691268607786,
+            154.3805269238537
+          ],
+          "head": [
+            141.5818,
+            57.964000000000006
+          ]
+        },
+        "marks": [
+          "costume.changed"
+        ]
+      },
+      {
+        "image": "demo/staff/male/fever_to_normal/0",
+        "durationMs": 55,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          124.7,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            249.1551674641148,
+            152.99790909090908
+          ],
+          "prop": [
+            236.2551674641148,
+            163.3179090909091
+          ],
+          "head": [
+            141.5818,
+            57.964000000000006
+          ]
+        }
+      }
+    ],
+    "playback": "once",
+    "next": "idle"
+  },
+  "demo/staff/male/fever_to_inferno": {
+    "frames": [
+      {
+        "image": "demo/staff/male/fever_to_normal/0",
+        "durationMs": 45,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          124.7,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            249.1551674641148,
+            152.99790909090908
+          ],
+          "prop": [
+            236.2551674641148,
+            163.3179090909091
+          ],
+          "head": [
+            141.5818,
+            57.964000000000006
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/male/fever_to_normal/1",
+        "durationMs": 40,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          124.7,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            243.19691268607787,
+            144.06052692385367
+          ],
+          "prop": [
+            230.29691268607786,
+            154.3805269238537
+          ],
+          "head": [
+            141.5818,
+            57.964000000000006
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/male/fever_to_inferno/2",
+        "durationMs": 75,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          124.7,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            256.9471399588051,
+            161.4686820899727
+          ],
+          "prop": [
+            244.04713995880513,
+            171.78868208997272
+          ],
+          "head": [
+            143.1126,
+            84.62400000000001
+          ]
+        },
+        "marks": [
+          "costume.changed"
+        ]
+      },
+      {
+        "image": "demo/staff/male/inferno_to_normal/0",
+        "durationMs": 55,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          124.7,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            262.9053947368421,
+            170.4060642570281
+          ],
+          "prop": [
+            250.00539473684208,
+            180.72606425702813
+          ],
+          "head": [
+            143.1126,
+            84.62400000000001
+          ]
+        }
+      }
+    ],
+    "playback": "once",
+    "next": "idle"
+  }
+}

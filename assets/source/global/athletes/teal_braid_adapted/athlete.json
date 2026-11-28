@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "teal-braid-adapted",
+  "actor": {
+    "id": "teal-braid-adapted",
+    "gender": "female",
+    "sourceSlot": "body_21",
+    "modes": {
+      "normal": {
+        "run": "demo/runner/teal-braid-adapted/normal/run",
+        "receive_supply": "demo/runner/teal-braid-adapted/normal/receive_supply",
+        "thanks": "demo/runner/teal-braid-adapted/normal/thanks",
+        "pain": "demo/runner/teal-braid-adapted/normal/pain",
+        "surprise": "demo/runner/teal-braid-adapted/normal/surprise",
+        "disappointment": "demo/runner/teal-braid-adapted/normal/disappointment",
+        "cheer": "demo/runner/teal-braid-adapted/normal/cheer",
+        "selected": "demo/runner/teal-braid-adapted/normal/selected"
+      },
+      "fever": {
+        "run": "demo/runner/teal-braid-adapted/fever/run",
+        "receive_supply": "demo/runner/teal-braid-adapted/fever/receive_supply",
+        "thanks": "demo/runner/teal-braid-adapted/fever/thanks",
+        "pain": "demo/runner/teal-braid-adapted/fever/pain",
+        "surprise": "demo/runner/teal-braid-adapted/fever/surprise",
+        "disappointment": "demo/runner/teal-braid-adapted/fever/disappointment",
+        "cheer": "demo/runner/teal-braid-adapted/fever/cheer",
+        "selected": "demo/runner/teal-braid-adapted/fever/selected"
+      },
+      "inferno": {
+        "run": "demo/runner/teal-braid-adapted/inferno/run",
+        "receive_supply": "demo/runner/teal-braid-adapted/inferno/receive_supply",
+        "thanks": "demo/runner/teal-braid-adapted/inferno/thanks",
+        "pain": "demo/runner/teal-braid-adapted/inferno/pain",
+        "surprise": "demo/runner/teal-braid-adapted/inferno/surprise",
+        "disappointment": "demo/runner/teal-braid-adapted/inferno/disappointment",
+        "cheer": "demo/runner/teal-braid-adapted/inferno/cheer",
+        "selected": "demo/runner/teal-braid-adapted/inferno/selected"
+      }
+    }
+  },
+  "appearance": {
+    "gender": "female",
+    "sourceSlot": "body_21",
+    "baseAppearance": "teal-braid",
+    "artKind": "derived illustration",
+    "nationality": null,
+    "casting": "Independent gameplay nationality/native-language identity; no appearance-to-nationality mapping."
+  },
+  "reviewStatus": "review",
+  "artRevision": "demov2-illustrated-r03-polish",
+  "provenance": {
+    "id": "teal-braid-adapted",
+    "sourceSlot": "body_21",
+    "base": "teal-braid",
+    "kind": "derived illustration"
+  },
+  "master": "master/resources.json",
+  "clips": "animations/clips.json"
+}

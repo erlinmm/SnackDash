@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "blue",
+  "actor": {
+    "id": "blue",
+    "gender": "male",
+    "sourceSlot": "body_02",
+    "modes": {
+      "normal": {
+        "run": "demo/runner/blue/normal/run",
+        "receive_supply": "demo/runner/blue/normal/receive_supply",
+        "thanks": "demo/runner/blue/normal/thanks",
+        "pain": "demo/runner/blue/normal/pain",
+        "surprise": "demo/runner/blue/normal/surprise",
+        "disappointment": "demo/runner/blue/normal/disappointment",
+        "cheer": "demo/runner/blue/normal/cheer",
+        "selected": "demo/runner/blue/normal/selected"
+      },
+      "fever": {
+        "run": "demo/runner/blue/fever/run",
+        "receive_supply": "demo/runner/blue/fever/receive_supply",
+        "thanks": "demo/runner/blue/fever/thanks",
+        "pain": "demo/runner/blue/fever/pain",
+        "surprise": "demo/runner/blue/fever/surprise",
+        "disappointment": "demo/runner/blue/fever/disappointment",
+        "cheer": "demo/runner/blue/fever/cheer",
+        "selected": "demo/runner/blue/fever/selected"
+      },
+      "inferno": {
+        "run": "demo/runner/blue/inferno/run",
+        "receive_supply": "demo/runner/blue/inferno/receive_supply",
+        "thanks": "demo/runner/blue/inferno/thanks",
+        "pain": "demo/runner/blue/inferno/pain",
+        "surprise": "demo/runner/blue/inferno/surprise",
+        "disappointment": "demo/runner/blue/inferno/disappointment",
+        "cheer": "demo/runner/blue/inferno/cheer",
+        "selected": "demo/runner/blue/inferno/selected"
+      }
+    }
+  },
+  "appearance": {
+    "gender": "male",
+    "sourceSlot": "body_02",
+    "baseAppearance": "blue",
+    "artKind": "retained illustrated base, revised articulated frames",
+    "nationality": null,
+    "casting": "Independent gameplay nationality/native-language identity; no appearance-to-nationality mapping."
+  },
+  "reviewStatus": "review",
+  "artRevision": "demov2-illustrated-r03-polish",
+  "provenance": {
+    "id": "blue",
+    "sourceSlot": "body_02",
+    "base": "blue",
+    "kind": "retained illustrated base, revised articulated frames"
+  },
+  "master": "master/resources.json",
+  "clips": "animations/clips.json",
+  "animationTemplate": "../shared/animation_templates/runner_animation.js",
+  "animationStatus": "review; procedural phase-registered illustrated layers"
+}

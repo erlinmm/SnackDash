@@ -8,7 +8,7 @@
     const p=scene.perspective,traffic=scene.traffic,order=scene.order;
     const pages=new Map(),sessions=new WeakMap(),cast=new WeakMap();
     let ready=false,tracing=null,pilotArt=null;
-    const Pilot=root.SnackDashRunnerPilot,pilotEnabled=manifest.id==='tokyo-demo'&&!!Pilot;
+    const Pilot=root.SnackDashRunnerPilot,pilotEnabled=!!manifest.runnerAnimationModule&&!!Pilot;
     const mode=g=>g.inferno?'inferno':g.fever?'fever':'normal';
     const motion=()=>reducedMotion()?'reduced':'normal';
     const now=g=>g.sceneTime*1000;
@@ -232,7 +232,7 @@
       if(pose.pilot){const a=pose.pilot;ctx.save();ctx.fillStyle='rgba(35,28,66,.25)';ctx.beginPath();ctx.ellipse(g.runnerX(r),pose.y+a.ground*pose.s,pose.s*36,pose.s*7,0,0,TAU);ctx.fill();ctx.restore();
         if(a.image)ctx.drawImage(a.image,pose.x,pose.y,pose.w,pose.h);else{ctx.drawImage(a.lower,pose.x,pose.y,pose.w,pose.h);ctx.drawImage(a.upper,pose.x+a.offset[0]*pose.s,pose.y+(a.offset[1]-a.upperTop)*pose.s,pose.w,pose.h+a.upperTop*pose.s)}
         if(a.held){const point=anchor(pose,'hand');supply(a.held,point.x,point.y,Math.max(16,pose.h*.125),-.18,'flight')}
-        if(tracing)tracing.assets.push({key:pose.frame.image,rect:[pose.x,pose.y,pose.w,pose.h],page:'pilot/generated',source:'src/landscape/runner-pilot.js'});return;
+        if(tracing)tracing.assets.push({key:pose.frame.image,rect:[pose.x,pose.y,pose.w,pose.h],page:'pilot/generated',source:manifest.runnerAnimationModule});return;
       }
       if(pose.attachItem&&pose.payload?.item){
         const a=anchor(pose,pose.attachItem);

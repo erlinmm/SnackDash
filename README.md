@@ -30,7 +30,7 @@ Use `scripts/build_city.py --city <pack>` for other explicit pack builds.
 - `src/js/` — canonical maths, gameplay, progress, localization and reactions.
 - `src/landscape/` — asset-driven renderer, animation, HUD, audio and presentation.
 - `assets/cities/tokyo-demo/pack.json` — illustrated pack entry point.
-- `assets/source/demo-v2/tokyo/` — art and animation source atlases/configuration.
+- `assets/source/global/` — shared athlete and gameplay assets; `assets/source/cities/tokyo/` — city-owned art. Runtime configuration lives in `assets/cities/tokyo-demo/`.
 - `scripts/scene_assets.py`, `scripts/build_city.py` — validation and compilation.
 - `scripts/build.py` — standard build entry point; explicit legacy option.
 - `scripts/build_pwa.py` — installable PWA from the tested offline HTML.
