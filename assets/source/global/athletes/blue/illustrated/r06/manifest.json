@@ -1,0 +1,1264 @@
+{
+  "front": [
+    {
+      "id": "F01",
+      "image": "frames/F01.webp",
+      "rects": {
+        "1": [
+          125,
+          171,
+          31,
+          35
+        ],
+        "2": [
+          122,
+          178,
+          34,
+          28
+        ],
+        "3": [
+          121,
+          180,
+          35,
+          26
+        ]
+      },
+      "oldRects": {
+        "1": [
+          125,
+          175,
+          21,
+          33
+        ],
+        "2": [
+          122,
+          179,
+          31,
+          26
+        ],
+        "3": [
+          119,
+          184,
+          33,
+          19
+        ]
+      },
+      "root": [
+        129,
+        214
+      ],
+      "shirtPrint": [
+        131,
+        190,
+        -4
+      ],
+      "printMask": "print-masks/F01.png",
+      "imageGitBlob": "5a469db80ab39887b3a87980534596966d8a736f",
+      "printMaskGitBlob": "f8a57c54b74bb76339363387414e5b6f24697926"
+    },
+    {
+      "id": "F02",
+      "image": "frames/F02.webp",
+      "rects": {
+        "1": [
+          109,
+          171,
+          36,
+          39
+        ],
+        "2": [
+          108,
+          171,
+          47,
+          35
+        ],
+        "3": [
+          108,
+          171,
+          47,
+          35
+        ]
+      },
+      "oldRects": {
+        "1": [
+          123,
+          173,
+          21,
+          33
+        ],
+        "2": [
+          119,
+          178,
+          31,
+          26
+        ],
+        "3": [
+          118,
+          183,
+          33,
+          19
+        ]
+      },
+      "root": [
+        129,
+        214
+      ],
+      "shirtPrint": [
+        130.5,
+        190,
+        0
+      ],
+      "printMask": "print-masks/F02.png",
+      "imageGitBlob": "343357b862f0ca66976c5841dd5cb3bf60a79642",
+      "printMaskGitBlob": "06a88980eb6333304579c9edf55ca9bae0f6d97f"
+    },
+    {
+      "id": "F03",
+      "image": "frames/F03.webp",
+      "rects": {
+        "1": [
+          110,
+          170,
+          32,
+          36
+        ],
+        "2": [
+          107,
+          175,
+          38,
+          30
+        ],
+        "3": [
+          107,
+          175,
+          38,
+          30
+        ]
+      },
+      "oldRects": {
+        "1": [
+          123,
+          174,
+          21,
+          33
+        ],
+        "2": [
+          116,
+          181,
+          31,
+          26
+        ],
+        "3": [
+          117,
+          184,
+          33,
+          19
+        ]
+      },
+      "root": [
+        129,
+        214
+      ],
+      "shirtPrint": [
+        130,
+        190,
+        1
+      ],
+      "printMask": "print-masks/F03.png",
+      "imageGitBlob": "e0d7e445b854ccf0dbc2f9e30faaf8441c1d7b9b",
+      "printMaskGitBlob": "387a13d0326f66e136a9347debce9db062da2329"
+    },
+    {
+      "id": "F04",
+      "image": "frames/F04.webp",
+      "rects": {
+        "1": [
+          114,
+          170,
+          28,
+          33
+        ],
+        "2": [
+          107,
+          170,
+          35,
+          31
+        ],
+        "3": [
+          107,
+          170,
+          35,
+          31
+        ]
+      },
+      "oldRects": {
+        "1": [
+          121,
+          172,
+          21,
+          33
+        ],
+        "2": [
+          111,
+          175,
+          31,
+          26
+        ],
+        "3": [
+          114,
+          183,
+          33,
+          19
+        ]
+      },
+      "root": [
+        129,
+        214
+      ],
+      "shirtPrint": [
+        130.5,
+        189.5,
+        1
+      ],
+      "printMask": "print-masks/F04.png",
+      "imageGitBlob": "6acdc97c781286fcb921e8ce7c909f079cebe57c",
+      "printMaskGitBlob": "1e2f7d3c9c20bf096c7261d9aa3aeec538f47034"
+    },
+    {
+      "id": "F05",
+      "image": "frames/F05.webp",
+      "rects": {
+        "1": [
+          114,
+          169,
+          30,
+          37
+        ],
+        "2": [
+          109,
+          174,
+          38,
+          30
+        ],
+        "3": [
+          109,
+          175,
+          39,
+          29
+        ]
+      },
+      "oldRects": {
+        "1": [
+          123,
+          173,
+          21,
+          33
+        ],
+        "2": [
+          119,
+          178,
+          31,
+          26
+        ],
+        "3": [
+          118,
+          183,
+          33,
+          19
+        ]
+      },
+      "root": [
+        129,
+        214
+      ],
+      "shirtPrint": [
+        131,
+        190.5,
+        1
+      ],
+      "printMask": "print-masks/F05.png",
+      "imageGitBlob": "b8c5122ce44b8c4832e893057063721dc697e9c9",
+      "printMaskGitBlob": "d7b790a56d54b9f7217208cf260b6ed543d434c0"
+    },
+    {
+      "id": "F06",
+      "image": "frames/F06.webp",
+      "rects": {
+        "1": [
+          116,
+          170,
+          35,
+          38
+        ],
+        "2": [
+          109,
+          170,
+          46,
+          36
+        ],
+        "3": [
+          109,
+          170,
+          46,
+          36
+        ]
+      },
+      "oldRects": {
+        "1": [
+          123,
+          173,
+          21,
+          33
+        ],
+        "2": [
+          119,
+          178,
+          31,
+          26
+        ],
+        "3": [
+          118,
+          183,
+          33,
+          19
+        ]
+      },
+      "root": [
+        129,
+        214
+      ],
+      "shirtPrint": [
+        131.5,
+        189.5,
+        -1
+      ],
+      "printMask": "print-masks/F06.png",
+      "imageGitBlob": "c6c39e839e82e86b47f22fb209bdac4a411b1666",
+      "printMaskGitBlob": "66894bdeaa471845e3c8d378bf10c21be27a014f"
+    },
+    {
+      "id": "F07",
+      "image": "frames/F07.webp",
+      "rects": {
+        "1": [
+          122,
+          170,
+          29,
+          37
+        ],
+        "2": [
+          122,
+          170,
+          33,
+          35
+        ],
+        "3": [
+          122,
+          170,
+          34,
+          28
+        ]
+      },
+      "oldRects": {
+        "1": [
+          123,
+          173,
+          21,
+          33
+        ],
+        "2": [
+          123,
+          178,
+          31,
+          26
+        ],
+        "3": [
+          120,
+          185,
+          33,
+          19
+        ]
+      },
+      "root": [
+        129,
+        214
+      ],
+      "shirtPrint": [
+        131.5,
+        190.5,
+        -3
+      ],
+      "printMask": "print-masks/F07.png",
+      "imageGitBlob": "a3600164a0a0ea98cc6a6f31b7067bf69be8979b",
+      "printMaskGitBlob": "42a3313060a0525ce7d7707cdf010ccffa144506"
+    },
+    {
+      "id": "F08",
+      "image": "frames/F08.webp",
+      "rects": {
+        "1": [
+          126,
+          169,
+          28,
+          35
+        ],
+        "2": [
+          126,
+          169,
+          32,
+          33
+        ],
+        "3": [
+          126,
+          169,
+          32,
+          29
+        ]
+      },
+      "oldRects": {
+        "1": [
+          126,
+          172,
+          21,
+          33
+        ],
+        "2": [
+          126,
+          176,
+          31,
+          26
+        ],
+        "3": [
+          124,
+          183,
+          33,
+          19
+        ]
+      },
+      "root": [
+        129,
+        214
+      ],
+      "shirtPrint": [
+        133.5,
+        189.5,
+        -4
+      ],
+      "printMask": "print-masks/F08.png",
+      "imageGitBlob": "f578b3a36d8281568c88e9f3298d75924dc53341",
+      "printMaskGitBlob": "45ad66263c4a49e5d782a86d242cc7ce318d92a9"
+    }
+  ],
+  "left": [
+    {
+      "id": "L01",
+      "image": "frames/L01.webp",
+      "rects": {
+        "1": [
+          128,
+          171,
+          24,
+          34
+        ],
+        "2": [
+          123,
+          182,
+          29,
+          23
+        ],
+        "3": [
+          121,
+          184,
+          32,
+          20
+        ]
+      },
+      "root": [
+        129,
+        214
+      ],
+      "laneProgress": 0,
+      "shirtPrint": [
+        132.5,
+        190,
+        -4
+      ],
+      "printMask": "print-masks/L01.png",
+      "imageGitBlob": "29887d145d88f7ba3471eba2144013617629ccab",
+      "printMaskGitBlob": "eb30f8fa24509fcfbcaf946079790b349228b55c"
+    },
+    {
+      "id": "L02",
+      "image": "frames/L02.webp",
+      "rects": {
+        "1": [
+          110,
+          171,
+          32,
+          38
+        ],
+        "2": [
+          109,
+          173,
+          39,
+          34
+        ],
+        "3": [
+          109,
+          173,
+          39,
+          34
+        ]
+      },
+      "root": [
+        129,
+        214
+      ],
+      "laneProgress": 0,
+      "shirtPrint": [
+        128,
+        189,
+        -1
+      ],
+      "printMask": "print-masks/L02.png",
+      "imageGitBlob": "a3c0ad77a0ffbc1e3eb8700a45f476abdac9bcdc",
+      "printMaskGitBlob": "914e53ae7b9cef0fd18ec78acf6a5ed3bd21dfa3"
+    },
+    {
+      "id": "L03",
+      "image": "frames/L03.webp",
+      "rects": {
+        "1": [
+          109,
+          174,
+          27,
+          34
+        ],
+        "2": [
+          109,
+          181,
+          35,
+          27
+        ],
+        "3": [
+          108,
+          182,
+          37,
+          25
+        ]
+      },
+      "root": [
+        129,
+        214
+      ],
+      "laneProgress": 0.08,
+      "shirtPrint": [
+        128,
+        190,
+        1
+      ],
+      "printMask": "print-masks/L03.png",
+      "imageGitBlob": "3accaa5a8cc0b0ef92704902945108effe343cef",
+      "printMaskGitBlob": "4f6f5a03b0598f6991f05279aebfa339693d1814"
+    },
+    {
+      "id": "L04",
+      "image": "frames/L04.webp",
+      "rects": {
+        "1": [
+          108,
+          173,
+          34,
+          37
+        ],
+        "2": [
+          107,
+          173,
+          40,
+          36
+        ],
+        "3": [
+          107,
+          173,
+          40,
+          36
+        ]
+      },
+      "root": [
+        129,
+        214
+      ],
+      "laneProgress": 0.26,
+      "shirtPrint": [
+        128.5,
+        191,
+        0
+      ],
+      "printMask": "print-masks/L04.png",
+      "imageGitBlob": "63000952b0369273aa8c9ff11dc9801634f430a4",
+      "printMaskGitBlob": "7b07de5819dd3cb73f94f0bc9182d3e1efd9916f"
+    },
+    {
+      "id": "L05",
+      "image": "frames/L05.webp",
+      "rects": {
+        "1": [
+          121,
+          171,
+          28,
+          34
+        ],
+        "2": [
+          121,
+          173,
+          36,
+          31
+        ],
+        "3": [
+          121,
+          173,
+          36,
+          31
+        ]
+      },
+      "root": [
+        129,
+        214
+      ],
+      "laneProgress": 0.56,
+      "shirtPrint": [
+        135,
+        190,
+        -5
+      ],
+      "printMask": "print-masks/L05.png",
+      "imageGitBlob": "f7904bd6ae6927fe88108442c0ed2107b9ccc3fc",
+      "printMaskGitBlob": "553c8eb22531aa36b6f66669ceedc7580636089b"
+    },
+    {
+      "id": "L06",
+      "image": "frames/L06.webp",
+      "rects": {
+        "1": [
+          113,
+          171,
+          35,
+          38
+        ],
+        "2": [
+          113,
+          171,
+          41,
+          36
+        ],
+        "3": [
+          113,
+          171,
+          41,
+          36
+        ]
+      },
+      "root": [
+        129,
+        214
+      ],
+      "laneProgress": 0.83,
+      "shirtPrint": [
+        132,
+        190,
+        -2
+      ],
+      "printMask": "print-masks/L06.png",
+      "imageGitBlob": "4b74fef883b066ec443ddfc709bd8b8da082ca9d",
+      "printMaskGitBlob": "5891763caa2345c8e42184630113e229c3e11fff"
+    },
+    {
+      "id": "L07",
+      "image": "frames/L07.webp",
+      "rects": {
+        "1": [
+          109,
+          171,
+          35,
+          39
+        ],
+        "2": [
+          109,
+          171,
+          42,
+          36
+        ],
+        "3": [
+          109,
+          171,
+          42,
+          36
+        ]
+      },
+      "root": [
+        129,
+        214
+      ],
+      "laneProgress": 0.97,
+      "shirtPrint": [
+        130,
+        190,
+        -1
+      ],
+      "printMask": "print-masks/L07.png",
+      "imageGitBlob": "5d52530b89835ab7501518ee6121169907690c57",
+      "printMaskGitBlob": "2afc19e2839eb655c9cd35f1d605c8c233e79b9a"
+    },
+    {
+      "id": "L08",
+      "image": "frames/L08.webp",
+      "rects": {
+        "1": [
+          115,
+          171,
+          31,
+          37
+        ],
+        "2": [
+          115,
+          171,
+          31,
+          37
+        ],
+        "3": [
+          109,
+          185,
+          37,
+          23
+        ]
+      },
+      "root": [
+        129,
+        214
+      ],
+      "laneProgress": 1,
+      "shirtPrint": [
+        126.5,
+        189.5,
+        -2
+      ],
+      "printMask": "print-masks/L08.png",
+      "imageGitBlob": "fa4e977f0bb85ff476f87af1577fe9988ebcfd08",
+      "printMaskGitBlob": "f3b031d21f106cb02014bacb429a1bbf5cfda21f"
+    }
+  ],
+  "size": [
+    258,
+    334
+  ],
+  "runMs": 700,
+  "leftMs": 800,
+  "right": [
+    {
+      "id": "R01",
+      "image": "frames/R01.webp",
+      "rects": {
+        "1": [
+          110,
+          172,
+          26,
+          34
+        ],
+        "2": [
+          107,
+          177,
+          29,
+          25
+        ],
+        "3": [
+          107,
+          182,
+          30,
+          22
+        ]
+      },
+      "oldRects": {
+        "1": [
+          110,
+          172,
+          26,
+          34
+        ],
+        "2": [
+          107,
+          177,
+          29,
+          25
+        ],
+        "3": [
+          107,
+          182,
+          30,
+          22
+        ]
+      },
+      "root": [
+        129,
+        214
+      ],
+      "laneProgress": 0,
+      "shirtPrint": [
+        132,
+        190,
+        3
+      ],
+      "printMask": "print-masks/R01.png",
+      "imageGitBlob": "51c3a2eab8b6279a08539e4f9807c55a281871e5",
+      "printMaskGitBlob": "3708f967285774b349bde9bdc653d34dddd4d983"
+    },
+    {
+      "id": "R02",
+      "image": "frames/R02.webp",
+      "rects": {
+        "1": [
+          116,
+          171,
+          30,
+          40
+        ],
+        "2": [
+          110,
+          174,
+          36,
+          31
+        ],
+        "3": [
+          110,
+          176,
+          36,
+          27
+        ]
+      },
+      "oldRects": {
+        "1": [
+          116,
+          171,
+          30,
+          40
+        ],
+        "2": [
+          110,
+          174,
+          36,
+          31
+        ],
+        "3": [
+          110,
+          176,
+          36,
+          27
+        ]
+      },
+      "root": [
+        129,
+        214
+      ],
+      "laneProgress": 0,
+      "shirtPrint": [
+        133,
+        190,
+        4
+      ],
+      "printMask": "print-masks/R02.png",
+      "imageGitBlob": "cba26bba015b3d145d5e468c3e9dbb854e4f01d8",
+      "printMaskGitBlob": "5638bc8bc0a002060451282b61cd9da25d9e2750"
+    },
+    {
+      "id": "R03",
+      "image": "frames/R03.webp",
+      "rects": {
+        "1": [
+          121,
+          173,
+          28,
+          37
+        ],
+        "2": [
+          116,
+          178,
+          33,
+          29
+        ],
+        "3": [
+          116,
+          182,
+          34,
+          25
+        ]
+      },
+      "oldRects": {
+        "1": [
+          121,
+          173,
+          28,
+          37
+        ],
+        "2": [
+          116,
+          178,
+          33,
+          29
+        ],
+        "3": [
+          116,
+          182,
+          34,
+          25
+        ]
+      },
+      "root": [
+        129,
+        214
+      ],
+      "laneProgress": 0.08,
+      "shirtPrint": [
+        138,
+        192,
+        8
+      ],
+      "printMask": "print-masks/R03.png",
+      "imageGitBlob": "c42f750501ebcf838d7f23fb59d1d68410a78a98",
+      "printMaskGitBlob": "86407a895f3502ec54be4f342d61b5038a0e1d75"
+    },
+    {
+      "id": "R04",
+      "image": "frames/R04.webp",
+      "rects": {
+        "1": [
+          132,
+          175,
+          28,
+          38
+        ],
+        "2": [
+          128,
+          183,
+          32,
+          28
+        ],
+        "3": [
+          126,
+          188,
+          34,
+          25
+        ]
+      },
+      "oldRects": {
+        "1": [
+          132,
+          175,
+          28,
+          38
+        ],
+        "2": [
+          128,
+          183,
+          32,
+          28
+        ],
+        "3": [
+          126,
+          188,
+          34,
+          25
+        ]
+      },
+      "root": [
+        129,
+        214
+      ],
+      "laneProgress": 0.26,
+      "shirtPrint": [
+        149,
+        193,
+        17
+      ],
+      "printMask": "print-masks/R04.png",
+      "imageGitBlob": "74abb2b763084e3832c302d3bd6c4d18c5712871",
+      "printMaskGitBlob": "b91b6edf7ab2fad06568c3b6fc09fd631eb3e9bb"
+    },
+    {
+      "id": "R05",
+      "image": "frames/R05.webp",
+      "rects": {
+        "1": [
+          151,
+          179,
+          27,
+          36
+        ],
+        "2": [
+          147,
+          184,
+          32,
+          28
+        ],
+        "3": [
+          145,
+          187,
+          34,
+          25
+        ]
+      },
+      "oldRects": {
+        "1": [
+          151,
+          179,
+          27,
+          36
+        ],
+        "2": [
+          147,
+          184,
+          32,
+          28
+        ],
+        "3": [
+          145,
+          187,
+          34,
+          25
+        ]
+      },
+      "root": [
+        129,
+        214
+      ],
+      "laneProgress": 0.56,
+      "shirtPrint": [
+        165,
+        193,
+        27
+      ],
+      "printMask": "print-masks/R05.png",
+      "imageGitBlob": "6d67686784d6e6afb3207072000e2614ce056ba2",
+      "printMaskGitBlob": "46e2575f877fbf661b848bdadb002443bee70414"
+    },
+    {
+      "id": "R06",
+      "image": "frames/R06.webp",
+      "rects": {
+        "1": [
+          131,
+          171,
+          29,
+          39
+        ],
+        "2": [
+          127,
+          175,
+          34,
+          30
+        ],
+        "3": [
+          125,
+          177,
+          36,
+          27
+        ]
+      },
+      "oldRects": {
+        "1": [
+          131,
+          171,
+          29,
+          39
+        ],
+        "2": [
+          127,
+          175,
+          34,
+          30
+        ],
+        "3": [
+          125,
+          177,
+          36,
+          27
+        ]
+      },
+      "root": [
+        129,
+        214
+      ],
+      "laneProgress": 0.83,
+      "shirtPrint": [
+        145,
+        190,
+        11
+      ],
+      "printMask": "print-masks/R06.png",
+      "imageGitBlob": "1e2d284d2ea4ac62605350ecfdb463a6fbc2de19",
+      "printMaskGitBlob": "86b988232584f0e90311eff6349a9257e0a69415"
+    },
+    {
+      "id": "R07",
+      "image": "frames/R07.webp",
+      "rects": {
+        "1": [
+          119,
+          171,
+          28,
+          37
+        ],
+        "2": [
+          113,
+          175,
+          34,
+          30
+        ],
+        "3": [
+          111,
+          177,
+          36,
+          27
+        ]
+      },
+      "oldRects": {
+        "1": [
+          119,
+          171,
+          28,
+          37
+        ],
+        "2": [
+          113,
+          175,
+          34,
+          30
+        ],
+        "3": [
+          111,
+          177,
+          36,
+          27
+        ]
+      },
+      "root": [
+        129,
+        214
+      ],
+      "laneProgress": 0.97,
+      "shirtPrint": [
+        133,
+        190,
+        2
+      ],
+      "printMask": "print-masks/R07.png",
+      "imageGitBlob": "9717cb82c3c4a2c0691b144100ceb1d3d7432a24",
+      "printMaskGitBlob": "2035727cb9c7b567d4a8fd666e3d56a2762fa055"
+    },
+    {
+      "id": "R08",
+      "image": "frames/R08.webp",
+      "rects": {
+        "1": [
+          113,
+          171,
+          26,
+          35
+        ],
+        "2": [
+          110,
+          172,
+          29,
+          25
+        ],
+        "3": [
+          109,
+          175,
+          30,
+          22
+        ]
+      },
+      "oldRects": {
+        "1": [
+          113,
+          171,
+          26,
+          35
+        ],
+        "2": [
+          110,
+          172,
+          29,
+          25
+        ],
+        "3": [
+          109,
+          175,
+          30,
+          22
+        ]
+      },
+      "root": [
+        129,
+        214
+      ],
+      "laneProgress": 1,
+      "shirtPrint": [
+        132,
+        190,
+        2
+      ],
+      "printMask": "print-masks/R08.png",
+      "imageGitBlob": "380c2ebbec03359bfdd693fd6417d4ece23fb8d3",
+      "printMaskGitBlob": "3f80e57b3fcbd2feebe4aab9534b1c335316362d"
+    }
+  ],
+  "rightMs": 800,
+  "schemaVersion": 1,
+  "actor": "blue",
+  "artRevision": "R04 approved / R06 motion",
+  "status": "user-approved standalone QA baseline; not yet integrated",
+  "defaults": {
+    "liftMode": 1.7,
+    "paceMode": 1.5,
+    "bubbleGlyphCssPx": 12,
+    "numberMin": 2,
+    "numberMax": 999,
+    "printBox": {
+      "1": [
+        29,
+        38
+      ],
+      "2": [
+        42,
+        38
+      ],
+      "3": [
+        46,
+        38
+      ]
+    },
+    "bubblePaddingCssPx": [
+      2.6666666666666665,
+      2
+    ],
+    "bubbleFadeMs": 150,
+    "entryPhaseZeroBased": {
+      "left": 0,
+      "right": 4
+    },
+    "exitPhaseZeroBased": {
+      "left": 1,
+      "right": 5
+    }
+  },
+  "scene": {
+    "path": "assets/cities/tokyo-demo/scene.json",
+    "gitBlob": "547459d9f3591616a4f3e07c1768d30d8c96a970",
+    "environment": "assets/source/cities/tokyo/landscape/normal/environment_plate.webp",
+    "environmentGitBlob": "60588c58778072eeee7375a85c4081a885c1955d"
+  },
+  "provenance": {
+    "source": "SnackDash_Blue_R06_Tokyo_Z_Stride_QA.html",
+    "sourceSha256": "2c833e206d55b8c4f5b100bfa18e3674cf1489d361aaedf68b531f495639b19b",
+    "approval": "User approved R06 with lift and pace both Enhanced on 2026-11-28. Frames and masks are decoded verbatim from the approved HTML."
+  }
+}
