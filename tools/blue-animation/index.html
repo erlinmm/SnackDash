@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Blue | Animation review</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#111a28;color:#e8effa}*{box-sizing:border-box}body{max-width:1150px;margin:auto;padding:24px}h1{margin:.15em 0;font-size:1.8rem}p{color:#abbacc;line-height:1.5;margin:.5em 0 1em}small{color:#abbacc}header{display:flex;justify-content:space-between;align-items:start;gap:16px;flex-wrap:wrap}.tag{background:#293d55;border-radius:6px;padding:6px 10px;font-size:13px}.controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:15px 0}button,select,.upload{font:inherit;color:inherit;border:1px solid #4d6076;border-radius:7px;background:#26394e;padding:9px 13px;cursor:pointer}button:hover,.upload:hover{background:#385370}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #96cfff}button[aria-pressed=true]{background:#14649c}input[type=range]{width:100%}label{font-size:13px}input[type=file]{max-width:100%}.comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.panel{border:1px solid #34445c;border-radius:12px;background:#1b2838;overflow:hidden}.panel h2{margin:0;font-size:15px;padding:12px 15px;display:flex;justify-content:space-between}.panel canvas{width:100%;display:block;background:#25374b}.panel footer{padding:10px 15px;min-height:42px;font-variant-numeric:tabular-nums;color:#b8cce2;font-size:13px}.readout{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums;gap:8px}.error{color:#ffbdbd}.note{margin-top:16px;padding:12px;border:1px solid #45566b;border-radius:8px} @media(max-width:680px){body{padding:12px}.comparison{gap:6px}.panel h2{font-size:13px;padding:9px}.panel footer{font-size:11px;padding:8px}}
+</style></head><body>
+<header><div><small>SNACKDASH / BLUE / LOCOMOTION</small><h1>Animation review</h1><p>Compare the current pilot against independently baked full-body cels. No game or scoring logic.</p></div><span class="tag">Review only</span></header>
+<div class="controls"><label for="candidate">Candidate manifest + WebP pages:</label><input id="candidate" type="file" multiple accept=".json,.webp"><span id="status" role="status">No candidate loaded.</span></div>
+<div class="controls" aria-label="Playback controls">
+<select id="mode" aria-label="Movement"><option value="front">Straight run</option><option value="left">Left lane change</option><option value="right">Right lane change</option><option value="alternate">Continuous lane changes</option></select>
+<button id="play">Pause</button><button id="prev" aria-label="Previous frame">← Frame</button><button id="next" aria-label="Next frame">Frame →</button><button id="restart">Restart</button>
+<select id="rate" aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option></select>
+<select id="size" aria-label="Sprite size"><option value="1">Large</option><option value=".45">Gameplay size</option><option value=".25">Far runner</option></select>
+<label><input id="anchors" type="checkbox"> Anchors</label><label><input id="bib" type="checkbox"> Bib digits</label>
+</div>
+<div class="comparison"><article class="panel"><h2>Current Blue <small>Hybrid pilot</small></h2><canvas id="old" width="520" height="410"></canvas><footer id="oldInfo">Loading original atlas…</footer></article>
+<article class="panel"><h2>Candidate Blue <small>Offline bake</small></h2><canvas id="new" width="520" height="410"></canvas><footer id="newInfo">Awaiting genuine baked animation.</footer></article></div>
+<div class="readout"><span id="clip">run_front</span><span id="time">0 ms</span></div><input id="seek" type="range" min="0" max="710" step=".1" value="0" aria-label="Timeline position">
+<p class="note">Serve the repository root with <code>python -m http.server 8000</code>, then open <code>/tools/blue-animation/</code>. Select the exported manifest and every atlas page together. The candidate panel stays empty until a valid export is supplied. No procedural replacement is used.</p>
+<script src="../../assets/source/global/athletes/shared/animation_templates/runner_animation.js"></script><script src="playback.js"></script><script>
+'use strict';
+const P=BlueBake,$=id=>document.getElementById(id),base=P.baseline();
+let pack=null,pages={},old=null,oldError='',clips=base,tl=P.timeline(clips,'front'),t=0,running=true,last=null,serial=0;
+function image(src){return new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error('Cannot load '+src));im.src=src})}
+async function loadOld(){
+ try{
+  const root='../../', pairs=[['blue','blue'],['sakura-visor','sakura_visor']];
+  const refs={};
+  for(const [id,dir] of pairs){
+   const response=await fetch(root+'assets/source/global/athletes/'+dir+'/master/resources.json');
+   if(!response.ok)throw Error('Missing '+dir+' resource map');
+   const key='demo/runner/'+id+'/r03/run/00',d=(await response.json())[key];
+   if(!d)throw Error('Missing '+key);
+   refs[key]={...d,image:await image(root+d.path)};
+  }
+  old=SnackDashRunnerPilot.create({},(g,key,x,y,w,h)=>{
+   const r=refs[key],[sx,sy,sw,sh]=r.rect,[tw,th]=r.sourceSize,[dx,dy]=r.trimOffset;
+   g.drawImage(r.image,sx,sy,sw,sh,x+dx*w/tw,y+dy*h/th,sw*w/tw,sh*h/th);
+  });
+ }catch(e){oldError='Original pilot unavailable: '+e.message;$('oldInfo').textContent=oldError;}
+}
+function reset(){tl=P.timeline(clips,$('mode').value);t=0;last=null;$('seek').max=tl.duration;draw()}
+$('mode').onchange=reset;$('restart').onclick=reset;
+function play(on){running=on;last=null;$('play').textContent=on?'Pause':'Play'}
+$('play').onclick=()=>{if(!tl.loop&&t>=tl.duration)t=0;play(!running)};
+for(const [id,d] of [['prev',-1],['next',1]])$(id).onclick=()=>{play(false);t=P.step(clips,tl,t,d);if(tl.loop&&t>=tl.duration)t=0;draw()};
+$('seek').oninput=()=>{play(false);t=+$('seek').value;draw()};
+for(const id of ['size','anchors','bib'])$(id).onchange=draw;
+$('candidate').onchange=async()=>{
+ const token=++serial,files=[...$('candidate').files];
+ if(!files.length)return;
+ $('status').textContent='Validating candidate…';$('status').className='';
+ const urls=[];
+ try{
+  const m=files.find(f=>f.name==='manifest.json');if(!m)throw Error('Select manifest.json and all atlas pages');
+  const p=P.validate(JSON.parse(await m.text())),ims={};
+  for(const [name,meta] of Object.entries(p.pages)){
+   const f=files.find(x=>x.name===name);if(!f)throw Error('Missing '+name);
+   const url=URL.createObjectURL(f);urls.push(url);const im=await image(url);
+   if(im.naturalWidth!==meta.size[0]||im.naturalHeight!==meta.size[1])throw Error('Wrong atlas dimensions '+name);
+   ims[name]=im;
+  }
+  if(token!==serial)return;
+  pack=p;pages=ims;clips=p.clips;$('status').textContent='Loaded '+p.provenance.master+' · '+Object.keys(ims).length+' pages';reset();
+ }catch(e){if(token===serial){$('status').className='error';$('status').textContent='Rejected: '+e.message+' (previous candidate unchanged)';}}
+ finally{for(const url of urls)URL.revokeObjectURL(url)}
+};
+function surface(id,lane,scale,ground,pivot){
+ const g=$(id).getContext('2d'),w=520,h=410,footY=365,x=260+lane*118;
+ g.fillStyle='#304359';g.fillRect(0,0,w,h);
+ g.fillStyle='#2b394a';g.fillRect(38,0,444,h);
+ g.strokeStyle='#72849b';g.lineWidth=1;g.setLineDash([13,12]);
+ for(const px of [201,319]){g.beginPath();g.moveTo(px,0);g.lineTo(px,h);g.stroke()}
+ g.setLineDash([]);g.fillStyle='#a8b7c8';g.font='11px system-ui';g.fillText('L',137,24);g.fillText('C',256,24);g.fillText('R',375,24);
+ return {g,x:x-pivot[0]*scale,y:footY-ground[1]*scale,s:scale};
+}
+function overlays(o,a){
+ const {g,x,y,s}=o;
+ if($('bib').checked&&a?.bib){const [bx,by,bw,bh]=a.bib;g.save();g.fillStyle='#162b42';g.font='bold '+Math.max(8,bh*s*.67)+'px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText('48',x+bx*s,y+by*s,bw*s);g.restore()}
+ if(!$('anchors').checked||!a)return;
+ g.font='11px system-ui';g.fillStyle='#fcf085';for(const [name,xy] of Object.entries(a)){g.beginPath();g.arc(x+xy[0]*s,y+xy[1]*s,3,0,Math.PI*2);g.fill();g.fillText(name,x+xy[0]*s+5,y+xy[1]*s-5)}
+}
+function draw(){
+ const p=P.pose(clips,tl,t),s=+$('size').value;
+ const o=surface('old',p.lane,s,[129,312],[129,189]);
+ if(old){const a=old.pose('blue',p.phase,p.dir,null,0,null);o.g.drawImage(a.image,o.x,o.y,258*s,334*s);overlays(o,a.frame.anchors);$('oldInfo').textContent='8 poses / '+(p.dir<0?'left':p.dir>0?'right':'front')+' · frame '+(a.index+1)}
+ else if(oldError)$('oldInfo').textContent=oldError;
+ const n=surface('new',p.lane,s,pack?.ground||[129,312],pack?.pivot||[129,189]);
+ if(pack){const f=p.frame;n.g.drawImage(pages[f.page],...f.rect,n.x,n.y,258*s,334*s);overlays(n,f.anchors);$('newInfo').textContent=p.id+' · frame '+(p.index+1)+'/'+clips[p.id].frames.length+' · '+Math.round(P.sum(clips[p.id]))+' ms'}
+ else{n.g.fillStyle='#b9c9dd';n.g.font='15px system-ui';n.g.textAlign='center';n.g.fillText('No baked frames loaded',260,200);n.g.font='12px system-ui';n.g.fillText('Import a real Blue animation export',260,225)}
+ $('seek').value=t;$('clip').textContent=p.id+' · lane '+p.lane.toFixed(2);$('time').textContent=Math.round(t)+' / '+Math.round(tl.duration)+' ms';
+}
+function tick(now){
+ if(last!==null&&running){t+=Math.min(100,now-last)*+$('rate').value;if(t>=tl.duration){if(tl.loop)t%=tl.duration;else{t=tl.duration;play(false)}}}
+ last=now;draw();requestAnimationFrame(tick);
+}
+loadOld();reset();requestAnimationFrame(tick);
+</script></body></html>
