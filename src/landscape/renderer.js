@@ -231,9 +231,14 @@
     }
     function shadowSource(f,cel){
       const [w,h]=f.sourceSize;
-      return {key:f.image,width:w,height:h,paint:g=>{
+      // Layered reaction cels can extend outside the canonical running frame.
+      // Preserve the same visible bounds as drawRunner(), including raised arms.
+      const split=cel&&!cel.image,ux=split?cel.offset[0]:0,uy=split?cel.offset[1]-cel.upperTop:0,
+        uh=split?h+cel.upperTop:h,ox=Math.min(0,ux),oy=Math.min(0,uy),
+        width=Math.max(w,ux+w)-ox,height=Math.max(h,uy+uh)-oy;
+      return {key:f.image,width,height,originX:ox,originY:oy,paint:g=>{
         if(cel?.image)g.drawImage(cel.image,0,0,w,h);
-        else if(cel){g.drawImage(cel.lower,0,0,w,h);g.drawImage(cel.upper,cel.offset[0],cel.offset[1]-cel.upperTop,w,h+cel.upperTop)}
+        else if(split){g.drawImage(cel.lower,-ox,-oy,w,h);g.drawImage(cel.upper,ux-ox,uy-oy,w,uh)}
         else drawAsset(g,f.image,0,0,w,h,false);
       }};
     }

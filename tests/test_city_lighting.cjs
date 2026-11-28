@@ -20,3 +20,14 @@ test('bounded per-frame silhouette cache and contact-only/off controls',()=>{
  painter.draw(ctx,p,a,source('L01'));painter.draw(ctx,p,a,source('R01'));assert.equal(painter.cacheSize(),2);
  painter.draw(ctx,p,a,source('F01'),'legacy');painter.draw(ctx,p,a,source('F01'),'off');assert.equal(paints,3);assert.equal(draws,4);
 });
+
+test('padded reaction silhouette retains registration and projects raised arms',()=>{
+ const ctx={globalAlpha:1,save(){},restore(){this.globalAlpha=1},scale(){},fillRect(){},transform(){},drawImage(){},beginPath(){},ellipse(){},fill(){}};
+ const painter=L.createPainter(()=>({getContext:()=>ctx})),p=tokyo.modes.inferno,a={s:.8,registrationX:129,groundY:324,lift:3,foot:[600,500]};
+ const plain=L.geometry(p,a),padded=painter.draw(ctx,p,a,{key:'raised-arm',width:270,height:380,originX:-12,originY:-40,paint(){}});
+ for(const [x,y] of [[129,324],[110,-40],[0,0],[258,334]]){
+  const q=point(plain.matrix,x,y),r=point(padded.matrix,x+12,y+40);
+  assert.ok(Math.hypot(q[0]-r[0],q[1]-r[1])<1e-8);
+ }
+ assert.deepEqual(padded.foot,plain.foot);
+});

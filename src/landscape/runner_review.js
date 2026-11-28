@@ -63,7 +63,7 @@
         while(last.kind==='atlas'&&!last.loop&&last.clip.next&&last.clip.next!=='run'){
           const n=candidates(last,last.clip.next)[0];if(!n)throw Error('Missing review recovery '+last.id);if(seen.has(n.id))break;chain.push(n);seen.add(n.id);last=n;
         }
-        if(last.kind==='atlas'&&!last.loop&&last.clip.next==='run')chain.push(entry);
+        if(last.kind==='atlas'&&!last.loop&&last.clip.next==='run')chain.push(prefix[0]);
         const parts=chain.map(sequence=>({sequence,ms:sequence.durationMs}));
         const number='T-'+s.number+'-'+hash(chain.map(x=>x.id).join('>'));
         out.push({...s,id:s.id.split('/')[0]+'/'+number,number,kind:'chain',parts,loop:false,durationMs:parts.reduce((n,p)=>n+p.ms,0)});

@@ -48,7 +48,8 @@
     }
     function draw(g,p,a,source,style="cast"){
       if(style==="off"||!p)return null;
-      const d=geometry(p,a);
+      // Padded silhouette coordinates must preserve the original ground registration.
+      const d=geometry(p,{...a,registrationX:a.registrationX-(source.originX||0),groundY:a.groundY-(source.originY||0)});
       if(style==="cast"&&d.opacity>0){
         const c=mask(source.key,source.width,source.height,d.ink,source.paint);
         g.save();g.globalAlpha*=d.opacity;if("filter" in g&&d.blur>0)g.filter="blur("+Math.max(.4,d.blur).toFixed(2)+"px)";
