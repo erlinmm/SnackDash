@@ -1,54 +1,85 @@
 # Snack Dash! 🏃🍌
 
-A mobile-first, offline HTML5 marathon maths game. Give runners numbered snacks by finding pairs where either number divides the other. Includes 100 races, 10 cities, learning opportunities, Combo, Fever, and Inferno.
+## main2 — standard Landscape V2 build
 
-## Quick start
+The default build is now the illustrated Tokyo Demo V2 asset-driven game.
+It embeds the current renderer, HUD, actor animations, scene objects, FX,
+audio and compiled atlases from `assets/cities/tokyo-demo/pack.json`.
+The playable illustrated scope is **Tokyo's ten races**. The canonical
+100-race / ten-city rules and legacy portrait implementation are retained;
+other illustrated city packs are not complete.
 
 ```bash
+python3 -m pip install -r scripts/requirements-landscape.txt
 python3 scripts/build.py --zip
+python3 scripts/check_build.py
 ```
 
-Open **`dist/Snack_Dash.html`** in a browser. No server, dependencies, bundler, or network connection is required. The ZIP contains just the HTML, so it can be downloaded easily on phones.
+Open `dist/Snack_Dash.html` in a browser in landscape orientation. The ZIP
+`dist/Snack_Dash_HTML.zip` contains the exact same standalone HTML. The built
+game requires no server, build dependencies or internet connection to play.
+Build-time dependencies are required for asset compilation.
+
+For the original portrait regression target (all 100 races), run
+`python3 scripts/build.py --legacy --zip`. It writes to
+`dist/legacy/`, never overwriting the standard landscape build by default.
+Use `scripts/build_city.py --city <pack>` for other explicit pack builds.
 
 ## Source layout
 
-- `src/index.template.html` — HTML menus and game shell; contains build placeholders.
-- `src/css/app.css` — responsive mobile styling.
-- `src/js/math.js` — number distributions, divisibility, D1–D5 difficulty model.
-- `src/js/i18n.js` — offline locale registry, English fallback, number and native activity labels.
-- `src/js/locales.js` — language catalogs (English default and Simplified Chinese interface preview).
-- `src/js/game.js` — gameplay, renderer, learning opportunities, UI and sounds.
-- `scripts/build.py` — deterministic assembly of the standalone HTML and optional ZIP.
-- `tests/test_math.cjs` — rules and level tests; no dependencies beyond Node.js.
-- `tests/test_build.py` — Python build checks.
-- `tests/smoke.py` — optional Chromium interaction and fit-to-screen checks.
+- `src/js/` — canonical maths, gameplay, progress, localization and reactions.
+- `src/landscape/` — asset-driven renderer, animation, HUD, audio and presentation.
+- `assets/cities/tokyo-demo/pack.json` — illustrated pack entry point.
+- `assets/source/demo-v2/tokyo/` — art and animation source atlases/configuration.
+- `scripts/scene_assets.py`, `scripts/build_city.py` — validation and compilation.
+- `scripts/build.py` — standard build entry point; explicit legacy option.
+- `scripts/build_pwa.py` — installable PWA from the tested offline HTML.
+- `tests/demov2_smoke.py` — illustrated game acceptance; `tests/smoke.py` — portrait regression.
+
+See [asset contract](docs/landscape-asset-contract.md) and [Demo V2 notes](docs/demov2.md).
 
 ## Test locally
 
 ```bash
-node --check src/js/i18n.js
-node --check src/js/locales.js
-node --check src/js/math.js
-node --check src/js/game.js
-node --test tests/test_math.cjs tests/test_i18n.cjs
+node --test tests/test_math.cjs tests/test_i18n.cjs tests/test_reactions.cjs tests/test_animation.cjs
 python3 -m unittest discover -s tests -p 'test_*.py'
 python3 scripts/build.py --zip
+python3 scripts/check_build.py
+python3 scripts/build.py --legacy
+python3 -m pip install playwright==1.58.0
+python3 -m playwright install chromium
+SNACKDASH_DEMO_HTML=dist/Snack_Dash.html python3 tests/demov2_smoke.py
+python3 tests/smoke.py
+python3 scripts/build_pwa.py dist/Snack_Dash.html site
+python3 tests/pwa_smoke.py
+python3 tests/pwa_update.py
 ```
 
-For full mobile smoke tests, install Python's `playwright` package and its Chromium browser, then run `python3 tests/smoke.py`.
+## CI/CD and saved progress
 
-## CI/CD
+On main2, the standard **Build and test** workflow runs on pushes and
+manual dispatch, builds the illustrated pack, checks the ZIP/HTML and source
+identity, tests actual gameplay and animations, then tests the landscape PWA.
+The portrait regression runs against its own explicit build. The artifact
+`SnackDash-HTML` contains the new standard HTML and ZIP. The demo-only
+workflow is retained for its historical branch; it is not required for main2.
 
-**Build** (`.github/workflows/ci.yml`) runs on pushes to `main` and on pull requests. It checks syntax, mathematical rules, builds one offline HTML and ZIP, opens the game in mobile-sized Chromium views, and uploads both artifacts to the workflow run. After successful tests on `main`, it publishes the HTML and ZIP as a separate `build-N` prerelease for easy GitHub Mobile downloads.
+main2 does not automatically publish releases or deploy GitHub Pages.
+The landscape artwork is still in review; `--release` requires an approved
+pack and rejects unapproved resources. The main2 release workflow enforces
+that gate. The separate main branch retains its existing build and deployment.
 
-**Release** (`.github/workflows/release.yml`) runs on version tags, repeats the validation, and creates a GitHub Release with `Snack_Dash.html` and `Snack_Dash_HTML.zip` as downloadable assets.
+The standard main2 HTML uses exactly the existing `tokyo-demo` preview
+storage namespace, `snackDashLandscape/tokyo-demo/`. Previously saved
+landscape progress, language, practice history and staff preference are kept
+on the same origin. The older portrait save keys are not overwritten or
+automatically imported into the one-city preview. Debug games and static QA
+fixtures remain nonpersistent. Browsers may isolate `file://` files by path;
+a new downloaded filename need not inherit local-file storage. Installable
+PWA updates preserve same-origin storage and do not interrupt an active race.
 
-```bash
-git tag v26.0.0
-git push origin v26.0.0
-```
-
-Tags must be pushed on a tested commit. Release publication requires GitHub Actions permission to create releases (repository setting **Settings → Actions → General → Workflow permissions**, allow read/write when required).
+The sections below describe the retained canonical gameplay and portrait
+implementation, not an assertion that all ten illustrated cities are ready.
 
 ## Gameplay data rules
 
@@ -93,9 +124,9 @@ dialog containing the translated three-step rules, including the exact existing
 scoring formulas. English and Simplified Chinese are included in the offline
 HTML; Chinese remains a partial preview for other game areas.
 
-There are no visible manual fullscreen controls. Starting a race still requests
+In the retained portrait build, there are no visible manual fullscreen controls. Starting a race still requests
 fullscreen when supported, and returning to the city selector keeps that mode.
-Installed PWA portrait orientation and browser fullscreen portrait requests
+The legacy PWA portrait orientation and browser fullscreen portrait requests
 are preserved. Browsers that cannot lock orientation remain playable.
 
 ## Runner multilingual reactions

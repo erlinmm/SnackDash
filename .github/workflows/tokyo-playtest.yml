@@ -33,7 +33,7 @@ jobs:
           python -m unittest discover -s tests -p 'test_*.py'
       - name: Build canonical game and both landscape packs
         run: |
-          python scripts/build.py --zip
+          python scripts/build.py --legacy --zip
           python scripts/build_tokyo.py --zip
           python scripts/build_city.py --city qa-london --zip
       - name: Browser dependencies

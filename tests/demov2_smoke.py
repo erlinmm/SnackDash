@@ -24,7 +24,8 @@ def verify_assets():
     start=text.index("window.SnackDashAssetPack=")+len("window.SnackDashAssetPack=")
     p,_=json.JSONDecoder().raw_decode(text[start:])
     m=p["manifest"]
-    assert m["id"]=="tokyo-demo" and m["schemaVersion"]==2 and m["reviewStatus"]=="review"
+    assert '<meta name="snackdash-renderer" content="landscape-v2">' in text, "Missing landscape build metadata"
+    assert m["id"]=="tokyo-demo" and m["schemaVersion"]==2 and m["reviewStatus"] in ("review","approved")
     for mode in ("normal","fever","inferno"):
         key=next(n for n in m["world"]["nodes"] if n.get("role")=="street")["images"][mode]
         raw=base64.b64decode(p["images"][p["sprites"][key]["page"]].split(",",1)[1])

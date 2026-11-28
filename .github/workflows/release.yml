@@ -17,7 +17,7 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 30
     env:
       RELEASE_TAG: ${{ inputs.version || github.ref_name }}
     steps:
@@ -48,18 +48,25 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: Test and build
+      - name: Test and build (approved artwork required)
         run: |
+          python -m pip install -r scripts/requirements-landscape.txt
           node --check src/js/math.js
           node --check src/js/game.js
+          for file in src/landscape/*.js; do node --check "$file"; done
           bash -n scripts/publish_release.sh
-          node --test tests/test_math.cjs
+          node --test tests/test_math.cjs tests/test_i18n.cjs tests/test_reactions.cjs tests/test_animation.cjs
           python -m unittest discover -s tests -p 'test_*.py'
-          python scripts/build.py --zip
+          python scripts/build.py --release --zip
+          python scripts/check_build.py
+          python scripts/build.py --legacy
       - name: Browser smoke tests
+        env:
+          SNACKDASH_DEMO_HTML: dist/Snack_Dash.html
         run: |
           python -m pip install playwright==1.58.0
           python -m playwright install --with-deps chromium
+          python tests/demov2_smoke.py
           python tests/smoke.py
       - name: Publish GitHub Release with retries
         env:

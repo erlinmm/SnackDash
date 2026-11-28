@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 from playwright.async_api import async_playwright
 
-HTML = Path(__file__).resolve().parents[1] / 'dist/Snack_Dash.html'
+HTML = Path(os.environ.get('SNACKDASH_LEGACY_HTML', Path(__file__).resolve().parents[1] / 'dist/legacy/Snack_Dash.html')).resolve()
 
 
 async def check(browser, width, height):

@@ -1,7 +1,7 @@
 name: Build and test
 on:
   push:
-    branches: [main]
+    branches: [main, main2]
   pull_request:
   workflow_dispatch:
 permissions:
@@ -9,7 +9,7 @@ permissions:
 jobs:
   build-and-test:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -25,28 +25,53 @@ jobs:
           node --check src/js/math.js
           node --check src/js/reactions.js
           node --check src/js/game.js
+          for file in src/landscape/*.js; do node --check "$file"; done
           bash -n scripts/publish_release.sh
       - name: Install landscape compiler test dependencies
         run: python -m pip install -r scripts/requirements-landscape.txt
       - name: Run mathematical and build unit tests
         run: |
-          node --test tests/test_math.cjs tests/test_i18n.cjs tests/test_reactions.cjs
+          node --test tests/test_math.cjs tests/test_i18n.cjs tests/test_reactions.cjs tests/test_animation.cjs
           python -m unittest discover -s tests -p 'test_*.py'
-      - name: Build offline HTML and ZIP
-        run: python scripts/build.py --zip
+      - name: Build illustrated landscape HTML and ZIP
+        shell: bash
+        run: |
+          # If this integration is ever merged into main, its existing
+          # publishing jobs must not publish artwork that is still in review.
+          if [[ "$GITHUB_REF" == "refs/heads/main" ]]; then
+            python scripts/build.py --release --zip
+          else
+            python scripts/build.py --zip
+          fi
+          python scripts/check_build.py
+      - name: Build explicit legacy regression target
+        run: python scripts/build.py --legacy --zip
       - name: Install browser test dependencies
         run: |
           python -m pip install playwright==1.58.0
           python -m playwright install --with-deps chromium
-      - name: Mobile browser smoke tests
+      - name: Validate shipped landscape gameplay, animation and debug
+        env:
+          SNACKDASH_DEMO_HTML: dist/Snack_Dash.html
+        run: python tests/demov2_smoke.py
+      - name: Original portrait regression (separate output)
         run: python tests/smoke.py
-      - name: Build and test installable PWA
+      - name: Build and test installable landscape PWA
+        env:
+          SNACKDASH_EXPECT_ORIENTATION: landscape
         run: |
           python scripts/build_pwa.py dist/Snack_Dash.html site
           node --check site/sw.js
           node --check src/pwa/update.js
           python tests/pwa_smoke.py
           python tests/pwa_update.py
+      - name: Upload landscape validation evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: SnackDash-landscape-evidence
+          path: dist/demov2-evidence/
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         with:
           name: SnackDash-HTML
@@ -54,6 +79,7 @@ jobs:
             dist/Snack_Dash.html
             dist/Snack_Dash_HTML.zip
           if-no-files-found: error
+          compression-level: 0
 
   # Post a mobile-friendly downloadable build ONLY after the full CI job
   # passes. Every main-branch run receives a unique build-N tag and prerelease.
