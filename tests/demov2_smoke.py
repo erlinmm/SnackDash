@@ -317,7 +317,7 @@ def run(browser):
     assert "blue/002" in page.locator("#runnerReviewRef").input_value()
     assert float(page.locator("#runnerReviewSeek").input_value())>0
     page.locator("#runnerReviewSequence").select_option("blue/004")
-    page.locator("#runnerReviewSeek").fill("600")
+    page.locator("#runnerReviewSeek").evaluate("(el)=>{el.value=600;el.dispatchEvent(new Event('input',{bubbles:true}))}")
     assert "blue/004" in page.locator("#runnerReviewRef").input_value()
     page.screenshot(path=str(OUT/"blue-animation-review.png"))
     page.locator("#runnerReviewClose").click()
