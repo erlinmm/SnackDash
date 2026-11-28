@@ -332,13 +332,19 @@ def validate(pack):
     require(set(pack["audio"]["music"])==set(MODES),"All music modes required")
     for r in pack["audio"]["music"].values():sound_rule(r)
     if pack.get("runnerAnimationModule") and pack["reviewStatus"] in ("review", "approved"):
-        local(pack["runnerAnimationModule"])
+        active_roots = tuple(ROOT / p for p in ("assets/source/global", "assets/source/cities", "assets/exports"))
+        def active_path(path):
+            candidate = Path(path)
+            require(not candidate.is_absolute() and ".." not in candidate.parts
+                    and candidate.as_posix() == path
+                    and any((ROOT / candidate).resolve().is_relative_to(root) for root in active_roots),
+                    f"Illustrated resource outside active library: {path}")
+            local(path)
+        active_path(pack["runnerAnimationModule"])
         for spec in resources.values():
-            require(spec["path"].startswith(("assets/source/global/", "assets/source/cities/", "assets/exports/")),
-                    f"Illustrated resource outside active library: {spec['path']}")
+            active_path(spec["path"])
         for path in pack["sounds"].values():
-            require(path.startswith(("assets/source/global/", "assets/source/cities/", "assets/exports/")),
-                    f"Illustrated sound outside active library: {path}")
+            active_path(path)
     for key in required:local(resources[key]["path"])
     for path in pack["sounds"].values():require(local(path).suffix.lower() in (".wav",".ogg",".mp3"),f"Unsupported sound: {path}")
     return required

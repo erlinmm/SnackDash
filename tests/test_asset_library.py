@@ -41,6 +41,18 @@ class AssetLibraryTests(unittest.TestCase):
         for mode in ("normal", "fever", "inferno"):
             self.assertTrue(pack["resources"]["bg/"+mode]["path"].startswith("assets/source/cities/tokyo/landscape/"))
 
+    def test_catalog_and_city_dependencies_exist(self):
+        catalog = read_json(ROOT / "assets/catalog.json")
+        city = read_json(ROOT / catalog["cities"]["tokyo"]["definition"])
+        self.assertEqual(city["id"], "tokyo")
+        self.assertEqual(city["pack"], catalog["cities"]["tokyo"]["pack"])
+        self.assertEqual(set(city["modes"]), {"normal", "fever", "inferno"})
+        for path in [*catalog["global"].values(), *city["globalDependencies"].values(),
+                     city["pack"], *catalog["technicalPacks"]]:
+            self.assertTrue((ROOT / path).exists(), path)
+        for path in city["cityAssets"].values():
+            self.assertTrue((ROOT / "assets/source/cities/tokyo" / path).is_file(), path)
+
     def test_composition_rejects_duplicates_and_unsafe_paths(self):
         with self.assertRaisesRegex(ValueError, "Duplicate asset IDs"):
             merge_disjoint({"x": 1}, {"x": 2}, "test")
@@ -55,7 +67,8 @@ class AssetLibraryTests(unittest.TestCase):
     def test_illustrated_pack_rejects_fixture_or_retired_path(self):
         pack = load_pack("tokyo-demo")
         key = next(iter(pack["resources"]))
-        for bad in ("tests/fixtures/landscape/rejected-tokyo/x.svg", "assets/source/demo-v2/x.webp"):
+        for bad in ("tests/fixtures/landscape/rejected-tokyo/x.svg", "assets/source/demo-v2/x.webp",
+                    "assets/source/global/../../../tests/fixtures/landscape/rejected-tokyo/x.svg"):
             pack["resources"][key]["path"] = bad
             with self.assertRaisesRegex(ValueError, "outside active library"):
                 validate(pack)
