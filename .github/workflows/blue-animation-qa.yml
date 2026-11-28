@@ -1,0 +1,51 @@
+name: Blue animation QA build
+on:
+  push:
+    branches: [feature/blue-baked-animation]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review-build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Syntax and unit tests
+        run: |
+          for file in src/landscape/*.js; do node --check "$file"; done
+          node --test tests/test_math.cjs tests/test_animation.cjs tests/test_runner_review.cjs
+      - name: Install compiler dependencies
+        run: python -m pip install -r scripts/requirements-landscape.txt
+      - name: Build review HTML and ZIP
+        run: python scripts/build.py --zip
+      - name: Upload review build (not a release)
+        uses: actions/upload-artifact@v4
+        with:
+          name: SnackDash-Blue-Animation-QA
+          path: |
+            dist/Snack_Dash.html
+            dist/Snack_Dash_HTML.zip
+          if-no-files-found: error
+          compression-level: 0
+      - name: Install browser dependencies
+        run: |
+          python -m pip install playwright==1.58.0
+          python -m playwright install --with-deps chromium
+      - name: Browser acceptance
+        env:
+          SNACKDASH_DEMO_HTML: dist/Snack_Dash.html
+        run: python tests/demov2_smoke.py
+      - name: QA evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: SnackDash-Blue-Animation-QA-evidence
+          path: dist/demov2-evidence/
+          if-no-files-found: warn
