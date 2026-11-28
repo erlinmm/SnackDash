@@ -184,7 +184,69 @@ def run(browser):
         modes:Object.entries(a.modes).map(([mode,actions])=>({mode,frames:m.clips[actions.run].frames.map(f=>f.image)}))}));}""")
     assert len(cast)==22 and len({a["slot"] for a in cast})==22
     assert all(len(set(v["frames"]))==8 for a in cast for v in a["modes"])
+    # The dedicated pilot is a real eight-runner race, not the static QA fixture.
+    # It must contain only the upgraded actors, including replacement runners.
+    page.locator("#pilotQuiet").check()
+    page.locator("#runnerPilotBtn").click()
+    pilot_roster=r"""()=>{
+      const g=SnackDashDebug.getGame(),actors=SnackDashAssetPack.manifest.actors.runners;
+      const names=g.runners.map(r=>actors[r.artIndex]?.id);
+      const t=SnackDashLandscapeQA.trace();
+      if(!g.pilotReview||g.qaFixture||g.debugRules||!g.nonPersistent)throw Error('Not ordinary nonpersistent pilot');
+      if(names.length!==8||names.filter(n=>n==='blue').length!==4||names.filter(n=>n==='sakura-visor').length!==4)
+        throw Error('Pilot roster imbalance '+names);
+      if(t.runners.length!==8||!t.runners.every(r=>/^demo\/runner\/(blue|sakura-visor)\/pilot\//.test(r.frame.image)))
+        throw Error('Pilot rendered non-upgraded poses');
+      return {spawned:g.nextId-1,combo:g.combo,mode:t.mode,quiet:g.pilotHideFeedback};
+    }"""
+    pilot_start="""()=>{const g=SnackDashDebug.getGame();
+      for(let i=0;i<100&&g.phase==='countdown';i++)g.update(.05);
+      g.goFlash=0;g.assertReady();g.draw();
+      if(g.phase!=='playing')throw Error('Pilot did not start');
+    }"""
+    pilot_hit="""correct=>{const g=SnackDashDebug.getGame(),m=GameMath;let chosen;
+      for(let tries=0;tries<50&&!chosen;tries++){
+        chosen=g.runners.filter(r=>g.onScreen(r)&&m.matches(g.supplies.held.number,r.number)===correct)
+          .sort((a,b)=>Math.abs(a.y-365)-Math.abs(b.y-365))[0];
+        if(!chosen)g.update(.05);
+      }
+      if(!chosen||!g.throwSupply(chosen.id))throw Error('No pilot target');
+      for(let i=0;i<100&&g.throwing;i++)g.update(.02);
+      if(g.throwing)throw Error('Pilot throw never completed');
+      g.assertReady();g.draw();
+    }"""
+    page.evaluate(pilot_start)
+    assert page.evaluate(pilot_roster)["quiet"]
+    for i in range(1,11):
+        page.evaluate(pilot_hit,True)
+        s=page.evaluate(pilot_roster)
+        assert s["combo"]==i and s["mode"]==("inferno" if i>=10 else "fever" if i>=5 else "normal"),s
+    page.evaluate(pilot_hit,False)
+    assert page.evaluate(pilot_roster)["mode"]=="normal"
+    new_runners=page.evaluate("""()=>{const g=SnackDashDebug.getGame(),a=SnackDashAssetPack.manifest.actors.runners;
+      const initial=g.nextId;
+      for(let n=0;n<1200&&g.nextId<initial+8;n++){
+        g.update(.05);
+        const ids=g.runners.map(r=>a[r.artIndex]?.id);
+        if(ids.length!==8||ids.filter(id=>id==='blue').length!==4||ids.filter(id=>id==='sakura-visor').length!==4)
+          throw Error('Pilot replacement imbalance '+ids);
+      }
+      return g.nextId-initial;
+    }""")
+    assert new_runners>=8
+    page.locator("#restartBtn").click()
+    page.evaluate(pilot_start)
+    assert page.evaluate(pilot_roster)["spawned"]==8
+    page.evaluate("""()=>{const g=SnackDashDebug.getGame();g.remaining=.001;g.update(.02);
+      for(let i=0;i<80&&!g.resultsShown;i++)g.update(.05);g.draw();}""")
+    page.locator("#resultPrimary").click()
+    page.evaluate(pilot_start)
+    s=page.evaluate(pilot_roster)
+    assert s["spawned"]==8 and s["quiet"]
+    page.locator("#levelsBtn").click()
+    record("exclusive four Blue and four Sakura Visor pilot, ordinary modes, replacements, restart and replay",new_runners=new_runners)
     page.evaluate(START,1)
+    assert page.evaluate("()=>{const g=SnackDashDebug.getGame();return !g.pilotReview&&g.runners.every(r=>!Number.isInteger(r.artIndex))}")
     motion=page.evaluate("""()=>{
       const g=SnackDashDebug.getGame(),qa=SnackDashLandscapeQA;
       const frames={},crowds={},natural=[],bubbles=[];

@@ -838,6 +838,12 @@
     constructor(config,seed,options={}){
       this.qaFixture=Boolean(options.fixture);
       this.pilotReview=!!options.pilotReview;this.pilotHideFeedback=this.pilotReview&&!!options.pilotHideFeedback;
+      if(this.pilotReview){
+        // Resolve stable athlete IDs instead of relying on catalog ordering.
+        const cast=window.SnackDashAssetPack.manifest.actors.runners;
+        this.pilotArtIndices=['blue','sakura-visor'].map(id=>cast.findIndex(a=>a.id===id));
+        if(this.pilotArtIndices.some(i=>i<0))throw Error('Missing pilot athlete artwork');
+      }
       this.debugRules=debugMode&&!this.qaFixture&&!this.pilotReview?runtime.debugPlaytest:null;
       this.nonPersistent=this.qaFixture||debugMode||this.pilotReview;
       this.config=config;this.rng=seededRandom(seed);this.director=new NumberDirector(config,this.rng);
@@ -899,7 +905,8 @@
       const speed=this.rand(this.config.level>65?23:26,this.config.level>65?32:37)*this.config.pace;
       const laneIndex=LANES.reduce((best,_,i)=>Math.abs(LANES[i]-lane)<Math.abs(LANES[best]-lane)?i:best,0);
       const jitter=this.rand(-.026,.026);
-      return {id:this.nextId++,...(this.pilotReview?{artIndex:[0,10,3,6,0,10,12,16][(this.nextId-2)%8]}:{}),number,spawnNumber:number,y,lane:LANES[laneIndex]+jitter,
+      const id=this.nextId++;
+      return {id,...(this.pilotReview?{artIndex:this.pilotArtIndices[(id-1)%this.pilotArtIndices.length]}:{}),number,spawnNumber:number,y,lane:LANES[laneIndex]+jitter,
         laneJitter:jitter,laneIndex,targetLaneIndex:laneIndex,laneChangeCooldown:0,
         lateralVelocity:0,speed,baseSpeed:speed,sizeBoost:0,
         seed:this.rand(0,TAU),sway:this.rand(1.1,3.2),look:createLook(this.rng),
@@ -943,6 +950,8 @@
       if(!legalBib(n,this.config))throw Error(`Illegal newly spawned runner bib ${n}`);
       this.runners=this.runners.filter(r=>r!==old);
       const replacement=this.makeRunner(n,runtime.initialEntryY??12,LANES[randInt(this.rng,0,2)]);
+      // A replacement inherits the outgoing review appearance; keep the 4/4 cast.
+      if(this.pilotReview)replacement.artIndex=old.artIndex;
       // Every entrant starts near the vanishing point. NEVER look for an
       // available position in the middle of the road, even during rescue.
       // Free Overtaking allows brief overlaps; choose the least crowded of
@@ -2470,7 +2479,7 @@
   // The portrait DOM is deliberately not part of this interface.
   function hudSnapshot(g){
     const mode=g.inferno?'inferno':g.fever?'fever':'normal',won=g.score>=GOAL;
-    const next=g.resultsShown&&won?nextPlayable(g.config.level):null;
+    const next=g.resultsShown&&won&&!g.pilotReview?nextPlayable(g.config.level):null;
     const city=CITIES[g.config.cityIndex];
     return Object.freeze({
       'score.current':g.score,'score.exact':fullScoreText(g.score),'score.goal':GOAL,
@@ -2501,7 +2510,10 @@
     if(!game||game.qaFixture)return;
     if(command==='pause')game.pause();
     else if(command==='restart')startLevel(game.config.level,game.pilotReview?{pilotReview:true,seed:0x53a7,pilotHideFeedback:game.pilotHideFeedback}:{});
-    else if(command==='result.next'&&game.resultsShown)startLevel((game.score>=GOAL&&nextPlayable(game.config.level))||game.config.level);
+    else if(command==='result.next'&&game.resultsShown){
+      if(game.pilotReview)startLevel(game.config.level,{pilotReview:true,seed:0x53a7,pilotHideFeedback:game.pilotHideFeedback});
+      else startLevel((game.score>=GOAL&&nextPlayable(game.config.level))||game.config.level);
+    }
   }
   // Stable installation boundary. No generated source, closure injection or
   // prototype monkey-patching is needed by a new city pack.
