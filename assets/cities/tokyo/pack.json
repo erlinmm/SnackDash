@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 2,
+  "id": "tokyo",
+  "raceCityId": "tokyo",
+  "artRevision": "r03-v2-technical-fixture",
+  "reviewStatus": "rejected-art-technical-fixture",
+  "sourceCommit": "5cd2840daaef280f239fd3b404cc146572c030ed",
+  "parts": {
+    "resources": "resources.json",
+    "scene": "scene.json",
+    "clips": "clips.json",
+    "actors": "actors.json",
+    "world": "world.json",
+    "bindings": "bindings.json",
+    "transitions": "transitions.json",
+    "fx": "effects.json",
+    "audio": "audio.json",
+    "hud": "../../hud/themes/technical-tokyo.json",
+    "supplies": "supplies.json",
+    "ui": "ui.json",
+    "sounds": "sounds.json"
+  }
+}
