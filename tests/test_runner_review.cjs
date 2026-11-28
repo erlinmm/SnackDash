@@ -23,3 +23,11 @@ test('sample and step the original authored timing, including final frame',()=>{
  assert.equal(R.displayDuration(s[0]),1420);
  assert.equal(R.sample(s.find(x=>x.id==='blue/101'),320).index,1);
 });
+
+test('new actions automatically include entry and exit and declared next links',()=>{
+ const once={...clip,playback:'once',next:'run'},middle={...once,next:'thanks'},a={id:'qa',modes:{normal:{run:'a',receive_supply:'c',thanks:'d',new_action:'d'}}};
+ const singles=R.enumerate(a,{a:clip,c:middle,d:once},null),all=R.withTransitions(singles);
+ const receive=all.find(s=>s.kind==='chain'&&s.action==='receive_supply');assert.deepEqual(receive.parts.map(p=>p.sequence.action),['run','receive_supply','thanks','run']);
+ assert.ok(all.some(s=>s.kind==='chain'&&s.action==='new_action'));assert.equal(R.sample(receive,160).sequence.action,'receive_supply');assert.ok(R.boundaries(receive).includes(receive.durationMs));
+ const pilotAll=R.withTransitions(R.enumerate(a,{a:clip,c:middle,d:once},{...pilot,actions:{...pilot.actions,new_action:[100,200]}}));assert.ok(pilotAll.some(s=>s.kind==='chain'&&s.source==='pilot'&&s.action==='new_action'));assert.equal(new Set(pilotAll.map(s=>s.id)).size,pilotAll.length);
+});

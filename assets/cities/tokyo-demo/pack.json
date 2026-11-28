@@ -6,6 +6,7 @@
   "reviewStatus": "review",
   "sourceCommit": "f53cb7a9fc3f2c2173765568f6161f6bc59dbf7c",
   "parts": {
+    "lighting": "../../source/cities/tokyo/landscape/lighting.json",
     "resources": [
       "../../source/cities/tokyo/fx/resources.json",
       "../../source/cities/tokyo/landscape/resources.json",

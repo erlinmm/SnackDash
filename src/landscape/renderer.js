@@ -1,13 +1,14 @@
 /* Common landscape compositor. Art and choreography are pack data. */
 (function(root){
   'use strict';
-  const A=root.SnackDashAnimation;
+  const A=root.SnackDashAnimation,L=root.SnackDashLighting;
   root.SnackDashCreateRenderer=function(ports,pack,getStaff){
     const {W,H,TAU,ctx,clamp,mix,randInt,runnerVisualOffset,reducedMotion,fitLabel,roundedRect,throwTiming}=ports;
     const manifest=pack.manifest,scene=manifest.scene,lib=manifest.clips,actors=manifest.actors;
     const p=scene.perspective,traffic=scene.traffic,order=scene.order;
     const pages=new Map(),sessions=new WeakMap(),cast=new WeakMap();
     let ready=false,tracing=null,pilotArt=null;
+    const lighting=manifest.lighting?L.valid(manifest.lighting):null,shadows=L.createPainter();
     const Pilot=root.SnackDashRunnerPilot,pilotEnabled=!!manifest.runnerAnimationModule&&!!Pilot;
     const mode=g=>g.inferno?'inferno':g.fever?'fever':'normal';
     const motion=()=>reducedMotion()?'reduced':'normal';
@@ -26,12 +27,12 @@
       if(!s||!s.page.startsWith('single/'))throw Error('Standalone image required: '+key);
       return pack.images[s.page];
     }
-    function drawAsset(c,key,x,y,w,h){
+    function drawAsset(c,key,x,y,w,h,record=true){
       const s=pack.sprites[key];
       if(!s||!pages.has(s.page))throw Error('Missing decoded sprite: '+key);
       const [sx,sy,sw,sh]=s.rect,[ow,oh]=s.sourceSize,[tx,ty]=s.trimOffset;
       c.drawImage(pages.get(s.page),sx,sy,sw,sh,x+tx*w/ow,y+ty*h/oh,sw*w/ow,sh*h/oh);
-      if(tracing)tracing.assets.push({key,rect:[x,y,w,h],page:s.page,source:manifest.sourceFiles[key]});
+      if(tracing&&record)tracing.assets.push({key,rect:[x,y,w,h],page:s.page,source:manifest.sourceFiles[key]});
     }
     function bodyHeight(y){
       const foot=(y+p.baseHeight*p.bibToFoot)/(1-p.heightPerFoot*p.bibToFoot);
@@ -81,7 +82,7 @@
     function reset(g,m=mode(g)){
       const s={view:initialView(m),players:new WeakMap(),crowds:new Map(),
         staff:new A.ActorPlayer(lib,actors.staff[getStaff()],'idle','staff/'+getStaff()),
-        effects:[],reactions:[],events:[],throws:new WeakMap(),pilots:new WeakMap(),deflections:[],transition:null,transitionId:null,desired:m,settled:m,transitionTo:null};
+        effects:[],reactions:[],events:[],throws:new WeakMap(),pilots:new WeakMap(),deflections:[],light:lighting?L.controller(lighting,m,now(g)):null,transition:null,transitionId:null,desired:m,settled:m,transitionTo:null};
       for(const c of actors.crowds)s.crowds.set(c.id,new A.ActorPlayer(lib,c,'idle',c.id));
       sessions.set(g,s);return s;
     }
@@ -228,8 +229,29 @@
       const [sw,sh]=pack.sprites[key].sourceSize,w=dim*sw/Math.max(sw,sh),h=dim*sh/Math.max(sw,sh);
       ctx.save();ctx.translate(x,y);ctx.rotate(rotation);drawAsset(ctx,key,-w/2,-h/2,w,h);ctx.restore();
     }
+    function shadowSource(f,cel){
+      const [w,h]=f.sourceSize;
+      return {key:f.image,width:w,height:h,paint:g=>{
+        if(cel?.image)g.drawImage(cel.image,0,0,w,h);
+        else if(cel){g.drawImage(cel.lower,0,0,w,h);g.drawImage(cel.upper,cel.offset[0],cel.offset[1]-cel.upperTop,w,h+cel.upperTop)}
+        else drawAsset(g,f.image,0,0,w,h,false);
+      }};
+    }
+    function shadowGround(f,cel){
+      // Registered ground is invariant across gait/reaction frames. Atlas
+      // fallback uses the same bib-to-ground calibration as roadAt().
+      return cel?.ground??f.groundY??(f.pivot[1]+p.bibToFoot*f.sourceSize[1]);
+    }
+    function shadowSample(pose,groundX,lift=0){
+      const f=pose.frame,groundY=shadowGround(f,pose.pilot);
+      return {s:pose.s,registrationX:f.pivot[0],groundY,lift,foot:[groundX,pose.y+groundY*pose.s+lift]};
+    }
+    function drawRunnerShadow(g,r,pose,profile){
+      const a=shadowSample(pose,g.runnerX(r),pose.pilot?0:Math.max(0,-runnerVisualOffset(r)));
+      return shadows.draw(ctx,profile,a,shadowSource(pose.frame,pose.pilot));
+    }
     function drawRunner(g,r,pose){
-      if(pose.pilot){const a=pose.pilot;ctx.save();ctx.fillStyle='rgba(35,28,66,.25)';ctx.beginPath();ctx.ellipse(g.runnerX(r),pose.y+a.ground*pose.s,pose.s*36,pose.s*7,0,0,TAU);ctx.fill();ctx.restore();
+      if(pose.pilot){const a=pose.pilot;
         if(a.image)ctx.drawImage(a.image,pose.x,pose.y,pose.w,pose.h);else{ctx.drawImage(a.lower,pose.x,pose.y,pose.w,pose.h);ctx.drawImage(a.upper,pose.x+a.offset[0]*pose.s,pose.y+(a.offset[1]-a.upperTop)*pose.s,pose.w,pose.h+a.upperTop*pose.s)}
         if(a.held){const point=anchor(pose,'hand');supply(a.held,point.x,point.y,Math.max(16,pose.h*.125),-.18,'flight')}
         if(tracing)tracing.assets.push({key:pose.frame.image,rect:[pose.x,pose.y,pose.w,pose.h],page:'pilot/generated',source:manifest.runnerAnimationModule});return;
@@ -552,6 +574,7 @@
         const pose=nodePose(g,n,staff);if(pose)add(pose.z,()=>drawNode(n,pose));
       }
       for(const {c,pose} of crowdPoses)add(c.z,()=>drawCrowd(g,c,pose));
+      if(s.light){const light=s.light.select(mode(g),now(g));const streetZ=manifest.world.nodes.find(n=>n.role==='street')?.z??0;add(streetZ+.1,()=>{ctx.save();L.clipRoad(ctx,scene.camera);for(const {r,pose} of runnerPoses)drawRunnerShadow(g,r,pose,light);ctx.restore()})}
       for(const {r,pose} of runnerPoses){
         add(order.runner+r.y/H,()=>drawRunner(g,r,pose));
         add(order.bib+r.y/H,()=>drawBib(r,pose));
@@ -578,10 +601,11 @@
     // Review the same decoded art as gameplay, without creating a Game or a
     // runner session. Never select an old atlas in place of an active pilot.
     function runnerReviewSequences(actor){
-      return root.SnackDashRunnerReview.enumerate(actor,lib,pilotArt?.has(actor.id)?Pilot.review:null);
+      return root.SnackDashRunnerReview.withTransitions(root.SnackDashRunnerReview.enumerate(actor,lib,pilotArt?.has(actor.id)?Pilot.review:null));
     }
-    function drawRunnerReview(g,id,seq,time,scale,showBib,showAnchors){
+    function drawRunnerReview(g,id,seq,time,scale,showBib,showAnchors,background='neutral',shadowStyle='cast'){
       const q=root.SnackDashRunnerReview.sample(seq,time),w=g.canvas.width,h=g.canvas.height;
+      seq=q.sequence||seq;
       let f,index,stage=null,cel=null,lane=0;
       if(seq.kind==='atlas'){f=q.frame;index=q.index}
       else{
@@ -599,18 +623,32 @@
         f=cel.frame;index=cel.index;stage=action?cel.stage:null;
       }
       const [sw,sh]=f.sourceSize,[ax,ay]=f.pivot;
-      const x=w/2+lane*86-ax*scale,y=h*.53-ay*scale;
+      const street=manifest.world.nodes.find(n=>n.role==='street'),bgKey=background==='neutral'?null:modeRef(street?.images,background);
+      const lightMode=background==='neutral'?(L.modes.includes(seq.mode)?seq.mode:'normal'):background;
+      const roadFoot=scene.camera.yControlPoints.at(-2),i=scene.camera.yControlPoints.length-2;
+      const roadMid=(scene.camera.leftX[i]+scene.camera.rightX[i])/2,roadSpan=(scene.camera.rightX[i]-scene.camera.leftX[i])/3;
+      const k=bgKey?Math.min(w/W,h/H):1,ox=bgKey?(w-W*k)/2:0,oy=bgKey?(h-H*k)/2:0;
+      const ground=shadowGround(f,cel);
+      // Preserve the large/gameplay/far controls while fitting actual scene
+      // art into the landscape preview. Ground stays fixed while cels change.
+      scale=Math.min(scale,bgKey?Math.max(.1,roadFoot*k/Math.max(1,ground)*.91):Math.max(.1,h*.77/Math.max(1,ground)));
+      const center=bgKey?ox+(roadMid+lane*roadSpan)*k:w/2+lane*86;
+      const footY=bgKey?oy+roadFoot*k:h*.82;
+      const x=center-ax*scale,y=footY-ground*scale;
       g.save();g.clearRect(0,0,w,h);g.fillStyle='#304359';g.fillRect(0,0,w,h);
-      g.fillStyle='#293848';g.fillRect(25,0,w-50,h);g.strokeStyle='#7a8da0';g.lineWidth=1;g.setLineDash([10,10]);
-      for(const xx of [w/2-43,w/2+43]){g.beginPath();g.moveTo(xx,0);g.lineTo(xx,h);g.stroke()}
-      g.setLineDash([]);
+      if(bgKey)drawAsset(g,bgKey,ox,oy,W*k,H*k);
+      else{g.fillStyle='#293848';g.fillRect(25,0,w-50,h);g.strokeStyle='#7a8da0';g.lineWidth=1;g.setLineDash([10,10]);
+      for(const xx of [w/2-43,w/2+43]){g.beginPath();g.moveTo(xx,0);g.lineTo(xx,h);g.stroke()}g.setLineDash([])}
+      if(lighting){
+        g.save();if(bgKey){const c=scene.camera;L.clipRoad(g,{ys:c.yControlPoints.map(v=>oy+v*k),left:c.leftX.map(v=>ox+v*k),right:c.rightX.map(v=>ox+v*k)})}
+        shadows.draw(g,L.profile(lighting,lightMode),{s:scale,registrationX:ax,groundY:ground,lift:0,foot:[center,footY]},shadowSource(f,cel),shadowStyle);g.restore();
+      }
       const item=(point,dim,rotation)=>{
         const key=manifest.supplies.water?.flight;if(!key||!point)return;
         const [iw,ih]=pack.sprites[key].sourceSize,ww=dim*iw/Math.max(iw,ih),hh=dim*ih/Math.max(iw,ih);
         g.save();g.translate(x+point[0]*scale,y+point[1]*scale);g.rotate(rotation);drawAsset(g,key,-ww/2,-hh/2,ww,hh);g.restore();
       };
       if(cel){
-        g.fillStyle='rgba(15,22,39,.25)';g.beginPath();g.ellipse(w/2+lane*86,y+cel.ground*scale,36*scale,7*scale,0,0,TAU);g.fill();
         if(cel.image)g.drawImage(cel.image,x,y,sw*scale,sh*scale);
         else{g.drawImage(cel.lower,x,y,sw*scale,sh*scale);g.drawImage(cel.upper,x+cel.offset[0]*scale,y+(cel.offset[1]-cel.upperTop)*scale,sw*scale,(sh+cel.upperTop)*scale)}
         if(cel.held)item(f.anchors.hand,Math.max(16,sh*scale*.125),-.18);
@@ -620,7 +658,7 @@
       }
       if(showBib&&f.anchors.bib){const [bx,by,bw,bh]=f.anchors.bib;g.fillStyle='#1e3051';g.font='bold '+Math.max(8,bh*scale*.65)+'px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText('48',x+bx*scale,y+by*scale,bw*scale)}
       if(showAnchors){g.font='10px system-ui';g.textAlign='left';g.textBaseline='alphabetic';g.fillStyle='#fff397';for(const [name,a] of Object.entries(f.anchors)){const xx=x+a[0]*scale,yy=y+a[1]*scale;g.beginPath();g.arc(xx,yy,2.5,0,TAU);g.fill();g.fillText(name,xx+4,yy-4)}}
-      g.restore();return {index,stage,time:q.time};
+      g.restore();return {index,stage,time:q.globalTime??q.time,segment:seq.id,lighting:lightMode,background:bgKey};
     }
 
     function trace(g){

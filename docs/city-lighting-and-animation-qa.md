@@ -1,0 +1,9 @@
+# City lighting and animation QA (R10)
+
+Each city pack may declare a lighting part. Tokyo's source of truth is `assets/source/cities/tokyo/landscape/lighting.json`; both Tokyo builds reference it. Normal, Fever and Inferno each specify direction (screen coordinates **toward** the light; negative x means left), projection length, width, cross-shear, opacity, blur, color, contact opacity and ambient color. Ambient color is metadata only. Tokyo presets are artistic candidates; Inferno projects right. The London replacement fixture deliberately points the opposite way to exercise independence; it is not approved London art. Add a lighting part to each future city. Historical packs without lighting remain compatible.
+
+The shared `src/landscape/city_lighting.js` caches silhouettes (192 entries per painter, maximum 256 pixels per dimension) and projects the current cel onto the road, with a contact ellipse. The geometry is independent of motion direction. Mode controller blends parameters over 300 ms, including interruption; tint is quantized to eight blend steps to bound cache growth.
+
+For illustrated Blue, serve repository root or the extracted QA ZIP using `python -m http.server 8000`; open `http://localhost:8000/tools/blue-animation/r09/`. Choose complete lane + supply, interaction only, Z path or straight gait; all three original Tokyo environment plates retain Git blob SHA-1 verification. Tune lighting values temporarily, reset or copy the JSON. R06 and R07 art remain unchanged; R08 miss and right-forehead recoil/guard drawings remain provisional. Background choice is independent of the action (normal interaction cels do not imply Fever/Inferno-specific art is approved).
+
+Tests: `node --test tests/test_city_lighting.cjs`, `node tools/blue-animation/r09/check_effects.cjs`, `node tools/blue-animation/r09/check_timeline.cjs`. Browser and device visual review remain required. No release.

@@ -6,6 +6,7 @@
   "reviewStatus": "rejected-art-technical-fixture",
   "sourceCommit": "5cd2840daaef280f239fd3b404cc146572c030ed",
   "parts": {
+    "lighting": "../../source/cities/tokyo/landscape/lighting.json",
     "resources": "resources.json",
     "scene": "scene.json",
     "clips": "clips.json",

@@ -154,7 +154,31 @@ SYNTH={"countdown","go","throw","correct","wrong","combo","grab","swapConfirm","
     "feverStart","infernoStart","feverHit","megaHit","feverEnd","music"}
 MOTION=("normal","reduced")
 
+def validate_lighting(config, city):
+    require(isinstance(config, dict) and config.get("schemaVersion") == 1
+            and config.get("city") == city, "Invalid city lighting identity")
+    require(config.get("reviewStatus") in ("candidate", "approved", "technical-fixture"),
+            "Invalid lighting review status")
+    number(config.get("transitionMs"), "lighting transitionMs", 0, 2000)
+    modes = config.get("modes")
+    require(isinstance(modes, dict) and set(modes) == set(MODES), "Lighting requires exactly three modes")
+    for mode, spec in modes.items():
+        require(isinstance(spec, dict), f"Invalid lighting {mode}")
+        direction = spec.get("direction")
+        point(direction, 2, "light direction")
+        require(all(abs(x) <= 2 for x in direction) and direction[1] <= 0 and any(direction),
+                "Invalid light direction")
+        for field, low, high in (("shadowLength", 0, 3), ("shadowWidth", .1, 2),
+                                 ("cross", -.2, .2), ("shadowOpacity", 0, 1),
+                                 ("shadowBlur", 0, 12), ("contactOpacity", 0, 1)):
+            number(spec.get(field), f"{mode} {field}", low, high)
+        for field in ("shadowColor", "ambientColor"):
+            require(isinstance(spec.get(field), str) and re.fullmatch(r"#[0-9a-fA-F]{6}", spec[field]),
+                    f"Invalid {mode} {field}")
+
 def validate(pack):
+    if "lighting" in pack:
+        validate_lighting(pack["lighting"], pack["raceCityId"])
     required=set()
     resources=pack["resources"];library=pack["clips"];scene=pack["scene"];actors=pack["actors"]
     def asset(key,context):

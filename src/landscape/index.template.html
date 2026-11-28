@@ -111,6 +111,10 @@
             <label><input id="runnerReviewBib" type="checkbox"> <span data-i18n="review.bib">Bib number</span></label>
             <label><input id="runnerReviewAnchors" type="checkbox"> <span data-i18n="review.anchors">Anchors</span></label>
           </div>
+          <div class="runner-review-actions">
+            <label><span data-i18n="review.background">Background</span> <select id="runnerReviewBackground"><option value="neutral" data-i18n="review.neutral">Neutral</option><option value="normal" selected data-i18n="review.normal">Normal</option><option value="fever" data-i18n="review.fever">Fever</option><option value="inferno" data-i18n="review.inferno">Inferno</option></select></label>
+            <label><span data-i18n="review.shadow">Shadow</span> <select id="runnerReviewShadow"><option value="cast" data-i18n="review.cast">Cast + contact</option><option value="legacy" data-i18n="review.legacy">Contact only</option><option value="off" data-i18n="review.off">Off</option></select></label>
+          </div>
           <label for="runnerReviewRef" data-i18n="review.ref">QA reference</label>
           <input id="runnerReviewRef" readonly type="text">
           <button class="btn" type="button" id="runnerReviewCopy" data-i18n="review.copy">Copy QA reference</button>
@@ -175,6 +179,7 @@
   <!-- BUILD:MATH -->
   <!-- BUILD:REACTIONS -->
   <!-- BUILD:ANIMATION -->
+  <!-- BUILD:LIGHTING -->
   <!-- BUILD:RENDERER -->
   <!-- BUILD:HUD -->
   <!-- BUILD:AUDIO -->

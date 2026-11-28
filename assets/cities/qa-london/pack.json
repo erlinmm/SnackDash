@@ -6,6 +6,7 @@
   "artRevision": "v2-synthetic-replacement",
   "reviewStatus": "test-only",
   "parts": {
+    "lighting": "lighting.json",
     "hud": "hud.json"
   },
   "patches": [

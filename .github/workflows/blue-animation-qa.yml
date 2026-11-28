@@ -1,7 +1,7 @@
 name: Blue animation QA build
 on:
   push:
-    branches: [feature/blue-baked-animation]
+    branches: [feature/blue-baked-animation, feature/runner-shadows-and-hitfix]
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,11 +20,17 @@ jobs:
       - name: Syntax and unit tests
         run: |
           for file in src/landscape/*.js; do node --check "$file"; done
-          node --test tests/test_math.cjs tests/test_animation.cjs tests/test_runner_review.cjs
+          node --test tests/test_math.cjs tests/test_animation.cjs tests/test_runner_review.cjs tests/test_city_lighting.cjs
+          node tools/blue-animation/r09/check_effects.cjs
+          node tools/blue-animation/r09/check_timeline.cjs
       - name: Install compiler dependencies
         run: python -m pip install -r scripts/requirements-landscape.txt
       - name: Build review HTML and ZIP
         run: python scripts/build.py --zip
+      - name: Package illustrated QA with original source art
+        run: |
+          mkdir -p dist
+          zip -q -r dist/SnackDash-Illustrated-Runner-QA.zip tools/blue-animation/r09 src/landscape/city_lighting.js assets/source/cities/tokyo/landscape/lighting.json assets/source/cities/tokyo/landscape/normal/environment_plate.webp assets/source/cities/tokyo/landscape/fever/environment_plate.webp assets/source/cities/tokyo/landscape/inferno/environment_plate.webp assets/source/global/athletes/blue/illustrated/r06 assets/source/global/athletes/blue/illustrated/r09-interactions assets/source/global/supplies/shared/retained_atlases/supplies.webp
       - name: Upload review build (not a release)
         uses: actions/upload-artifact@v4
         with:
@@ -32,6 +38,7 @@ jobs:
           path: |
             dist/Snack_Dash.html
             dist/Snack_Dash_HTML.zip
+            dist/SnackDash-Illustrated-Runner-QA.zip
           if-no-files-found: error
           compression-level: 0
       - name: Install browser dependencies

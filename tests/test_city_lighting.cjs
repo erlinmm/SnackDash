@@ -1,0 +1,22 @@
+const test=require('node:test'),assert=require('node:assert/strict'),L=require('../src/landscape/city_lighting.js'),tokyo=require('../assets/source/cities/tokyo/landscape/lighting.json'),london=require('../assets/cities/qa-london/lighting.json');
+const point=(m,x,y)=>[m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]];
+test('city and mode profiles, positive Tokyo night projection, independent fixture',()=>{
+ L.valid(tokyo);L.valid(london);assert.ok(L.profile(tokyo,'inferno').direction[0]<0);assert.ok(L.profile(london,'inferno').direction[0]>0);
+ assert.throws(()=>L.valid({...tokyo,modes:{normal:tokyo.modes.normal}}));
+ for(const p of Object.values(tokyo.modes))for(const s of [.25,.55,1,1.2])for(const x of [350,700,1000])for(const lift of [0,4*s,11*s]){
+  const g=L.geometry(p,{s,registrationX:129,groundY:324,lift,foot:[x,500]});
+  const a=point(g.matrix,129,324),b=point(g.matrix,129,24);
+  assert.ok(Math.abs(a[0]-x-g.dx*lift)<1e-8);assert.ok(Math.abs(a[1]-500-g.dy*lift)<1e-8);assert.ok(b[0]>a[0]);assert.ok(b[1]>a[1]);assert.deepEqual(g.foot,[x,500]);
+ }
+});
+test('interrupted mode transition stays continuous',()=>{
+ const c=L.controller(tokyo,'normal',0);c.select('fever',100);const a=c.value(250);assert.deepEqual(c.select('inferno',250),a);assert.deepEqual(c.value(550),tokyo.modes.inferno);
+});
+test('bounded per-frame silhouette cache and contact-only/off controls',()=>{
+ let paints=0,draws=0;const ctx={globalAlpha:1,save(){},restore(){this.globalAlpha=1},scale(){},fillRect(){},transform(){},drawImage(){draws++},beginPath(){},ellipse(){},fill(){}};
+ const painter=L.createPainter(()=>({getContext:()=>ctx}),2),p=tokyo.modes.normal,a={s:1,registrationX:129,groundY:324,lift:0,foot:[600,500]};
+ const source=key=>({key,width:258,height:334,paint(){paints++}});
+ painter.draw(ctx,p,a,source('F01'));painter.draw(ctx,p,a,source('F01'));assert.equal(paints,1);
+ painter.draw(ctx,p,a,source('L01'));painter.draw(ctx,p,a,source('R01'));assert.equal(painter.cacheSize(),2);
+ painter.draw(ctx,p,a,source('F01'),'legacy');painter.draw(ctx,p,a,source('F01'),'off');assert.equal(paints,3);assert.equal(draws,4);
+});

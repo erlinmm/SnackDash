@@ -309,7 +309,8 @@ def run(browser):
     before_review=page.evaluate("JSON.stringify(localStorage)")
     page.locator('[data-review-athlete-id="blue"]').click()
     assert review.is_visible() and checked.count()==22
-    assert page.locator("#runnerReviewSequence option").count()==44
+    assert page.locator("#runnerReviewSequence option").count()>44
+    assert page.locator('#runnerReviewSequence option[value^="blue/T-"]').count()>0
     assert page.locator("#runnerReviewSequence").input_value().startswith("blue/")
     page.locator("#runnerReviewPlay").click()
     page.locator("#runnerReviewSequence").select_option("blue/002")
@@ -319,6 +320,14 @@ def run(browser):
     page.locator("#runnerReviewSequence").select_option("blue/004")
     page.locator("#runnerReviewSeek").evaluate("(el)=>{el.value=600;el.dispatchEvent(new Event('input',{bubbles:true}))}")
     assert "blue/004" in page.locator("#runnerReviewRef").input_value()
+    for mode in ("normal","fever","inferno"):
+        page.locator("#runnerReviewBackground").select_option(mode)
+        assert "tokyo/"+mode in page.locator("#runnerReviewRef").input_value()
+        page.screenshot(path=str(OUT/f"blue-animation-review-{mode}.png"))
+    chain=page.locator('#runnerReviewSequence option[value^="blue/T-"]').first.get_attribute("value")
+    page.locator("#runnerReviewSequence").select_option(chain)
+    page.locator("#runnerReviewNextFrame").click()
+    assert chain in page.locator("#runnerReviewRef").input_value()
     page.screenshot(path=str(OUT/"blue-animation-review.png"))
     page.locator("#runnerReviewClose").click()
     assert dialog.is_visible() and not review.is_visible() and checked.count()==22
@@ -326,7 +335,7 @@ def run(browser):
     page.locator("#debugRunnerNone").click()
     page.locator('[data-review-athlete-id="pink"]').click()
     assert review.is_visible() and checked.count()==0
-    assert page.locator("#runnerReviewSequence option").count()==24
+    assert page.locator("#runnerReviewSequence option").count()>24
     assert page.locator("#runnerReviewSequence").input_value()=="pink/101"
     page.locator("#runnerReviewClose").click()
     assert dialog.is_visible() and not review.is_visible() and checked.count()==0

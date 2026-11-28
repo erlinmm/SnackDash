@@ -28,7 +28,7 @@
       for(const [i,d] of dirs.slice(1).entries())add(i+4,{kind:'transition',source:'pilot',mode:'all',action:'lane_change',direction:d.key,dir:d.dir,period,durationMs:1400,loop:false,timing:[]});
       for(const d of dirs)for(const action of ordered(pilot.actions,pilotActionCodes)){
         const timing=pilot.actions[action],mode=action==='catch'?'normal':action==='fever'||action==='inferno'?action:'all';
-        add(d.base+pilotActionCodes[action],{kind:'pilot',source:'pilot',mode,action,direction:d.key,dir:d.dir,period,durationMs:timing.at(-1),loop:false,timing});
+        add(d.base+(pilotActionCodes[action]??890),{kind:'pilot',source:'pilot',mode,action,direction:d.key,dir:d.dir,period,durationMs:timing.at(-1),loop:false,timing},pilotActionCodes[action]===undefined?'-'+hash(d.key+'/'+action):'');
       }
     }
     for(const mode of ordered(actor.modes,modeCodes))for(const action of ordered(actor.modes[mode],actionCodes)){
@@ -44,10 +44,35 @@
     const ids=new Set(out.map(s=>s.id));if(ids.size!==out.length)throw Error('Duplicate review sequence ID');
     return out;
   }
+  // Entry + action + declared recovery from every registered non-run clip.
+  // Keep all single-clip IDs stable; chains intentionally expose authored cuts.
+  function withTransitions(sequences){
+    const out=sequences.slice();
+    const candidates=(s,action)=>sequences.filter(x=>x.kind===s.kind&&x.source===s.source&&x.action===action&&x.direction===s.direction&&(x.mode===s.mode||x.mode==='all'));
+    for(const s of sequences){
+      if(s.action==='run'||s.kind==='transition')continue;
+      const entries=candidates(s,'run');
+      const next=s.kind==='atlas'?(s.clip.next||'run'):'run';
+      const exits=candidates(s,next);
+      if(!entries.length||!exits.length)throw Error('Missing review transition '+s.id+' -> '+next);
+      for(const entry of entries)for(const exit of exits){
+        const chain=[entry,s,exit],seen=new Set([s.id,exit.id]);let last=exit;
+        while(last.kind==='atlas'&&!last.loop&&last.clip.next&&last.clip.next!=='run'){
+          const n=candidates(last,last.clip.next)[0];if(!n)throw Error('Missing review recovery '+last.id);if(seen.has(n.id))break;chain.push(n);seen.add(n.id);last=n;
+        }
+        if(last.kind==='atlas'&&!last.loop&&last.clip.next==='run')chain.push(entry);
+        const parts=chain.map(sequence=>({sequence,ms:sequence.durationMs}));
+        const number='T-'+s.number+'-'+hash(chain.map(x=>x.id).join('>'));
+        out.push({...s,id:s.id.split('/')[0]+'/'+number,number,kind:'chain',parts,loop:false,durationMs:parts.reduce((n,p)=>n+p.ms,0)});
+      }
+    }
+    return out;
+  }
   function displayDuration(s){return s.durationMs*(s.loop?2:1)}
   function boundaries(s){
     const d=displayDuration(s),times=[0,d];
-    if(s.kind==='atlas'){
+    if(s.kind==='chain'){let offset=0;for(const p of s.parts){times.push(...boundaries(p.sequence).filter(t=>t<=p.ms).map(t=>t+offset));offset+=p.ms;times.push(offset)}}
+    else if(s.kind==='atlas'){
       let t=0;for(let cycle=0;cycle<(s.loop?2:1);cycle++)for(const f of s.clip.frames){times.push(t);t+=f.durationMs}
     }else{
       for(let t=s.period/8;t<d;t+=s.period/8)times.push(t);
@@ -62,11 +87,15 @@
   }
   function sample(s,t){
     const time=Math.min(Math.max(0,t),displayDuration(s)-.00001);
+    if(s.kind==='chain'){
+      let offset=0;
+      for(const part of s.parts){if(time<offset+part.ms){const q=sample(part.sequence,time-offset);if(part.sequence.kind==='pilot')q.phase=((time/part.sequence.period)%1+1)%1;return {...q,sequence:part.sequence,globalTime:time}}offset+=part.ms}
+    }
     if(s.kind==='atlas')return {...A.sample(s.clip,time,s.loop),time};
     const phase=((time/s.period)%1+1)%1;
     return {time,phase,index:Math.min(7,Math.floor(phase*8)),stage:s.timing.length?Math.max(0,s.timing.findIndex(end=>time<end)):null};
   }
-  return {enumerate,displayDuration,boundaries,step,sample};
+  return {enumerate,withTransitions,displayDuration,boundaries,step,sample};
 };if(typeof module==='object'&&module.exports)module.exports=factory(require('./animation.js'));else root.SnackDashRunnerReview=factory(root.SnackDashAnimation);})(typeof window==='undefined'?globalThis:window);
 
 (function(root){
@@ -74,7 +103,7 @@
   if(typeof module==='object'&&module.exports)return;
   const R=root.SnackDashRunnerReview;
   const en={
-    'review.open':'Animation review','review.help':'Select athletes with the checkboxes. Click a portrait or name to review all animations.',
+    'review.background':'Background','review.neutral':'Neutral','review.shadow':'Shadow','review.cast':'Cast + contact','review.legacy':'Contact only','review.off':'Off','review.open':'Animation review','review.help':'Select athletes with the checkboxes. Click a portrait or name to review all animations.',
     'review.title':'Animation review · {{name}}','review.close':'Back to runners','review.sequence':'Sequence','review.all':'Play all','review.single':'Loop selected',
     'review.play':'Play','review.pause':'Pause','review.prev':'Previous sequence','review.next':'Next sequence','review.backFrame':'Previous frame','review.nextFrame':'Next frame',
     'review.speed':'Speed','review.scale':'Size','review.large':'Large','review.game':'Gameplay','review.far':'Far','review.copy':'Copy QA reference','review.copied':'Copied',
@@ -87,7 +116,7 @@
     'review.note':'Review only. No race, score or game-state changes. Pilot clips and retained atlas clips are labelled separately.'
   };
   const zh={
-    'review.open':'动画审查','review.help':'勾选框控制比赛人物选择。点击人物头像或姓名，查看全部动画。',
+    'review.background':'背景','review.neutral':'中性','review.shadow':'阴影','review.cast':'投影与接触影','review.legacy':'仅接触影','review.off':'关闭','review.open':'动画审查','review.help':'勾选框控制比赛人物选择。点击人物头像或姓名，查看全部动画。',
     'review.title':'动画审查 · {{name}}','review.close':'返回人物选择','review.sequence':'动作序列','review.all':'播放全部','review.single':'循环当前序列',
     'review.play':'播放','review.pause':'暂停','review.prev':'上一序列','review.next':'下一序列','review.backFrame':'上一帧','review.nextFrame':'下一帧',
     'review.speed':'速度','review.scale':'尺寸','review.large':'放大','review.game':'游戏尺寸','review.far':'远处','review.copy':'复制 QA 编号','review.copied':'已复制',
@@ -108,7 +137,8 @@
     function label(s){
       const actionKey='review.action.'+s.action,modeKey='review.'+(s.mode==='all'?'allModes':s.mode);
       const action=en[actionKey]?tr(actionKey):s.action,mode=en[modeKey]?tr(modeKey):s.mode;
-      return s.number+' · '+action+(s.direction?' / '+tr('review.dir.'+s.direction):'')+' · '+mode+' · '+tr('review.'+s.source)+(s.motions?.some(m=>m!=='default')?' ['+s.motions.join('/')+']':'');
+      const chain=s.kind==='chain'?' · '+s.parts.map(p=>p.sequence.action).join(' → '):'';
+      return s.number+' · '+action+chain+(s.direction?' / '+tr('review.dir.'+s.direction):'')+' · '+mode+' · '+tr('review.'+s.source)+(s.motions?.some(m=>m!=='default')?' ['+s.motions.join('/')+']':'');
     }
     function updateControls(){
       $('runnerReviewPlay').textContent=tr(playing?'review.pause':'review.play');
@@ -118,11 +148,11 @@
     }
     function draw(){
       if(!dlg.open||!current())return;
-      const s=current(),pose=render.drawRunnerReview(g,actor.id,s,t,+scale.value,$('runnerReviewBib').checked,$('runnerReviewAnchors').checked);
+      const s=current(),pose=render.drawRunnerReview(g,actor.id,s,t,+scale.value,$('runnerReviewBib').checked,$('runnerReviewAnchors').checked,$('runnerReviewBackground').value,$('runnerReviewShadow').value);
       seek.value=t;
       $('runnerReviewTime').textContent=tr('review.time',{time:Math.round(t),duration:Math.round(R.displayDuration(s))});
       $('runnerReviewFrame').textContent=tr('review.frame',{frame:pose.index+1})+(pose.stage!=null?' · '+tr('review.stage',{stage:pose.stage+1}):'');
-      ref.value=s.id+' · '+s.source+' · frame '+(pose.index+1)+(pose.stage!=null?' · stage '+(pose.stage+1):'')+' · '+Math.round(pose.time)+' ms · '+(manifest.artRevision||'unversioned')+(manifest.sourceCommit?' · '+manifest.sourceCommit:'');
+      ref.value=s.id+' · '+s.source+' · '+manifest.raceCityId+'/'+pose.lighting+' · '+$('runnerReviewBackground').value+' · '+$('runnerReviewShadow').value+' · '+pose.segment+' · frame '+(pose.index+1)+(pose.stage!=null?' · stage '+(pose.stage+1):'')+' · '+Math.round(pose.time)+' ms · '+(manifest.artRevision||'unversioned')+(manifest.sourceCommit?' · '+manifest.sourceCommit:'');
     }
     function selectIndex(i){
       at=(i+list.length)%list.length;t=0;last=null;
@@ -168,7 +198,7 @@
     $('runnerReviewNext').addEventListener('click',()=>selectIndex(at+1));
     seek.addEventListener('input',()=>{stop();t=+seek.value;draw()});
     for(const [id,dir] of [['runnerReviewBackFrame',-1],['runnerReviewNextFrame',1]])$(id).addEventListener('click',()=>{stop();t=R.step(current(),t,dir);draw()});
-    for(const id of ['runnerReviewScale','runnerReviewBib','runnerReviewAnchors'])$(id).addEventListener('change',draw);
+    for(const id of ['runnerReviewScale','runnerReviewBib','runnerReviewAnchors','runnerReviewBackground','runnerReviewShadow'])$(id).addEventListener('change',draw);
     $('runnerReviewCopy').addEventListener('click',async()=>{
       const button=$('runnerReviewCopy'),value=ref.value;let copied=false;
       try{await navigator.clipboard.writeText(value);copied=true}catch(_){ref.focus();ref.select();try{copied=document.execCommand('copy')}catch(_){}}
