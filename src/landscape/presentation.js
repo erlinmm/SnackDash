@@ -61,6 +61,10 @@
     render.loaded.then(()=>{
       document.documentElement.dataset.tokyoAssets='ready';
       controls.forEach(b=>b.disabled=false);
+      if(manifest.id==='tokyo-demo'&&root.SnackDashRunnerPilot){
+        const review=document.createElement('button');review.type='button';review.id='runnerPilotBtn';review.textContent='Runner animation pilot · Tokyo';review.className=$('startBtn').className;
+        $('startBtn').insertAdjacentElement('afterend',review);review.addEventListener('click',()=>ports.startLevel(previewCity*10+10,{pilotReview:true,seed:0x53a7}));
+      }
       for(const sex of ['female','male']){
         const node=$('tokyo'+sex[0].toUpperCase()+sex.slice(1)).querySelector('.staff-mark');
         node.style.backgroundImage='url("'+render.imageURL(manifest.ui['avatar/'+sex])+'")';node.classList.add('has-portrait');
@@ -157,7 +161,7 @@
     }
     for(const b of document.querySelectorAll('[data-scene]'))b.addEventListener('click',()=>inspect(b.dataset.scene));
     const qa=Object.freeze({
-      inspect,trace:()=>{const g=ports.getGame();return g?{...render.trace(g),hud:hud.trace(),audio:sound.trace()}:null},
+      inspect,pilotExport:render.pilotExport,trace:()=>{const g=ports.getGame();return g?{...render.trace(g),hud:hud.trace(),audio:sound.trace()}:null},
       geometry:()=>{const g=ports.getGame();return {width:W,height:H,lanes:ports.LANES.length,table:{...scene.table},slots:render.slotRects(),staff,
         hand:g?render.handPoint(g):null,staffFoot:g?render.staffContact(g).y:null,
         scaleAt:g?[render.runnerScale(g.runners[0],200),render.runnerScale(g.runners[0],400),render.runnerScale(g.runners[0],640)]:[],

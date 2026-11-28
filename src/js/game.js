@@ -702,7 +702,7 @@
         // that athlete in place. Do not let traffic or throws slow runners.
         r.y+=this.speed(r)*dt;
         const to=this.laneOffset(r,r.targetLaneIndex);
-        r.lane=approach(r.lane,to,LANE_CHANGE_RATE*dt);
+        r.lane=window.SnackDashRunnerPilot&&window.SnackDashAssetPack?.manifest.id==='tokyo-demo'?window.SnackDashRunnerPilot.lane(r,to,dt,LANES[1]-LANES[0]):approach(r.lane,to,LANE_CHANGE_RATE*dt);
         if(Math.abs(r.lane-to)<.003){r.lane=to;r.laneIndex=r.targetLaneIndex;}
         r.speed=(r.y-beforeY)/Math.max(.000001,dt);
         r.lateralVelocity=(r.lane-beforeLane)/Math.max(.000001,dt);
@@ -837,8 +837,9 @@
   class Marathon {
     constructor(config,seed,options={}){
       this.qaFixture=Boolean(options.fixture);
-      this.debugRules=debugMode&&!this.qaFixture?runtime.debugPlaytest:null;
-      this.nonPersistent=this.qaFixture||debugMode;
+      this.pilotReview=!!options.pilotReview;
+      this.debugRules=debugMode&&!this.qaFixture&&!this.pilotReview?runtime.debugPlaytest:null;
+      this.nonPersistent=this.qaFixture||debugMode||this.pilotReview;
       this.config=config;this.rng=seededRandom(seed);this.director=new NumberDirector(config,this.rng);
       // Independent RNG: reaction diversity must not affect bibs or scoring.
       this.reactionRng=seededRandom((seed^0x9e3779b9)>>>0);
@@ -898,7 +899,7 @@
       const speed=this.rand(this.config.level>65?23:26,this.config.level>65?32:37)*this.config.pace;
       const laneIndex=LANES.reduce((best,_,i)=>Math.abs(LANES[i]-lane)<Math.abs(LANES[best]-lane)?i:best,0);
       const jitter=this.rand(-.026,.026);
-      return {id:this.nextId++,number,spawnNumber:number,y,lane:LANES[laneIndex]+jitter,
+      return {id:this.nextId++,...(this.pilotReview?{artIndex:[0,10,3,6,0,10,12,16][(this.nextId-2)%8]}:{}),number,spawnNumber:number,y,lane:LANES[laneIndex]+jitter,
         laneJitter:jitter,laneIndex,targetLaneIndex:laneIndex,laneChangeCooldown:0,
         lateralVelocity:0,speed,baseSpeed:speed,sizeBoost:0,
         seed:this.rand(0,TAU),sway:this.rand(1.1,3.2),look:createLook(this.rng),
@@ -2431,7 +2432,7 @@
   function startLevel(level,options={}){
     if(!isOpen(level)||presentation&&!presentation.ready())return;
     resetPasswordQueue();
-    stage.style.transform='';selected=level;selectedCity=Math.floor((level-1)/10);if(!options.fixture)savePrefs();lastHudText='';
+    stage.style.transform='';selected=level;selectedCity=Math.floor((level-1)/10);if(!options.fixture&&!options.pilotReview)savePrefs();lastHudText='';
     $('menuScreen').classList.add('hidden');$('gameScreen').classList.remove('hidden');$('app').classList.add('in-game');
     sizeScene();game=new Marathon(LEVELS[level-1],options.seed??randSeed(),options);
     presentation?.raceStarted(game);
@@ -2499,7 +2500,7 @@
     if(command==='sound'){toggleSound();return;}
     if(!game||game.qaFixture)return;
     if(command==='pause')game.pause();
-    else if(command==='restart')startLevel(game.config.level);
+    else if(command==='restart')startLevel(game.config.level,game.pilotReview?{pilotReview:true,seed:0x53a7}:{});
     else if(command==='result.next'&&game.resultsShown)startLevel((game.score>=GOAL&&nextPlayable(game.config.level))||game.config.level);
   }
   // Stable installation boundary. No generated source, closure injection or
