@@ -837,7 +837,7 @@
   class Marathon {
     constructor(config,seed,options={}){
       this.qaFixture=Boolean(options.fixture);
-      this.pilotReview=!!options.pilotReview;
+      this.pilotReview=!!options.pilotReview;this.pilotHideFeedback=this.pilotReview&&!!options.pilotHideFeedback;
       this.debugRules=debugMode&&!this.qaFixture&&!this.pilotReview?runtime.debugPlaytest:null;
       this.nonPersistent=this.qaFixture||debugMode||this.pilotReview;
       this.config=config;this.rng=seededRandom(seed);this.director=new NumberDirector(config,this.rng);
@@ -2500,7 +2500,7 @@
     if(command==='sound'){toggleSound();return;}
     if(!game||game.qaFixture)return;
     if(command==='pause')game.pause();
-    else if(command==='restart')startLevel(game.config.level,game.pilotReview?{pilotReview:true,seed:0x53a7}:{});
+    else if(command==='restart')startLevel(game.config.level,game.pilotReview?{pilotReview:true,seed:0x53a7,pilotHideFeedback:game.pilotHideFeedback}:{});
     else if(command==='result.next'&&game.resultsShown)startLevel((game.score>=GOAL&&nextPlayable(game.config.level))||game.config.level);
   }
   // Stable installation boundary. No generated source, closure injection or

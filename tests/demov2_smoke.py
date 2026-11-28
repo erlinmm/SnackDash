@@ -85,7 +85,19 @@ HIT="""correct=>{
      // after impact and does not keep their sprite in the active roster.
      // Such a hit must still resolve correctly, but has no on-screen receipt.
      retiredAtImpact=retiredAtImpact||!r;
-     if(r){caught=caught||r.action==='receive_supply';miss=miss||t.effects.some(e=>e.id==='miss'&&e.mode===mode);}
+     if(r){
+       const pilot=r.frame.image.includes('/pilot/');
+       if(pilot){
+         const after=expected.inferno?'inferno':expected.fever?'fever':'normal';
+         const wanted=correct?(after==='normal'?'catch':after):'miss';
+         if(r.action!==wanted||r.animationMode!==(correct?after:mode))throw Error('Pilot action/mode mismatch: '+r.action+'/'+r.animationMode);
+         if(Boolean(r.attachItem)!==correct)throw Error('Pilot prop ownership mismatch');
+         for(const k of ['bib','torso','head','forehead','hand','feet_left','feet_right'])if(!r.frame.anchors[k]?.every(Number.isFinite))throw Error('Invalid pilot anchor: '+k);
+         if(!correct&&!t.deflections?.some(d=>d.item.number===supply))throw Error('Missing independent head-hit deflection');
+         caught=caught||correct;
+       }else caught=caught||r.action==='receive_supply';
+       miss=miss||t.effects.some(e=>e.id==='miss'&&e.mode===mode);
+     }
    }
  }
  if(g.throwing||g.score!==before+expected.delta||g.combo!==expected.combo||g.fever!==expected.fever||g.inferno!==expected.inferno||chosen.number!==target)throw Error('Canonical outcome mismatch');

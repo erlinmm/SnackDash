@@ -63,7 +63,7 @@
       controls.forEach(b=>b.disabled=false);
       if(manifest.id==='tokyo-demo'&&root.SnackDashRunnerPilot){
         const review=document.createElement('button');review.type='button';review.id='runnerPilotBtn';review.textContent='Runner animation pilot · Tokyo';review.className=$('startBtn').className;
-        $('startBtn').insertAdjacentElement('afterend',review);review.addEventListener('click',()=>ports.startLevel(previewCity*10+10,{pilotReview:true,seed:0x53a7}));
+        const quiet=document.createElement('label');quiet.style.cssText='display:flex;gap:8px;align-items:center;justify-content:center;margin:6px 0;font-size:13px';const check=document.createElement('input');check.type='checkbox';check.id='pilotQuiet';quiet.append(check,document.createTextNode('Pilot: hide reaction bubbles and hit effects'));$('startBtn').insertAdjacentElement('afterend',review);review.insertAdjacentElement('afterend',quiet);review.addEventListener('click',()=>ports.startLevel(previewCity*10+10,{pilotReview:true,seed:0x53a7,pilotHideFeedback:check.checked}));
       }
       for(const sex of ['female','male']){
         const node=$('tokyo'+sex[0].toUpperCase()+sex.slice(1)).querySelector('.staff-mark');

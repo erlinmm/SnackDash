@@ -230,7 +230,7 @@
     }
     function drawRunner(g,r,pose){
       if(pose.pilot){const a=pose.pilot;ctx.save();ctx.fillStyle='rgba(35,28,66,.25)';ctx.beginPath();ctx.ellipse(g.runnerX(r),pose.y+a.ground*pose.s,pose.s*36,pose.s*7,0,0,TAU);ctx.fill();ctx.restore();
-        if(a.image)ctx.drawImage(a.image,pose.x,pose.y,pose.w,pose.h);else{ctx.drawImage(a.lower,pose.x,pose.y,pose.w,pose.h);ctx.drawImage(a.upper,pose.x,pose.y,pose.w,pose.h)}
+        if(a.image)ctx.drawImage(a.image,pose.x,pose.y,pose.w,pose.h);else{ctx.drawImage(a.lower,pose.x,pose.y,pose.w,pose.h);ctx.drawImage(a.upper,pose.x+a.offset[0]*pose.s,pose.y+(a.offset[1]-a.upperTop)*pose.s,pose.w,pose.h+a.upperTop*pose.s)}
         if(a.held){const point=anchor(pose,'hand');supply(a.held,point.x,point.y,Math.max(16,pose.h*.125),-.18,'flight')}
         if(tracing)tracing.assets.push({key:pose.frame.image,rect:[pose.x,pose.y,pose.w,pose.h],page:'pilot/generated',source:'src/landscape/runner-pilot.js'});return;
       }
@@ -566,7 +566,7 @@
       queue.sort((a,b)=>a.z-b.z);
       for(const q of queue)q.fn();
       if(tracing){
-        tracing.staff=staff;
+        tracing.staff=staff;tracing.projectile=shot;tracing.deflections=s.deflections.map(d=>({...d}));
         tracing.callouts=callouts.map(({head,...b})=>b);
         tracing.runners=runnerPoses.filter(x=>g.runners.includes(x.r)).map(({r,pose})=>({id:r.id,...pose}));
         tracing.crowds=crowdPoses.map(({c,pose})=>({id:c.id,clip:pose.id,action:pose.action,mode:pose.mode,index:pose.index,frame:pose.frame}));
