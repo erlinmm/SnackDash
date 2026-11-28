@@ -1,0 +1,20 @@
+{
+  "demo/supply/orange": {
+    "path": "assets/source/global/supplies/shared/retained_atlases/supplies.webp",
+    "rect": [
+      402,
+      1,
+      108,
+      110
+    ],
+    "sourceSize": [
+      108,
+      110
+    ],
+    "trimOffset": [
+      0,
+      0
+    ],
+    "reviewFallback": true
+  }
+}

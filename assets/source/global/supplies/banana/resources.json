@@ -1,0 +1,20 @@
+{
+  "demo/supply/banana": {
+    "path": "assets/source/global/supplies/shared/retained_atlases/supplies.webp",
+    "rect": [
+      105,
+      1,
+      109,
+      88
+    ],
+    "sourceSize": [
+      110,
+      88
+    ],
+    "trimOffset": [
+      1,
+      0
+    ],
+    "reviewFallback": true
+  }
+}

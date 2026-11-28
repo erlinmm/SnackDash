@@ -1,0 +1,146 @@
+{
+  "demo/staff/male/fever_to_inferno/2": {
+    "path": "assets/source/cities/tokyo/staff/shared/retained_atlases/staff_00.webp",
+    "rect": [
+      701,
+      950,
+      266,
+      294
+    ],
+    "sourceSize": [
+      353,
+      335
+    ],
+    "trimOffset": [
+      11,
+      24
+    ],
+    "reviewFallback": true
+  },
+  "demo/staff/male/fever_to_normal/0": {
+    "path": "assets/source/cities/tokyo/staff/shared/retained_atlases/staff_00.webp",
+    "rect": [
+      969,
+      950,
+      252,
+      314
+    ],
+    "sourceSize": [
+      353,
+      335
+    ],
+    "trimOffset": [
+      18,
+      4
+    ],
+    "reviewFallback": true
+  },
+  "demo/staff/male/fever_to_normal/1": {
+    "path": "assets/source/cities/tokyo/staff/shared/retained_atlases/staff_00.webp",
+    "rect": [
+      1223,
+      950,
+      244,
+      317
+    ],
+    "sourceSize": [
+      353,
+      335
+    ],
+    "trimOffset": [
+      18,
+      1
+    ],
+    "reviewFallback": true
+  },
+  "demo/staff/male/fever_to_normal/2": {
+    "path": "assets/source/cities/tokyo/staff/shared/retained_atlases/staff_01.webp",
+    "rect": [
+      1,
+      1,
+      260,
+      317
+    ],
+    "sourceSize": [
+      353,
+      335
+    ],
+    "trimOffset": [
+      13,
+      1
+    ],
+    "reviewFallback": true
+  },
+  "demo/staff/male/inferno_to_normal/0": {
+    "path": "assets/source/cities/tokyo/staff/shared/retained_atlases/staff_01.webp",
+    "rect": [
+      1,
+      616,
+      269,
+      294
+    ],
+    "sourceSize": [
+      353,
+      335
+    ],
+    "trimOffset": [
+      11,
+      24
+    ],
+    "reviewFallback": true
+  },
+  "demo/staff/male/inferno_to_normal/1": {
+    "path": "assets/source/cities/tokyo/staff/shared/retained_atlases/staff_01.webp",
+    "rect": [
+      272,
+      616,
+      262,
+      294
+    ],
+    "sourceSize": [
+      353,
+      335
+    ],
+    "trimOffset": [
+      11,
+      24
+    ],
+    "reviewFallback": true
+  },
+  "demo/staff/male/normal_to_fever/1": {
+    "path": "assets/source/cities/tokyo/staff/shared/retained_atlases/staff_01.webp",
+    "rect": [
+      501,
+      932,
+      260,
+      317
+    ],
+    "sourceSize": [
+      353,
+      335
+    ],
+    "trimOffset": [
+      12,
+      1
+    ],
+    "reviewFallback": true
+  },
+  "demo/staff/male/normal_to_fever/2": {
+    "path": "assets/source/cities/tokyo/staff/shared/retained_atlases/staff_01.webp",
+    "rect": [
+      763,
+      932,
+      247,
+      317
+    ],
+    "sourceSize": [
+      353,
+      335
+    ],
+    "trimOffset": [
+      19,
+      1
+    ],
+    "reviewFallback": true
+  }
+}

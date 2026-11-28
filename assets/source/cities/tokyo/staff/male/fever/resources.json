@@ -1,0 +1,74 @@
+{
+  "demo/staff/male/fever/pickup/01": {
+    "path": "assets/source/cities/tokyo/staff/shared/retained_atlases/staff_00.webp",
+    "rect": [
+      1197,
+      634,
+      231,
+      312
+    ],
+    "sourceSize": [
+      353,
+      335
+    ],
+    "trimOffset": [
+      18,
+      6
+    ],
+    "reviewFallback": true
+  },
+  "demo/staff/male/fever/pickup/02": {
+    "path": "assets/source/cities/tokyo/staff/shared/retained_atlases/staff_00.webp",
+    "rect": [
+      1,
+      950,
+      229,
+      310
+    ],
+    "sourceSize": [
+      353,
+      335
+    ],
+    "trimOffset": [
+      18,
+      8
+    ],
+    "reviewFallback": true
+  },
+  "demo/staff/male/fever/swap/01": {
+    "path": "assets/source/cities/tokyo/staff/shared/retained_atlases/staff_00.webp",
+    "rect": [
+      232,
+      950,
+      237,
+      316
+    ],
+    "sourceSize": [
+      353,
+      335
+    ],
+    "trimOffset": [
+      18,
+      2
+    ],
+    "reviewFallback": true
+  },
+  "demo/staff/male/fever/throw/01": {
+    "path": "assets/source/cities/tokyo/staff/shared/retained_atlases/staff_00.webp",
+    "rect": [
+      471,
+      950,
+      228,
+      316
+    ],
+    "sourceSize": [
+      353,
+      335
+    ],
+    "trimOffset": [
+      18,
+      2
+    ],
+    "reviewFallback": true
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "supply/gel/flight": {
+    "path": "assets/source/global/supplies/gel/flight.png",
+    "reviewFallback": true
+  },
+  "supply/gel/hand": {
+    "path": "assets/source/global/supplies/gel/hand.png",
+    "reviewFallback": true
+  },
+  "supply/gel/slot": {
+    "path": "assets/source/global/supplies/gel/slot.png",
+    "reviewFallback": true
+  }
+}

@@ -1,0 +1,781 @@
+{
+  "demo/staff/female/normal/idle": {
+    "frames": [
+      {
+        "image": "demo/staff/female/normal/throw/01",
+        "durationMs": 610,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            249.52899999999997,
+            124.528
+          ],
+          "prop": [
+            172.07739999999998,
+            198.832
+          ],
+          "head": [
+            151.69539999999998,
+            74.992
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/female/normal/idle/00",
+        "durationMs": 330,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            202.5042,
+            160.777
+          ],
+          "prop": [
+            147.08579999999998,
+            200.46599999999998
+          ],
+          "head": [
+            131.6918,
+            78.34599999999999
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/female/normal/throw/01",
+        "durationMs": 590,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            249.52899999999997,
+            124.528
+          ],
+          "prop": [
+            172.07739999999998,
+            198.832
+          ],
+          "head": [
+            151.69539999999998,
+            74.992
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/female/normal/idle/00",
+        "durationMs": 280,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            202.5042,
+            160.777
+          ],
+          "prop": [
+            147.08579999999998,
+            200.46599999999998
+          ],
+          "head": [
+            131.6918,
+            78.34599999999999
+          ]
+        }
+      }
+    ],
+    "playback": "loop"
+  },
+  "demo/staff/female/normal/swap": {
+    "frames": [
+      {
+        "image": "demo/staff/female/normal/idle/00",
+        "durationMs": 65,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            202.5042,
+            160.777
+          ],
+          "prop": [
+            147.08579999999998,
+            200.46599999999998
+          ],
+          "head": [
+            131.6918,
+            78.34599999999999
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/female/normal/swap/01",
+        "durationMs": 90,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            186.3448,
+            294.6016
+          ],
+          "prop": [
+            186.3448,
+            294.6016
+          ],
+          "head": [
+            131.9756,
+            103.1656
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/female/normal/idle/01",
+        "durationMs": 90,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            210.4248,
+            124.14099999999999
+          ],
+          "prop": [
+            149.02079999999998,
+            200.46599999999998
+          ],
+          "head": [
+            131.4768,
+            78.34599999999999
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/female/normal/idle/02",
+        "durationMs": 90,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            200.9648,
+            173.3932
+          ],
+          "prop": [
+            147.08579999999998,
+            200.7928
+          ],
+          "head": [
+            131.6918,
+            79.01679999999999
+          ]
+        }
+      }
+    ],
+    "playback": "once",
+    "next": "idle"
+  },
+  "demo/staff/female/normal/throw": {
+    "frames": [
+      {
+        "image": "demo/staff/female/normal/throw/00",
+        "durationMs": 110,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            185.0376,
+            151.93619999999999
+          ],
+          "prop": [
+            149.2616,
+            198.5052
+          ],
+          "head": [
+            131.37359999999998,
+            74.3212
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/female/normal/throw/01",
+        "durationMs": 75,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            249.52899999999997,
+            124.528
+          ],
+          "prop": [
+            172.07739999999998,
+            198.832
+          ],
+          "head": [
+            151.69539999999998,
+            74.992
+          ]
+        },
+        "marks": [
+          "release"
+        ]
+      },
+      {
+        "image": "demo/staff/female/normal/throw/02",
+        "durationMs": 100,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            278.855,
+            122.5156
+          ],
+          "prop": [
+            182.44899999999998,
+            199.4856
+          ],
+          "head": [
+            157.079,
+            76.3336
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/female/normal/idle/02",
+        "durationMs": 110,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            200.9648,
+            173.3932
+          ],
+          "prop": [
+            147.08579999999998,
+            200.7928
+          ],
+          "head": [
+            131.6918,
+            79.01679999999999
+          ]
+        }
+      }
+    ],
+    "playback": "once",
+    "next": "idle"
+  },
+  "demo/staff/female/normal/change": {
+    "frames": [
+      {
+        "image": "demo/staff/female/normal/idle/02",
+        "durationMs": 80,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            200.9648,
+            173.3932
+          ],
+          "prop": [
+            147.08579999999998,
+            200.7928
+          ],
+          "head": [
+            131.6918,
+            79.01679999999999
+          ]
+        },
+        "marks": [
+          "costume.changed"
+        ]
+      },
+      {
+        "image": "demo/staff/female/normal/idle/00",
+        "durationMs": 100,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            202.5042,
+            160.777
+          ],
+          "prop": [
+            147.08579999999998,
+            200.46599999999998
+          ],
+          "head": [
+            131.6918,
+            78.34599999999999
+          ]
+        }
+      }
+    ],
+    "playback": "once",
+    "next": "idle"
+  },
+  "demo/staff/female/normal/climb": {
+    "frames": [
+      {
+        "image": "demo/staff/female/normal/swap/01",
+        "durationMs": 80,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            186.3448,
+            294.6016
+          ],
+          "prop": [
+            186.3448,
+            294.6016
+          ],
+          "head": [
+            131.9756,
+            103.1656
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/female/normal/idle/01",
+        "durationMs": 80,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            210.4248,
+            124.14099999999999
+          ],
+          "prop": [
+            149.02079999999998,
+            200.46599999999998
+          ],
+          "head": [
+            131.4768,
+            78.34599999999999
+          ]
+        },
+        "marks": [
+          "table.contact"
+        ]
+      }
+    ],
+    "playback": "once",
+    "next": "idle"
+  },
+  "demo/staff/female/normal/kick": {
+    "frames": [
+      {
+        "image": "demo/staff/female/normal/idle/00",
+        "durationMs": 60,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            202.5042,
+            160.777
+          ],
+          "prop": [
+            147.08579999999998,
+            200.46599999999998
+          ],
+          "head": [
+            131.6918,
+            78.34599999999999
+          ]
+        },
+        "marks": [
+          "bottle.kick"
+        ]
+      },
+      {
+        "image": "demo/staff/female/normal/idle/02",
+        "durationMs": 80,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            200.9648,
+            173.3932
+          ],
+          "prop": [
+            147.08579999999998,
+            200.7928
+          ],
+          "head": [
+            131.6918,
+            79.01679999999999
+          ]
+        }
+      }
+    ],
+    "playback": "once",
+    "next": "idle"
+  },
+  "demo/staff/female/normal/descend": {
+    "frames": [
+      {
+        "image": "demo/staff/female/normal/idle/01",
+        "durationMs": 90,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            210.4248,
+            124.14099999999999
+          ],
+          "prop": [
+            149.02079999999998,
+            200.46599999999998
+          ],
+          "head": [
+            131.4768,
+            78.34599999999999
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/female/normal/swap/01",
+        "durationMs": 90,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            186.3448,
+            294.6016
+          ],
+          "prop": [
+            186.3448,
+            294.6016
+          ],
+          "head": [
+            131.9756,
+            103.1656
+          ]
+        },
+        "marks": [
+          "ground.contact"
+        ]
+      }
+    ],
+    "playback": "once",
+    "next": "idle"
+  },
+  "demo/staff/female/normal/stand": {
+    "frames": [
+      {
+        "image": "demo/staff/female/normal/idle/00",
+        "durationMs": 100,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            202.5042,
+            160.777
+          ],
+          "prop": [
+            147.08579999999998,
+            200.46599999999998
+          ],
+          "head": [
+            131.6918,
+            78.34599999999999
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/female/normal/idle/02",
+        "durationMs": 100,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            200.9648,
+            173.3932
+          ],
+          "prop": [
+            147.08579999999998,
+            200.7928
+          ],
+          "head": [
+            131.6918,
+            79.01679999999999
+          ]
+        }
+      }
+    ],
+    "playback": "once",
+    "next": "idle"
+  },
+  "demo/staff/female/normal/pickup": {
+    "frames": [
+      {
+        "image": "demo/staff/female/normal/idle/00",
+        "durationMs": 65,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            161.2242,
+            138.417
+          ],
+          "prop": [
+            202.5042,
+            160.777
+          ],
+          "head": [
+            131.6918,
+            78.34599999999999
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/female/normal/swap/01",
+        "durationMs": 80,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            145.0648,
+            272.2416
+          ],
+          "prop": [
+            186.3448,
+            294.6016
+          ],
+          "head": [
+            131.9756,
+            103.1656
+          ]
+        },
+        "marks": [
+          "bottle.grab"
+        ]
+      },
+      {
+        "image": "demo/staff/female/normal/idle/01",
+        "durationMs": 95,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            169.1448,
+            101.78099999999999
+          ],
+          "prop": [
+            210.4248,
+            124.14099999999999
+          ],
+          "head": [
+            131.4768,
+            78.34599999999999
+          ]
+        }
+      },
+      {
+        "image": "demo/staff/female/normal/pickup/03",
+        "durationMs": 85,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            221.05439999999996,
+            113.0556
+          ],
+          "prop": [
+            262.33439999999996,
+            135.4156
+          ],
+          "head": [
+            154.81719999999999,
+            72.9796
+          ]
+        },
+        "marks": [
+          "bottle.lower"
+        ]
+      },
+      {
+        "image": "demo/staff/female/normal/idle/02",
+        "durationMs": 75,
+        "sourceSize": [
+          353,
+          335
+        ],
+        "pivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "anchors": {
+          "hand": [
+            159.6848,
+            151.0332
+          ],
+          "prop": [
+            200.9648,
+            173.3932
+          ],
+          "head": [
+            131.6918,
+            79.01679999999999
+          ]
+        },
+        "marks": [
+          "bottle.place"
+        ]
+      }
+    ],
+    "playback": "once",
+    "next": "idle"
+  }
+}

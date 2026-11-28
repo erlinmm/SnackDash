@@ -1,0 +1,1213 @@
+{
+  "demo/ambient/petals/normal": {
+    "frames": [
+      {
+        "image": "demo/ambient/petals/normal/0",
+        "durationMs": 130
+      },
+      {
+        "image": "demo/ambient/petals/normal/1",
+        "durationMs": 130
+      },
+      {
+        "image": "demo/ambient/petals/normal/2",
+        "durationMs": 130
+      },
+      {
+        "image": "demo/ambient/petals/normal/3",
+        "durationMs": 130
+      },
+      {
+        "image": "demo/ambient/petals/normal/4",
+        "durationMs": 130
+      },
+      {
+        "image": "demo/ambient/petals/normal/5",
+        "durationMs": 130
+      },
+      {
+        "image": "demo/ambient/petals/normal/6",
+        "durationMs": 130
+      },
+      {
+        "image": "demo/ambient/petals/normal/7",
+        "durationMs": 130
+      }
+    ],
+    "playback": "loop"
+  },
+  "demo/ambient/petals/normal/reduced": {
+    "frames": [
+      {
+        "image": "demo/ambient/petals/normal/0",
+        "durationMs": 130
+      }
+    ],
+    "playback": "hold"
+  },
+  "demo/ambient/petals/fever": {
+    "frames": [
+      {
+        "image": "demo/festival-r03/petals/fever/00",
+        "durationMs": 100
+      },
+      {
+        "image": "demo/festival-r03/petals/fever/01",
+        "durationMs": 100
+      },
+      {
+        "image": "demo/festival-r03/petals/fever/02",
+        "durationMs": 100
+      },
+      {
+        "image": "demo/festival-r03/petals/fever/03",
+        "durationMs": 100
+      },
+      {
+        "image": "demo/festival-r03/petals/fever/04",
+        "durationMs": 100
+      },
+      {
+        "image": "demo/festival-r03/petals/fever/05",
+        "durationMs": 100
+      },
+      {
+        "image": "demo/festival-r03/petals/fever/06",
+        "durationMs": 100
+      },
+      {
+        "image": "demo/festival-r03/petals/fever/07",
+        "durationMs": 100
+      },
+      {
+        "image": "demo/festival-r03/petals/fever/08",
+        "durationMs": 100
+      },
+      {
+        "image": "demo/festival-r03/petals/fever/09",
+        "durationMs": 100
+      },
+      {
+        "image": "demo/festival-r03/petals/fever/10",
+        "durationMs": 100
+      },
+      {
+        "image": "demo/festival-r03/petals/fever/11",
+        "durationMs": 100
+      },
+      {
+        "image": "demo/festival-r03/petals/fever/12",
+        "durationMs": 100
+      },
+      {
+        "image": "demo/festival-r03/petals/fever/13",
+        "durationMs": 100
+      },
+      {
+        "image": "demo/festival-r03/petals/fever/14",
+        "durationMs": 100
+      },
+      {
+        "image": "demo/festival-r03/petals/fever/15",
+        "durationMs": 100
+      },
+      {
+        "image": "demo/festival-r03/petals/fever/16",
+        "durationMs": 100
+      },
+      {
+        "image": "demo/festival-r03/petals/fever/17",
+        "durationMs": 100
+      },
+      {
+        "image": "demo/festival-r03/petals/fever/18",
+        "durationMs": 100
+      },
+      {
+        "image": "demo/festival-r03/petals/fever/19",
+        "durationMs": 100
+      }
+    ],
+    "playback": "loop",
+    "reviewFallback": true
+  },
+  "demo/ambient/petals/fever/reduced": {
+    "frames": [
+      {
+        "image": "demo/ambient/petals/fever/0",
+        "durationMs": 130
+      }
+    ],
+    "playback": "hold"
+  },
+  "demo/ambient/petals/inferno": {
+    "frames": [
+      {
+        "image": "demo/festival-r03/petals/inferno/00",
+        "durationMs": 100
+      },
+      {
+        "image": "demo/festival-r03/petals/inferno/01",
+        "durationMs": 100
+      },
+      {
+        "image": "demo/festival-r03/petals/inferno/02",
+        "durationMs": 100
+      },
+      {
+        "image": "demo/festival-r03/petals/inferno/03",
+        "durationMs": 100
+      },
+      {
+        "image": "demo/festival-r03/petals/inferno/04",
+        "durationMs": 100
+      },
+      {
+        "image": "demo/festival-r03/petals/inferno/05",
+        "durationMs": 100
+      },
+      {
+        "image": "demo/festival-r03/petals/inferno/06",
+        "durationMs": 100
+      },
+      {
+        "image": "demo/festival-r03/petals/inferno/07",
+        "durationMs": 100
+      },
+      {
+        "image": "demo/festival-r03/petals/inferno/08",
+        "durationMs": 100
+      },
+      {
+        "image": "demo/festival-r03/petals/inferno/09",
+        "durationMs": 100
+      },
+      {
+        "image": "demo/festival-r03/petals/inferno/10",
+        "durationMs": 100
+      },
+      {
+        "image": "demo/festival-r03/petals/inferno/11",
+        "durationMs": 100
+      },
+      {
+        "image": "demo/festival-r03/petals/inferno/12",
+        "durationMs": 100
+      },
+      {
+        "image": "demo/festival-r03/petals/inferno/13",
+        "durationMs": 100
+      },
+      {
+        "image": "demo/festival-r03/petals/inferno/14",
+        "durationMs": 100
+      },
+      {
+        "image": "demo/festival-r03/petals/inferno/15",
+        "durationMs": 100
+      },
+      {
+        "image": "demo/festival-r03/petals/inferno/16",
+        "durationMs": 100
+      },
+      {
+        "image": "demo/festival-r03/petals/inferno/17",
+        "durationMs": 100
+      },
+      {
+        "image": "demo/festival-r03/petals/inferno/18",
+        "durationMs": 100
+      },
+      {
+        "image": "demo/festival-r03/petals/inferno/19",
+        "durationMs": 100
+      }
+    ],
+    "playback": "loop",
+    "reviewFallback": true
+  },
+  "demo/ambient/petals/inferno/reduced": {
+    "frames": [
+      {
+        "image": "demo/ambient/petals/inferno/0",
+        "durationMs": 130
+      }
+    ],
+    "playback": "hold"
+  },
+  "demo/firework/0/off-clip": {
+    "frames": [
+      {
+        "image": "demo/firework/0/off",
+        "durationMs": 1000
+      }
+    ],
+    "playback": "loop"
+  },
+  "demo/firework/1/off-clip": {
+    "frames": [
+      {
+        "image": "demo/firework/1/off",
+        "durationMs": 1000
+      }
+    ],
+    "playback": "loop"
+  },
+  "demo/firework/2/off-clip": {
+    "frames": [
+      {
+        "image": "demo/firework/2/off",
+        "durationMs": 1000
+      }
+    ],
+    "playback": "loop"
+  },
+  "demo/firework/3/off-clip": {
+    "frames": [
+      {
+        "image": "demo/firework/3/off",
+        "durationMs": 1000
+      }
+    ],
+    "playback": "loop"
+  },
+  "demo/festival-r03/firework/0": {
+    "frames": [
+      {
+        "image": "demo/festival-r03/firework/0/00",
+        "durationMs": 70
+      },
+      {
+        "image": "demo/festival-r03/firework/0/01",
+        "durationMs": 70
+      },
+      {
+        "image": "demo/festival-r03/firework/0/02",
+        "durationMs": 70
+      },
+      {
+        "image": "demo/festival-r03/firework/0/03",
+        "durationMs": 70
+      },
+      {
+        "image": "demo/festival-r03/firework/0/04",
+        "durationMs": 70
+      },
+      {
+        "image": "demo/festival-r03/firework/0/05",
+        "durationMs": 70
+      },
+      {
+        "image": "demo/festival-r03/firework/0/06",
+        "durationMs": 70
+      },
+      {
+        "image": "demo/festival-r03/firework/0/07",
+        "durationMs": 70
+      },
+      {
+        "image": "demo/festival-r03/firework/0/08",
+        "durationMs": 94
+      },
+      {
+        "image": "demo/festival-r03/firework/0/09",
+        "durationMs": 94
+      },
+      {
+        "image": "demo/festival-r03/firework/0/10",
+        "durationMs": 94
+      },
+      {
+        "image": "demo/festival-r03/firework/0/11",
+        "durationMs": 94
+      },
+      {
+        "image": "demo/festival-r03/firework/0/12",
+        "durationMs": 94
+      },
+      {
+        "image": "demo/festival-r03/firework/0/13",
+        "durationMs": 94
+      },
+      {
+        "image": "demo/festival-r03/firework/0/14",
+        "durationMs": 94
+      },
+      {
+        "image": "demo/festival-r03/firework/0/15",
+        "durationMs": 94
+      },
+      {
+        "image": "demo/festival-r03/firework/0/16",
+        "durationMs": 94
+      },
+      {
+        "image": "demo/festival-r03/firework/0/17",
+        "durationMs": 94
+      },
+      {
+        "image": "demo/festival-r03/firework/0/18",
+        "durationMs": 94
+      },
+      {
+        "image": "demo/festival-r03/firework/0/19",
+        "durationMs": 94
+      },
+      {
+        "image": "demo/festival-r03/firework/0/20",
+        "durationMs": 94
+      },
+      {
+        "image": "demo/festival-r03/firework/0/21",
+        "durationMs": 94
+      },
+      {
+        "image": "demo/festival-r03/firework/0/22",
+        "durationMs": 94
+      },
+      {
+        "image": "demo/festival-r03/firework/0/23",
+        "durationMs": 94
+      },
+      {
+        "image": "demo/festival-r03/firework/0/24",
+        "durationMs": 94
+      },
+      {
+        "image": "demo/festival-r03/firework/0/25",
+        "durationMs": 94
+      },
+      {
+        "image": "demo/festival-r03/firework/0/off",
+        "durationMs": 330
+      }
+    ],
+    "playback": "loop",
+    "size": [
+      224,
+      224
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/0/reduced": {
+    "frames": [
+      {
+        "image": "demo/festival-r03/firework/0/11",
+        "durationMs": 1000
+      }
+    ],
+    "playback": "loop",
+    "size": [
+      224,
+      224
+    ]
+  },
+  "demo/festival-r03/firework/1": {
+    "frames": [
+      {
+        "image": "demo/festival-r03/firework/1/00",
+        "durationMs": 70
+      },
+      {
+        "image": "demo/festival-r03/firework/1/01",
+        "durationMs": 70
+      },
+      {
+        "image": "demo/festival-r03/firework/1/02",
+        "durationMs": 70
+      },
+      {
+        "image": "demo/festival-r03/firework/1/03",
+        "durationMs": 70
+      },
+      {
+        "image": "demo/festival-r03/firework/1/04",
+        "durationMs": 70
+      },
+      {
+        "image": "demo/festival-r03/firework/1/05",
+        "durationMs": 70
+      },
+      {
+        "image": "demo/festival-r03/firework/1/06",
+        "durationMs": 70
+      },
+      {
+        "image": "demo/festival-r03/firework/1/07",
+        "durationMs": 70
+      },
+      {
+        "image": "demo/festival-r03/firework/1/08",
+        "durationMs": 94
+      },
+      {
+        "image": "demo/festival-r03/firework/1/09",
+        "durationMs": 94
+      },
+      {
+        "image": "demo/festival-r03/firework/1/10",
+        "durationMs": 94
+      },
+      {
+        "image": "demo/festival-r03/firework/1/11",
+        "durationMs": 94
+      },
+      {
+        "image": "demo/festival-r03/firework/1/12",
+        "durationMs": 94
+      },
+      {
+        "image": "demo/festival-r03/firework/1/13",
+        "durationMs": 94
+      },
+      {
+        "image": "demo/festival-r03/firework/1/14",
+        "durationMs": 94
+      },
+      {
+        "image": "demo/festival-r03/firework/1/15",
+        "durationMs": 94
+      },
+      {
+        "image": "demo/festival-r03/firework/1/16",
+        "durationMs": 94
+      },
+      {
+        "image": "demo/festival-r03/firework/1/17",
+        "durationMs": 94
+      },
+      {
+        "image": "demo/festival-r03/firework/1/18",
+        "durationMs": 94
+      },
+      {
+        "image": "demo/festival-r03/firework/1/19",
+        "durationMs": 94
+      },
+      {
+        "image": "demo/festival-r03/firework/1/20",
+        "durationMs": 94
+      },
+      {
+        "image": "demo/festival-r03/firework/1/21",
+        "durationMs": 94
+      },
+      {
+        "image": "demo/festival-r03/firework/1/22",
+        "durationMs": 94
+      },
+      {
+        "image": "demo/festival-r03/firework/1/23",
+        "durationMs": 94
+      },
+      {
+        "image": "demo/festival-r03/firework/1/24",
+        "durationMs": 94
+      },
+      {
+        "image": "demo/festival-r03/firework/1/25",
+        "durationMs": 94
+      },
+      {
+        "image": "demo/festival-r03/firework/1/off",
+        "durationMs": 490
+      }
+    ],
+    "playback": "loop",
+    "size": [
+      224,
+      224
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/1/reduced": {
+    "frames": [
+      {
+        "image": "demo/festival-r03/firework/1/11",
+        "durationMs": 1000
+      }
+    ],
+    "playback": "loop",
+    "size": [
+      224,
+      224
+    ]
+  },
+  "demo/festival-r03/firework/2": {
+    "frames": [
+      {
+        "image": "demo/festival-r03/firework/2/00",
+        "durationMs": 70
+      },
+      {
+        "image": "demo/festival-r03/firework/2/01",
+        "durationMs": 70
+      },
+      {
+        "image": "demo/festival-r03/firework/2/02",
+        "durationMs": 70
+      },
+      {
+        "image": "demo/festival-r03/firework/2/03",
+        "durationMs": 70
+      },
+      {
+        "image": "demo/festival-r03/firework/2/04",
+        "durationMs": 70
+      },
+      {
+        "image": "demo/festival-r03/firework/2/05",
+        "durationMs": 70
+      },
+      {
+        "image": "demo/festival-r03/firework/2/06",
+        "durationMs": 70
+      },
+      {
+        "image": "demo/festival-r03/firework/2/07",
+        "durationMs": 70
+      },
+      {
+        "image": "demo/festival-r03/firework/2/08",
+        "durationMs": 94
+      },
+      {
+        "image": "demo/festival-r03/firework/2/09",
+        "durationMs": 94
+      },
+      {
+        "image": "demo/festival-r03/firework/2/10",
+        "durationMs": 94
+      },
+      {
+        "image": "demo/festival-r03/firework/2/11",
+        "durationMs": 94
+      },
+      {
+        "image": "demo/festival-r03/firework/2/12",
+        "durationMs": 94
+      },
+      {
+        "image": "demo/festival-r03/firework/2/13",
+        "durationMs": 94
+      },
+      {
+        "image": "demo/festival-r03/firework/2/14",
+        "durationMs": 94
+      },
+      {
+        "image": "demo/festival-r03/firework/2/15",
+        "durationMs": 94
+      },
+      {
+        "image": "demo/festival-r03/firework/2/16",
+        "durationMs": 94
+      },
+      {
+        "image": "demo/festival-r03/firework/2/17",
+        "durationMs": 94
+      },
+      {
+        "image": "demo/festival-r03/firework/2/18",
+        "durationMs": 94
+      },
+      {
+        "image": "demo/festival-r03/firework/2/19",
+        "durationMs": 94
+      },
+      {
+        "image": "demo/festival-r03/firework/2/20",
+        "durationMs": 94
+      },
+      {
+        "image": "demo/festival-r03/firework/2/21",
+        "durationMs": 94
+      },
+      {
+        "image": "demo/festival-r03/firework/2/22",
+        "durationMs": 94
+      },
+      {
+        "image": "demo/festival-r03/firework/2/23",
+        "durationMs": 94
+      },
+      {
+        "image": "demo/festival-r03/firework/2/24",
+        "durationMs": 94
+      },
+      {
+        "image": "demo/festival-r03/firework/2/25",
+        "durationMs": 94
+      },
+      {
+        "image": "demo/festival-r03/firework/2/off",
+        "durationMs": 650
+      }
+    ],
+    "playback": "loop",
+    "size": [
+      224,
+      224
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/2/reduced": {
+    "frames": [
+      {
+        "image": "demo/festival-r03/firework/2/11",
+        "durationMs": 1000
+      }
+    ],
+    "playback": "loop",
+    "size": [
+      224,
+      224
+    ]
+  },
+  "demo/festival-r03/fever/receive": {
+    "frames": [
+      {
+        "image": "demo/festival-r03/fever/receive/00",
+        "durationMs": 38
+      },
+      {
+        "image": "demo/festival-r03/fever/receive/01",
+        "durationMs": 38
+      },
+      {
+        "image": "demo/festival-r03/fever/receive/02",
+        "durationMs": 38
+      },
+      {
+        "image": "demo/festival-r03/fever/receive/03",
+        "durationMs": 38
+      },
+      {
+        "image": "demo/festival-r03/fever/receive/04",
+        "durationMs": 38
+      },
+      {
+        "image": "demo/festival-r03/fever/receive/05",
+        "durationMs": 38
+      },
+      {
+        "image": "demo/festival-r03/fever/receive/06",
+        "durationMs": 38
+      },
+      {
+        "image": "demo/festival-r03/fever/receive/07",
+        "durationMs": 38
+      },
+      {
+        "image": "demo/festival-r03/fever/receive/08",
+        "durationMs": 38
+      },
+      {
+        "image": "demo/festival-r03/fever/receive/09",
+        "durationMs": 38
+      },
+      {
+        "image": "demo/festival-r03/fever/receive/10",
+        "durationMs": 38
+      },
+      {
+        "image": "demo/festival-r03/fever/receive/11",
+        "durationMs": 38
+      },
+      {
+        "image": "demo/festival-r03/fever/receive/12",
+        "durationMs": 38
+      },
+      {
+        "image": "demo/festival-r03/fever/receive/13",
+        "durationMs": 38
+      }
+    ],
+    "playback": "once",
+    "size": [
+      288,
+      288
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/fever/receive/reduced": {
+    "frames": [
+      {
+        "image": "demo/festival-r03/fever/receive/04",
+        "durationMs": 160
+      },
+      {
+        "image": "demo/festival-r03/fever/receive/12",
+        "durationMs": 160
+      }
+    ],
+    "playback": "once",
+    "size": [
+      288,
+      288
+    ]
+  },
+  "demo/festival-r03/fever/mode_enter": {
+    "frames": [
+      {
+        "image": "demo/festival-r03/fever/mode_enter/00",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/fever/mode_enter/01",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/fever/mode_enter/02",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/fever/mode_enter/03",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/fever/mode_enter/04",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/fever/mode_enter/05",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/fever/mode_enter/06",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/fever/mode_enter/07",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/fever/mode_enter/08",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/fever/mode_enter/09",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/fever/mode_enter/10",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/fever/mode_enter/11",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/fever/mode_enter/12",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/fever/mode_enter/13",
+        "durationMs": 45
+      }
+    ],
+    "playback": "once",
+    "size": [
+      320,
+      320
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/fever/mode_enter/reduced": {
+    "frames": [
+      {
+        "image": "demo/festival-r03/fever/mode_enter/04",
+        "durationMs": 160
+      },
+      {
+        "image": "demo/festival-r03/fever/mode_enter/12",
+        "durationMs": 160
+      }
+    ],
+    "playback": "once",
+    "size": [
+      320,
+      320
+    ]
+  },
+  "demo/festival-r03/fever/score": {
+    "frames": [
+      {
+        "image": "demo/festival-r03/fever/score/00",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/fever/score/01",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/fever/score/02",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/fever/score/03",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/fever/score/04",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/fever/score/05",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/fever/score/06",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/fever/score/07",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/fever/score/08",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/fever/score/09",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/fever/score/10",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/fever/score/11",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/fever/score/12",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/fever/score/13",
+        "durationMs": 45
+      }
+    ],
+    "playback": "once",
+    "size": [
+      320,
+      320
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/fever/score/reduced": {
+    "frames": [
+      {
+        "image": "demo/festival-r03/fever/score/04",
+        "durationMs": 160
+      },
+      {
+        "image": "demo/festival-r03/fever/score/12",
+        "durationMs": 160
+      }
+    ],
+    "playback": "once",
+    "size": [
+      320,
+      320
+    ]
+  },
+  "demo/festival-r03/inferno/receive": {
+    "frames": [
+      {
+        "image": "demo/festival-r03/inferno/receive/00",
+        "durationMs": 38
+      },
+      {
+        "image": "demo/festival-r03/inferno/receive/01",
+        "durationMs": 38
+      },
+      {
+        "image": "demo/festival-r03/inferno/receive/02",
+        "durationMs": 38
+      },
+      {
+        "image": "demo/festival-r03/inferno/receive/03",
+        "durationMs": 38
+      },
+      {
+        "image": "demo/festival-r03/inferno/receive/04",
+        "durationMs": 38
+      },
+      {
+        "image": "demo/festival-r03/inferno/receive/05",
+        "durationMs": 38
+      },
+      {
+        "image": "demo/festival-r03/inferno/receive/06",
+        "durationMs": 38
+      },
+      {
+        "image": "demo/festival-r03/inferno/receive/07",
+        "durationMs": 38
+      },
+      {
+        "image": "demo/festival-r03/inferno/receive/08",
+        "durationMs": 38
+      },
+      {
+        "image": "demo/festival-r03/inferno/receive/09",
+        "durationMs": 38
+      },
+      {
+        "image": "demo/festival-r03/inferno/receive/10",
+        "durationMs": 38
+      },
+      {
+        "image": "demo/festival-r03/inferno/receive/11",
+        "durationMs": 38
+      },
+      {
+        "image": "demo/festival-r03/inferno/receive/12",
+        "durationMs": 38
+      },
+      {
+        "image": "demo/festival-r03/inferno/receive/13",
+        "durationMs": 38
+      },
+      {
+        "image": "demo/festival-r03/inferno/receive/14",
+        "durationMs": 38
+      },
+      {
+        "image": "demo/festival-r03/inferno/receive/15",
+        "durationMs": 38
+      },
+      {
+        "image": "demo/festival-r03/inferno/receive/16",
+        "durationMs": 38
+      },
+      {
+        "image": "demo/festival-r03/inferno/receive/17",
+        "durationMs": 38
+      }
+    ],
+    "playback": "once",
+    "size": [
+      288,
+      288
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/receive/reduced": {
+    "frames": [
+      {
+        "image": "demo/festival-r03/inferno/receive/04",
+        "durationMs": 160
+      },
+      {
+        "image": "demo/festival-r03/inferno/receive/16",
+        "durationMs": 160
+      }
+    ],
+    "playback": "once",
+    "size": [
+      288,
+      288
+    ]
+  },
+  "demo/festival-r03/inferno/mode_enter": {
+    "frames": [
+      {
+        "image": "demo/festival-r03/inferno/mode_enter/00",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/inferno/mode_enter/01",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/inferno/mode_enter/02",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/inferno/mode_enter/03",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/inferno/mode_enter/04",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/inferno/mode_enter/05",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/inferno/mode_enter/06",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/inferno/mode_enter/07",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/inferno/mode_enter/08",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/inferno/mode_enter/09",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/inferno/mode_enter/10",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/inferno/mode_enter/11",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/inferno/mode_enter/12",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/inferno/mode_enter/13",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/inferno/mode_enter/14",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/inferno/mode_enter/15",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/inferno/mode_enter/16",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/inferno/mode_enter/17",
+        "durationMs": 45
+      }
+    ],
+    "playback": "once",
+    "size": [
+      320,
+      320
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/mode_enter/reduced": {
+    "frames": [
+      {
+        "image": "demo/festival-r03/inferno/mode_enter/04",
+        "durationMs": 160
+      },
+      {
+        "image": "demo/festival-r03/inferno/mode_enter/16",
+        "durationMs": 160
+      }
+    ],
+    "playback": "once",
+    "size": [
+      320,
+      320
+    ]
+  },
+  "demo/festival-r03/inferno/score": {
+    "frames": [
+      {
+        "image": "demo/festival-r03/inferno/score/00",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/inferno/score/01",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/inferno/score/02",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/inferno/score/03",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/inferno/score/04",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/inferno/score/05",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/inferno/score/06",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/inferno/score/07",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/inferno/score/08",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/inferno/score/09",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/inferno/score/10",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/inferno/score/11",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/inferno/score/12",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/inferno/score/13",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/inferno/score/14",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/inferno/score/15",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/inferno/score/16",
+        "durationMs": 45
+      },
+      {
+        "image": "demo/festival-r03/inferno/score/17",
+        "durationMs": 45
+      }
+    ],
+    "playback": "once",
+    "size": [
+      320,
+      320
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/score/reduced": {
+    "frames": [
+      {
+        "image": "demo/festival-r03/inferno/score/04",
+        "durationMs": 160
+      },
+      {
+        "image": "demo/festival-r03/inferno/score/16",
+        "durationMs": 160
+      }
+    ],
+    "playback": "once",
+    "size": [
+      320,
+      320
+    ]
+  }
+}

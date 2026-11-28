@@ -1,0 +1,88 @@
+{
+  "staff": {
+    "female": {
+      "id": "female",
+      "modes": {
+        "normal": {
+          "idle": "demo/staff/female/normal/idle",
+          "swap": "demo/staff/female/normal/swap",
+          "throw": "demo/staff/female/normal/throw",
+          "change": "demo/staff/female/normal/change",
+          "climb": "demo/staff/female/normal/climb",
+          "kick": "demo/staff/female/normal/kick",
+          "descend": "demo/staff/female/normal/descend",
+          "stand": "demo/staff/female/normal/stand",
+          "pickup": "demo/staff/female/normal/pickup",
+          "change_fever": "demo/staff/female/fever_to_normal",
+          "change_inferno": "demo/staff/female/inferno_to_normal"
+        },
+        "fever": {
+          "idle": "demo/staff/female/fever/idle",
+          "swap": "demo/staff/female/fever/swap",
+          "throw": "demo/staff/female/fever/throw",
+          "change": "demo/staff/female/fever/change",
+          "climb": "demo/staff/female/fever/climb",
+          "kick": "demo/staff/female/fever/kick",
+          "descend": "demo/staff/female/fever/descend",
+          "stand": "demo/staff/female/fever/stand",
+          "pickup": "demo/staff/female/fever/pickup",
+          "change_normal": "demo/staff/female/normal_to_fever"
+        },
+        "inferno": {
+          "idle": "demo/staff/female/inferno/idle",
+          "swap": "demo/staff/female/inferno/swap",
+          "throw": "demo/staff/female/inferno/throw",
+          "change": "demo/staff/female/inferno/change",
+          "climb": "demo/staff/female/inferno/climb",
+          "kick": "demo/staff/female/inferno/kick",
+          "descend": "demo/staff/female/inferno/descend",
+          "stand": "demo/staff/female/inferno/stand",
+          "pickup": "demo/staff/female/inferno/pickup",
+          "change_fever": "demo/staff/female/fever_to_inferno"
+        }
+      }
+    },
+    "male": {
+      "id": "male",
+      "modes": {
+        "normal": {
+          "idle": "demo/staff/male/normal/idle",
+          "swap": "demo/staff/male/normal/swap",
+          "throw": "demo/staff/male/normal/throw",
+          "change": "demo/staff/male/normal/change",
+          "climb": "demo/staff/male/normal/climb",
+          "kick": "demo/staff/male/normal/kick",
+          "descend": "demo/staff/male/normal/descend",
+          "stand": "demo/staff/male/normal/stand",
+          "pickup": "demo/staff/male/normal/pickup",
+          "change_fever": "demo/staff/male/fever_to_normal",
+          "change_inferno": "demo/staff/male/inferno_to_normal"
+        },
+        "fever": {
+          "idle": "demo/staff/male/fever/idle",
+          "swap": "demo/staff/male/fever/swap",
+          "throw": "demo/staff/male/fever/throw",
+          "change": "demo/staff/male/fever/change",
+          "climb": "demo/staff/male/fever/climb",
+          "kick": "demo/staff/male/fever/kick",
+          "descend": "demo/staff/male/fever/descend",
+          "stand": "demo/staff/male/fever/stand",
+          "pickup": "demo/staff/male/fever/pickup",
+          "change_normal": "demo/staff/male/normal_to_fever"
+        },
+        "inferno": {
+          "idle": "demo/staff/male/inferno/idle",
+          "swap": "demo/staff/male/inferno/swap",
+          "throw": "demo/staff/male/inferno/throw",
+          "change": "demo/staff/male/inferno/change",
+          "climb": "demo/staff/male/inferno/climb",
+          "kick": "demo/staff/male/inferno/kick",
+          "descend": "demo/staff/male/inferno/descend",
+          "stand": "demo/staff/male/inferno/stand",
+          "pickup": "demo/staff/male/inferno/pickup",
+          "change_fever": "demo/staff/male/fever_to_inferno"
+        }
+      }
+    }
+  }
+}

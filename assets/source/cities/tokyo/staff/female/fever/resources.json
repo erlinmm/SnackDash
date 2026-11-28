@@ -1,0 +1,56 @@
+{
+  "demo/staff/female/fever/idle/01": {
+    "path": "assets/source/cities/tokyo/staff/shared/retained_atlases/staff_00.webp",
+    "rect": [
+      1,
+      1,
+      163,
+      313
+    ],
+    "sourceSize": [
+      353,
+      335
+    ],
+    "trimOffset": [
+      55,
+      5
+    ],
+    "reviewFallback": true
+  },
+  "demo/staff/female/fever/swap/01": {
+    "path": "assets/source/cities/tokyo/staff/shared/retained_atlases/staff_00.webp",
+    "rect": [
+      166,
+      1,
+      204,
+      288
+    ],
+    "sourceSize": [
+      353,
+      335
+    ],
+    "trimOffset": [
+      37,
+      30
+    ],
+    "reviewFallback": true
+  },
+  "demo/staff/female/fever/throw/01": {
+    "path": "assets/source/cities/tokyo/staff/shared/retained_atlases/staff_00.webp",
+    "rect": [
+      372,
+      1,
+      243,
+      311
+    ],
+    "sourceSize": [
+      353,
+      335
+    ],
+    "trimOffset": [
+      43,
+      7
+    ],
+    "reviewFallback": true
+  }
+}

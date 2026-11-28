@@ -54,3 +54,28 @@ dialog{max-width:min(560px,95vw);max-height:90dvh;border:2px solid #d54b75;borde
 .hud-progress{justify-content:flex-start!important;overflow:hidden!important}
 .hud-fill{height:100%;pointer-events:none}
 .hud-modal{pointer-events:auto}
+/* Debug-only runner selection; the card grid is independently scrollable. */
+#debugRunnerBtn{width:100%;margin-top:6px}
+#debugRunnerDialog{width:min(850px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);padding:16px;overflow:hidden;box-shadow:0 15px 60px #14243a55}
+#debugRunnerDialog[open]{display:flex;flex-direction:column;gap:12px}
+.runner-picker-heading,.runner-picker-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none}
+.runner-picker-heading h2{font-size:21px;line-height:1.2}
+.runner-picker-heading p{font-size:12px;color:#536979;margin-top:4px}
+.runner-picker-debug{font-size:10px;font-weight:900;letter-spacing:1.2px;color:#ae3c70;border:1px solid #e6afc4;padding:5px 8px;border-radius:6px}
+.runner-picker-actions{display:flex;flex-wrap:wrap;gap:6px;flex:none}
+.runner-picker-actions .btn{min-height:34px;padding:6px 10px;font-size:12px}
+.runner-picker-actions .btn:disabled{opacity:.45;cursor:default}
+.runner-picker-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(156px,1fr));gap:8px;min-height:0;overflow:auto;overscroll-behavior:contain;padding:2px 5px 4px 2px}
+.runner-picker-card{display:grid;grid-template-columns:22px 44px minmax(0,1fr);gap:7px;align-items:center;min-height:76px;padding:7px;border:1.5px solid #c6d2d9;background:#fffef8;border-radius:10px;cursor:pointer;touch-action:manipulation}
+.runner-picker-card[data-selected=true]{border-color:#d54b75;background:#fff1f5}
+.runner-picker-card:focus-within{outline:2px solid #db5996;outline-offset:1px}
+.runner-picker-card input{width:19px;height:19px;accent-color:#c44570;margin:0;cursor:pointer}
+.runner-picker-card canvas{display:block;width:44px;height:62px;object-fit:contain}
+.runner-picker-name{font-size:12px;font-weight:800;overflow-wrap:anywhere;line-height:1.18}
+.runner-picker-mark{display:block;margin-top:4px;font-size:10px;font-weight:700;color:#875078;line-height:1.15}
+.runner-picker-footer{border-top:1px solid #ded6cf;padding-top:10px;font-size:13px;font-weight:700}
+#debugRunnerCount[data-empty=true]{color:#a62f46}
+#debugRunnerDone{min-width:92px}
+#startBtn:disabled{opacity:.55;cursor:default}
+@media(max-height:480px) and (orientation:landscape){#debugRunnerDialog{padding:10px;gap:8px;max-height:calc(100dvh - 12px)}.runner-picker-heading h2{font-size:17px}.runner-picker-heading p{font-size:11px;margin-top:2px}.runner-picker-grid{grid-template-columns:repeat(auto-fill,minmax(143px,1fr));gap:5px}.runner-picker-card{min-height:63px;grid-template-columns:20px 36px minmax(0,1fr);padding:5px;gap:5px}.runner-picker-card canvas{width:36px;height:51px}.runner-picker-actions .btn{min-height:32px}.runner-picker-footer{padding-top:6px}.runner-picker-footer .btn{min-height:34px;padding:5px 10px}}
+

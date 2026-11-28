@@ -1,0 +1,56 @@
+{
+  "demo/staff/female/inferno/idle/01": {
+    "path": "assets/source/cities/tokyo/staff/shared/retained_atlases/staff_00.webp",
+    "rect": [
+      1311,
+      1,
+      203,
+      258
+    ],
+    "sourceSize": [
+      353,
+      335
+    ],
+    "trimOffset": [
+      56,
+      60
+    ],
+    "reviewFallback": true
+  },
+  "demo/staff/female/inferno/kick/00": {
+    "path": "assets/source/cities/tokyo/staff/shared/retained_atlases/staff_00.webp",
+    "rect": [
+      1,
+      318,
+      226,
+      257
+    ],
+    "sourceSize": [
+      353,
+      335
+    ],
+    "trimOffset": [
+      79,
+      61
+    ],
+    "reviewFallback": true
+  },
+  "demo/staff/female/inferno/swap/01": {
+    "path": "assets/source/cities/tokyo/staff/shared/retained_atlases/staff_00.webp",
+    "rect": [
+      229,
+      318,
+      151,
+      258
+    ],
+    "sourceSize": [
+      353,
+      335
+    ],
+    "trimOffset": [
+      61,
+      60
+    ],
+    "reviewFallback": true
+  }
+}

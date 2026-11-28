@@ -6,7 +6,7 @@
   "artRevision": "v2-synthetic-replacement",
   "reviewStatus": "test-only",
   "parts": {
-    "hud": "../../hud/themes/technical-london.json"
+    "hud": "hud.json"
   },
   "patches": [
     {

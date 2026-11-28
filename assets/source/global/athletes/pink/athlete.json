@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "pink",
+  "actor": {
+    "id": "pink",
+    "gender": "female",
+    "sourceSlot": "body_01",
+    "modes": {
+      "normal": {
+        "run": "demo/runner/pink/normal/run",
+        "receive_supply": "demo/runner/pink/normal/receive_supply",
+        "thanks": "demo/runner/pink/normal/thanks",
+        "pain": "demo/runner/pink/normal/pain",
+        "surprise": "demo/runner/pink/normal/surprise",
+        "disappointment": "demo/runner/pink/normal/disappointment",
+        "cheer": "demo/runner/pink/normal/cheer",
+        "selected": "demo/runner/pink/normal/selected"
+      },
+      "fever": {
+        "run": "demo/runner/pink/fever/run",
+        "receive_supply": "demo/runner/pink/fever/receive_supply",
+        "thanks": "demo/runner/pink/fever/thanks",
+        "pain": "demo/runner/pink/fever/pain",
+        "surprise": "demo/runner/pink/fever/surprise",
+        "disappointment": "demo/runner/pink/fever/disappointment",
+        "cheer": "demo/runner/pink/fever/cheer",
+        "selected": "demo/runner/pink/fever/selected"
+      },
+      "inferno": {
+        "run": "demo/runner/pink/inferno/run",
+        "receive_supply": "demo/runner/pink/inferno/receive_supply",
+        "thanks": "demo/runner/pink/inferno/thanks",
+        "pain": "demo/runner/pink/inferno/pain",
+        "surprise": "demo/runner/pink/inferno/surprise",
+        "disappointment": "demo/runner/pink/inferno/disappointment",
+        "cheer": "demo/runner/pink/inferno/cheer",
+        "selected": "demo/runner/pink/inferno/selected"
+      }
+    }
+  },
+  "appearance": {
+    "gender": "female",
+    "sourceSlot": "body_01",
+    "baseAppearance": "pink",
+    "artKind": "retained illustrated base, revised articulated frames",
+    "nationality": null,
+    "casting": "Independent gameplay nationality/native-language identity; no appearance-to-nationality mapping."
+  },
+  "reviewStatus": "review",
+  "artRevision": "demov2-illustrated-r03-polish",
+  "provenance": {
+    "id": "pink",
+    "sourceSlot": "body_01",
+    "base": "pink",
+    "kind": "retained illustrated base, revised articulated frames"
+  },
+  "master": "master/resources.json",
+  "clips": "animations/clips.json"
+}

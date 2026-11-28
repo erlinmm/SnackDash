@@ -1,0 +1,164 @@
+{
+  "demo/staff/male/inferno/climb/01": {
+    "path": "assets/source/cities/tokyo/staff/shared/retained_atlases/staff_01.webp",
+    "rect": [
+      263,
+      1,
+      262,
+      294
+    ],
+    "sourceSize": [
+      353,
+      335
+    ],
+    "trimOffset": [
+      11,
+      24
+    ],
+    "reviewFallback": true
+  },
+  "demo/staff/male/inferno/descend/01": {
+    "path": "assets/source/cities/tokyo/staff/shared/retained_atlases/staff_01.webp",
+    "rect": [
+      527,
+      1,
+      263,
+      294
+    ],
+    "sourceSize": [
+      353,
+      335
+    ],
+    "trimOffset": [
+      11,
+      24
+    ],
+    "reviewFallback": true
+  },
+  "demo/staff/male/inferno/idle/01": {
+    "path": "assets/source/cities/tokyo/staff/shared/retained_atlases/staff_01.webp",
+    "rect": [
+      792,
+      1,
+      269,
+      294
+    ],
+    "sourceSize": [
+      353,
+      335
+    ],
+    "trimOffset": [
+      11,
+      24
+    ],
+    "reviewFallback": true
+  },
+  "demo/staff/male/inferno/kick/01": {
+    "path": "assets/source/cities/tokyo/staff/shared/retained_atlases/staff_01.webp",
+    "rect": [
+      1063,
+      1,
+      257,
+      294
+    ],
+    "sourceSize": [
+      353,
+      335
+    ],
+    "trimOffset": [
+      85,
+      24
+    ],
+    "reviewFallback": true
+  },
+  "demo/staff/male/inferno/pickup/01": {
+    "path": "assets/source/cities/tokyo/staff/shared/retained_atlases/staff_01.webp",
+    "rect": [
+      1,
+      320,
+      250,
+      290
+    ],
+    "sourceSize": [
+      353,
+      335
+    ],
+    "trimOffset": [
+      11,
+      28
+    ],
+    "reviewFallback": true
+  },
+  "demo/staff/male/inferno/pickup/02": {
+    "path": "assets/source/cities/tokyo/staff/shared/retained_atlases/staff_01.webp",
+    "rect": [
+      253,
+      320,
+      246,
+      289
+    ],
+    "sourceSize": [
+      353,
+      335
+    ],
+    "trimOffset": [
+      11,
+      29
+    ],
+    "reviewFallback": true
+  },
+  "demo/staff/male/inferno/stand/01": {
+    "path": "assets/source/cities/tokyo/staff/shared/retained_atlases/staff_01.webp",
+    "rect": [
+      501,
+      320,
+      269,
+      294
+    ],
+    "sourceSize": [
+      353,
+      335
+    ],
+    "trimOffset": [
+      11,
+      24
+    ],
+    "reviewFallback": true
+  },
+  "demo/staff/male/inferno/swap/01": {
+    "path": "assets/source/cities/tokyo/staff/shared/retained_atlases/staff_01.webp",
+    "rect": [
+      772,
+      320,
+      256,
+      294
+    ],
+    "sourceSize": [
+      353,
+      335
+    ],
+    "trimOffset": [
+      11,
+      24
+    ],
+    "reviewFallback": true
+  },
+  "demo/staff/male/inferno/throw/01": {
+    "path": "assets/source/cities/tokyo/staff/shared/retained_atlases/staff_01.webp",
+    "rect": [
+      1030,
+      320,
+      247,
+      294
+    ],
+    "sourceSize": [
+      353,
+      335
+    ],
+    "trimOffset": [
+      11,
+      24
+    ],
+    "reviewFallback": true
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "demo/supply/apple": {
+    "path": "assets/source/global/supplies/shared/retained_atlases/supplies.webp",
+    "rect": [
+      1,
+      1,
+      102,
+      110
+    ],
+    "sourceSize": [
+      102,
+      110
+    ],
+    "trimOffset": [
+      0,
+      0
+    ],
+    "reviewFallback": true
+  }
+}

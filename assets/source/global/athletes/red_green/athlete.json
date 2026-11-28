@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "red-green",
+  "actor": {
+    "id": "red-green",
+    "gender": "male",
+    "sourceSlot": "body_10",
+    "modes": {
+      "normal": {
+        "run": "demo/runner/red-green/normal/run",
+        "receive_supply": "demo/runner/red-green/normal/receive_supply",
+        "thanks": "demo/runner/red-green/normal/thanks",
+        "pain": "demo/runner/red-green/normal/pain",
+        "surprise": "demo/runner/red-green/normal/surprise",
+        "disappointment": "demo/runner/red-green/normal/disappointment",
+        "cheer": "demo/runner/red-green/normal/cheer",
+        "selected": "demo/runner/red-green/normal/selected"
+      },
+      "fever": {
+        "run": "demo/runner/red-green/fever/run",
+        "receive_supply": "demo/runner/red-green/fever/receive_supply",
+        "thanks": "demo/runner/red-green/fever/thanks",
+        "pain": "demo/runner/red-green/fever/pain",
+        "surprise": "demo/runner/red-green/fever/surprise",
+        "disappointment": "demo/runner/red-green/fever/disappointment",
+        "cheer": "demo/runner/red-green/fever/cheer",
+        "selected": "demo/runner/red-green/fever/selected"
+      },
+      "inferno": {
+        "run": "demo/runner/red-green/inferno/run",
+        "receive_supply": "demo/runner/red-green/inferno/receive_supply",
+        "thanks": "demo/runner/red-green/inferno/thanks",
+        "pain": "demo/runner/red-green/inferno/pain",
+        "surprise": "demo/runner/red-green/inferno/surprise",
+        "disappointment": "demo/runner/red-green/inferno/disappointment",
+        "cheer": "demo/runner/red-green/inferno/cheer",
+        "selected": "demo/runner/red-green/inferno/selected"
+      }
+    }
+  },
+  "appearance": {
+    "gender": "male",
+    "sourceSlot": "body_10",
+    "baseAppearance": "red-green",
+    "artKind": "new four-key-pose painted sheet",
+    "nationality": null,
+    "casting": "Independent gameplay nationality/native-language identity; no appearance-to-nationality mapping."
+  },
+  "reviewStatus": "review",
+  "artRevision": "demov2-illustrated-r03-polish",
+  "provenance": {
+    "id": "red-green",
+    "sourceSlot": "body_10",
+    "base": "red-green",
+    "kind": "new four-key-pose painted sheet"
+  },
+  "master": "master/resources.json",
+  "clips": "animations/clips.json"
+}

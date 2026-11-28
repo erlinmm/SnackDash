@@ -702,7 +702,7 @@
         // that athlete in place. Do not let traffic or throws slow runners.
         r.y+=this.speed(r)*dt;
         const to=this.laneOffset(r,r.targetLaneIndex);
-        r.lane=approach(r.lane,to,LANE_CHANGE_RATE*dt);
+        r.lane=window.SnackDashRunnerPilot&&window.SnackDashAssetPack?.manifest.runnerAnimationModule?window.SnackDashRunnerPilot.lane(r,to,dt,LANES[1]-LANES[0]):approach(r.lane,to,LANE_CHANGE_RATE*dt);
         if(Math.abs(r.lane-to)<.003){r.lane=to;r.laneIndex=r.targetLaneIndex;}
         r.speed=(r.y-beforeY)/Math.max(.000001,dt);
         r.lateralVelocity=(r.lane-beforeLane)/Math.max(.000001,dt);
@@ -837,8 +837,21 @@
   class Marathon {
     constructor(config,seed,options={}){
       this.qaFixture=Boolean(options.fixture);
-      this.debugRules=debugMode&&!this.qaFixture?runtime.debugPlaytest:null;
-      this.nonPersistent=this.qaFixture||debugMode;
+      this.pilotReview=!!options.pilotReview;this.pilotHideFeedback=this.pilotReview&&!!options.pilotHideFeedback;
+      if(this.pilotReview){
+        // Resolve stable athlete IDs instead of relying on catalog ordering.
+        const cast=window.SnackDashAssetPack.manifest.actors.runners;
+        this.pilotArtIndices=['blue','sakura-visor'].map(id=>cast.findIndex(a=>a.id===id));
+        if(this.pilotArtIndices.some(i=>i<0))throw Error('Missing pilot athlete artwork');
+      }
+      this.debugRules=debugMode&&!this.qaFixture&&!this.pilotReview?runtime.debugPlaytest:null;
+      if(this.debugRules&&presentation){
+        // Snapshot the stable-ID selection for this race; never use gameplay RNG.
+        const cast=window.SnackDashAssetPack.manifest.actors.runners;
+        this.debugArtIndices=presentation.debugRunnerIds().map(id=>cast.findIndex(a=>a.id===id));
+        if(!this.debugArtIndices.length||this.debugArtIndices.some(i=>i<0))throw Error('Invalid debug runner selection');
+      }
+      this.nonPersistent=this.qaFixture||debugMode||this.pilotReview;
       this.config=config;this.rng=seededRandom(seed);this.director=new NumberDirector(config,this.rng);
       // Independent RNG: reaction diversity must not affect bibs or scoring.
       this.reactionRng=seededRandom((seed^0x9e3779b9)>>>0);
@@ -898,7 +911,9 @@
       const speed=this.rand(this.config.level>65?23:26,this.config.level>65?32:37)*this.config.pace;
       const laneIndex=LANES.reduce((best,_,i)=>Math.abs(LANES[i]-lane)<Math.abs(LANES[best]-lane)?i:best,0);
       const jitter=this.rand(-.026,.026);
-      return {id:this.nextId++,number,spawnNumber:number,y,lane:LANES[laneIndex]+jitter,
+      const id=this.nextId++;
+      const reviewCast=this.pilotReview?this.pilotArtIndices:this.debugArtIndices;
+      return {id,...(reviewCast?{artIndex:reviewCast[(id-1)%reviewCast.length]}:{}),number,spawnNumber:number,y,lane:LANES[laneIndex]+jitter,
         laneJitter:jitter,laneIndex,targetLaneIndex:laneIndex,laneChangeCooldown:0,
         lateralVelocity:0,speed,baseSpeed:speed,sizeBoost:0,
         seed:this.rand(0,TAU),sway:this.rand(1.1,3.2),look:createLook(this.rng),
@@ -942,6 +957,8 @@
       if(!legalBib(n,this.config))throw Error(`Illegal newly spawned runner bib ${n}`);
       this.runners=this.runners.filter(r=>r!==old);
       const replacement=this.makeRunner(n,runtime.initialEntryY??12,LANES[randInt(this.rng,0,2)]);
+      // A replacement inherits the outgoing review appearance; keep the 4/4 cast.
+      if(this.pilotReview||(this.debugArtIndices&&this.debugArtIndices.length<=this.config.runners))replacement.artIndex=old.artIndex;
       // Every entrant starts near the vanishing point. NEVER look for an
       // available position in the middle of the road, even during rescue.
       // Free Overtaking allows brief overlaps; choose the least crowded of
@@ -2430,8 +2447,11 @@
   }
   function startLevel(level,options={}){
     if(!isOpen(level)||presentation&&!presentation.ready())return;
+    if(debugMode&&runtime.debugPlaytest&&presentation&&!options.fixture&&!options.pilotReview&&!presentation.debugRunnerIds().length){
+      presentation.openRunnerPicker();return;
+    }
     resetPasswordQueue();
-    stage.style.transform='';selected=level;selectedCity=Math.floor((level-1)/10);if(!options.fixture)savePrefs();lastHudText='';
+    stage.style.transform='';selected=level;selectedCity=Math.floor((level-1)/10);if(!options.fixture&&!options.pilotReview)savePrefs();lastHudText='';
     $('menuScreen').classList.add('hidden');$('gameScreen').classList.remove('hidden');$('app').classList.add('in-game');
     sizeScene();game=new Marathon(LEVELS[level-1],options.seed??randSeed(),options);
     presentation?.raceStarted(game);
@@ -2469,7 +2489,7 @@
   // The portrait DOM is deliberately not part of this interface.
   function hudSnapshot(g){
     const mode=g.inferno?'inferno':g.fever?'fever':'normal',won=g.score>=GOAL;
-    const next=g.resultsShown&&won?nextPlayable(g.config.level):null;
+    const next=g.resultsShown&&won&&!g.pilotReview?nextPlayable(g.config.level):null;
     const city=CITIES[g.config.cityIndex];
     return Object.freeze({
       'score.current':g.score,'score.exact':fullScoreText(g.score),'score.goal':GOAL,
@@ -2499,8 +2519,11 @@
     if(command==='sound'){toggleSound();return;}
     if(!game||game.qaFixture)return;
     if(command==='pause')game.pause();
-    else if(command==='restart')startLevel(game.config.level);
-    else if(command==='result.next'&&game.resultsShown)startLevel((game.score>=GOAL&&nextPlayable(game.config.level))||game.config.level);
+    else if(command==='restart')startLevel(game.config.level,game.pilotReview?{pilotReview:true,seed:0x53a7,pilotHideFeedback:game.pilotHideFeedback}:{});
+    else if(command==='result.next'&&game.resultsShown){
+      if(game.pilotReview)startLevel(game.config.level,{pilotReview:true,seed:0x53a7,pilotHideFeedback:game.pilotHideFeedback});
+      else startLevel((game.score>=GOAL&&nextPlayable(game.config.level))||game.config.level);
+    }
   }
   // Stable installation boundary. No generated source, closure injection or
   // prototype monkey-patching is needed by a new city pack.

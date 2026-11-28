@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "blue-adapted",
+  "actor": {
+    "id": "blue-adapted",
+    "gender": "male",
+    "sourceSlot": "body_14",
+    "modes": {
+      "normal": {
+        "run": "demo/runner/blue-adapted/normal/run",
+        "receive_supply": "demo/runner/blue-adapted/normal/receive_supply",
+        "thanks": "demo/runner/blue-adapted/normal/thanks",
+        "pain": "demo/runner/blue-adapted/normal/pain",
+        "surprise": "demo/runner/blue-adapted/normal/surprise",
+        "disappointment": "demo/runner/blue-adapted/normal/disappointment",
+        "cheer": "demo/runner/blue-adapted/normal/cheer",
+        "selected": "demo/runner/blue-adapted/normal/selected"
+      },
+      "fever": {
+        "run": "demo/runner/blue-adapted/fever/run",
+        "receive_supply": "demo/runner/blue-adapted/fever/receive_supply",
+        "thanks": "demo/runner/blue-adapted/fever/thanks",
+        "pain": "demo/runner/blue-adapted/fever/pain",
+        "surprise": "demo/runner/blue-adapted/fever/surprise",
+        "disappointment": "demo/runner/blue-adapted/fever/disappointment",
+        "cheer": "demo/runner/blue-adapted/fever/cheer",
+        "selected": "demo/runner/blue-adapted/fever/selected"
+      },
+      "inferno": {
+        "run": "demo/runner/blue-adapted/inferno/run",
+        "receive_supply": "demo/runner/blue-adapted/inferno/receive_supply",
+        "thanks": "demo/runner/blue-adapted/inferno/thanks",
+        "pain": "demo/runner/blue-adapted/inferno/pain",
+        "surprise": "demo/runner/blue-adapted/inferno/surprise",
+        "disappointment": "demo/runner/blue-adapted/inferno/disappointment",
+        "cheer": "demo/runner/blue-adapted/inferno/cheer",
+        "selected": "demo/runner/blue-adapted/inferno/selected"
+      }
+    }
+  },
+  "appearance": {
+    "gender": "male",
+    "sourceSlot": "body_14",
+    "baseAppearance": "blue",
+    "artKind": "derived illustration",
+    "nationality": null,
+    "casting": "Independent gameplay nationality/native-language identity; no appearance-to-nationality mapping."
+  },
+  "reviewStatus": "review",
+  "artRevision": "demov2-illustrated-r03-polish",
+  "provenance": {
+    "id": "blue-adapted",
+    "sourceSlot": "body_14",
+    "base": "blue",
+    "kind": "derived illustration"
+  },
+  "master": "master/resources.json",
+  "clips": "animations/clips.json"
+}

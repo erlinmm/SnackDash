@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "storage": "Retained authoritative WebP pages; no re-encoding.",
+  "pages": [
+    {
+      "path": "assets/source/global/shared_atlases/athletes_tokyo_festival.webp",
+      "gitBlob": "0656db00f7f5ba978972fd8c06296a31c03d4505",
+      "owners": [
+        "assets/source/cities/tokyo/fx",
+        "assets/source/global/athletes/blue_adapted/master",
+        "assets/source/global/athletes/blue/master"
+      ],
+      "resourceCount": 48
+    },
+    {
+      "path": "assets/source/global/shared_atlases/hud_city_ui.webp",
+      "gitBlob": "fd16d593763e89cb06dd786aefba243ba9150d98",
+      "owners": [
+        "assets/source/global/hud",
+        "assets/source/cities/tokyo/city_ui"
+      ],
+      "resourceCount": 7
+    },
+    {
+      "path": "assets/source/global/shared_atlases/station_city_landscape.webp",
+      "gitBlob": "5b188dcc9f360785710257559c5bbebedc966ccb",
+      "owners": [
+        "assets/source/cities/tokyo/fx",
+        "assets/source/cities/tokyo/landscape",
+        "assets/source/global/station"
+      ],
+      "resourceCount": 43
+    }
+  ]
+}

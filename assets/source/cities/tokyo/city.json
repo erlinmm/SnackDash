@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "tokyo",
+  "pack": "assets/cities/tokyo-demo/pack.json",
+  "reviewStatus": "review",
+  "artRevision": "demov2-illustrated-r03-polish",
+  "sourceCommit": "f53cb7a9fc3f2c2173765568f6161f6bc59dbf7c",
+  "modes": [
+    "normal",
+    "fever",
+    "inferno"
+  ],
+  "globalDependencies": {
+    "athletes": "assets/source/global/athletes/catalog.json",
+    "supplies": "assets/source/global/supplies/supplies.json",
+    "station": "assets/source/global/station/resources.json",
+    "hud": "assets/source/global/hud/resources.json",
+    "fx": "assets/source/global/fx/resources.json",
+    "audio": "assets/source/global/audio/sounds.json"
+  },
+  "cityAssets": {
+    "landscape": "landscape/resources.json",
+    "crowd": "crowd/actors.json",
+    "staff": "staff/actors.json",
+    "fx": "fx/resources.json",
+    "cityUI": "city_ui/resources.json"
+  },
+  "citySupplies": [],
+  "runtimeConfiguration": "assets/cities/tokyo-demo/"
+}

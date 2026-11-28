@@ -1,0 +1,152 @@
+{
+  "crowds": [
+    {
+      "id": "spectators-0",
+      "rect": [
+        139,
+        216,
+        291,
+        166
+      ],
+      "side": "left",
+      "depth": "near",
+      "z": 10,
+      "modes": {
+        "normal": {
+          "idle": "demo/crowd/spectators-0/normal/idle",
+          "cheer": "demo/crowd/spectators-0/normal/cheer",
+          "miss": "demo/crowd/spectators-0/normal/miss",
+          "festival": "demo/crowd/spectators-0/normal/festival"
+        },
+        "fever": {
+          "idle": "demo/crowd/spectators-0/fever/idle",
+          "cheer": "demo/crowd/spectators-0/fever/cheer",
+          "miss": "demo/crowd/spectators-0/fever/miss",
+          "festival": "demo/crowd/spectators-0/fever/festival"
+        },
+        "inferno": {
+          "idle": "demo/crowd/spectators-0/inferno/idle",
+          "cheer": "demo/crowd/spectators-0/inferno/cheer",
+          "miss": "demo/crowd/spectators-0/inferno/miss",
+          "festival": "demo/crowd/spectators-0/inferno/festival"
+        }
+      },
+      "rateByMode": {
+        "normal": 0.86,
+        "fever": 1.05,
+        "inferno": 1.18
+      }
+    },
+    {
+      "id": "spectators-1",
+      "rect": [
+        366,
+        187,
+        217,
+        121
+      ],
+      "side": "left",
+      "depth": "mid",
+      "z": 10.01,
+      "modes": {
+        "normal": {
+          "idle": "demo/crowd/spectators-1/normal/idle",
+          "cheer": "demo/crowd/spectators-1/normal/cheer",
+          "miss": "demo/crowd/spectators-1/normal/miss",
+          "festival": "demo/crowd/spectators-1/normal/festival"
+        },
+        "fever": {
+          "idle": "demo/crowd/spectators-1/fever/idle",
+          "cheer": "demo/crowd/spectators-1/fever/cheer",
+          "miss": "demo/crowd/spectators-1/fever/miss",
+          "festival": "demo/crowd/spectators-1/fever/festival"
+        },
+        "inferno": {
+          "idle": "demo/crowd/spectators-1/inferno/idle",
+          "cheer": "demo/crowd/spectators-1/inferno/cheer",
+          "miss": "demo/crowd/spectators-1/inferno/miss",
+          "festival": "demo/crowd/spectators-1/inferno/festival"
+        }
+      },
+      "rateByMode": {
+        "normal": 0.86,
+        "fever": 1.05,
+        "inferno": 1.18
+      }
+    },
+    {
+      "id": "spectators-2",
+      "rect": [
+        538,
+        181,
+        154,
+        76
+      ],
+      "side": "left",
+      "depth": "mid",
+      "z": 10.02,
+      "modes": {
+        "normal": {
+          "idle": "demo/crowd/spectators-2/normal/idle",
+          "cheer": "demo/crowd/spectators-2/normal/cheer",
+          "miss": "demo/crowd/spectators-2/normal/miss",
+          "festival": "demo/crowd/spectators-2/normal/festival"
+        },
+        "fever": {
+          "idle": "demo/crowd/spectators-2/fever/idle",
+          "cheer": "demo/crowd/spectators-2/fever/cheer",
+          "miss": "demo/crowd/spectators-2/fever/miss",
+          "festival": "demo/crowd/spectators-2/fever/festival"
+        },
+        "inferno": {
+          "idle": "demo/crowd/spectators-2/inferno/idle",
+          "cheer": "demo/crowd/spectators-2/inferno/cheer",
+          "miss": "demo/crowd/spectators-2/inferno/miss",
+          "festival": "demo/crowd/spectators-2/inferno/festival"
+        }
+      },
+      "rateByMode": {
+        "normal": 0.86,
+        "fever": 1.05,
+        "inferno": 1.18
+      }
+    },
+    {
+      "id": "spectators-3",
+      "rect": [
+        660,
+        178,
+        95,
+        57
+      ],
+      "side": "left",
+      "depth": "far",
+      "z": 10.03,
+      "modes": {
+        "normal": {
+          "idle": "demo/crowd/spectators-3/normal/idle",
+          "cheer": "demo/crowd/spectators-3/normal/cheer",
+          "miss": "demo/crowd/spectators-3/normal/miss",
+          "festival": "demo/crowd/spectators-3/normal/festival"
+        },
+        "fever": {
+          "idle": "demo/crowd/spectators-3/fever/idle",
+          "cheer": "demo/crowd/spectators-3/fever/cheer",
+          "miss": "demo/crowd/spectators-3/fever/miss",
+          "festival": "demo/crowd/spectators-3/fever/festival"
+        },
+        "inferno": {
+          "idle": "demo/crowd/spectators-3/inferno/idle",
+          "cheer": "demo/crowd/spectators-3/inferno/cheer",
+          "miss": "demo/crowd/spectators-3/inferno/miss",
+          "festival": "demo/crowd/spectators-3/inferno/festival"
+        }
+      },
+      "rateByMode": {
+        "normal": 0.86,
+        "fever": 1.05,
+        "inferno": 1.18
+      }
+    }
+  ]
+}

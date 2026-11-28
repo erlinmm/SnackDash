@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "yellow",
+  "actor": {
+    "id": "yellow",
+    "gender": "male",
+    "sourceSlot": "body_04",
+    "modes": {
+      "normal": {
+        "run": "demo/runner/yellow/normal/run",
+        "receive_supply": "demo/runner/yellow/normal/receive_supply",
+        "thanks": "demo/runner/yellow/normal/thanks",
+        "pain": "demo/runner/yellow/normal/pain",
+        "surprise": "demo/runner/yellow/normal/surprise",
+        "disappointment": "demo/runner/yellow/normal/disappointment",
+        "cheer": "demo/runner/yellow/normal/cheer",
+        "selected": "demo/runner/yellow/normal/selected"
+      },
+      "fever": {
+        "run": "demo/runner/yellow/fever/run",
+        "receive_supply": "demo/runner/yellow/fever/receive_supply",
+        "thanks": "demo/runner/yellow/fever/thanks",
+        "pain": "demo/runner/yellow/fever/pain",
+        "surprise": "demo/runner/yellow/fever/surprise",
+        "disappointment": "demo/runner/yellow/fever/disappointment",
+        "cheer": "demo/runner/yellow/fever/cheer",
+        "selected": "demo/runner/yellow/fever/selected"
+      },
+      "inferno": {
+        "run": "demo/runner/yellow/inferno/run",
+        "receive_supply": "demo/runner/yellow/inferno/receive_supply",
+        "thanks": "demo/runner/yellow/inferno/thanks",
+        "pain": "demo/runner/yellow/inferno/pain",
+        "surprise": "demo/runner/yellow/inferno/surprise",
+        "disappointment": "demo/runner/yellow/inferno/disappointment",
+        "cheer": "demo/runner/yellow/inferno/cheer",
+        "selected": "demo/runner/yellow/inferno/selected"
+      }
+    }
+  },
+  "appearance": {
+    "gender": "male",
+    "sourceSlot": "body_04",
+    "baseAppearance": "yellow",
+    "artKind": "retained illustrated base, revised articulated frames",
+    "nationality": null,
+    "casting": "Independent gameplay nationality/native-language identity; no appearance-to-nationality mapping."
+  },
+  "reviewStatus": "review",
+  "artRevision": "demov2-illustrated-r03-polish",
+  "provenance": {
+    "id": "yellow",
+    "sourceSlot": "body_04",
+    "base": "yellow",
+    "kind": "retained illustrated base, revised articulated frames"
+  },
+  "master": "master/resources.json",
+  "clips": "animations/clips.json"
+}

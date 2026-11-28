@@ -33,21 +33,88 @@ def local(path):
     require(p.is_file(), f"Missing asset: {path}")
     return p
 
+def read_json(path):
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            require(key not in result, f"Duplicate JSON key {key!r}: {path}")
+            result[key] = value
+        return result
+    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique)
+
+def part_path(parent, relative):
+    require(isinstance(relative, str) and relative and not Path(relative).is_absolute(),
+            f"Invalid relative pack part: {relative}")
+    part = (parent / relative).resolve()
+    require(part.is_relative_to(ROOT) and part.is_file(), f"Missing or external pack part: {part}")
+    return part
+
+def merge_disjoint(target, source, context):
+    require(isinstance(source, dict), f"Expected mapping in {context}")
+    overlap = set(target) & set(source)
+    require(not overlap, f"Duplicate asset IDs in {context}: {sorted(overlap)}")
+    target.update(source)
+
+def load_athletes(catalog_path, result):
+    catalog = read_json(catalog_path)
+    require(catalog.get("schemaVersion") == 1 and catalog.get("reviewStatus") in ("review", "approved"),
+            "Invalid athlete library metadata")
+    require(isinstance(catalog.get("athletes"), list) and catalog["athletes"], "Empty athlete library")
+    runners, ids = [], set()
+    library_root = catalog_path.parent
+    if result["reviewStatus"] == "approved":
+        require(catalog["reviewStatus"] == "approved", "Unapproved athlete library")
+    for relative in catalog["athletes"]:
+        definition = part_path(library_root, relative)
+        require(definition.is_relative_to(library_root), f"Athlete outside library: {definition}")
+        a = read_json(definition)
+        require(a.get("schemaVersion") == 1 and a.get("reviewStatus") in ("review", "approved")
+                and a.get("artRevision") and a.get("provenance") and a.get("appearance"),
+                f"Missing athlete metadata: {definition}")
+        if result["reviewStatus"] == "approved":
+            require(a["reviewStatus"] == "approved", f"Unapproved athlete: {a['id']}")
+        actor = a["actor"]
+        require(a["id"] == actor["id"] and a["id"] not in ids, f"Duplicate or mismatched athlete ID: {a['id']}")
+        ids.add(a["id"]); runners.append(actor)
+        for key, field in (("resources", "master"), ("clips", "clips")):
+            part = part_path(definition.parent, a[field])
+            require(part.is_relative_to(definition.parent), f"Athlete part outside definition: {part}")
+            merge_disjoint(result.setdefault(key, {}), read_json(part), str(part))
+        if a.get("animationTemplate"):
+            require(part_path(definition.parent, a["animationTemplate"]).is_relative_to(library_root),
+                    "Athlete animation template outside shared library")
+    require("runners" not in result["actors"], "Duplicate athlete roster")
+    result["actors"] = {"runners": runners, **result["actors"]}
+    if catalog.get("animationModule"):
+        module = part_path(library_root, catalog["animationModule"])
+        require(module.is_relative_to(library_root) and module.suffix == ".js", "Invalid athlete animation module")
+        result["runnerAnimationModule"] = module.relative_to(ROOT).as_posix()
+
 def load_pack(city, seen=()):
-    """Resolve explicitly shared parts and inherited patches at build time."""
-    require(re.fullmatch(r"[a-z0-9][a-z0-9-]*",city), f"Invalid city id: {city}")
+    """Resolve shared and city-owned asset parts at build time; runtime IDs are unchanged."""
+    require(re.fullmatch(r"[a-z0-9][a-z0-9-]*", city), f"Invalid city id: {city}")
     require(city not in seen, f"City pack inheritance cycle: {city}")
     path = ROOT / "assets/cities" / city / "pack.json"
-    data = json.loads(path.read_text(encoding="utf-8"))
+    data = read_json(path)
     require(data.get("schemaVersion")==2 and data.get("id")==city, f"Invalid pack identity/schema: {path}")
     result=load_pack(data["extends"],(*seen,city)) if "extends" in data else {}
-    result.update({k:copy.deepcopy(v) for k,v in data.items() if k not in ("extends","patches","parts")})
+    result.update({k:copy.deepcopy(v) for k,v in data.items() if k not in ("extends","patches","parts","athleteLibrary")})
     for name,relative in data.get("parts",{}).items():
         require(name not in data,f"Duplicate inline and file part: {name}")
-        require(name not in ("id","schemaVersion","reviewStatus","raceCityId"),f"Reserved part: {name}")
-        part=(path.parent/relative).resolve()
-        require(part.is_relative_to(ROOT) and part.is_file(),f"Missing or external pack part: {part}")
-        result[name]=json.loads(part.read_text(encoding="utf-8"))
+        require(name not in ("id","schemaVersion","reviewStatus","raceCityId","runnerAnimationModule"),f"Reserved part: {name}")
+        if isinstance(relative, list):
+            require(name in ("resources", "clips", "actors") and relative, f"Invalid composite part: {name}")
+            combined = {}
+            for item in relative:
+                part = part_path(path.parent, item)
+                merge_disjoint(combined, read_json(part), str(part))
+            result[name] = combined
+        else:
+            result[name] = read_json(part_path(path.parent, relative))
+    if "athleteLibrary" in data:
+        catalog = part_path(path.parent, data["athleteLibrary"])
+        require(catalog.is_relative_to(ROOT / "assets/source/global/athletes"), "Athlete catalog must be global")
+        load_athletes(catalog, result)
     for patch in data.get("patches",[]):
         parts=patch["path"]
         require(parts and parts[0] not in ("id","schemaVersion"),"Invalid patch path")
@@ -264,6 +331,20 @@ def validate(pack):
     for rule in pack["audio"]["bindings"]:event_rule(rule,"audio");sound_rule(rule)
     require(set(pack["audio"]["music"])==set(MODES),"All music modes required")
     for r in pack["audio"]["music"].values():sound_rule(r)
+    if pack.get("runnerAnimationModule") and pack["reviewStatus"] in ("review", "approved"):
+        active_roots = tuple(ROOT / p for p in ("assets/source/global", "assets/source/cities", "assets/exports"))
+        def active_path(path):
+            candidate = Path(path)
+            require(not candidate.is_absolute() and ".." not in candidate.parts
+                    and candidate.as_posix() == path
+                    and any((ROOT / candidate).resolve().is_relative_to(root) for root in active_roots),
+                    f"Illustrated resource outside active library: {path}")
+            local(path)
+        active_path(pack["runnerAnimationModule"])
+        for spec in resources.values():
+            active_path(spec["path"])
+        for path in pack["sounds"].values():
+            active_path(path)
     for key in required:local(resources[key]["path"])
     for path in pack["sounds"].values():require(local(path).suffix.lower() in (".wav",".ogg",".mp3"),f"Unsupported sound: {path}")
     return required

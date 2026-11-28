@@ -1,0 +1,20 @@
+{
+  "demo/supply/bar": {
+    "path": "assets/source/global/supplies/shared/retained_atlases/supplies.webp",
+    "rect": [
+      216,
+      1,
+      110,
+      108
+    ],
+    "sourceSize": [
+      110,
+      108
+    ],
+    "trimOffset": [
+      0,
+      0
+    ],
+    "reviewFallback": true
+  }
+}

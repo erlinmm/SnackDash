@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "world3",
+  "actor": {
+    "id": "world3",
+    "gender": "male",
+    "sourceSlot": "body_08",
+    "modes": {
+      "normal": {
+        "run": "demo/runner/world3/normal/run",
+        "receive_supply": "demo/runner/world3/normal/receive_supply",
+        "thanks": "demo/runner/world3/normal/thanks",
+        "pain": "demo/runner/world3/normal/pain",
+        "surprise": "demo/runner/world3/normal/surprise",
+        "disappointment": "demo/runner/world3/normal/disappointment",
+        "cheer": "demo/runner/world3/normal/cheer",
+        "selected": "demo/runner/world3/normal/selected"
+      },
+      "fever": {
+        "run": "demo/runner/world3/fever/run",
+        "receive_supply": "demo/runner/world3/fever/receive_supply",
+        "thanks": "demo/runner/world3/fever/thanks",
+        "pain": "demo/runner/world3/fever/pain",
+        "surprise": "demo/runner/world3/fever/surprise",
+        "disappointment": "demo/runner/world3/fever/disappointment",
+        "cheer": "demo/runner/world3/fever/cheer",
+        "selected": "demo/runner/world3/fever/selected"
+      },
+      "inferno": {
+        "run": "demo/runner/world3/inferno/run",
+        "receive_supply": "demo/runner/world3/inferno/receive_supply",
+        "thanks": "demo/runner/world3/inferno/thanks",
+        "pain": "demo/runner/world3/inferno/pain",
+        "surprise": "demo/runner/world3/inferno/surprise",
+        "disappointment": "demo/runner/world3/inferno/disappointment",
+        "cheer": "demo/runner/world3/inferno/cheer",
+        "selected": "demo/runner/world3/inferno/selected"
+      }
+    }
+  },
+  "appearance": {
+    "gender": "male",
+    "sourceSlot": "body_08",
+    "baseAppearance": "world3",
+    "artKind": "retained illustrated base, revised articulated frames",
+    "nationality": null,
+    "casting": "Independent gameplay nationality/native-language identity; no appearance-to-nationality mapping."
+  },
+  "reviewStatus": "review",
+  "artRevision": "demov2-illustrated-r03-polish",
+  "provenance": {
+    "id": "world3",
+    "sourceSlot": "body_08",
+    "base": "world3",
+    "kind": "retained illustrated base, revised articulated frames"
+  },
+  "master": "master/resources.json",
+  "clips": "animations/clips.json"
+}

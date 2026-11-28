@@ -1,0 +1,503 @@
+{
+  "bg/fever": {
+    "path": "assets/source/cities/tokyo/landscape/fever/environment_plate.webp",
+    "standalone": true,
+    "preserveBytes": true
+  },
+  "bg/inferno": {
+    "path": "assets/source/cities/tokyo/landscape/inferno/environment_plate.webp",
+    "standalone": true,
+    "preserveBytes": true
+  },
+  "bg/normal": {
+    "path": "assets/source/cities/tokyo/landscape/normal/environment_plate.webp",
+    "standalone": true,
+    "preserveBytes": true
+  },
+  "demo/banner/0/fever": {
+    "path": "assets/source/global/shared_atlases/station_city_landscape.webp",
+    "rect": [
+      691,
+      481,
+      72,
+      57
+    ],
+    "sourceSize": [
+      75,
+      62
+    ],
+    "trimOffset": [
+      2,
+      3
+    ],
+    "reviewFallback": true
+  },
+  "demo/banner/0/inferno": {
+    "path": "assets/source/global/shared_atlases/station_city_landscape.webp",
+    "rect": [
+      765,
+      481,
+      72,
+      57
+    ],
+    "sourceSize": [
+      75,
+      62
+    ],
+    "trimOffset": [
+      2,
+      3
+    ],
+    "reviewFallback": true
+  },
+  "demo/banner/0/normal": {
+    "path": "assets/source/global/shared_atlases/station_city_landscape.webp",
+    "rect": [
+      839,
+      481,
+      72,
+      57
+    ],
+    "sourceSize": [
+      75,
+      62
+    ],
+    "trimOffset": [
+      2,
+      3
+    ],
+    "reviewFallback": true
+  },
+  "demo/banner/1/fever": {
+    "path": "assets/source/global/shared_atlases/station_city_landscape.webp",
+    "rect": [
+      913,
+      481,
+      59,
+      48
+    ],
+    "sourceSize": [
+      62,
+      54
+    ],
+    "trimOffset": [
+      2,
+      3
+    ],
+    "reviewFallback": true
+  },
+  "demo/banner/1/inferno": {
+    "path": "assets/source/global/shared_atlases/station_city_landscape.webp",
+    "rect": [
+      974,
+      481,
+      59,
+      48
+    ],
+    "sourceSize": [
+      62,
+      54
+    ],
+    "trimOffset": [
+      2,
+      3
+    ],
+    "reviewFallback": true
+  },
+  "demo/banner/1/normal": {
+    "path": "assets/source/global/shared_atlases/station_city_landscape.webp",
+    "rect": [
+      1035,
+      481,
+      59,
+      48
+    ],
+    "sourceSize": [
+      62,
+      54
+    ],
+    "trimOffset": [
+      2,
+      3
+    ],
+    "reviewFallback": true
+  },
+  "demo/banner/2/fever": {
+    "path": "assets/source/global/shared_atlases/station_city_landscape.webp",
+    "rect": [
+      1096,
+      481,
+      53,
+      43
+    ],
+    "sourceSize": [
+      56,
+      49
+    ],
+    "trimOffset": [
+      2,
+      3
+    ],
+    "reviewFallback": true
+  },
+  "demo/banner/2/inferno": {
+    "path": "assets/source/global/shared_atlases/station_city_landscape.webp",
+    "rect": [
+      1151,
+      481,
+      53,
+      43
+    ],
+    "sourceSize": [
+      56,
+      49
+    ],
+    "trimOffset": [
+      2,
+      3
+    ],
+    "reviewFallback": true
+  },
+  "demo/banner/2/normal": {
+    "path": "assets/source/global/shared_atlases/station_city_landscape.webp",
+    "rect": [
+      1206,
+      481,
+      53,
+      43
+    ],
+    "sourceSize": [
+      56,
+      49
+    ],
+    "trimOffset": [
+      2,
+      3
+    ],
+    "reviewFallback": true
+  },
+  "demo/banner/3/fever": {
+    "path": "assets/source/global/shared_atlases/station_city_landscape.webp",
+    "rect": [
+      1261,
+      481,
+      44,
+      29
+    ],
+    "sourceSize": [
+      47,
+      35
+    ],
+    "trimOffset": [
+      2,
+      3
+    ],
+    "reviewFallback": true
+  },
+  "demo/banner/3/inferno": {
+    "path": "assets/source/global/shared_atlases/station_city_landscape.webp",
+    "rect": [
+      1307,
+      481,
+      44,
+      29
+    ],
+    "sourceSize": [
+      47,
+      35
+    ],
+    "trimOffset": [
+      2,
+      3
+    ],
+    "reviewFallback": true
+  },
+  "demo/banner/3/normal": {
+    "path": "assets/source/global/shared_atlases/station_city_landscape.webp",
+    "rect": [
+      1353,
+      481,
+      44,
+      29
+    ],
+    "sourceSize": [
+      47,
+      35
+    ],
+    "trimOffset": [
+      2,
+      3
+    ],
+    "reviewFallback": true
+  },
+  "demo/banner/4/fever": {
+    "path": "assets/source/global/shared_atlases/station_city_landscape.webp",
+    "rect": [
+      1399,
+      481,
+      34,
+      23
+    ],
+    "sourceSize": [
+      37,
+      29
+    ],
+    "trimOffset": [
+      2,
+      3
+    ],
+    "reviewFallback": true
+  },
+  "demo/banner/4/inferno": {
+    "path": "assets/source/global/shared_atlases/station_city_landscape.webp",
+    "rect": [
+      1435,
+      481,
+      34,
+      23
+    ],
+    "sourceSize": [
+      37,
+      29
+    ],
+    "trimOffset": [
+      2,
+      3
+    ],
+    "reviewFallback": true
+  },
+  "demo/banner/4/normal": {
+    "path": "assets/source/global/shared_atlases/station_city_landscape.webp",
+    "rect": [
+      1471,
+      481,
+      34,
+      23
+    ],
+    "sourceSize": [
+      37,
+      29
+    ],
+    "trimOffset": [
+      2,
+      3
+    ],
+    "reviewFallback": true
+  },
+  "demo/banner/5/fever": {
+    "path": "assets/source/global/shared_atlases/station_city_landscape.webp",
+    "rect": [
+      1507,
+      481,
+      28,
+      19
+    ],
+    "sourceSize": [
+      31,
+      24
+    ],
+    "trimOffset": [
+      2,
+      3
+    ],
+    "reviewFallback": true
+  },
+  "demo/banner/5/inferno": {
+    "path": "assets/source/global/shared_atlases/station_city_landscape.webp",
+    "rect": [
+      1,
+      568,
+      28,
+      19
+    ],
+    "sourceSize": [
+      31,
+      24
+    ],
+    "trimOffset": [
+      2,
+      3
+    ],
+    "reviewFallback": true
+  },
+  "demo/banner/5/normal": {
+    "path": "assets/source/global/shared_atlases/station_city_landscape.webp",
+    "rect": [
+      31,
+      568,
+      28,
+      19
+    ],
+    "sourceSize": [
+      31,
+      24
+    ],
+    "trimOffset": [
+      2,
+      3
+    ],
+    "reviewFallback": true
+  },
+  "demo/drape/fever": {
+    "path": "assets/source/global/shared_atlases/station_city_landscape.webp",
+    "rect": [
+      61,
+      568,
+      317,
+      103
+    ],
+    "sourceSize": [
+      317,
+      110
+    ],
+    "trimOffset": [
+      0,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/drape/normal": {
+    "path": "assets/source/global/shared_atlases/station_city_landscape.webp",
+    "rect": [
+      380,
+      568,
+      317,
+      103
+    ],
+    "sourceSize": [
+      317,
+      110
+    ],
+    "trimOffset": [
+      0,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/drape/off": {
+    "path": "assets/source/global/shared_atlases/station_city_landscape.webp",
+    "rect": [
+      699,
+      568,
+      1,
+      1
+    ],
+    "sourceSize": [
+      317,
+      110
+    ],
+    "trimOffset": [
+      0,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/rail/fever": {
+    "path": "assets/source/global/shared_atlases/station_city_landscape.webp",
+    "rect": [
+      439,
+      815,
+      534,
+      275
+    ],
+    "sourceSize": [
+      1280,
+      720
+    ],
+    "trimOffset": [
+      208,
+      189
+    ],
+    "reviewFallback": true
+  },
+  "demo/rail/inferno": {
+    "path": "assets/source/global/shared_atlases/station_city_landscape.webp",
+    "rect": [
+      975,
+      815,
+      534,
+      275
+    ],
+    "sourceSize": [
+      1280,
+      720
+    ],
+    "trimOffset": [
+      208,
+      189
+    ],
+    "reviewFallback": true
+  },
+  "demo/rail/normal": {
+    "path": "assets/source/global/shared_atlases/station_city_landscape.webp",
+    "rect": [
+      1,
+      1092,
+      534,
+      275
+    ],
+    "sourceSize": [
+      1280,
+      720
+    ],
+    "trimOffset": [
+      208,
+      189
+    ],
+    "reviewFallback": true
+  },
+  "demo/station/scroll/fever": {
+    "path": "assets/source/global/shared_atlases/station_city_landscape.webp",
+    "rect": [
+      824,
+      1092,
+      100,
+      189
+    ],
+    "sourceSize": [
+      285,
+      230
+    ],
+    "trimOffset": [
+      180,
+      25
+    ],
+    "reviewFallback": true
+  },
+  "demo/station/scroll/inferno": {
+    "path": "assets/source/global/shared_atlases/station_city_landscape.webp",
+    "rect": [
+      926,
+      1092,
+      100,
+      189
+    ],
+    "sourceSize": [
+      285,
+      230
+    ],
+    "trimOffset": [
+      180,
+      25
+    ],
+    "reviewFallback": true
+  },
+  "demo/station/scroll/normal": {
+    "path": "assets/source/global/shared_atlases/station_city_landscape.webp",
+    "rect": [
+      1028,
+      1092,
+      100,
+      189
+    ],
+    "sourceSize": [
+      285,
+      230
+    ],
+    "trimOffset": [
+      180,
+      25
+    ],
+    "reviewFallback": true
+  }
+}

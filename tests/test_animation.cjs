@@ -89,3 +89,20 @@ test('miss effects select the previous mode even when combo resets',()=>{
  assert.ok(A.matches({event:'miss',mode:'before',modes:['inferno']},e,'normal'));
  assert.equal(A.matches({event:'miss',mode:'before',modes:['normal']},e,'normal'),false);
 });
+
+// Tokyo pilot timing and direction are independent of the browser and artwork.
+require('../assets/source/global/athletes/shared/animation_templates/runner_animation.js');
+require('node:test')('Tokyo pilot preserves stride across action and boost; freezes under reduced motion',()=>{
+ const assert=require('node:assert/strict'), p=new globalThis.SnackDashRunnerPilot.Player(0);
+ p.advance(0,1,1,false); const a=p.advance(100,1,1,false);p.reach(true,100);
+ const b=p.advance(200,5,1,false);assert.ok(b>a);p.impact(true,'fever',200,{number:2});
+ assert.equal(p.current(201).action,'fever');assert.equal(p.current(201).item.number,2);
+ const c=p.advance(300,5,1,false);assert.ok(c>b);assert.equal(p.advance(400,5,1,true),0);
+ p.impact(false,'inferno',400,{number:3});assert.equal(p.current(401).action,'miss');assert.equal(p.current(401).actionMode,'inferno');assert.equal(p.current(401).item,null);
+ p.impact(true,'inferno',480,{number:4});assert.equal(p.current(481).action,'inferno');assert.equal(p.current(1231).action,null);
+});
+require('node:test')('Tokyo pilot eases adjacent crossings in either direction and reverses without snapping',()=>{
+ const assert=require('node:assert/strict'),{lane}=globalThis.SnackDashRunnerPilot,r={lane:0};
+ r.lane=lane(r,0.67,0.4,0.67);assert.ok(Math.abs(r.lane-.335)<1e-9);const before=r.lane;r.lane=lane(r,-.67,0,.67);assert.equal(r.lane,before);
+ for(let i=0;i<100;i++)r.lane=lane(r,-.67,.02,.67);assert.equal(r.lane,-.67);
+});

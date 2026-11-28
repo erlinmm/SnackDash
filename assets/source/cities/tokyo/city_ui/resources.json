@@ -1,0 +1,50 @@
+{
+  "demo/ui/avatar/female": {
+    "path": "assets/source/cities/tokyo/staff/female/avatar.webp",
+    "standalone": true,
+    "preserveBytes": true,
+    "reviewFallback": true
+  },
+  "demo/ui/avatar/male": {
+    "path": "assets/source/cities/tokyo/staff/male/avatar.webp",
+    "standalone": true,
+    "preserveBytes": true,
+    "reviewFallback": true
+  },
+  "demo/hud/title/fever": {
+    "path": "assets/source/global/shared_atlases/hud_city_ui.webp",
+    "rect": [
+      507,
+      1,
+      438,
+      87
+    ],
+    "sourceSize": [
+      438,
+      90
+    ],
+    "trimOffset": [
+      0,
+      1
+    ],
+    "reviewFallback": true
+  },
+  "demo/hud/title/inferno": {
+    "path": "assets/source/global/shared_atlases/hud_city_ui.webp",
+    "rect": [
+      947,
+      1,
+      505,
+      87
+    ],
+    "sourceSize": [
+      518,
+      90
+    ],
+    "trimOffset": [
+      6,
+      0
+    ],
+    "reviewFallback": true
+  }
+}

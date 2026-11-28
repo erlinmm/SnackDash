@@ -7,7 +7,8 @@
     const manifest=pack.manifest,scene=manifest.scene,lib=manifest.clips,actors=manifest.actors;
     const p=scene.perspective,traffic=scene.traffic,order=scene.order;
     const pages=new Map(),sessions=new WeakMap(),cast=new WeakMap();
-    let ready=false,tracing=null;
+    let ready=false,tracing=null,pilotArt=null;
+    const Pilot=root.SnackDashRunnerPilot,pilotEnabled=!!manifest.runnerAnimationModule&&!!Pilot;
     const mode=g=>g.inferno?'inferno':g.fever?'fever':'normal';
     const motion=()=>reducedMotion()?'reduced':'normal';
     const now=g=>g.sceneTime*1000;
@@ -19,7 +20,7 @@
         image.src=uri;
       });
     }
-    const loaded=Promise.all(Object.entries(pack.images).map(([key,uri])=>loadPage(key,uri))).then(()=>{ready=true});
+    const loaded=Promise.all(Object.entries(pack.images).map(([key,uri])=>loadPage(key,uri))).then(()=>{if(pilotEnabled)pilotArt=Pilot.create(pack,drawAsset);ready=true});
     function imageURL(key){
       const s=pack.sprites[key];
       if(!s||!s.page.startsWith('single/'))throw Error('Standalone image required: '+key);
@@ -80,7 +81,7 @@
     function reset(g,m=mode(g)){
       const s={view:initialView(m),players:new WeakMap(),crowds:new Map(),
         staff:new A.ActorPlayer(lib,actors.staff[getStaff()],'idle','staff/'+getStaff()),
-        effects:[],reactions:[],events:[],throws:new WeakMap(),transition:null,transitionId:null,desired:m,settled:m,transitionTo:null};
+        effects:[],reactions:[],events:[],throws:new WeakMap(),pilots:new WeakMap(),deflections:[],transition:null,transitionId:null,desired:m,settled:m,transitionTo:null};
       for(const c of actors.crowds)s.crowds.set(c.id,new A.ActorPlayer(lib,c,'idle',c.id));
       sessions.set(g,s);return s;
     }
@@ -100,7 +101,19 @@
       if(!s.players.has(r)||s.players.get(r).set!==set)s.players.set(r,new A.ActorPlayer(lib,set,'run',r.id+'/'+r.seed));
       return s.players.get(r);
     }
+    function pilotPlayer(g,r){
+      if(!pilotArt||g.qaFixture||!pilotArt.has(runnerArt(r).id))return null;
+      const s=state(g);if(!s.pilots.has(r))s.pilots.set(r,new Pilot.Player(r.seed));return s.pilots.get(r);
+    }
+    function pilotPose(g,r,player){
+      const phase=player.advance(now(g),r.speed,r.baseSpeed,reducedMotion()),dir=Math.abs(r.lateralVelocity||0)>.07?Math.sign(r.lateralVelocity):0;
+      const {action,elapsed,item,actionMode}=player.current(now(g)),cel=pilotArt.pose(runnerArt(r).id,phase,dir,action,elapsed,item);
+      const f=cel.frame,h=runnerScale(r)*p.scaleUnit,[sw,sh]=f.sourceSize,sc=h/sh,[ax,ay]=f.pivot,[bx,by,bw,bh]=f.anchors.bib;
+      const x=g.runnerX(r)-ax*sc,y=r.y-ay*sc;
+      return {frame:f,clip:f.image,action:cel.action,animationMode:actionMode||mode(g),attachItem:cel.held?'hand':null,payload:cel.held?{item:cel.held}:null,index:cel.index,stage:cel.stage,x,y,w:sw*sc,h,s:sc,bib:[x+bx*sc,y+by*sc,bw*sc,bh*sc],pilot:cel};
+    }
     function runnerPose(g,r,forced=null,forcedMode=mode(g)){
+      const pilot=pilotPlayer(g,r);if(pilot)return pilotPose(g,r,pilot);
       const player=runnerPlayer(g,r);
       const selected=forced?player.select(forcedMode,forced,'target',motion()):player.pose(mode(g),now(g),{
         motion:motion(),freeze:g.qaFixture||reducedMotion(),rate:clamp(r.speed/(scene.animation?.runnerReferenceSpeed??35),scene.animation?.runnerMinRate??.8,scene.animation?.runnerMaxRate??2),phase:r.seed*113
@@ -216,6 +229,11 @@
       ctx.save();ctx.translate(x,y);ctx.rotate(rotation);drawAsset(ctx,key,-w/2,-h/2,w,h);ctx.restore();
     }
     function drawRunner(g,r,pose){
+      if(pose.pilot){const a=pose.pilot;ctx.save();ctx.fillStyle='rgba(35,28,66,.25)';ctx.beginPath();ctx.ellipse(g.runnerX(r),pose.y+a.ground*pose.s,pose.s*36,pose.s*7,0,0,TAU);ctx.fill();ctx.restore();
+        if(a.image)ctx.drawImage(a.image,pose.x,pose.y,pose.w,pose.h);else{ctx.drawImage(a.lower,pose.x,pose.y,pose.w,pose.h);ctx.drawImage(a.upper,pose.x+a.offset[0]*pose.s,pose.y+(a.offset[1]-a.upperTop)*pose.s,pose.w,pose.h+a.upperTop*pose.s)}
+        if(a.held){const point=anchor(pose,'hand');supply(a.held,point.x,point.y,Math.max(16,pose.h*.125),-.18,'flight')}
+        if(tracing)tracing.assets.push({key:pose.frame.image,rect:[pose.x,pose.y,pose.w,pose.h],page:'pilot/generated',source:manifest.runnerAnimationModule});return;
+      }
       if(pose.attachItem&&pose.payload?.item){
         const a=anchor(pose,pose.attachItem);
         supply(pose.payload.item,a.x,a.y,Math.max(25,pose.h*.17),0,'flight');
@@ -251,7 +269,8 @@
         const length=A.duration(chosen.clip),scale=throwTiming.recovery*1000/length;
         const releaseAt=A.markerTime(chosen.clip,'release')*scale/1000;
         if(releaseAt>=throwTiming.hit)throw Error('Release marker follows gameplay hit');
-        v={...chosen,scale,releaseAt,origin:null,released:false,logicalMode:mode(g)};
+        const target=g.runners.find(r=>r.id===t.runnerId);
+        v={...chosen,scale,releaseAt,origin:null,released:false,logicalMode:mode(g),correct:target?root.GameMath.matches(t.supply.number,target.number):false};
         s.throws.set(t,v);
       }
       return v;
@@ -342,7 +361,7 @@
       const f=A.sample(v.clip,v.releaseAt*1000/v.scale,false).frame;
       const start=v.origin||staffPoseFrom(g,{...v,frame:f}).hand;
       const q=clamp((t.elapsed-v.releaseAt)/(throwTiming.hit-v.releaseAt),0,1);
-      const end=anchor(runnerPose(g,r,'receive_supply',v.logicalMode),'hand');
+      const pilot=pilotPlayer(g,r),end=pilot?anchor(runnerPose(g,r),v.correct?'hand':'forehead'):anchor(runnerPose(g,r,'receive_supply',v.logicalMode),'hand');
       const path=scene.projectile[v.logicalMode];
       return {x:mix(start.x,end.x,q),y:mix(start.y,end.y,q)-Math.sin(Math.PI*q)*path.arc,
         size:path.size,rotation:q*TAU*path.turns,item:t.supply};
@@ -397,7 +416,7 @@
     }
     function drawReaction(g,e){
       const r=g.runners.find(r=>r.id===e.runnerId)||g.departing.find(r=>r.id===e.runnerId);
-      if(!r)return;
+      if(!r||now(g)<e.start)return;
       const c=scene.reaction,a=anchor(runnerPose(g,r),'head'),x=clamp(a.x+c.offset[0],c.width/2,W-c.width/2),y=clamp(a.y+c.offset[1],c.height/2,H-c.height/2);
       ctx.save();ctx.globalAlpha=clamp(1-(now(g)-e.start)/c.durationMs*.5,0,1);
       roundedRect(x-c.width/2,y-c.height/2,c.width,c.height,c.radius,c.background,c.border,1.5);
@@ -475,18 +494,23 @@
     }
     function event(g,e){
       const s=state(g);
-      if(e.type==='throw.start'&&g.throwing)throwVisual(g,g.throwing);
+      const target=g.runners.find(r=>r.id===e.runnerId),pilot=target&&pilotPlayer(g,target);
+      if(e.type==='throw.start'&&g.throwing){const v=throwVisual(g,g.throwing);if(pilot)pilot.reach(v.correct,now(g));}
+      if(pilot&&(e.type==='hit'||e.type==='miss')){
+        if(e.type==='miss'){const a=anchor(runnerPose(g,target),'forehead');s.deflections.push({x:a.x,y:a.y,start:now(g),item:e.item});}
+        pilot.impact(e.type==='hit',e.type==='miss'?e.modeBefore:e.modeAfter,now(g),e.item);
+      }
       if((e.type==='hit'||e.type==='miss')&&g.throwing)release(g,g.throwing);
       record(s,e);
       for(const r of g.runners)if(e.runnerId===r.id||e.type==='mode.change'){
-        runnerPlayer(g,r).trigger(manifest.bindings.runner,e,now(g),s.view.staff.costume,motion());
+        if(!pilotPlayer(g,r))runnerPlayer(g,r).trigger(manifest.bindings.runner,e,now(g),s.view.staff.costume,motion());
       }
       s.staff.trigger(manifest.bindings.staff,e,now(g),s.view.staff.costume,motion());
       for(const c of actors.crowds)s.crowds.get(c.id).trigger(manifest.bindings.crowd,e,now(g),s.view.staff.costume,motion());
       if(e.type==='mode.change')requestTransition(g,e);
       if(e.type==='runner.reaction'){
         s.reactions=s.reactions.filter(x=>x.runnerId!==e.runnerId);
-        s.reactions.push({...e,start:now(g)});
+        s.reactions.push({...e,start:now(g)+(pilot?(e.reaction==='pain'?210:170):0)});
       }
       enqueueEffects(g,e);
       ports.visualEvent?.(g,e);
@@ -496,7 +520,8 @@
       if(t&&t.elapsed>=throwVisual(g,t).releaseAt)release(g,t);
       const emitFor=target=>e=>publishVisual(g,{type:'marker',target,marker:e.name,clip:e.clip,frame:e.index,modeBefore:e.mode,modeAfter:e.mode});
       s.staff.update(now(g),emitFor('staff'));
-      for(const r of [...g.runners,...g.departing])runnerPlayer(g,r).update(now(g),emitFor('runner/'+r.id));
+      for(const r of [...g.runners,...g.departing]){const player=pilotPlayer(g,r);if(player)player.advance(now(g),r.speed,r.baseSpeed,reducedMotion());else runnerPlayer(g,r).update(now(g),emitFor('runner/'+r.id));}
+      s.deflections=s.deflections.filter(x=>now(g)-x.start<310);
       for(const c of actors.crowds)s.crowds.get(c.id).update(now(g),emitFor(c.id));
       if(s.transition&&!s.transition.done&&!g.throwing&&!s.staff.active){
         s.transition.advance(dt*1000);
@@ -533,14 +558,15 @@
       }
       add(s.view.staff.elevation>scene.staff.layerThreshold?order.staffTable:order.staffGround,()=>drawStaff(g,staff));
       if(shot)add(order.projectile??100,()=>supply(shot.item,shot.x,shot.y,shot.size,shot.rotation,'flight'));
-      for(const e of s.effects)add(e.spec.z,()=>drawEffect(g,e,staff,shot));
-      for(const e of s.reactions)add(order.feedback,()=>drawReaction(g,e));
+      for(const d of s.deflections)add(order.projectile??100,()=>{const q=clamp((now(g)-d.start)/310,0,1);ctx.save();ctx.globalAlpha=1-q;supply(d.item,d.x+q*90,d.y-45*Math.sin(Math.PI*q)+q*24,35,q*5,'flight');ctx.restore()});
+      for(const e of s.effects)if(!g.pilotHideFeedback)add(e.spec.z,()=>drawEffect(g,e,staff,shot));
+      for(const e of s.reactions)if(!g.pilotHideFeedback)add(order.feedback,()=>drawReaction(g,e));
       for(const b of callouts)add(order.bubble-.5,()=>drawCallout(b));
       add(order.slots,()=>drawSlots(g));add(order.bubble,()=>drawNumberBubble(g,staff));
       queue.sort((a,b)=>a.z-b.z);
       for(const q of queue)q.fn();
       if(tracing){
-        tracing.staff=staff;
+        tracing.staff=staff;tracing.projectile=shot;tracing.deflections=s.deflections.map(d=>({...d}));
         tracing.callouts=callouts.map(({head,...b})=>b);
         tracing.runners=runnerPoses.filter(x=>g.runners.includes(x.r)).map(({r,pose})=>({id:r.id,...pose}));
         tracing.crowds=crowdPoses.map(({c,pose})=>({id:c.id,clip:pose.id,action:pose.action,mode:pose.mode,index:pose.index,frame:pose.frame}));
@@ -554,6 +580,6 @@
       finally{tracing=null}
     }
     return {loaded,ready:()=>ready,mode,imageURL,drawAsset,draw,update,event,reset,populate,roadCenter,roadHalfWidth,runnerScale,trafficFootprint,visible,pickSlot,pickRunner,handPoint,staffContact,trace,
-      slotRects:()=>scene.slots.map(({rect:[x,y,w,h]})=>({x,y,w,h}))};
+      pilotExport:()=>pilotArt?.exportCels(),slotRects:()=>scene.slots.map(({rect:[x,y,w,h]})=>({x,y,w,h}))};
   };
 })(window);

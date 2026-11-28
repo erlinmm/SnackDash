@@ -1,0 +1,38 @@
+{
+  "demo/station/body": {
+    "path": "assets/source/global/shared_atlases/station_city_landscape.webp",
+    "rect": [
+      537,
+      1092,
+      285,
+      218
+    ],
+    "sourceSize": [
+      285,
+      230
+    ],
+    "trimOffset": [
+      0,
+      12
+    ],
+    "reviewFallback": true
+  },
+  "demo/station/top": {
+    "path": "assets/source/global/shared_atlases/station_city_landscape.webp",
+    "rect": [
+      1130,
+      1092,
+      285,
+      79
+    ],
+    "sourceSize": [
+      285,
+      230
+    ],
+    "trimOffset": [
+      0,
+      0
+    ],
+    "reviewFallback": true
+  }
+}

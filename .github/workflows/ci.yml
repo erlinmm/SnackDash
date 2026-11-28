@@ -60,8 +60,7 @@ jobs:
         env:
           SNACKDASH_DEMO_HTML: dist/Snack_Dash.html
         run: python tests/demov2_smoke.py
-      - name: Cross-pack technical landscape regression for atlas refactor
-        if: github.ref == 'refs/heads/main2-remove-atlas-overblown'
+      - name: Cross-pack technical landscape regression
         run: |
           python scripts/build_tokyo.py --zip
           python scripts/build_city.py --city qa-london --zip

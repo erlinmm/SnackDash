@@ -4,7 +4,7 @@
 
 - Existing `main2` design branch; no `src/` or `feature/i18n-foundation` changes.
 - `feature/i18n-foundation` inspected 26 Nov 2026: 11 nationality/language sample identities; independent runner appearance; no official ethnicity/nationality mapping.
-- Planning index is [`assets/characters/character-briefs.json`](../assets/characters/character-briefs.json) with **22 runner reference casts + 60 volunteer costume entries + 30 crowd briefs**. Entries are art-review units only.
+- Planning index is [`assets/references/character_briefs/character-briefs.json`](../assets/references/character_briefs/character-briefs.json) with **22 runner reference casts + 60 volunteer costume entries + 30 crowd briefs**. Entries are art-review units only.
 - The AI-generated image boards shown in the design discussion are **visual exploratory references**. They may contain misspelled city names, countries not in the source branch, or impractical clothing. Do NOT treat them as canonical approved assets. Use the actual JSON and documents for codes/names and approve individual characters explicitly.
 
 ## 2. Design gates

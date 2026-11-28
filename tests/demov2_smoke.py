@@ -85,7 +85,19 @@ HIT="""correct=>{
      // after impact and does not keep their sprite in the active roster.
      // Such a hit must still resolve correctly, but has no on-screen receipt.
      retiredAtImpact=retiredAtImpact||!r;
-     if(r){caught=caught||r.action==='receive_supply';miss=miss||t.effects.some(e=>e.id==='miss'&&e.mode===mode);}
+     if(r){
+       const pilot=r.frame.image.includes('/pilot/');
+       if(pilot){
+         const after=expected.inferno?'inferno':expected.fever?'fever':'normal';
+         const wanted=correct?(after==='normal'?'catch':after):'miss';
+         if(r.action!==wanted||r.animationMode!==(correct?after:mode))throw Error('Pilot action/mode mismatch: '+r.action+'/'+r.animationMode);
+         if(Boolean(r.attachItem)!==correct)throw Error('Pilot prop ownership mismatch');
+         for(const k of ['bib','torso','head','forehead','hand','feet_left','feet_right'])if(!r.frame.anchors[k]?.every(Number.isFinite))throw Error('Invalid pilot anchor: '+k);
+         if(!correct&&!t.deflections?.some(d=>d.item.number===supply))throw Error('Missing independent head-hit deflection');
+         caught=caught||correct;
+       }else caught=caught||r.action==='receive_supply';
+       miss=miss||t.effects.some(e=>e.id==='miss'&&e.mode===mode);
+     }
    }
  }
  if(g.throwing||g.score!==before+expected.delta||g.combo!==expected.combo||g.fever!==expected.fever||g.inferno!==expected.inferno||chosen.number!==target)throw Error('Canonical outcome mismatch');
@@ -172,7 +184,69 @@ def run(browser):
         modes:Object.entries(a.modes).map(([mode,actions])=>({mode,frames:m.clips[actions.run].frames.map(f=>f.image)}))}));}""")
     assert len(cast)==22 and len({a["slot"] for a in cast})==22
     assert all(len(set(v["frames"]))==8 for a in cast for v in a["modes"])
+    # The dedicated pilot is a real eight-runner race, not the static QA fixture.
+    # It must contain only the upgraded actors, including replacement runners.
+    page.locator("#pilotQuiet").check()
+    page.locator("#runnerPilotBtn").click()
+    pilot_roster=r"""()=>{
+      const g=SnackDashDebug.getGame(),actors=SnackDashAssetPack.manifest.actors.runners;
+      const names=g.runners.map(r=>actors[r.artIndex]?.id);
+      const t=SnackDashLandscapeQA.trace();
+      if(!g.pilotReview||g.qaFixture||g.debugRules||!g.nonPersistent)throw Error('Not ordinary nonpersistent pilot');
+      if(names.length!==8||names.filter(n=>n==='blue').length!==4||names.filter(n=>n==='sakura-visor').length!==4)
+        throw Error('Pilot roster imbalance '+names);
+      if(t.runners.length!==8||!t.runners.every(r=>/^demo\/runner\/(blue|sakura-visor)\/pilot\//.test(r.frame.image)))
+        throw Error('Pilot rendered non-upgraded poses');
+      return {spawned:g.nextId-1,combo:g.combo,mode:t.mode,quiet:g.pilotHideFeedback};
+    }"""
+    pilot_start="""()=>{const g=SnackDashDebug.getGame();
+      for(let i=0;i<100&&g.phase==='countdown';i++)g.update(.05);
+      g.goFlash=0;g.assertReady();g.draw();
+      if(g.phase!=='playing')throw Error('Pilot did not start');
+    }"""
+    pilot_hit="""correct=>{const g=SnackDashDebug.getGame(),m=GameMath;let chosen;
+      for(let tries=0;tries<50&&!chosen;tries++){
+        chosen=g.runners.filter(r=>g.onScreen(r)&&m.matches(g.supplies.held.number,r.number)===correct)
+          .sort((a,b)=>Math.abs(a.y-365)-Math.abs(b.y-365))[0];
+        if(!chosen)g.update(.05);
+      }
+      if(!chosen||!g.throwSupply(chosen.id))throw Error('No pilot target');
+      for(let i=0;i<100&&g.throwing;i++)g.update(.02);
+      if(g.throwing)throw Error('Pilot throw never completed');
+      g.assertReady();g.draw();
+    }"""
+    page.evaluate(pilot_start)
+    assert page.evaluate(pilot_roster)["quiet"]
+    for i in range(1,11):
+        page.evaluate(pilot_hit,True)
+        s=page.evaluate(pilot_roster)
+        assert s["combo"]==i and s["mode"]==("inferno" if i>=10 else "fever" if i>=5 else "normal"),s
+    page.evaluate(pilot_hit,False)
+    assert page.evaluate(pilot_roster)["mode"]=="normal"
+    new_runners=page.evaluate("""()=>{const g=SnackDashDebug.getGame(),a=SnackDashAssetPack.manifest.actors.runners;
+      const initial=g.nextId;
+      for(let n=0;n<1200&&g.nextId<initial+8;n++){
+        g.update(.05);
+        const ids=g.runners.map(r=>a[r.artIndex]?.id);
+        if(ids.length!==8||ids.filter(id=>id==='blue').length!==4||ids.filter(id=>id==='sakura-visor').length!==4)
+          throw Error('Pilot replacement imbalance '+ids);
+      }
+      return g.nextId-initial;
+    }""")
+    assert new_runners>=8
+    page.locator("#restartBtn").click()
+    page.evaluate(pilot_start)
+    assert page.evaluate(pilot_roster)["spawned"]==8
+    page.evaluate("""()=>{const g=SnackDashDebug.getGame();g.remaining=.001;g.update(.02);
+      for(let i=0;i<80&&!g.resultsShown;i++)g.update(.05);g.draw();}""")
+    page.locator("#resultPrimary").click()
+    page.evaluate(pilot_start)
+    s=page.evaluate(pilot_roster)
+    assert s["spawned"]==8 and s["quiet"]
+    page.locator("#levelsBtn").click()
+    record("exclusive four Blue and four Sakura Visor pilot, ordinary modes, replacements, restart and replay",new_runners=new_runners)
     page.evaluate(START,1)
+    assert page.evaluate("()=>{const g=SnackDashDebug.getGame();return !g.pilotReview&&g.runners.every(r=>!Number.isInteger(r.artIndex))}")
     motion=page.evaluate("""()=>{
       const g=SnackDashDebug.getGame(),qa=SnackDashLandscapeQA;
       const frames={},crowds={},natural=[],bubbles=[];
@@ -223,8 +297,68 @@ def run(browser):
         capture_transition(page,"inferno>normal",54,gender)
         page.locator("#levelsBtn").click()
         record("complete real gameplay cycle",gender=gender)
+    # The debug picker filters appearance only, not the number/scoring engine.
+    page.locator("#playtestDebugBtn").click()
+    dialog=page.locator("#debugRunnerDialog")
+    boxes=page.locator("#debugRunnerGrid input")
+    checked=page.locator("#debugRunnerGrid input:checked")
+    assert dialog.is_visible() and boxes.count()==22 and checked.count()==22
+    assert page.locator("#debugRunnerGrid canvas").count()==22
+    page.locator("#debugRunnerNone").click()
+    assert checked.count()==0 and page.locator("#startBtn").is_disabled()
+    page.locator("#debugRunnerDone").click()
+    assert page.locator("#startBtn").is_disabled()
+    page.locator("#debugRunnerBtn").click()
+    page.locator("#debugRunnerUpgraded").click()
+    assert checked.count()==2
+    assert page.locator('[data-athlete-id="blue"]').is_checked()
+    assert page.locator('[data-athlete-id="sakura-visor"]').is_checked()
+    page.screenshot(path=str(OUT/"debug-runner-selection.png"))
+    page.locator("#debugRunnerDone").click()
+    page.evaluate(START,10)
+    roster=r"""()=>{const g=SnackDashDebug.getGame(),a=SnackDashAssetPack.manifest.actors.runners;
+      const names=g.runners.map(r=>a[r.artIndex]?.id);
+      const t=SnackDashLandscapeQA.trace();
+      return {names,upgraded:t.runners.every(r=>r.frame.image.includes('/pilot/')),mode:t.mode,combo:g.combo};}"""
+    def assert_pair():
+        s=page.evaluate(roster)
+        assert s["names"].count("blue")==4 and s["names"].count("sakura-visor")==4 and s["upgraded"],s
+        return s
+    assert_pair()
+    for i in range(1,5):
+        page.evaluate(HIT,True)
+        s=assert_pair()
+        assert s["combo"]==i and s["mode"]==("inferno" if i==4 else "fever" if i>=2 else "normal"),s
+    page.evaluate(HIT,False)
+    assert assert_pair()["mode"]=="normal"
+    replacements=page.evaluate("""()=>{const g=SnackDashDebug.getGame(),a=SnackDashAssetPack.manifest.actors.runners,first=g.nextId;
+      for(let i=0;i<1200&&g.nextId<first+8;i++){
+        g.update(.05);const ids=g.runners.map(r=>a[r.artIndex]?.id);
+        if(ids.filter(x=>x==='blue').length!==4||ids.filter(x=>x==='sakura-visor').length!==4)throw Error('Debug roster imbalance '+ids);
+      }return g.nextId-first;}""")
+    assert replacements>=8
+    page.locator("#restartBtn").click()
+    page.evaluate("""()=>{const g=SnackDashDebug.getGame();for(let i=0;i<100&&g.phase==='countdown';i++)g.update(.05);g.draw();}""")
+    assert_pair()
+    page.locator("#levelsBtn").click()
+    page.locator("#debugRunnerBtn").click()
+    assert checked.count()==2
+    page.locator("#debugRunnerNone").click()
+    page.locator('[data-athlete-id="pink"]').check()
+    page.locator("#debugRunnerDone").click()
+    page.evaluate(START,10)
+    assert set(page.evaluate(roster)["names"])=={"pink"}
+    page.locator("#levelsBtn").click()
+    page.locator("#debugRunnerBtn").click()
+    page.locator("#debugRunnerAll").click()
+    assert checked.count()==22
+    page.locator("#debugRunnerDone").click()
+    page.locator("#playtestDebugBtn").click()
+    assert not page.locator("#debugRunnerBtn").is_visible()
+    record("debug runner selection, zero selection guard, single/paired roster, replacement and restart",replacements=replacements)
     # Playable debug survives return/restart, but static QA and normal races are separate.
     page.locator("#playtestDebugBtn").click()
+    page.locator("#debugRunnerDone").click()
     page.evaluate(START,1)
     assert page.locator("#playtestDebugBadge").is_visible()
     saved=page.evaluate("JSON.stringify(localStorage)")
@@ -255,6 +389,7 @@ def run(browser):
     # Film a real powered-up round without catch acceleration, and collect
     # the actual FX and sky animation frame indices from the renderer.
     page.locator("#playtestDebugBtn").click()
+    page.locator("#debugRunnerDone").click()
     page.evaluate(START,1)
     observed={}
     for mode,threshold in (("fever",2),("inferno",4)):

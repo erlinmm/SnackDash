@@ -47,6 +47,7 @@
           <button class="btn" id="howToPlayBtn" type="button" data-i18n="intro.howToPlay">How to play</button>
           <div class="mode-key"><span data-i18n="tokyo.normal">Normal</span><span data-i18n="tokyo.fever">花見 · Sakura Fever</span><span data-i18n="tokyo.inferno">花火 · Fireworks Inferno</span></div>
           <button class="btn btn-outline" id="playtestDebugBtn" type="button" aria-pressed="false" hidden>Enable playable debug mode</button>
+          <button class="btn btn-outline hidden" id="debugRunnerBtn" type="button" aria-haspopup="dialog" aria-controls="debugRunnerDialog">Runner selection</button>
           <details class="qa-panel"><summary data-i18n="tokyo.qa">QA · non-persistent scenes</summary>
             <div class="qa-buttons">
               <button type="button" data-scene="normal" data-i18n="tokyo.normal">Normal</button>
@@ -59,6 +60,23 @@
       </div>
       <p class="menu-footer" data-i18n="tokyo.isolated">Preview scores, preferences and practice history are separate from the regular game.</p>
     </section>
+    <dialog id="debugRunnerDialog" aria-labelledby="debugRunnerTitle" aria-describedby="debugRunnerHelp">
+      <header class="runner-picker-heading">
+        <div><h2 id="debugRunnerTitle" data-i18n="debug.runners.title">Runner selection</h2>
+          <p id="debugRunnerHelp" data-i18n="debug.runners.help">Choose the appearances used in debug races, including new arrivals.</p></div>
+        <span class="runner-picker-debug" data-i18n="debug.runners.mode">DEBUG</span>
+      </header>
+      <div class="runner-picker-actions">
+        <button class="btn" id="debugRunnerAll" type="button" data-i18n="debug.runners.all">Select all</button>
+        <button class="btn" id="debugRunnerNone" type="button" data-i18n="debug.runners.none">Deselect all</button>
+        <button class="btn" id="debugRunnerUpgraded" type="button" data-i18n="debug.runners.upgraded">Upgraded animations only</button>
+      </div>
+      <div id="debugRunnerGrid" class="runner-picker-grid" role="group" aria-labelledby="debugRunnerTitle"></div>
+      <footer class="runner-picker-footer">
+        <div id="debugRunnerCount" role="status" aria-live="polite"></div>
+        <button class="btn primary" id="debugRunnerDone" type="button" data-i18n="debug.runners.done">Done</button>
+      </footer>
+    </dialog>
     <dialog id="howToPlayDialog" class="how-to-play-dialog" aria-labelledby="howToPlayTitle">
       <h2 id="howToPlayTitle" data-i18n="intro.howToPlay">How to play</h2>
       <div class="help-copy">

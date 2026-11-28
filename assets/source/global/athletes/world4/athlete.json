@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "world4",
+  "actor": {
+    "id": "world4",
+    "gender": "female",
+    "sourceSlot": "body_05",
+    "modes": {
+      "normal": {
+        "run": "demo/runner/world4/normal/run",
+        "receive_supply": "demo/runner/world4/normal/receive_supply",
+        "thanks": "demo/runner/world4/normal/thanks",
+        "pain": "demo/runner/world4/normal/pain",
+        "surprise": "demo/runner/world4/normal/surprise",
+        "disappointment": "demo/runner/world4/normal/disappointment",
+        "cheer": "demo/runner/world4/normal/cheer",
+        "selected": "demo/runner/world4/normal/selected"
+      },
+      "fever": {
+        "run": "demo/runner/world4/fever/run",
+        "receive_supply": "demo/runner/world4/fever/receive_supply",
+        "thanks": "demo/runner/world4/fever/thanks",
+        "pain": "demo/runner/world4/fever/pain",
+        "surprise": "demo/runner/world4/fever/surprise",
+        "disappointment": "demo/runner/world4/fever/disappointment",
+        "cheer": "demo/runner/world4/fever/cheer",
+        "selected": "demo/runner/world4/fever/selected"
+      },
+      "inferno": {
+        "run": "demo/runner/world4/inferno/run",
+        "receive_supply": "demo/runner/world4/inferno/receive_supply",
+        "thanks": "demo/runner/world4/inferno/thanks",
+        "pain": "demo/runner/world4/inferno/pain",
+        "surprise": "demo/runner/world4/inferno/surprise",
+        "disappointment": "demo/runner/world4/inferno/disappointment",
+        "cheer": "demo/runner/world4/inferno/cheer",
+        "selected": "demo/runner/world4/inferno/selected"
+      }
+    }
+  },
+  "appearance": {
+    "gender": "female",
+    "sourceSlot": "body_05",
+    "baseAppearance": "world4",
+    "artKind": "retained illustrated base, revised articulated frames",
+    "nationality": null,
+    "casting": "Independent gameplay nationality/native-language identity; no appearance-to-nationality mapping."
+  },
+  "reviewStatus": "review",
+  "artRevision": "demov2-illustrated-r03-polish",
+  "provenance": {
+    "id": "world4",
+    "sourceSlot": "body_05",
+    "base": "world4",
+    "kind": "retained illustrated base, revised articulated frames"
+  },
+  "master": "master/resources.json",
+  "clips": "animations/clips.json"
+}

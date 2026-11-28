@@ -1,0 +1,4176 @@
+{
+  "ambient/fever/normal": {
+    "path": "assets/source/cities/tokyo/fx/ambient/fever/city_ambient_normal.svg",
+    "reviewFallback": true
+  },
+  "ambient/fever/reduced": {
+    "path": "assets/source/cities/tokyo/fx/ambient/fever/city_ambient_reduced.svg",
+    "reviewFallback": true
+  },
+  "ambient/normal/normal": {
+    "path": "assets/source/cities/tokyo/fx/ambient/normal/city_ambient_normal.svg",
+    "reviewFallback": true
+  },
+  "ambient/normal/reduced": {
+    "path": "assets/source/cities/tokyo/fx/ambient/normal/city_ambient_reduced.svg",
+    "reviewFallback": true
+  },
+  "demo/ambient/petals/fever/0": {
+    "path": "assets/source/global/shared_atlases/station_city_landscape.webp",
+    "rect": [
+      1,
+      1,
+      255,
+      132
+    ],
+    "sourceSize": [
+      300,
+      140
+    ],
+    "trimOffset": [
+      38,
+      6
+    ],
+    "reviewFallback": true
+  },
+  "demo/ambient/petals/inferno/0": {
+    "path": "assets/source/global/shared_atlases/station_city_landscape.webp",
+    "rect": [
+      817,
+      135,
+      255,
+      122
+    ],
+    "sourceSize": [
+      300,
+      140
+    ],
+    "trimOffset": [
+      38,
+      6
+    ],
+    "reviewFallback": true
+  },
+  "demo/ambient/petals/normal/0": {
+    "path": "assets/source/global/shared_atlases/station_city_landscape.webp",
+    "rect": [
+      272,
+      383,
+      219,
+      96
+    ],
+    "sourceSize": [
+      300,
+      140
+    ],
+    "trimOffset": [
+      38,
+      32
+    ],
+    "reviewFallback": true
+  },
+  "demo/ambient/petals/normal/1": {
+    "path": "assets/source/global/shared_atlases/station_city_landscape.webp",
+    "rect": [
+      493,
+      383,
+      221,
+      94
+    ],
+    "sourceSize": [
+      300,
+      140
+    ],
+    "trimOffset": [
+      42,
+      38
+    ],
+    "reviewFallback": true
+  },
+  "demo/ambient/petals/normal/2": {
+    "path": "assets/source/global/shared_atlases/station_city_landscape.webp",
+    "rect": [
+      716,
+      383,
+      224,
+      96
+    ],
+    "sourceSize": [
+      300,
+      140
+    ],
+    "trimOffset": [
+      47,
+      42
+    ],
+    "reviewFallback": true
+  },
+  "demo/ambient/petals/normal/3": {
+    "path": "assets/source/global/shared_atlases/station_city_landscape.webp",
+    "rect": [
+      942,
+      383,
+      224,
+      82
+    ],
+    "sourceSize": [
+      300,
+      140
+    ],
+    "trimOffset": [
+      52,
+      3
+    ],
+    "reviewFallback": true
+  },
+  "demo/ambient/petals/normal/4": {
+    "path": "assets/source/global/shared_atlases/station_city_landscape.webp",
+    "rect": [
+      1168,
+      383,
+      222,
+      86
+    ],
+    "sourceSize": [
+      300,
+      140
+    ],
+    "trimOffset": [
+      59,
+      5
+    ],
+    "reviewFallback": true
+  },
+  "demo/ambient/petals/normal/5": {
+    "path": "assets/source/global/shared_atlases/station_city_landscape.webp",
+    "rect": [
+      1,
+      481,
+      227,
+      84
+    ],
+    "sourceSize": [
+      300,
+      140
+    ],
+    "trimOffset": [
+      62,
+      11
+    ],
+    "reviewFallback": true
+  },
+  "demo/ambient/petals/normal/6": {
+    "path": "assets/source/global/shared_atlases/station_city_landscape.webp",
+    "rect": [
+      230,
+      481,
+      229,
+      82
+    ],
+    "sourceSize": [
+      300,
+      140
+    ],
+    "trimOffset": [
+      66,
+      15
+    ],
+    "reviewFallback": true
+  },
+  "demo/ambient/petals/normal/7": {
+    "path": "assets/source/global/shared_atlases/station_city_landscape.webp",
+    "rect": [
+      461,
+      481,
+      228,
+      85
+    ],
+    "sourceSize": [
+      300,
+      140
+    ],
+    "trimOffset": [
+      72,
+      20
+    ],
+    "reviewFallback": true
+  },
+  "demo/firework/0/off": {
+    "path": "assets/source/global/shared_atlases/station_city_landscape.webp",
+    "rect": [
+      699,
+      568,
+      1,
+      1
+    ],
+    "sourceSize": [
+      128,
+      128
+    ],
+    "trimOffset": [
+      0,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/firework/1/off": {
+    "path": "assets/source/global/shared_atlases/station_city_landscape.webp",
+    "rect": [
+      699,
+      568,
+      1,
+      1
+    ],
+    "sourceSize": [
+      117,
+      112
+    ],
+    "trimOffset": [
+      0,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/firework/2/off": {
+    "path": "assets/source/global/shared_atlases/station_city_landscape.webp",
+    "rect": [
+      699,
+      568,
+      1,
+      1
+    ],
+    "sourceSize": [
+      85,
+      85
+    ],
+    "trimOffset": [
+      0,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/firework/3/off": {
+    "path": "assets/source/global/shared_atlases/station_city_landscape.webp",
+    "rect": [
+      699,
+      568,
+      1,
+      1
+    ],
+    "sourceSize": [
+      47,
+      47
+    ],
+    "trimOffset": [
+      0,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/fever/mode_enter/00": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      1395,
+      862,
+      84,
+      86
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      119,
+      117
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/fever/mode_enter/01": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      1,
+      950,
+      142,
+      148
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      91,
+      86
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/fever/mode_enter/02": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      145,
+      950,
+      186,
+      193
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      71,
+      63
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/fever/mode_enter/03": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      333,
+      950,
+      217,
+      225
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      56,
+      47
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/fever/mode_enter/04": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      552,
+      950,
+      240,
+      249
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      46,
+      35
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/fever/mode_enter/05": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      794,
+      950,
+      257,
+      267
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      39,
+      26
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/fever/mode_enter/06": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      1053,
+      950,
+      269,
+      279
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      34,
+      20
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/fever/mode_enter/07": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      1,
+      1231,
+      278,
+      287
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      30,
+      16
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/fever/mode_enter/08": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      281,
+      1231,
+      284,
+      294
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      27,
+      13
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/fever/mode_enter/09": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      567,
+      1231,
+      289,
+      299
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      25,
+      10
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/fever/mode_enter/10": {
+    "path": "assets/source/cities/tokyo/shared_atlases/crowd_festival.webp",
+    "rect": [
+      858,
+      1231,
+      292,
+      302
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      23,
+      9
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/fever/mode_enter/11": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_02.webp",
+    "rect": [
+      1,
+      1,
+      293,
+      305
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      23,
+      7
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/fever/mode_enter/12": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_02.webp",
+    "rect": [
+      296,
+      1,
+      292,
+      303
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      24,
+      9
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/fever/mode_enter/13": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_02.webp",
+    "rect": [
+      590,
+      1,
+      1,
+      1
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      0,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/fever/score/00": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_02.webp",
+    "rect": [
+      593,
+      1,
+      80,
+      83
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      119,
+      120
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/fever/score/01": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_02.webp",
+    "rect": [
+      675,
+      1,
+      143,
+      145
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      85,
+      91
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/fever/score/02": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_02.webp",
+    "rect": [
+      820,
+      1,
+      190,
+      189
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      60,
+      70
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/fever/score/03": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_02.webp",
+    "rect": [
+      1012,
+      1,
+      222,
+      222
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      43,
+      54
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/fever/score/04": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_02.webp",
+    "rect": [
+      1236,
+      1,
+      247,
+      246
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      30,
+      42
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/fever/score/05": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_02.webp",
+    "rect": [
+      1,
+      308,
+      265,
+      262
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      20,
+      34
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/fever/score/06": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_02.webp",
+    "rect": [
+      268,
+      308,
+      279,
+      274
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      13,
+      28
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/fever/score/07": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_02.webp",
+    "rect": [
+      549,
+      308,
+      288,
+      283
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      8,
+      24
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/fever/score/08": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_02.webp",
+    "rect": [
+      839,
+      308,
+      295,
+      289
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      4,
+      21
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/fever/score/09": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_02.webp",
+    "rect": [
+      1136,
+      308,
+      301,
+      293
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      1,
+      19
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/fever/score/10": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_02.webp",
+    "rect": [
+      1,
+      603,
+      303,
+      296
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      0,
+      17
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/fever/score/11": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_02.webp",
+    "rect": [
+      306,
+      603,
+      304,
+      299
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      0,
+      16
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/fever/score/12": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_02.webp",
+    "rect": [
+      612,
+      603,
+      303,
+      297
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      0,
+      18
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/fever/score/13": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_02.webp",
+    "rect": [
+      590,
+      1,
+      1,
+      1
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      0,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/mode_enter/00": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_02.webp",
+    "rect": [
+      917,
+      603,
+      87,
+      88
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      116,
+      116
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/mode_enter/01": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_02.webp",
+    "rect": [
+      1006,
+      603,
+      137,
+      141
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      91,
+      90
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/mode_enter/02": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_02.webp",
+    "rect": [
+      1145,
+      603,
+      177,
+      182
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      69,
+      69
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/mode_enter/03": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_02.webp",
+    "rect": [
+      1324,
+      603,
+      210,
+      215
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      51,
+      53
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/mode_enter/04": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_02.webp",
+    "rect": [
+      1,
+      904,
+      236,
+      240
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      36,
+      40
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/mode_enter/05": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_02.webp",
+    "rect": [
+      239,
+      904,
+      256,
+      261
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      26,
+      30
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/mode_enter/06": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_02.webp",
+    "rect": [
+      497,
+      904,
+      270,
+      276
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      19,
+      23
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/mode_enter/07": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_02.webp",
+    "rect": [
+      769,
+      904,
+      281,
+      287
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      14,
+      17
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/mode_enter/08": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_02.webp",
+    "rect": [
+      1052,
+      904,
+      288,
+      297
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      11,
+      12
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/mode_enter/09": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_02.webp",
+    "rect": [
+      1,
+      1203,
+      293,
+      304
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      9,
+      9
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/mode_enter/10": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_02.webp",
+    "rect": [
+      296,
+      1203,
+      295,
+      309
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      10,
+      6
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/mode_enter/11": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_02.webp",
+    "rect": [
+      593,
+      1203,
+      297,
+      313
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      10,
+      4
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/mode_enter/12": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_02.webp",
+    "rect": [
+      892,
+      1203,
+      301,
+      317
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      8,
+      2
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/mode_enter/13": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_02.webp",
+    "rect": [
+      1195,
+      1203,
+      303,
+      320
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      7,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/mode_enter/14": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_03.webp",
+    "rect": [
+      1,
+      1,
+      302,
+      320
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      8,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/mode_enter/15": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_03.webp",
+    "rect": [
+      305,
+      1,
+      301,
+      319
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      8,
+      1
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/mode_enter/16": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_03.webp",
+    "rect": [
+      608,
+      1,
+      298,
+      315
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      9,
+      4
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/mode_enter/17": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_02.webp",
+    "rect": [
+      590,
+      1,
+      1,
+      1
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      0,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/score/00": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_03.webp",
+    "rect": [
+      908,
+      1,
+      89,
+      90
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      116,
+      115
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/score/01": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_03.webp",
+    "rect": [
+      999,
+      1,
+      138,
+      146
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      91,
+      87
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/score/02": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_03.webp",
+    "rect": [
+      1139,
+      1,
+      182,
+      193
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      68,
+      64
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/score/03": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_03.webp",
+    "rect": [
+      1,
+      323,
+      215,
+      230
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      50,
+      46
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/score/04": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_03.webp",
+    "rect": [
+      218,
+      323,
+      242,
+      259
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      36,
+      32
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/score/05": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_03.webp",
+    "rect": [
+      462,
+      323,
+      263,
+      282
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      25,
+      21
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/score/06": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_03.webp",
+    "rect": [
+      727,
+      323,
+      278,
+      298
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      18,
+      12
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/score/07": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_03.webp",
+    "rect": [
+      1007,
+      323,
+      288,
+      309
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      14,
+      6
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/score/08": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_03.webp",
+    "rect": [
+      1,
+      634,
+      296,
+      316
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      11,
+      2
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/score/09": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_03.webp",
+    "rect": [
+      299,
+      634,
+      299,
+      319
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      10,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/score/10": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_03.webp",
+    "rect": [
+      600,
+      634,
+      303,
+      318
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      9,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/score/11": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_03.webp",
+    "rect": [
+      905,
+      634,
+      307,
+      317
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      8,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/score/12": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_03.webp",
+    "rect": [
+      1214,
+      634,
+      309,
+      318
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      7,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/score/13": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_03.webp",
+    "rect": [
+      1,
+      955,
+      310,
+      319
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      7,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/score/14": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_03.webp",
+    "rect": [
+      313,
+      955,
+      312,
+      319
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      6,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/score/15": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_03.webp",
+    "rect": [
+      627,
+      955,
+      309,
+      319
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      7,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/score/16": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_03.webp",
+    "rect": [
+      938,
+      955,
+      308,
+      317
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      8,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/score/17": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_02.webp",
+    "rect": [
+      590,
+      1,
+      1,
+      1
+    ],
+    "sourceSize": [
+      320,
+      320
+    ],
+    "trimOffset": [
+      0,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/fever/receive/00": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_03.webp",
+    "rect": [
+      1248,
+      955,
+      75,
+      79
+    ],
+    "sourceSize": [
+      288,
+      288
+    ],
+    "trimOffset": [
+      106,
+      106
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/fever/receive/01": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_03.webp",
+    "rect": [
+      1325,
+      955,
+      132,
+      134
+    ],
+    "sourceSize": [
+      288,
+      288
+    ],
+    "trimOffset": [
+      75,
+      80
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/fever/receive/02": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_03.webp",
+    "rect": [
+      1,
+      1276,
+      173,
+      174
+    ],
+    "sourceSize": [
+      288,
+      288
+    ],
+    "trimOffset": [
+      53,
+      61
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/fever/receive/03": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_03.webp",
+    "rect": [
+      176,
+      1276,
+      203,
+      203
+    ],
+    "sourceSize": [
+      288,
+      288
+    ],
+    "trimOffset": [
+      37,
+      47
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/fever/receive/04": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_03.webp",
+    "rect": [
+      381,
+      1276,
+      226,
+      225
+    ],
+    "sourceSize": [
+      288,
+      288
+    ],
+    "trimOffset": [
+      25,
+      36
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/fever/receive/05": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_03.webp",
+    "rect": [
+      609,
+      1276,
+      242,
+      239
+    ],
+    "sourceSize": [
+      288,
+      288
+    ],
+    "trimOffset": [
+      16,
+      29
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/fever/receive/06": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_03.webp",
+    "rect": [
+      853,
+      1276,
+      254,
+      250
+    ],
+    "sourceSize": [
+      288,
+      288
+    ],
+    "trimOffset": [
+      10,
+      24
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/fever/receive/07": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_03.webp",
+    "rect": [
+      1109,
+      1276,
+      263,
+      257
+    ],
+    "sourceSize": [
+      288,
+      288
+    ],
+    "trimOffset": [
+      5,
+      21
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/fever/receive/08": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_04.webp",
+    "rect": [
+      1,
+      1,
+      269,
+      262
+    ],
+    "sourceSize": [
+      288,
+      288
+    ],
+    "trimOffset": [
+      2,
+      18
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/fever/receive/09": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_04.webp",
+    "rect": [
+      272,
+      1,
+      273,
+      266
+    ],
+    "sourceSize": [
+      288,
+      288
+    ],
+    "trimOffset": [
+      0,
+      16
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/fever/receive/10": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_04.webp",
+    "rect": [
+      547,
+      1,
+      274,
+      269
+    ],
+    "sourceSize": [
+      288,
+      288
+    ],
+    "trimOffset": [
+      0,
+      14
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/fever/receive/11": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_04.webp",
+    "rect": [
+      823,
+      1,
+      274,
+      271
+    ],
+    "sourceSize": [
+      288,
+      288
+    ],
+    "trimOffset": [
+      0,
+      13
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/fever/receive/12": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_04.webp",
+    "rect": [
+      1099,
+      1,
+      274,
+      269
+    ],
+    "sourceSize": [
+      288,
+      288
+    ],
+    "trimOffset": [
+      0,
+      15
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/fever/receive/13": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_02.webp",
+    "rect": [
+      590,
+      1,
+      1,
+      1
+    ],
+    "sourceSize": [
+      288,
+      288
+    ],
+    "trimOffset": [
+      0,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/receive/00": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_04.webp",
+    "rect": [
+      1375,
+      1,
+      84,
+      84
+    ],
+    "sourceSize": [
+      288,
+      288
+    ],
+    "trimOffset": [
+      102,
+      102
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/receive/01": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_04.webp",
+    "rect": [
+      1,
+      274,
+      129,
+      135
+    ],
+    "sourceSize": [
+      288,
+      288
+    ],
+    "trimOffset": [
+      79,
+      77
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/receive/02": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_04.webp",
+    "rect": [
+      132,
+      274,
+      168,
+      177
+    ],
+    "sourceSize": [
+      288,
+      288
+    ],
+    "trimOffset": [
+      60,
+      56
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/receive/03": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_04.webp",
+    "rect": [
+      302,
+      274,
+      198,
+      210
+    ],
+    "sourceSize": [
+      288,
+      288
+    ],
+    "trimOffset": [
+      44,
+      40
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/receive/04": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_04.webp",
+    "rect": [
+      502,
+      274,
+      221,
+      237
+    ],
+    "sourceSize": [
+      288,
+      288
+    ],
+    "trimOffset": [
+      31,
+      27
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/receive/05": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_04.webp",
+    "rect": [
+      725,
+      274,
+      240,
+      256
+    ],
+    "sourceSize": [
+      288,
+      288
+    ],
+    "trimOffset": [
+      21,
+      17
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/receive/06": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_04.webp",
+    "rect": [
+      967,
+      274,
+      253,
+      270
+    ],
+    "sourceSize": [
+      288,
+      288
+    ],
+    "trimOffset": [
+      15,
+      10
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/receive/07": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_04.webp",
+    "rect": [
+      1222,
+      274,
+      263,
+      281
+    ],
+    "sourceSize": [
+      288,
+      288
+    ],
+    "trimOffset": [
+      11,
+      4
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/receive/08": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_04.webp",
+    "rect": [
+      1,
+      557,
+      269,
+      287
+    ],
+    "sourceSize": [
+      288,
+      288
+    ],
+    "trimOffset": [
+      9,
+      1
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/receive/09": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_04.webp",
+    "rect": [
+      272,
+      557,
+      272,
+      288
+    ],
+    "sourceSize": [
+      288,
+      288
+    ],
+    "trimOffset": [
+      8,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/receive/10": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_04.webp",
+    "rect": [
+      546,
+      557,
+      276,
+      287
+    ],
+    "sourceSize": [
+      288,
+      288
+    ],
+    "trimOffset": [
+      7,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/receive/11": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_04.webp",
+    "rect": [
+      824,
+      557,
+      279,
+      287
+    ],
+    "sourceSize": [
+      288,
+      288
+    ],
+    "trimOffset": [
+      6,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/receive/12": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_04.webp",
+    "rect": [
+      1105,
+      557,
+      281,
+      288
+    ],
+    "sourceSize": [
+      288,
+      288
+    ],
+    "trimOffset": [
+      5,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/receive/13": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_04.webp",
+    "rect": [
+      1,
+      847,
+      284,
+      288
+    ],
+    "sourceSize": [
+      288,
+      288
+    ],
+    "trimOffset": [
+      4,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/receive/14": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_04.webp",
+    "rect": [
+      287,
+      847,
+      285,
+      288
+    ],
+    "sourceSize": [
+      288,
+      288
+    ],
+    "trimOffset": [
+      3,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/receive/15": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_04.webp",
+    "rect": [
+      574,
+      847,
+      282,
+      287
+    ],
+    "sourceSize": [
+      288,
+      288
+    ],
+    "trimOffset": [
+      5,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/receive/16": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_04.webp",
+    "rect": [
+      858,
+      847,
+      280,
+      286
+    ],
+    "sourceSize": [
+      288,
+      288
+    ],
+    "trimOffset": [
+      6,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/inferno/receive/17": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_02.webp",
+    "rect": [
+      590,
+      1,
+      1,
+      1
+    ],
+    "sourceSize": [
+      288,
+      288
+    ],
+    "trimOffset": [
+      0,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/0/00": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_04.webp",
+    "rect": [
+      1140,
+      847,
+      23,
+      17
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      101,
+      207
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/0/01": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_04.webp",
+    "rect": [
+      1165,
+      847,
+      23,
+      46
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      103,
+      178
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/0/02": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_04.webp",
+    "rect": [
+      1190,
+      847,
+      23,
+      57
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      105,
+      150
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/0/03": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_04.webp",
+    "rect": [
+      1215,
+      847,
+      23,
+      58
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      105,
+      121
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/0/04": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_04.webp",
+    "rect": [
+      1240,
+      847,
+      23,
+      57
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      105,
+      93
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/0/05": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_04.webp",
+    "rect": [
+      1265,
+      847,
+      50,
+      51
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      87,
+      71
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/0/06": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_04.webp",
+    "rect": [
+      1317,
+      847,
+      80,
+      79
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      72,
+      58
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/0/07": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_04.webp",
+    "rect": [
+      1399,
+      847,
+      104,
+      103
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      61,
+      46
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/0/08": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_04.webp",
+    "rect": [
+      1,
+      1137,
+      124,
+      121
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      51,
+      38
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/0/09": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_04.webp",
+    "rect": [
+      127,
+      1137,
+      140,
+      137
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      43,
+      31
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/0/10": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_04.webp",
+    "rect": [
+      269,
+      1137,
+      154,
+      151
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      36,
+      25
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/0/11": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_04.webp",
+    "rect": [
+      425,
+      1137,
+      165,
+      161
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      31,
+      21
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/0/12": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_04.webp",
+    "rect": [
+      592,
+      1137,
+      175,
+      171
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      26,
+      17
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/0/13": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_04.webp",
+    "rect": [
+      769,
+      1137,
+      182,
+      178
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      22,
+      15
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/0/14": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_04.webp",
+    "rect": [
+      953,
+      1137,
+      189,
+      184
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      19,
+      14
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/0/15": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_04.webp",
+    "rect": [
+      1144,
+      1137,
+      193,
+      189
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      17,
+      13
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/0/16": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_04.webp",
+    "rect": [
+      1,
+      1328,
+      197,
+      191
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      15,
+      14
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/0/17": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_04.webp",
+    "rect": [
+      200,
+      1328,
+      201,
+      194
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      13,
+      14
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/0/18": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_04.webp",
+    "rect": [
+      403,
+      1328,
+      205,
+      197
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      11,
+      15
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/0/19": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_04.webp",
+    "rect": [
+      610,
+      1328,
+      205,
+      199
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      11,
+      16
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/0/20": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_04.webp",
+    "rect": [
+      817,
+      1328,
+      207,
+      201
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      10,
+      17
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/0/21": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_04.webp",
+    "rect": [
+      1026,
+      1328,
+      207,
+      201
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      10,
+      20
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/0/22": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_04.webp",
+    "rect": [
+      1235,
+      1328,
+      209,
+      202
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      9,
+      22
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/0/23": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      1,
+      1,
+      209,
+      198
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      10,
+      26
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/0/24": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      212,
+      1,
+      207,
+      193
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      10,
+      31
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/0/25": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_02.webp",
+    "rect": [
+      590,
+      1,
+      1,
+      1
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      0,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/0/off": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_02.webp",
+    "rect": [
+      590,
+      1,
+      1,
+      1
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      0,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/1/00": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      421,
+      1,
+      23,
+      17
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      101,
+      207
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/1/01": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      446,
+      1,
+      23,
+      46
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      103,
+      178
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/1/02": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      471,
+      1,
+      23,
+      57
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      105,
+      150
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/1/03": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      496,
+      1,
+      23,
+      58
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      105,
+      121
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/1/04": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      521,
+      1,
+      23,
+      57
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      105,
+      93
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/1/05": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      546,
+      1,
+      50,
+      50
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      87,
+      71
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/1/06": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      598,
+      1,
+      78,
+      77
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      74,
+      57
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/1/07": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      678,
+      1,
+      102,
+      98
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      62,
+      47
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/1/08": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      782,
+      1,
+      121,
+      117
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      53,
+      37
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/1/09": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      905,
+      1,
+      137,
+      132
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      45,
+      30
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/1/10": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      1044,
+      1,
+      151,
+      145
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      38,
+      24
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/1/11": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      1197,
+      1,
+      161,
+      155
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      33,
+      19
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/1/12": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      1360,
+      1,
+      171,
+      164
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      28,
+      15
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/1/13": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      1,
+      201,
+      178,
+      171
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      25,
+      12
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/1/14": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      181,
+      201,
+      184,
+      176
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      22,
+      10
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/1/15": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      367,
+      201,
+      190,
+      181
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      19,
+      8
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/1/16": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      559,
+      201,
+      194,
+      185
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      17,
+      7
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/1/17": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      755,
+      201,
+      196,
+      186
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      16,
+      7
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/1/18": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      953,
+      201,
+      200,
+      190
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      14,
+      6
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/1/19": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      1155,
+      201,
+      200,
+      192
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      14,
+      6
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/1/20": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      1,
+      395,
+      202,
+      193
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      13,
+      7
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/1/21": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      205,
+      395,
+      203,
+      194
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      13,
+      7
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/1/22": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      410,
+      395,
+      204,
+      195
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      12,
+      7
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/1/23": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      616,
+      395,
+      203,
+      193
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      13,
+      9
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/1/24": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      821,
+      395,
+      201,
+      192
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      14,
+      12
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/1/25": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_02.webp",
+    "rect": [
+      590,
+      1,
+      1,
+      1
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      0,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/1/off": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_02.webp",
+    "rect": [
+      590,
+      1,
+      1,
+      1
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      0,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/2/00": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      1024,
+      395,
+      23,
+      17
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      101,
+      207
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/2/01": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      1049,
+      395,
+      23,
+      46
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      103,
+      178
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/2/02": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      1074,
+      395,
+      23,
+      57
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      105,
+      150
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/2/03": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      1099,
+      395,
+      23,
+      58
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      105,
+      121
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/2/04": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      1124,
+      395,
+      23,
+      57
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      105,
+      93
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/2/05": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      1149,
+      395,
+      51,
+      52
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      86,
+      70
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/2/06": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      1202,
+      395,
+      80,
+      82
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      71,
+      55
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/2/07": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      1284,
+      395,
+      105,
+      106
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      59,
+      43
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/2/08": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      1391,
+      395,
+      125,
+      125
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      48,
+      34
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/2/09": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      1,
+      592,
+      141,
+      142
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      40,
+      26
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/2/10": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      144,
+      592,
+      155,
+      156
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      33,
+      19
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/2/11": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      301,
+      592,
+      167,
+      167
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      27,
+      14
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/2/12": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      470,
+      592,
+      176,
+      176
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      22,
+      10
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/2/13": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      648,
+      592,
+      184,
+      184
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      18,
+      7
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/2/14": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      834,
+      592,
+      190,
+      191
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      15,
+      4
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/2/15": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      1026,
+      592,
+      196,
+      196
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      12,
+      2
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/2/16": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      1224,
+      592,
+      200,
+      199
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      10,
+      2
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/2/17": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      1,
+      793,
+      203,
+      201
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      8,
+      1
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/2/18": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      206,
+      793,
+      206,
+      205
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      7,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/2/19": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      414,
+      793,
+      206,
+      207
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      7,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/2/20": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      622,
+      793,
+      208,
+      209
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      6,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/2/21": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      832,
+      793,
+      209,
+      210
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      5,
+      1
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/2/22": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      1043,
+      793,
+      211,
+      210
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      4,
+      1
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/2/23": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      1256,
+      793,
+      210,
+      210
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      5,
+      3
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/2/24": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      1,
+      1005,
+      209,
+      205
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      5,
+      7
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/2/25": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_02.webp",
+    "rect": [
+      590,
+      1,
+      1,
+      1
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      0,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/firework/2/off": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_02.webp",
+    "rect": [
+      590,
+      1,
+      1,
+      1
+    ],
+    "sourceSize": [
+      224,
+      224
+    ],
+    "trimOffset": [
+      0,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/petals/fever/00": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      212,
+      1005,
+      295,
+      140
+    ],
+    "sourceSize": [
+      300,
+      140
+    ],
+    "trimOffset": [
+      5,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/petals/fever/01": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      509,
+      1005,
+      251,
+      138
+    ],
+    "sourceSize": [
+      300,
+      140
+    ],
+    "trimOffset": [
+      47,
+      2
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/petals/fever/02": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      762,
+      1005,
+      250,
+      124
+    ],
+    "sourceSize": [
+      300,
+      140
+    ],
+    "trimOffset": [
+      33,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/petals/fever/03": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      1014,
+      1005,
+      250,
+      127
+    ],
+    "sourceSize": [
+      300,
+      140
+    ],
+    "trimOffset": [
+      18,
+      4
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/petals/fever/04": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      1266,
+      1005,
+      250,
+      128
+    ],
+    "sourceSize": [
+      300,
+      140
+    ],
+    "trimOffset": [
+      3,
+      10
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/petals/fever/05": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      1,
+      1212,
+      300,
+      140
+    ],
+    "sourceSize": [
+      300,
+      140
+    ],
+    "trimOffset": [
+      0,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/petals/fever/06": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      303,
+      1212,
+      287,
+      140
+    ],
+    "sourceSize": [
+      300,
+      140
+    ],
+    "trimOffset": [
+      12,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/petals/fever/07": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      592,
+      1212,
+      284,
+      131
+    ],
+    "sourceSize": [
+      300,
+      140
+    ],
+    "trimOffset": [
+      0,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/petals/fever/08": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      878,
+      1212,
+      281,
+      132
+    ],
+    "sourceSize": [
+      300,
+      140
+    ],
+    "trimOffset": [
+      19,
+      4
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/petals/fever/09": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      1161,
+      1212,
+      282,
+      140
+    ],
+    "sourceSize": [
+      300,
+      140
+    ],
+    "trimOffset": [
+      4,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/petals/fever/10": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      1,
+      1354,
+      292,
+      128
+    ],
+    "sourceSize": [
+      300,
+      140
+    ],
+    "trimOffset": [
+      8,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/petals/fever/11": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      295,
+      1354,
+      297,
+      131
+    ],
+    "sourceSize": [
+      300,
+      140
+    ],
+    "trimOffset": [
+      0,
+      5
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/petals/fever/12": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      594,
+      1354,
+      253,
+      133
+    ],
+    "sourceSize": [
+      300,
+      140
+    ],
+    "trimOffset": [
+      37,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/petals/fever/13": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      849,
+      1354,
+      253,
+      131
+    ],
+    "sourceSize": [
+      300,
+      140
+    ],
+    "trimOffset": [
+      22,
+      9
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/petals/fever/14": {
+    "path": "assets/source/cities/tokyo/fx/retained_atlases/festival_05.webp",
+    "rect": [
+      1104,
+      1354,
+      254,
+      109
+    ],
+    "sourceSize": [
+      300,
+      140
+    ],
+    "trimOffset": [
+      6,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/petals/fever/15": {
+    "path": "assets/source/global/shared_atlases/athletes_tokyo_festival.webp",
+    "rect": [
+      1,
+      1,
+      281,
+      113
+    ],
+    "sourceSize": [
+      300,
+      140
+    ],
+    "trimOffset": [
+      16,
+      1
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/petals/fever/16": {
+    "path": "assets/source/global/shared_atlases/athletes_tokyo_festival.webp",
+    "rect": [
+      284,
+      1,
+      281,
+      111
+    ],
+    "sourceSize": [
+      300,
+      140
+    ],
+    "trimOffset": [
+      1,
+      8
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/petals/fever/17": {
+    "path": "assets/source/global/shared_atlases/athletes_tokyo_festival.webp",
+    "rect": [
+      567,
+      1,
+      279,
+      108
+    ],
+    "sourceSize": [
+      300,
+      140
+    ],
+    "trimOffset": [
+      12,
+      16
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/petals/fever/18": {
+    "path": "assets/source/global/shared_atlases/athletes_tokyo_festival.webp",
+    "rect": [
+      848,
+      1,
+      286,
+      108
+    ],
+    "sourceSize": [
+      300,
+      140
+    ],
+    "trimOffset": [
+      14,
+      23
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/petals/fever/19": {
+    "path": "assets/source/global/shared_atlases/athletes_tokyo_festival.webp",
+    "rect": [
+      1136,
+      1,
+      287,
+      111
+    ],
+    "sourceSize": [
+      300,
+      140
+    ],
+    "trimOffset": [
+      0,
+      29
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/petals/inferno/00": {
+    "path": "assets/source/global/shared_atlases/athletes_tokyo_festival.webp",
+    "rect": [
+      1,
+      116,
+      300,
+      140
+    ],
+    "sourceSize": [
+      300,
+      140
+    ],
+    "trimOffset": [
+      0,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/petals/inferno/01": {
+    "path": "assets/source/global/shared_atlases/athletes_tokyo_festival.webp",
+    "rect": [
+      303,
+      116,
+      294,
+      140
+    ],
+    "sourceSize": [
+      300,
+      140
+    ],
+    "trimOffset": [
+      4,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/petals/inferno/02": {
+    "path": "assets/source/global/shared_atlases/athletes_tokyo_festival.webp",
+    "rect": [
+      599,
+      116,
+      269,
+      124
+    ],
+    "sourceSize": [
+      300,
+      140
+    ],
+    "trimOffset": [
+      22,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/petals/inferno/03": {
+    "path": "assets/source/global/shared_atlases/athletes_tokyo_festival.webp",
+    "rect": [
+      870,
+      116,
+      271,
+      127
+    ],
+    "sourceSize": [
+      300,
+      140
+    ],
+    "trimOffset": [
+      6,
+      4
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/petals/inferno/04": {
+    "path": "assets/source/global/shared_atlases/athletes_tokyo_festival.webp",
+    "rect": [
+      1143,
+      116,
+      292,
+      128
+    ],
+    "sourceSize": [
+      300,
+      140
+    ],
+    "trimOffset": [
+      3,
+      10
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/petals/inferno/05": {
+    "path": "assets/source/global/shared_atlases/athletes_tokyo_festival.webp",
+    "rect": [
+      1,
+      258,
+      300,
+      140
+    ],
+    "sourceSize": [
+      300,
+      140
+    ],
+    "trimOffset": [
+      0,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/petals/inferno/06": {
+    "path": "assets/source/global/shared_atlases/athletes_tokyo_festival.webp",
+    "rect": [
+      303,
+      258,
+      288,
+      140
+    ],
+    "sourceSize": [
+      300,
+      140
+    ],
+    "trimOffset": [
+      11,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/petals/inferno/07": {
+    "path": "assets/source/global/shared_atlases/athletes_tokyo_festival.webp",
+    "rect": [
+      593,
+      258,
+      300,
+      131
+    ],
+    "sourceSize": [
+      300,
+      140
+    ],
+    "trimOffset": [
+      0,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/petals/inferno/08": {
+    "path": "assets/source/global/shared_atlases/athletes_tokyo_festival.webp",
+    "rect": [
+      895,
+      258,
+      281,
+      132
+    ],
+    "sourceSize": [
+      300,
+      140
+    ],
+    "trimOffset": [
+      19,
+      4
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/petals/inferno/09": {
+    "path": "assets/source/global/shared_atlases/athletes_tokyo_festival.webp",
+    "rect": [
+      1178,
+      258,
+      282,
+      140
+    ],
+    "sourceSize": [
+      300,
+      140
+    ],
+    "trimOffset": [
+      4,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/petals/inferno/10": {
+    "path": "assets/source/global/shared_atlases/athletes_tokyo_festival.webp",
+    "rect": [
+      1,
+      400,
+      292,
+      128
+    ],
+    "sourceSize": [
+      300,
+      140
+    ],
+    "trimOffset": [
+      8,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/petals/inferno/11": {
+    "path": "assets/source/global/shared_atlases/athletes_tokyo_festival.webp",
+    "rect": [
+      295,
+      400,
+      297,
+      131
+    ],
+    "sourceSize": [
+      300,
+      140
+    ],
+    "trimOffset": [
+      0,
+      5
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/petals/inferno/12": {
+    "path": "assets/source/global/shared_atlases/athletes_tokyo_festival.webp",
+    "rect": [
+      594,
+      400,
+      253,
+      138
+    ],
+    "sourceSize": [
+      300,
+      140
+    ],
+    "trimOffset": [
+      37,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/petals/inferno/13": {
+    "path": "assets/source/global/shared_atlases/athletes_tokyo_festival.webp",
+    "rect": [
+      849,
+      400,
+      253,
+      140
+    ],
+    "sourceSize": [
+      300,
+      140
+    ],
+    "trimOffset": [
+      22,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/petals/inferno/14": {
+    "path": "assets/source/global/shared_atlases/athletes_tokyo_festival.webp",
+    "rect": [
+      1104,
+      400,
+      254,
+      109
+    ],
+    "sourceSize": [
+      300,
+      140
+    ],
+    "trimOffset": [
+      6,
+      0
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/petals/inferno/15": {
+    "path": "assets/source/global/shared_atlases/athletes_tokyo_festival.webp",
+    "rect": [
+      1,
+      542,
+      281,
+      113
+    ],
+    "sourceSize": [
+      300,
+      140
+    ],
+    "trimOffset": [
+      16,
+      1
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/petals/inferno/16": {
+    "path": "assets/source/global/shared_atlases/athletes_tokyo_festival.webp",
+    "rect": [
+      284,
+      542,
+      281,
+      113
+    ],
+    "sourceSize": [
+      300,
+      140
+    ],
+    "trimOffset": [
+      1,
+      8
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/petals/inferno/17": {
+    "path": "assets/source/global/shared_atlases/athletes_tokyo_festival.webp",
+    "rect": [
+      567,
+      542,
+      288,
+      112
+    ],
+    "sourceSize": [
+      300,
+      140
+    ],
+    "trimOffset": [
+      3,
+      16
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/petals/inferno/18": {
+    "path": "assets/source/global/shared_atlases/athletes_tokyo_festival.webp",
+    "rect": [
+      857,
+      542,
+      286,
+      112
+    ],
+    "sourceSize": [
+      300,
+      140
+    ],
+    "trimOffset": [
+      14,
+      23
+    ],
+    "reviewFallback": true
+  },
+  "demo/festival-r03/petals/inferno/19": {
+    "path": "assets/source/global/shared_atlases/athletes_tokyo_festival.webp",
+    "rect": [
+      1145,
+      542,
+      287,
+      140
+    ],
+    "sourceSize": [
+      300,
+      140
+    ],
+    "trimOffset": [
+      0,
+      0
+    ],
+    "reviewFallback": true
+  }
+}

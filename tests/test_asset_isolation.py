@@ -15,12 +15,14 @@ class AssetIsolationTests(unittest.TestCase):
     def test_standard_pack_is_independent_and_has_no_unused_resources(self):
         entry = json.loads((ROOT / "assets/cities/tokyo-demo/pack.json").read_text(encoding="utf-8"))
         self.assertNotIn("extends", entry)
+        self.assertIn("athleteLibrary", entry)
         pack = load_pack("tokyo-demo")
         required = validate(pack)
         self.assertEqual(required, set(pack["resources"]))
         for resource in pack["resources"].values():
             self.assertFalse(resource["path"].startswith(FIXTURE_PREFIX))
             self.assertFalse(resource["path"].startswith("assets/previews/"))
+            self.assertTrue(resource["path"].startswith(("assets/source/global/", "assets/source/cities/")))
 
     def test_technical_packs_still_resolve_the_isolated_fixture(self):
         for city in ("tokyo", "qa-london"):
