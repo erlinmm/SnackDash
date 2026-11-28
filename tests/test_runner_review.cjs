@@ -31,3 +31,16 @@ test('new actions automatically include entry and exit and declared next links',
  assert.ok(all.some(s=>s.kind==='chain'&&s.action==='new_action'));assert.equal(R.sample(receive,160).sequence.action,'receive_supply');assert.ok(R.boundaries(receive).includes(receive.durationMs));
  const pilotAll=R.withTransitions(R.enumerate(a,{a:clip,c:middle,d:once},{...pilot,actions:{...pilot.actions,new_action:[100,200]}}));assert.ok(pilotAll.some(s=>s.kind==='chain'&&s.source==='pilot'&&s.action==='new_action'));assert.equal(new Set(pilotAll.map(s=>s.id)).size,pilotAll.length);
 });
+
+test('pilot successful supply uses reach entry and preserves the gait clock and stepping',()=>{
+ const a={id:'qa',modes:{normal:{run:'a'}}},p={...pilot,entries:{catch:'reach',fever:'reach',inferno:'reach',miss:'run'}};
+ const all=R.withTransitions(R.enumerate(a,lib,p));
+ for(const action of ['catch','fever','inferno','miss'])for(const direction of ['front','left','right']){
+  const s=all.find(x=>x.kind==='chain'&&x.action===action&&x.direction===direction);assert.ok(s);
+  assert.deepEqual(s.parts.map(p=>p.sequence.action),action==='miss'?['run','miss','run']:['run','reach',action,'run']);
+  const edge=s.parts[0].ms+s.parts[1].ms;
+  const before=R.sample(s,edge-.001),after=R.sample(s,edge);
+  assert.ok(Math.abs(after.phase-before.phase)<.00001 || Math.abs(after.phase-before.phase)>.99999);
+  assert.ok(R.boundaries(s).includes(edge));
+ }
+});

@@ -28,7 +28,7 @@
       for(const [i,d] of dirs.slice(1).entries())add(i+4,{kind:'transition',source:'pilot',mode:'all',action:'lane_change',direction:d.key,dir:d.dir,period,durationMs:1400,loop:false,timing:[]});
       for(const d of dirs)for(const action of ordered(pilot.actions,pilotActionCodes)){
         const timing=pilot.actions[action],mode=action==='catch'?'normal':action==='fever'||action==='inferno'?action:'all';
-        add(d.base+(pilotActionCodes[action]??890),{kind:'pilot',source:'pilot',mode,action,direction:d.key,dir:d.dir,period,durationMs:timing.at(-1),loop:false,timing},pilotActionCodes[action]===undefined?'-'+hash(d.key+'/'+action):'');
+        add(d.base+(pilotActionCodes[action]??890),{kind:'pilot',source:'pilot',mode,action,direction:d.key,dir:d.dir,period,durationMs:timing.at(-1),loop:false,timing,entry:pilot.entries?.[action]||'run',next:pilot.exits?.[action]||'run'},pilotActionCodes[action]===undefined?'-'+hash(d.key+'/'+action):'');
       }
     }
     for(const mode of ordered(actor.modes,modeCodes))for(const action of ordered(actor.modes[mode],actionCodes)){
@@ -51,12 +51,15 @@
     const candidates=(s,action)=>sequences.filter(x=>x.kind===s.kind&&x.source===s.source&&x.action===action&&x.direction===s.direction&&(x.mode===s.mode||x.mode==='all'));
     for(const s of sequences){
       if(s.action==='run'||s.kind==='transition')continue;
-      const entries=candidates(s,'run');
-      const next=s.kind==='atlas'?(s.clip.next||'run'):'run';
+      const entryAction=s.kind==='atlas'?(s.clip.reviewEntry||'run'):s.entry||'run';
+      const entries=candidates(s,entryAction);
+      const next=s.kind==='atlas'?(s.clip.next||'run'):s.next||'run';
       const exits=candidates(s,next);
       if(!entries.length||!exits.length)throw Error('Missing review transition '+s.id+' -> '+next);
       for(const entry of entries)for(const exit of exits){
-        const chain=[entry,s,exit],seen=new Set([s.id,exit.id]);let last=exit;
+        const prefix=entry.action==='run'?[entry]:[candidates(entry,'run')[0],entry];
+        if(!prefix[0])throw Error('Missing run before '+entry.id);
+        const chain=[...prefix,s,exit],seen=new Set([s.id,exit.id]);let last=exit;
         while(last.kind==='atlas'&&!last.loop&&last.clip.next&&last.clip.next!=='run'){
           const n=candidates(last,last.clip.next)[0];if(!n)throw Error('Missing review recovery '+last.id);if(seen.has(n.id))break;chain.push(n);seen.add(n.id);last=n;
         }
@@ -71,7 +74,17 @@
   function displayDuration(s){return s.durationMs*(s.loop?2:1)}
   function boundaries(s){
     const d=displayDuration(s),times=[0,d];
-    if(s.kind==='chain'){let offset=0;for(const p of s.parts){times.push(...boundaries(p.sequence).filter(t=>t<=p.ms).map(t=>t+offset));offset+=p.ms;times.push(offset)}}
+    if(s.kind==='chain'){
+      let offset=0;
+      for(const p of s.parts){
+        if(p.sequence.kind==='pilot'){
+          const step=p.sequence.period/8;
+          for(let n=Math.ceil(offset/step);n*step<offset+p.ms;n++)times.push(n*step);
+          times.push(...p.sequence.timing.filter(t=>t<p.ms).map(t=>offset+t));
+        }else times.push(...boundaries(p.sequence).filter(t=>t<=p.ms).map(t=>t+offset));
+        offset+=p.ms;times.push(offset);
+      }
+    }
     else if(s.kind==='atlas'){
       let t=0;for(let cycle=0;cycle<(s.loop?2:1);cycle++)for(const f of s.clip.frames){times.push(t);t+=f.durationMs}
     }else{
@@ -89,7 +102,7 @@
     const time=Math.min(Math.max(0,t),displayDuration(s)-.00001);
     if(s.kind==='chain'){
       let offset=0;
-      for(const part of s.parts){if(time<offset+part.ms){const q=sample(part.sequence,time-offset);if(part.sequence.kind==='pilot')q.phase=((time/part.sequence.period)%1+1)%1;return {...q,sequence:part.sequence,globalTime:time}}offset+=part.ms}
+      for(const part of s.parts){if(time<offset+part.ms){const q=sample(part.sequence,time-offset);if(part.sequence.kind==='pilot'){q.phase=((time/part.sequence.period)%1+1)%1;q.index=Math.min(7,Math.floor(q.phase*8))}return {...q,sequence:part.sequence,globalTime:time}}offset+=part.ms}
     }
     if(s.kind==='atlas')return {...A.sample(s.clip,time,s.loop),time};
     const phase=((time/s.period)%1+1)%1;

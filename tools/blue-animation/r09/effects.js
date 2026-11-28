@@ -12,6 +12,6 @@ function contactFromLeft(point,scale){return {center:[point[0]-47*scale*43/104/2
 function sample(a){return {s:a.s,registrationX:a.f.registrationX||129,groundY:324,lift:a.lift,foot:[a.pos.cx,a.pos.foot]}}
 function profile(mode,override){return override||L.profile(profiles,modeName(mode))}
 function geometry(mode,a,override){return L.geometry(profile(mode,override),sample(a))}
-function draw(g,mode,a,img,style='cast',override){return painter.draw(g,profile(mode,override),sample(a),{key:a.f.image||a.f.id,width:a.f.width||258,height:334,paint:c=>c.drawImage(img,0,0,a.f.width||258,334)},style)}
+function draw(g,mode,a,img,style='cast',override){return painter.draw(g,profile(mode,override),sample(a),{key:a.f.id,width:a.f.width||258,height:334,paint:c=>c.drawImage(img,0,0,a.f.width||258,334)},style)}
 return {FOREHEAD_RIGHT,PRESETS,setProfiles,rightForehead,contactFromLeft,geometry,draw};
 });

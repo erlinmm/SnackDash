@@ -248,7 +248,9 @@
     }
     function drawRunnerShadow(g,r,pose,profile){
       const a=shadowSample(pose,g.runnerX(r),pose.pilot?0:Math.max(0,-runnerVisualOffset(r)));
-      return shadows.draw(ctx,profile,a,shadowSource(pose.frame,pose.pilot));
+      const projected=shadows.draw(ctx,profile,a,shadowSource(pose.frame,pose.pilot));
+      if(tracing&&projected)tracing.shadows.push({id:r.id,frame:pose.frame.image,foot:projected.foot,dx:projected.dx,dy:projected.dy,matrix:projected.matrix,air:projected.air});
+      return projected;
     }
     function drawRunner(g,r,pose){
       if(pose.pilot){const a=pose.pilot;
@@ -662,7 +664,7 @@
     }
 
     function trace(g){
-      tracing={mode:mode(g),assets:[],effects:[],nodes:[]};
+      tracing={mode:mode(g),assets:[],effects:[],nodes:[],shadows:[]};
       try{draw(g);return tracing}
       finally{tracing=null}
     }

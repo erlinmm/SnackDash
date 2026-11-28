@@ -173,6 +173,12 @@ def run(browser):
             assert t["mode"]==mode and t["staff"]["frame"]["image"].startswith("demo/staff/")
             assert all(r["frame"]["image"].startswith("demo/runner/") for r in t["runners"])
             assert all(c["frame"]["image"].startswith("demo/crowd/") for c in t["crowds"])
+            shadows={s["id"]:s for s in t["shadows"]}
+            assert len(shadows)==len(t["runners"]), "Every fixture runner needs a projected shadow"
+            for r in t["runners"]:
+                s=shadows[r["id"]]
+                assert s["frame"]==r["frame"]["image"] and s["dx"]>0 and s["dy"]>0
+                assert abs(s["foot"][0]-(r["x"]+r["frame"]["pivot"][0]*r["s"]))<.01
             assert t["objects"]["staff"]["elevation"]==(1 if mode=="inferno" else 0)
             assert any(n["id"]=="street" and n["key"]=="bg/"+mode for n in t["nodes"])
             page.locator("#gameScreen").screenshot(path=str(OUT/(gender+"_"+mode+".png")))
