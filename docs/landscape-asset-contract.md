@@ -25,7 +25,7 @@ The standard `tokyo-demo` pack is self-contained. The old `tokyo` and `qa-london
 - audio.js chooses samples or explicitly configured synthesized cues from
   semantic events and animation markers; optional looped music is per mode.
 - scene_assets.py validates and compiles the selected pack and its shared parts
-  into pre-rasterized, trimmed atlas pages, preserving street raster bytes.
+  into source-exact WebP pages and compact lossless generated atlases, preserving the authored geometry and standalone street raster bytes.
 
 ## Pack layout
 
@@ -46,6 +46,44 @@ A resource declares path (PNG, WebP, JPEG or SVG authoring input), optional
 rect [x,y,w,h] in a source atlas, sourceSize [w,h] before trimming, trimOffset
 [x,y], standalone and preserveBytes (only complete raster sources).
 The compiler produces an atlas page, crop rectangle and accumulated trimOffset.
+
+#### Hybrid raster packaging
+
+The compiler decodes each source image once per source path and SVG strip-group
+selection. Existing static WebP atlases with explicit crop rectangles are
+embedded unchanged when they satisfy the existing texture-size limit (2048
+pixels per side), have no colour/orientation metadata requiring transformation,
+and provide a transparent one-pixel sampling gutter around the trimmed sprite.
+One page is stored per source content hash, under `source/<sha256>`, shared
+by all of its logical sprites. The compiler adds alpha-trim offsets to the
+authored crop coordinates rather than moving the sprite to a new page.
+
+Oversized pages, crops without a transparent sampling gutter, SVG inputs and
+other non-preserved raster inputs follow the generated-atlas path. Those pages
+are cropped to their used extents and encoded as lossless WebP with exact
+transparent-pixel preservation. Standalone resources explicitly marked
+`preserveBytes` keep their existing behaviour and `single/<key>` identity.
+The output schema, clip IDs, frame anchors, sourceSize, accumulated trimOffset,
+audio, review status and release approval gate are unchanged. The renderer
+continues to consume ordinary image pages and source rectangles, independent of
+the packaging format.
+
+`python scripts/check_build.py` verifies the embedded sprite set, original
+source hashes, every trimmed sprite's RGBA pixels and geometry, preserved
+page hashes, exact audio bytes and matching ZIP/HTML. It emits
+`dist/atlas-compiler-report.json` with source/embedded sizes, page counts,
+preserved atlas sprite counts and total estimated decoded RGBA bytes. The
+`--max-html-bytes` and `--max-decoded-rgba-bytes` flags support explicit
+build budgets; decoded RGBA area is not a measurement of browser GPU or
+process memory.
+
+The reference baseline at main2 commit
+`4191ee6887204b896f9fb8a756df90e4d7005504` was 73,893,886 HTML bytes,
+54,912,437 ZIP bytes, 1,077 sprites and 18 image pages. The 13 generated
+2048-square pages plus five standalone backgrounds/avatars imply an estimated
+229,294,080 decoded RGBA bytes. The refactor CI checks the current pack against
+25,000,000 HTML bytes and 252,223,488 decoded RGBA bytes, without reducing
+artwork quality or sprite count. Actual output sizes are reported by CI.
 
 clips is a map of clip ID to {frames,playback,next?,repeat?,attachItem?,size?}.
 Each frame has image (logical resource ID), durationMs, optional marks.

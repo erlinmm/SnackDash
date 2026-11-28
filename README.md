@@ -42,6 +42,19 @@ See [asset contract](docs/landscape-asset-contract.md) and [Demo V2 notes](docs/
 
 The illustrated pack is independent of the rejected technical pack. Technical regression assets are isolated under `tests/fixtures/landscape/rejected-tokyo/`. The historical design boards in [assets/previews](assets/previews/) are preserved byte-for-byte, including their original documentation. For older relative source links that no longer resolve on main2, use the [pre-cleanup repository snapshot](https://github.com/erlinmm/SnackDash/tree/6e780d5120b7b2f92a4e367a68bdb5bab869fbe7) or its [preview directory](https://github.com/erlinmm/SnackDash/tree/6e780d5120b7b2f92a4e367a68bdb5bab869fbe7/assets/previews). See [the asset library](assets/README.md) for the current structure.
 
+## Asset compiler: preserve source WebP atlases
+
+The standard build embeds eligible existing WebP sprite sheets once per content
+hash and references their original cropped regions. SVG effects and crops
+that need safe transparent padding are compiled into compact lossless WebP
+pages. The runtime interface and editable asset manifests are unchanged.
+
+`python scripts/check_build.py` checks every compiled sprite against its
+source pixels and geometry, verifies original atlas hashes and audio, and
+writes `dist/atlas-compiler-report.json` with actual artifact sizes and
+estimated decoded RGBA memory. See the [asset contract](docs/landscape-asset-contract.md)
+for the eligibility criteria, budgets and fallback behaviour.
+
 ## Test locally
 
 ```bash

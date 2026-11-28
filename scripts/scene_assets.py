@@ -1,8 +1,8 @@
-"""Compile a declared city pack into offline raster atlases.
+"""Compile a declared city pack into offline, source-exact and lossless raster pages.
 
 City-specific paths, layouts, identities, animation clips and source revisions
 live in assets/cities/<id>/pack.json. The compiler contains no city mappings.
-Source assets remain editable; the generated atlas is a build product.
+Source WebP atlases are preserved when safe; generated pages are lossless WebP.
 """
 from __future__ import annotations
 import base64
@@ -330,113 +330,214 @@ def validate_timeline(name,spec,staff,motion,library,crowds,targets,clip_ref):
 def encode(data,mime):
     return "data:"+mime+";base64,"+base64.b64encode(data).decode("ascii")
 
-def png(image):
-    buf=io.BytesIO()
-    image.save(buf,format="PNG",compress_level=5)
+def webp(image):
+    """Encode generated artwork without introducing a second lossy pass."""
+    buf = io.BytesIO()
+    image.save(buf, format="WEBP", lossless=True, quality=100, method=4, exact=True)
     return buf.getvalue()
 
-def read_image(spec):
-    p=local(spec["path"]); raw=p.read_bytes()
-    digest=hashlib.sha256(raw).hexdigest()
-    if p.suffix.lower()==".svg":
-        require(b"<!DOCTYPE" not in raw.upper() and b"<!ENTITY" not in raw.upper(),f"External entities prohibited: {p}")
-        node=ET.fromstring(raw)
+
+def read_source(spec, cache):
+    """Read and decode each distinct source once, independently of sprite crops."""
+    p = local(spec["path"])
+    groups = tuple(spec.get("stripGroups", ()))
+    if p.suffix.lower() != ".svg":
+        require(p.suffix.lower() in MIME, f"Unsupported artwork: {p}")
+        require(not groups, f"Cannot strip SVG groups from raster {p}")
+    cache_key = (p, groups)
+    if cache_key in cache:
+        return cache[cache_key]
+    raw = p.read_bytes()
+    digest = hashlib.sha256(raw).hexdigest()
+    decoded = raw
+    if p.suffix.lower() == ".svg":
+        require(b"<!DOCTYPE" not in raw.upper() and b"<!ENTITY" not in raw.upper(),
+                f"External entities prohibited: {p}")
+        node = ET.fromstring(raw)
         for el in node.iter():
-            for k,v in el.attrib.items():
+            for k, v in el.attrib.items():
                 if k.endswith("href"):
-                    require(v.startswith(("#","data:")),f"External SVG link: {p}")
-        # SVG source is authoring data. No browser SVG decoding/rasterization.
+                    require(v.startswith(("#", "data:")), f"External SVG link: {p}")
         for parent in list(node.iter()):
             for child in list(parent):
-                if child.get("id") in spec.get("stripGroups",[]):
+                if child.get("id") in groups:
                     parent.remove(child)
-        raw=cairosvg.svg2png(bytestring=ET.tostring(node,encoding="utf-8"))
-    else:
-        require(p.suffix.lower() in MIME,f"Unsupported artwork: {p}")
-        require(not spec.get("stripGroups"),f"Cannot strip SVG groups from raster {p}")
-    image=Image.open(io.BytesIO(raw)).convert("RGBA")
+        decoded = cairosvg.svg2png(bytestring=ET.tostring(node, encoding="utf-8"))
+    with Image.open(io.BytesIO(decoded)) as im:
+        # Direct pages must have the same orientation/colour interpretation as
+        # the old RGBA conversion, and fit the existing texture-size policy.
+        direct = (p.suffix.lower() == ".webp" and im.format == "WEBP"
+                  and getattr(im, "n_frames", 1) == 1
+                  and max(im.size) <= PAGE
+                  and not im.info.get("icc_profile")
+                  and im.getexif().get(274, 1) == 1)
+        image = im.convert("RGBA")
+    result = (image, raw, digest, direct)
+    cache[cache_key] = result
+    return result
+
+
+def crop_source(image, spec):
+    """Validate the authored rectangle and untrimmed canvas coordinates."""
+    p = spec["path"]
+    x, y, w, h = 0, 0, *image.size
     if "rect" in spec:
-        point(spec["rect"],4,"atlas rect")
-        x,y,w,h=spec["rect"]
-        require(all(isinstance(z,int) for z in [x,y,w,h]) and min(x,y)>=0 and w>0 and h>0 and x+w<=image.width and y+h<=image.height,f"Invalid source atlas rectangle: {p}")
-        image=image.crop((x,y,x+w,y+h))
-    original=spec.get("sourceSize",list(image.size))
-    offset=spec.get("trimOffset",[0,0])
-    point(original,2,"sourceSize");point(offset,2,"trimOffset")
-    require(min(offset)>=0 and offset[0]+image.width<=original[0] and offset[1]+image.height<=original[1],f"Trim rectangle exceeds source canvas: {p}")
-    return image,original,offset,digest
+        point(spec["rect"], 4, "atlas rect")
+        x, y, w, h = spec["rect"]
+        require(all(isinstance(z, int) for z in (x, y, w, h))
+                and min(x, y) >= 0 and w > 0 and h > 0
+                and x+w <= image.width and y+h <= image.height,
+                f"Invalid source atlas rectangle: {p}")
+    cropped = image.crop((x, y, x+w, y+h))
+    original = spec.get("sourceSize", list(cropped.size))
+    offset = spec.get("trimOffset", [0, 0])
+    point(original, 2, "sourceSize")
+    point(offset, 2, "trimOffset")
+    require(min(offset) >= 0 and offset[0]+w <= original[0]
+            and offset[1]+h <= original[1],
+            f"Trim rectangle exceeds source canvas: {p}")
+    return cropped, original, offset, (x, y)
+
+
+def read_image(spec, cache=None):
+    """Return the same cropped RGBA image and metadata as the previous compiler."""
+    source, _, digest, _ = read_source(spec, {} if cache is None else cache)
+    image, original, offset, _ = crop_source(source, spec)
+    return image, original, offset, digest
+
+
+def alpha_bounds(image):
+    # Retain the previous 1x1 representation for intentionally empty frames.
+    return image.getchannel("A").getbbox() or (0, 0, 1, 1)
+
+
+def isolated_rect(source, rect):
+    """Require a transparent one-pixel gutter around direct atlas sprites.
+
+    Crops that touch a neighbour or page edge are losslessly repacked instead.
+    This preserves the old compiler's transparent sampling border.
+    """
+    x, y, w, h = rect
+    if x < 1 or y < 1 or x+w >= source.width or y+h >= source.height:
+        return False
+    strips = (
+        (x-1, y-1, x+w+1, y),
+        (x-1, y+h, x+w+1, y+h+1),
+        (x-1, y, x, y+h),
+        (x+w, y, x+w+1, y+h),
+    )
+    return all(source.crop(s).getchannel("A").getbbox() is None for s in strips)
+
 
 def compile_pack(pack, release=False):
-    required=validate(pack)
+    required = validate(pack)
     if release:
-        require(pack["reviewStatus"]=="approved","Asset pack is not visually approved; release refused")
-        require(not any(pack["resources"][k].get("reviewFallback") for k in required),"Unapproved fallback artwork; release refused")
-        require(not any(c.get("reviewFallback") for c in pack["clips"].values()),"Unapproved animation; release refused")
-    images={}; sprites={}; sources={}; sheets=[]; dedup={}; cache={}
-    sheet=None; cursor_x=cursor_y=row_h=0; sheet_id=None
+        require(pack["reviewStatus"] == "approved",
+                "Asset pack is not visually approved; release refused")
+        require(not any(pack["resources"][k].get("reviewFallback") for k in required),
+                "Unapproved fallback artwork; release refused")
+        require(not any(c.get("reviewFallback") for c in pack["clips"].values()),
+                "Unapproved animation; release refused")
+
+    images, sprites, sources = {}, {}, {}
+    dedup, source_cache = {}, {}
+    sheets = []
+    sheet = None
+    cursor_x = cursor_y = row_h = used_w = used_h = 0
+    sheet_id = None
+
     def finish_sheet():
         nonlocal sheet
         if sheet is not None:
-            images[sheet_id]=encode(png(sheet),"image/png")
+            # Do not allocate or transmit unused space at the end of each page.
+            image = sheet.crop((0, 0, used_w, used_h))
+            images[sheet_id] = encode(webp(image), "image/webp")
             sheets.append(sheet_id)
-            sheet=None
+            sheet = None
+
+    def start_sheet():
+        nonlocal sheet, sheet_id, cursor_x, cursor_y, row_h, used_w, used_h
+        sheet = Image.new("RGBA", (PAGE, PAGE))
+        sheet_id = f"atlas/{len(sheets)}"
+        cursor_x = cursor_y = row_h = used_w = used_h = 0
+
     def put(image):
-        nonlocal sheet,sheet_id,cursor_x,cursor_y,row_h
-        w,h=image.size
-        require(w+2<=PAGE and h+2<=PAGE,"Atlas sprite too large; declare a standalone resource")
-        sig=hashlib.sha256(str(image.size).encode()+image.tobytes()).digest()
-        if sig in dedup:return dedup[sig]
+        nonlocal cursor_x, cursor_y, row_h, used_w, used_h
+        w, h = image.size
+        require(w+2 <= PAGE and h+2 <= PAGE,
+                "Atlas sprite too large; declare a standalone resource")
+        sig = hashlib.sha256(str(image.size).encode()+image.tobytes()).digest()
+        if sig in dedup:
+            return dedup[sig]
         if sheet is None:
-            sheet=Image.new("RGBA",(PAGE,PAGE))
-            sheet_id=f"atlas/{len(sheets)}";cursor_x=cursor_y=row_h=0
-        if cursor_x+w+2>PAGE:
-            cursor_x=0;cursor_y+=row_h;row_h=0
-        if cursor_y+h+2>PAGE:
+            start_sheet()
+        if cursor_x+w+2 > PAGE:
+            cursor_x = 0
+            cursor_y += row_h
+            row_h = 0
+        if cursor_y+h+2 > PAGE:
             finish_sheet()
-            sheet=Image.new("RGBA",(PAGE,PAGE))
-            sheet_id=f"atlas/{len(sheets)}";cursor_x=cursor_y=row_h=0
-        x,y=cursor_x+1,cursor_y+1
-        sheet.paste(image,(x,y))
-        cursor_x+=w+2;row_h=max(row_h,h+2)
-        dest=(sheet_id,[x,y,w,h]);dedup[sig]=dest
+            start_sheet()
+        x, y = cursor_x+1, cursor_y+1
+        sheet.paste(image, (x, y))
+        cursor_x += w+2
+        row_h = max(row_h, h+2)
+        used_w = max(used_w, x+w+1)
+        used_h = max(used_h, y+h+1)
+        dest = (sheet_id, [x, y, w, h])
+        dedup[sig] = dest
         return dest
-    # Group related frames by logical key, then pack deterministically.
+
     for key in sorted(required):
-        spec=pack["resources"][key]
-        fingerprint=json.dumps(spec,sort_keys=True,separators=(",",":"))
-        if fingerprint not in cache:
-            cache[fingerprint]=read_image(spec)
-        image,source_size,trim,digest=cache[fingerprint]
-        sources[key]={"path":spec["path"],"sha256":digest}
+        spec = pack["resources"][key]
+        source, raw, digest, direct = read_source(spec, source_cache)
+        image, source_size, trim, (sx, sy) = crop_source(source, spec)
+        sources[key] = {"path": spec["path"], "sha256": digest}
         if spec.get("standalone"):
-            page="single/"+key
+            # Preserve the existing standalone ID convention used by imageURL.
+            page = "single/"+key
             if spec.get("preserveBytes"):
-                require(not spec.get("rect") and not spec.get("stripGroups") and local(spec["path"]).suffix.lower() in MIME,"preserveBytes requires a complete raster source")
-                p=local(spec["path"]);images[page]=encode(p.read_bytes(),MIME[p.suffix.lower()])
+                suffix = local(spec["path"]).suffix.lower()
+                require(not spec.get("rect") and not spec.get("stripGroups")
+                        and suffix in MIME,
+                        "preserveBytes requires a complete raster source")
+                images[page] = encode(raw, MIME[suffix])
             else:
-                images[page]=encode(png(image),"image/png")
-            rect=[0,0,*image.size];offset=trim
+                images[page] = encode(webp(image), "image/webp")
+            rect = [0, 0, *image.size]
+            offset = trim
         else:
-            bounds=image.getchannel("A").getbbox()
-            if bounds is None:
-                # Some reduced-motion/empty FX frames are intentionally clear.
-                bounds=(0,0,1,1)
-            cropped=image.crop(bounds)
-            page,rect=put(cropped)
-            offset=[trim[0]+bounds[0],trim[1]+bounds[1]]
-        sprites[key]={"page":page,"rect":rect,"sourceSize":source_size,"trimOffset":offset}
+            left, top, right, bottom = alpha_bounds(image)
+            source_rect = [sx+left, sy+top, right-left, bottom-top]
+            offset = [trim[0]+left, trim[1]+top]
+            if direct and "rect" in spec and isolated_rect(source, source_rect):
+                # Content identity is stable and deduplicates shared source
+                # pages even when multiple logical sprites reference them.
+                page = "source/"+digest
+                if page not in images:
+                    images[page] = encode(raw, "image/webp")
+                rect = source_rect
+            else:
+                # Vector inputs, unpadded crops and oversized source pages
+                # follow the compact, lossless generated-atlas path.
+                page, rect = put(image.crop((left, top, right, bottom)))
+        sprites[key] = {"page": page, "rect": rect, "sourceSize": source_size,
+                        "trimOffset": offset}
     finish_sheet()
-    # Actor frames refer to untrimmed authoring coordinates, not packed pixels.
-    def check_frame(f):
-        require(f["sourceSize"]==sprites[f["image"]]["sourceSize"],f"Frame sourceSize mismatch: {f['image']}")
+
     for clip in pack["clips"].values():
-        for f in clip["frames"]:
-            if "sourceSize" in f:check_frame(f)
-    manifest={k:copy.deepcopy(v) for k,v in pack.items() if k not in ("resources","sounds")}
-    manifest["sourceFiles"]=sources
-    audio_mime={".wav":"audio/wav",".ogg":"audio/ogg",".mp3":"audio/mpeg"}
-    sounds={k:encode(local(v).read_bytes(),audio_mime[local(v).suffix.lower()]) for k,v in pack["sounds"].items()}
-    return {"manifest":manifest,"images":images,"sprites":sprites,"sounds":sounds}
+        for frame in clip["frames"]:
+            if "sourceSize" in frame:
+                require(frame["sourceSize"] == sprites[frame["image"]]["sourceSize"],
+                        f"Frame sourceSize mismatch: {frame['image']}")
+    manifest = {k: copy.deepcopy(v) for k, v in pack.items()
+                if k not in ("resources", "sounds")}
+    manifest["sourceFiles"] = sources
+    audio_mime = {".wav": "audio/wav", ".ogg": "audio/ogg", ".mp3": "audio/mpeg"}
+    sounds = {k: encode(local(v).read_bytes(), audio_mime[local(v).suffix.lower()])
+              for k, v in pack["sounds"].items()}
+    return {"manifest": manifest, "images": images, "sprites": sprites, "sounds": sounds}
+
 
 def compile_city(city, release=False):
     return compile_pack(load_pack(city),release=release)

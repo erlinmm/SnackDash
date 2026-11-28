@@ -36,6 +36,17 @@ def verify_assets():
         x,y,w,h=s["rect"]; sw,sh=s["sourceSize"]; tx,ty=s["trimOffset"]
         assert s["page"] in p["images"] and min(x,y,tx,ty)>=0 and w>0 and h>0 and tx+w<=sw and ty+h<=sh,k
     assert all(not v.startswith("data:image/svg") for v in p["images"].values())
+    direct = {}
+    for key, sprite in p["sprites"].items():
+        page = sprite["page"]
+        if page.startswith("source/"):
+            source = m["sourceFiles"][key]
+            if page not in direct:
+                direct[page] = hashlib.sha256(base64.b64decode(
+                    p["images"][page].split(",", 1)[1])).hexdigest()
+            assert direct[page] == source["sha256"] and page == "source/"+source["sha256"], key
+    assert direct, "Illustrated game must preserve source WebP atlas pages"
+    record("source-exact WebP atlases",preserved_pages=len(direct))
     record("source-exact street plates, raster atlas metadata",sprites=len(p["sprites"]),pages=len(p["images"]),bytes=HTML.stat().st_size,cast=len(m["actors"]["runners"]),source=m["sourceCommit"])
 
 START="""race=>{
