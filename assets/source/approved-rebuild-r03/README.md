@@ -1,8 +1,5 @@
-# SnackDash approved-reference-driven build sources (steps 01–04)
+# Retained Step 01–04 sources
 
-Source samples (already committed in the repository): `assets/references/tokyo/approved/`.
+The current game retains the three accepted street plates and selected editable masters. The original experimental source, station proxies and generated composites are preserved in [the pre-cleanup snapshot](https://github.com/erlinmm/SnackDash/tree/6e780d5120b7b2f92a4e367a68bdb5bab869fbe7/assets/source/approved-rebuild-r03). The historical generator is intentionally disabled in this active tree: it would recreate superseded files and overwrite the preserved previews. To reproduce historical review output, use a separate checkout of commit `6e780d5120b7b2f92a4e367a68bdb5bab869fbe7` and run the original generator there with its documented dependencies.
 
-Run `python assets/source/approved-rebuild-r03/make_assets.py` from the repository using Pillow, numpy, scipy and cairosvg; it automatically reads the three approved reference WebPs and `street/tokyo/empty_plate_seed.webp`. Re-running creates original PNG previews; the GitHub commit optimizes large previews to WebP without changing the underlying source geometry. Coordinate JSON and SVG source masters are editable; all generated PNGs are derived and reproducible from those masters. The build script and new plate image are archived alongside the source to enable targeted art review. See `assets/previews/landscape-r02/approved-rebuild-r03/README.md` for precise scope and limitations.
-
-
-The street layer export is further optimized into five cropped lossless WebP fragments with offsets in `street/tokyo/layers/region_layers_manifest.json`; the generator produces the equivalent four full-frame RGBA masks before this packaging step.
+The current illustrated runtime is declared by `assets/cities/tokyo-demo/pack.json`. The review boards in `assets/previews/` and owner-approved reference images in `assets/references/` remain unchanged.

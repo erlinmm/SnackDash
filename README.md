@@ -38,6 +38,10 @@ Use `scripts/build_city.py --city <pack>` for other explicit pack builds.
 
 See [asset contract](docs/landscape-asset-contract.md) and [Demo V2 notes](docs/demov2.md).
 
+## Artwork and historical reviews
+
+The illustrated pack is independent of the rejected technical pack. Technical regression assets are isolated under `tests/fixtures/landscape/rejected-tokyo/`. The historical design boards in [assets/previews](assets/previews/) are preserved byte-for-byte, including their original documentation. For older relative source links that no longer resolve on main2, use the [pre-cleanup repository snapshot](https://github.com/erlinmm/SnackDash/tree/6e780d5120b7b2f92a4e367a68bdb5bab869fbe7) or its [preview directory](https://github.com/erlinmm/SnackDash/tree/6e780d5120b7b2f92a4e367a68bdb5bab869fbe7/assets/previews). See [the asset library](assets/README.md) for the current structure.
+
 ## Test locally
 
 ```bash

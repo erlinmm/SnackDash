@@ -1,4 +1,9 @@
 from __future__ import annotations
+
+# Historical authoring generator: running it in the cleaned tree would recreate
+# rejected artwork and overwrite the preserved design-review previews.
+raise SystemExit("Run the original generator in a separate checkout of 6e780d5120b7b2f92a4e367a68bdb5bab869fbe7; see README.md.")
+
 import os, sys, json, math, hashlib, io, colorsys, textwrap
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps, ImageFont

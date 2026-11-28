@@ -5,6 +5,10 @@ Only the three source-exact street plates are retained as accepted background
 inputs. All other migrated r03 art and newly created QA art remain explicitly
 unapproved. --release rejects these packs and their review-only resources.
 
+## Asset cleanup and fixture isolation
+
+The standard `tokyo-demo` pack is self-contained. The old `tokyo` and `qa-london` packs remain solely for technical engine regression. Required rejected artwork has been relocated byte-for-byte to `tests/fixtures/landscape/rejected-tokyo/`; no current illustrated pack should reference this fixture directory. The original design source and historical review links remain available at [the pre-cleanup snapshot](https://github.com/erlinmm/SnackDash/tree/6e780d5120b7b2f92a4e367a68bdb5bab869fbe7). The `assets/previews/` and `assets/references/` trees are unchanged.
+
 ## Responsibilities
 
 - game.js owns the canonical race rules, mathematics, traffic, timer, save and
@@ -28,7 +32,7 @@ unapproved. --release rejects these packs and their review-only resources.
 assets/cities/<id>/pack.json is the entry point. It has schemaVersion=2, id,
 raceCityId, artRevision, reviewStatus and a parts mapping to JSON files relative
 to the pack. A pack may extend another pack and apply explicit data patches.
-Parts may reference shared files under assets, including assets/hud/themes.
+Parts may reference shared files under the repository, including assets/hud/themes. Historical technical fixture resources may reference tests/fixtures/landscape/rejected-tokyo; the illustrated game must not.
 Paths cannot escape the repository. No city-specific build code is needed.
 
 Core parts: scene (world geometry and visual dimensions), resources (logical

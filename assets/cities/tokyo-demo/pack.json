@@ -1,7 +1,6 @@
 {
   "schemaVersion": 2,
   "id": "tokyo-demo",
-  "extends": "tokyo",
   "raceCityId": "tokyo",
   "artRevision": "demov2-illustrated-r03-polish",
   "reviewStatus": "review",

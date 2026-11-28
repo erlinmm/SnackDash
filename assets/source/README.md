@@ -1,3 +1,3 @@
-# Editable sources (empty scaffold)
+# Artwork sources
 
-Place original editable masters here **after art-direction review**, not only compressed screenshots. Keep character rig/pose, clothing layers, tables, street furniture, skyline, event motifs and FX masters identifiable. Proposed folder convention: `<family>/<city>/<variant>/<state>/`. No source assets are approved or present yet.
+The standard illustrated pack is declared in [../cities/tokyo-demo/pack.json](../cities/tokyo-demo/pack.json). Keep current authoring masters, compiled-input artwork and required provenance here. Rejected technical regression artwork is isolated in `tests/fixtures/landscape/rejected-tokyo/` (repository-relative path). Historical deleted artwork is available at [the pre-cleanup commit](https://github.com/erlinmm/SnackDash/tree/6e780d5120b7b2f92a4e367a68bdb5bab869fbe7/assets/source).

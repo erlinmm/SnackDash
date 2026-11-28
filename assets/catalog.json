@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "project": "SnackDash V2",
   "branch": "feature/main2-landscape-assets-r02",
-  "catalogStatus": "review_prototypes_present",
-  "disclaimer": "Art-direction catalog only, NOT a runtime manifest. Three owner-approved Tokyo source screenshots are present; derived step 01–04 geometry, environment and supplies are review candidates, not finished integrated runtime sprite assets. Local event names still require independent verification.",
+  "catalogStatus": "historical_art_direction_index",
+  "disclaimer": "Historical art-direction index; not a runtime manifest. Paths in this design snapshot refer to commit 6e780d5120b7b2f92a4e367a68bdb5bab869fbe7. Some original candidate assets were removed from main2 or moved into test fixtures. Current illustrated runtime assets are declared by assets/cities/tokyo-demo/pack.json; approved reference images and the previews directory remain preserved.",
   "stage": {
     "targetCanvas": {
       "width": 1280,
@@ -440,5 +440,6 @@
       4
     ],
     "runtimeIntegrated": false
-  }
+  },
+  "historicalCommit": "6e780d5120b7b2f92a4e367a68bdb5bab869fbe7"
 }

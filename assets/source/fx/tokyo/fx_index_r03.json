@@ -2,7 +2,7 @@
   "revision": "r03",
   "date": "2026-11-27",
   "approvedCameraReference": "assets/source/approved-rebuild-r03/camera/approved_camera_coordinates.json",
-  "scope": "Tokyo first art slice, Step 09",
+  "scope": "Tokyo first art slice, Step 09. Historical review index; original paths refer to the archived commit. The current illustrated pack's resources.json and fx.json determine runtime dependencies.",
   "sourceCount": 48,
   "vectorPoseFrames": 168,
   "effects": [
@@ -484,5 +484,6 @@
   "performance": "Draft key poses only, no measured fps/memory budget",
   "masks": "Bib, volunteer number, two slots and HUD text remain above FX; keep FX constrained to hand, flight, receiver, score outer edge, sky.",
   "reducedMotion": "Separate low-density/static assets; no shake/sweep/flash",
-  "noCodeChanges": true
+  "noCodeChanges": true,
+  "historicalCommit": "6e780d5120b7b2f92a4e367a68bdb5bab869fbe7"
 }

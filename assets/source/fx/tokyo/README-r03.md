@@ -1,7 +1,5 @@
-# Tokyo visual FX — Step 09
+# Tokyo visual FX — Step 09 (historical review index)
 
-The 7 event families are `swap`, `throw`, `receive`, `score`, `mode_enter`, `mode_exit`, `miss`. Each has `normal`, `fever` and `inferno`, then separate `normal` and `reduced` motion variants. Under each event variant: `master.svg` (transparent peak), numbered `frame_*.svg` and `timeline.json` (illustrative timing, semantic event anchors and masks). City atmosphere has 3 × 2 source SVGs. The score/combo frame has an **empty center** for independent runtime digits. All FX are user-event-driven drawing layers, not new scoring code.
+The [original review index](fx_index_r03.json) describes the pre-cleanup authoring package. The current illustrated pack retains 124 compiler-selected SVGs and newer WebP atlas effects. Superseded Fever/Inferno receive, score and mode-enter frames and legacy Inferno ambience have been removed from active artwork; required historical versions are isolated in the technical test fixture. Retained editable masters and timelines for current effects remain here.
 
-[FX index](fx_index_r03.json) · [event peak contact](../../../previews/steps09-10/fx_event_peak_contact_r03.svg) · [Inferno combo storyboard](../../../previews/steps09-10/inferno_combo_normal_reduced_keyframes_r03.svg).
-
-Audio prototypes are [separate 16-kHz mono WAVs](../../audio/cues/manifest_r03.json). Full phone brightness and frame-rate tests have not been done.
+Consult `assets/source/demo-v2/tokyo/resources.json` and `fx.json` for the current runtime mapping. Original source paths and review records can be inspected in [the historical commit](https://github.com/erlinmm/SnackDash/tree/6e780d5120b7b2f92a4e367a68bdb5bab869fbe7/assets/source/fx/tokyo).
