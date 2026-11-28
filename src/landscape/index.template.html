@@ -63,7 +63,7 @@
     <dialog id="debugRunnerDialog" aria-labelledby="debugRunnerTitle" aria-describedby="debugRunnerHelp">
       <header class="runner-picker-heading">
         <div><h2 id="debugRunnerTitle" data-i18n="debug.runners.title">Runner selection</h2>
-          <p id="debugRunnerHelp" data-i18n="debug.runners.help">Choose the appearances used in debug races, including new arrivals.</p></div>
+          <p id="debugRunnerHelp" data-i18n="review.help">Select athletes with the checkboxes. Click a portrait or name to review all animations.</p></div>
         <span class="runner-picker-debug" data-i18n="debug.runners.mode">DEBUG</span>
       </header>
       <div class="runner-picker-actions">
@@ -76,6 +76,47 @@
         <div id="debugRunnerCount" role="status" aria-live="polite"></div>
         <button class="btn primary" id="debugRunnerDone" type="button" data-i18n="debug.runners.done">Done</button>
       </footer>
+    </dialog>
+
+    <dialog id="runnerReviewDialog" aria-labelledby="runnerReviewTitle">
+      <header class="runner-picker-heading"><h2 id="runnerReviewTitle" data-i18n="review.open">Animation review</h2><button type="button" class="btn" id="runnerReviewClose" data-i18n="review.close">Back to runners</button></header>
+      <div class="runner-review-layout">
+        <section class="runner-review-preview" aria-label="Animation preview">
+          <canvas id="runnerReviewCanvas" width="460" height="420"></canvas>
+          <div class="runner-review-readout"><span id="runnerReviewFrame"></span><span id="runnerReviewTime"></span></div>
+          <input id="runnerReviewSeek" type="range" min="0" max="1" step=".1" value="0" data-i18n-aria-label="review.time" aria-label="Animation timeline">
+        </section>
+        <section class="runner-review-controls">
+          <label for="runnerReviewSequence" data-i18n="review.sequence">Sequence</label>
+          <select id="runnerReviewSequence"></select>
+          <p id="runnerReviewClipTitle"></p>
+          <div class="runner-review-actions">
+            <button class="btn" type="button" id="runnerReviewPrev" data-i18n="review.prev">Previous sequence</button>
+            <button class="btn" type="button" id="runnerReviewNext" data-i18n="review.next">Next sequence</button>
+          </div>
+          <div class="runner-review-actions">
+            <button class="btn" type="button" id="runnerReviewAll" aria-pressed="true" data-i18n="review.all">Play all</button>
+            <button class="btn" type="button" id="runnerReviewSingle" aria-pressed="false" data-i18n="review.single">Loop selected</button>
+          </div>
+          <div class="runner-review-actions">
+            <button class="btn primary" type="button" id="runnerReviewPlay" data-i18n="review.pause">Pause</button>
+            <button class="btn" type="button" id="runnerReviewBackFrame" data-i18n="review.backFrame">Previous frame</button>
+            <button class="btn" type="button" id="runnerReviewNextFrame" data-i18n="review.nextFrame">Next frame</button>
+          </div>
+          <div class="runner-review-actions">
+            <label><span data-i18n="review.speed">Speed</span> <select id="runnerReviewSpeed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+            <label><span data-i18n="review.scale">Size</span> <select id="runnerReviewScale"><option value="1" data-i18n="review.large">Large</option><option value=".45" data-i18n="review.game">Gameplay</option><option value=".25" data-i18n="review.far">Far</option></select></label>
+          </div>
+          <div class="runner-review-actions">
+            <label><input id="runnerReviewBib" type="checkbox"> <span data-i18n="review.bib">Bib number</span></label>
+            <label><input id="runnerReviewAnchors" type="checkbox"> <span data-i18n="review.anchors">Anchors</span></label>
+          </div>
+          <label for="runnerReviewRef" data-i18n="review.ref">QA reference</label>
+          <input id="runnerReviewRef" readonly type="text">
+          <button class="btn" type="button" id="runnerReviewCopy" data-i18n="review.copy">Copy QA reference</button>
+          <p class="runner-review-note" data-i18n="review.note">Review only. No race, score or game-state changes. Pilot clips and retained atlas clips are labelled separately.</p>
+        </section>
+      </div>
     </dialog>
     <dialog id="howToPlayDialog" class="how-to-play-dialog" aria-labelledby="howToPlayTitle">
       <h2 id="howToPlayTitle" data-i18n="intro.howToPlay">How to play</h2>
@@ -137,6 +178,7 @@
   <!-- BUILD:RENDERER -->
   <!-- BUILD:HUD -->
   <!-- BUILD:AUDIO -->
+  <!-- BUILD:RUNNER_REVIEW -->
   <!-- BUILD:PRESENTATION -->
   <!-- BUILD:GAME -->
 </body>

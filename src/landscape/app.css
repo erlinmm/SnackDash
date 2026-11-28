@@ -79,3 +79,28 @@ dialog{max-width:min(560px,95vw);max-height:90dvh;border:2px solid #d54b75;borde
 #startBtn:disabled{opacity:.55;cursor:default}
 @media(max-height:480px) and (orientation:landscape){#debugRunnerDialog{padding:10px;gap:8px;max-height:calc(100dvh - 12px)}.runner-picker-heading h2{font-size:17px}.runner-picker-heading p{font-size:11px;margin-top:2px}.runner-picker-grid{grid-template-columns:repeat(auto-fill,minmax(143px,1fr));gap:5px}.runner-picker-card{min-height:63px;grid-template-columns:20px 36px minmax(0,1fr);padding:5px;gap:5px}.runner-picker-card canvas{width:36px;height:51px}.runner-picker-actions .btn{min-height:32px}.runner-picker-footer{padding-top:6px}.runner-picker-footer .btn{min-height:34px;padding:5px 10px}}
 
+
+/* Debug animation inspection, independent of race state. */
+.runner-picker-card{grid-template-columns:22px minmax(0,1fr);cursor:default}
+.runner-picker-review{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:7px;min-width:0;width:100%;height:100%;padding:0;border:0;background:transparent;text-align:start;color:inherit;font:inherit;cursor:pointer}
+.runner-picker-review:hover .runner-picker-name{text-decoration:underline}
+.runner-picker-review:focus-visible{outline:2px solid #c44570;outline-offset:2px;border-radius:5px}
+.runner-picker-review-hint{display:block;font-size:10px;line-height:1.2;font-weight:600;color:#536979;margin-top:3px}
+#runnerReviewDialog{width:min(920px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);padding:15px;overflow:auto;box-shadow:0 15px 60px #14243a55}
+#runnerReviewDialog[open]{display:flex;flex-direction:column;gap:12px}
+.runner-review-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:15px;align-items:start;min-height:0}
+.runner-review-preview{min-width:0;display:flex;flex-direction:column;gap:5px}
+#runnerReviewCanvas{display:block;width:100%;height:auto;max-height:calc(100dvh - 126px);object-fit:contain;border-radius:10px;background:#26394e}
+.runner-review-readout{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-variant-numeric:tabular-nums}
+#runnerReviewSeek{width:100%;accent-color:#c44570}
+.runner-review-controls{display:flex;flex-direction:column;gap:8px;min-width:0;font-size:12px}
+.runner-review-controls select,.runner-review-controls input[type=text]{min-width:0;max-width:100%;font:inherit;border:1px solid #bac7d2;border-radius:6px;padding:7px;background:#fff;color:#223245}
+#runnerReviewSequence,#runnerReviewRef{width:100%}
+#runnerReviewClipTitle{font-size:13px;font-weight:700;overflow-wrap:anywhere;margin:0}
+.runner-review-actions{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.runner-review-actions .btn,#runnerReviewCopy,#runnerReviewClose{min-height:32px;padding:6px 9px;font-size:12px}
+.runner-review-actions .btn[aria-pressed=true]{background:#d54b75;color:#fff;border-color:#d54b75}
+.runner-review-actions label{display:inline-flex;align-items:center;gap:4px;cursor:pointer}
+.runner-review-note{font-size:11px;color:#536979;margin:0}
+@media(max-width:630px) and (orientation:portrait){.runner-review-layout{grid-template-columns:1fr}#runnerReviewCanvas{max-height:44dvh}}
+@media(max-height:480px) and (orientation:landscape){#runnerReviewDialog{padding:9px;gap:6px;max-height:calc(100dvh - 12px)}.runner-review-layout{gap:8px}.runner-review-controls{gap:4px}.runner-picker-card{grid-template-columns:20px minmax(0,1fr)}.runner-picker-review{grid-template-columns:36px minmax(0,1fr);gap:5px}#runnerReviewCanvas{max-height:calc(100dvh - 96px)}}

@@ -304,7 +304,32 @@ def run(browser):
     checked=page.locator("#debugRunnerGrid input:checked")
     assert dialog.is_visible() and boxes.count()==22 and checked.count()==22
     assert page.locator("#debugRunnerGrid canvas").count()==22
+    # Portrait and name open QA, while checkboxes alone control the roster.
+    review=page.locator("#runnerReviewDialog")
+    before_review=page.evaluate("JSON.stringify(localStorage)")
+    page.locator('[data-review-athlete-id="blue"]').click()
+    assert review.is_visible() and checked.count()==22
+    assert page.locator("#runnerReviewSequence option").count()==44
+    assert page.locator("#runnerReviewSequence").input_value().startswith("blue/")
+    page.locator("#runnerReviewPlay").click()
+    page.locator("#runnerReviewSequence").select_option("blue/002")
+    page.locator("#runnerReviewNextFrame").click()
+    assert "blue/002" in page.locator("#runnerReviewRef").input_value()
+    assert float(page.locator("#runnerReviewSeek").input_value())>0
+    page.locator("#runnerReviewSequence").select_option("blue/004")
+    page.locator("#runnerReviewSeek").fill("600")
+    assert "blue/004" in page.locator("#runnerReviewRef").input_value()
+    page.screenshot(path=str(OUT/"blue-animation-review.png"))
+    page.locator("#runnerReviewClose").click()
+    assert dialog.is_visible() and not review.is_visible() and checked.count()==22
+    assert page.evaluate("JSON.stringify(localStorage)")==before_review
     page.locator("#debugRunnerNone").click()
+    page.locator('[data-review-athlete-id="pink"]').click()
+    assert review.is_visible() and checked.count()==0
+    assert page.locator("#runnerReviewSequence option").count()==24
+    assert page.locator("#runnerReviewSequence").input_value()=="pink/101"
+    page.locator("#runnerReviewClose").click()
+    assert dialog.is_visible() and not review.is_visible() and checked.count()==0
     assert checked.count()==0 and page.locator("#startBtn").is_disabled()
     page.locator("#debugRunnerDone").click()
     assert page.locator("#startBtn").is_disabled()

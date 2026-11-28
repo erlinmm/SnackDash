@@ -48,7 +48,7 @@
       const base=Object.fromEntries(I18n.keys(locale.code).map(key=>[key,I18n.lookup(key,locale.code)]));
       const words=scene.labels[locale.code]||scene.labels['en-GB'];
       const cityName=ports.cityText(CITIES[previewCity],'name');
-      I18n.registerLocale(locale.code,{...base,...(common[locale.code]||common['en-GB']),
+      I18n.registerLocale(locale.code,{...base,...(common[locale.code]||common['en-GB']),...(root.SnackDashRunnerReviewLabels[locale.code]||root.SnackDashRunnerReviewLabels['en-GB']),
         'app.title':'SnackDash V2 — '+words.title,'app.tagline':words.title,
         'tokyo.title':words.title,'tokyo.normal':words.normal,'tokyo.fever':words.fever,'tokyo.inferno':words.inferno,
         'help.welcome':locale.code==='zh-Hans'?'欢迎加入'+cityName+'马拉松补给站！':'Welcome to the '+cityName+' Marathon aid station!'},locale);
@@ -70,6 +70,7 @@
     const runnerKey=staffKey+'/DebugRunnerIdsV1';
     const runnerDialog=$('debugRunnerDialog'),runnerButton=$('debugRunnerBtn'),runnerCards=new Map();
     let chosenRunners=new Set(runnerIds),runnerDebugActive=false,pilotControls=[];
+    const runnerReview=root.SnackDashCreateRunnerReview({$,tr,render,manifest});
     if(ports.debugRules){
       try{
         const saved=JSON.parse(localStorage.getItem(runnerKey));
@@ -89,13 +90,15 @@
       $('debugRunnerCount').textContent=count?tr('debug.runners.count',{count,total}):tr('debug.runners.empty');
       $('debugRunnerCount').dataset.empty=String(!count);
       $('debugRunnerUpgraded').disabled=!upgradedIds.size;
-      for(const [id,{card,check,mark}] of runnerCards){
+      for(const [id,{card,check,mark,reviewHint,reviewButton,nameText}] of runnerCards){
+        reviewHint.textContent=tr('review.open');reviewButton.setAttribute('aria-label',tr('review.title',{name:nameText}));check.setAttribute('aria-label',nameText);
         check.checked=chosenRunners.has(id);card.dataset.selected=String(check.checked);
         if(mark)mark.textContent=tr('debug.runners.laneChange');
       }
       $('startBtn').disabled=!render.ready()||(enabled&&!count);
       for(const control of pilotControls)control.classList.toggle('hidden',enabled);
-      if(!enabled&&runnerDialog.open)runnerDialog.close();
+      $('debugRunnerHelp').textContent=tr('review.help');
+      if(!enabled){runnerReview.close();if(runnerDialog.open)runnerDialog.close();}
     }
     function chooseRunners(ids){
       chosenRunners=new Set(ids.filter(id=>runnerIds.includes(id)));
@@ -111,11 +114,13 @@
       if(!ports.debugRules)return;
       const grid=$('debugRunnerGrid');
       for(const actor of manifest.actors.runners){
-        const card=document.createElement('label');card.className='runner-picker-card';
+        const card=document.createElement('div');card.className='runner-picker-card';
+        const reviewButton=document.createElement('button');reviewButton.type='button';reviewButton.className='runner-picker-review';reviewButton.dataset.reviewAthleteId=actor.id;reviewButton.setAttribute('aria-haspopup','dialog');reviewButton.setAttribute('aria-controls','runnerReviewDialog');
         const check=document.createElement('input');check.type='checkbox';check.dataset.athleteId=actor.id;
         const thumb=document.createElement('canvas');thumb.width=88;thumb.height=124;thumb.setAttribute('aria-hidden','true');
         const name=document.createElement('span');name.className='runner-picker-name';
         name.textContent=actor.id.replace(/[-_]/g,' ').replace(/([a-z])(\d)/g,'$1 $2').replace(/\b[a-z]/g,c=>c.toUpperCase());
+        const nameText=name.textContent,reviewHint=document.createElement('small');reviewHint.className='runner-picker-review-hint';reviewHint.textContent=tr('review.open');name.append(reviewHint);
         const mark=upgradedIds.has(actor.id)?document.createElement('small'):null;
         if(mark){mark.className='runner-picker-mark';name.append(mark)}
         const clip=root.SnackDashAnimation.resolve(manifest.clips,actor,'normal','run','debug-picker','normal').clip;
@@ -127,7 +132,8 @@
           const next=new Set(chosenRunners);if(check.checked)next.add(actor.id);else next.delete(actor.id);
           chooseRunners([...next]);
         });
-        card.append(check,thumb,name);grid.append(card);runnerCards.set(actor.id,{card,check,mark});
+        reviewButton.append(thumb,name);reviewButton.addEventListener('click',()=>runnerReview.open(actor,nameText,reviewButton));
+        card.append(check,reviewButton);grid.append(card);runnerCards.set(actor.id,{card,check,mark,reviewHint,reviewButton,nameText});
       }
       updateRunnerPicker();
     }
@@ -136,6 +142,7 @@
     $('debugRunnerNone').addEventListener('click',()=>chooseRunners([]));
     $('debugRunnerUpgraded').addEventListener('click',()=>chooseRunners([...upgradedIds]));
     $('debugRunnerDone').addEventListener('click',()=>runnerDialog.close());
+    runnerDialog.addEventListener('close',()=>runnerReview.close());
     const controls=[$('startBtn'),...document.querySelectorAll('[data-scene]')];
     controls.forEach(b=>b.disabled=true);
     render.loaded.then(()=>{

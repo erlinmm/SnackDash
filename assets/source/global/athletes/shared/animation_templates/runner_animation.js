@@ -66,5 +66,5 @@ class Player{
  current(now){if(this.action&&this.action!=='reach'&&now-this.at>=timing[this.action].at(-1)){this.action=null;this.item=null;this.actionMode=null}return {action:this.action,elapsed:now-this.at,item:this.item,actionMode:this.actionMode}}
 }
 function lane(r,target,dt,span){if(!r.pilotLane||r.pilotLane.target!==target){const distance=Math.abs(target-r.lane);r.pilotLane={from:r.lane,target,time:0,duration:.8*Math.max(.55,distance/span)}}const q=r.pilotLane;q.time+=dt;if(q.time>=q.duration)return q.target;return lerp(q.from,q.target,smooth(clamp(q.time/q.duration,0,1)))}
-root.SnackDashRunnerPilot={create,Player,lane,ids};
+root.SnackDashRunnerPilot={create,Player,lane,ids,review:{periodMs:710,actions:{reach:[450],...timing}}};
 })(typeof window==='undefined'?globalThis:window);

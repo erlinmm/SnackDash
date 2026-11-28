@@ -16,6 +16,7 @@ FILES={
  "RENDERER":("src/landscape/renderer.js","script"),
  "HUD":("src/landscape/hud.js","script"),
  "AUDIO":("src/landscape/audio.js","script"),
+ "RUNNER_REVIEW":("src/landscape/runner_review.js","script"),
  "PRESENTATION":("src/landscape/presentation.js","script"),
  "GAME":("src/js/game.js","script"),
 }

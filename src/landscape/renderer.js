@@ -574,12 +574,61 @@
         tracing.transition=s.transition?{id:s.transitionId,time:s.transition.time,length:s.transition.schedule.length,done:s.transition.done}:null;
       }
     }
+
+    // Review the same decoded art as gameplay, without creating a Game or a
+    // runner session. Never select an old atlas in place of an active pilot.
+    function runnerReviewSequences(actor){
+      return root.SnackDashRunnerReview.enumerate(actor,lib,pilotArt?.has(actor.id)?Pilot.review:null);
+    }
+    function drawRunnerReview(g,id,seq,time,scale,showBib,showAnchors){
+      const q=root.SnackDashRunnerReview.sample(seq,time),w=g.canvas.width,h=g.canvas.height;
+      let f,index,stage=null,cel=null,lane=0;
+      if(seq.kind==='atlas'){f=q.frame;index=q.index}
+      else{
+        let dir=seq.dir;
+        if(seq.kind==='transition'){
+          const elapsed=Math.max(0,Math.min(800,q.time-200)),span=Math.abs(ports.LANES[1]-ports.LANES[0]);
+          const target=seq.dir*span,old=Math.max(0,elapsed-1000/60);
+          const position=ms=>Pilot.lane({lane:0},target,ms/1000,span);
+          const current=position(elapsed),prior=position(old);
+          lane=current/span;
+          dir=elapsed>old&&Math.abs((current-prior)/((elapsed-old)/1000))>.07?seq.dir:0;
+        }
+        const action=seq.kind==='transition'||seq.action==='run'?null:seq.action;
+        cel=pilotArt.pose(id,q.phase,dir,action,q.time,{number:48,type:'water'});
+        f=cel.frame;index=cel.index;stage=action?cel.stage:null;
+      }
+      const [sw,sh]=f.sourceSize,[ax,ay]=f.pivot;
+      const x=w/2+lane*86-ax*scale,y=h*.53-ay*scale;
+      g.save();g.clearRect(0,0,w,h);g.fillStyle='#304359';g.fillRect(0,0,w,h);
+      g.fillStyle='#293848';g.fillRect(25,0,w-50,h);g.strokeStyle='#7a8da0';g.lineWidth=1;g.setLineDash([10,10]);
+      for(const xx of [w/2-43,w/2+43]){g.beginPath();g.moveTo(xx,0);g.lineTo(xx,h);g.stroke()}
+      g.setLineDash([]);
+      const item=(point,dim,rotation)=>{
+        const key=manifest.supplies.water?.flight;if(!key||!point)return;
+        const [iw,ih]=pack.sprites[key].sourceSize,ww=dim*iw/Math.max(iw,ih),hh=dim*ih/Math.max(iw,ih);
+        g.save();g.translate(x+point[0]*scale,y+point[1]*scale);g.rotate(rotation);drawAsset(g,key,-ww/2,-hh/2,ww,hh);g.restore();
+      };
+      if(cel){
+        g.fillStyle='rgba(15,22,39,.25)';g.beginPath();g.ellipse(w/2+lane*86,y+cel.ground*scale,36*scale,7*scale,0,0,TAU);g.fill();
+        if(cel.image)g.drawImage(cel.image,x,y,sw*scale,sh*scale);
+        else{g.drawImage(cel.lower,x,y,sw*scale,sh*scale);g.drawImage(cel.upper,x+cel.offset[0]*scale,y+(cel.offset[1]-cel.upperTop)*scale,sw*scale,(sh+cel.upperTop)*scale)}
+        if(cel.held)item(f.anchors.hand,Math.max(16,sh*scale*.125),-.18);
+      }else{
+        if(seq.clip.attachItem)item(f.anchors[seq.clip.attachItem],Math.max(25,sh*scale*.17),0);
+        drawAsset(g,f.image,x,y,sw*scale,sh*scale);
+      }
+      if(showBib&&f.anchors.bib){const [bx,by,bw,bh]=f.anchors.bib;g.fillStyle='#1e3051';g.font='bold '+Math.max(8,bh*scale*.65)+'px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText('48',x+bx*scale,y+by*scale,bw*scale)}
+      if(showAnchors){g.font='10px system-ui';g.textAlign='left';g.textBaseline='alphabetic';g.fillStyle='#fff397';for(const [name,a] of Object.entries(f.anchors)){const xx=x+a[0]*scale,yy=y+a[1]*scale;g.beginPath();g.arc(xx,yy,2.5,0,TAU);g.fill();g.fillText(name,xx+4,yy-4)}}
+      g.restore();return {index,stage,time:q.time};
+    }
+
     function trace(g){
       tracing={mode:mode(g),assets:[],effects:[],nodes:[]};
       try{draw(g);return tracing}
       finally{tracing=null}
     }
     return {loaded,ready:()=>ready,mode,imageURL,drawAsset,draw,update,event,reset,populate,roadCenter,roadHalfWidth,runnerScale,trafficFootprint,visible,pickSlot,pickRunner,handPoint,staffContact,trace,
-      pilotExport:()=>pilotArt?.exportCels(),slotRects:()=>scene.slots.map(({rect:[x,y,w,h]})=>({x,y,w,h}))};
+      runnerReviewSequences,drawRunnerReview,pilotExport:()=>pilotArt?.exportCels(),slotRects:()=>scene.slots.map(({rect:[x,y,w,h]})=>({x,y,w,h}))};
   };
 })(window);
