@@ -29,11 +29,19 @@
       'en-GB':{'tokyo.kicker':'SNACKDASH V2 · TECHNICAL REVIEW','tokyo.subtitle':'Marathon aid station · Ten races · Three modes',
         'tokyo.staff':'Choose staff','tokyo.female':'Female','tokyo.male':'Male','tokyo.qa':'QA · non-persistent scenes','tokyo.qaActive':'QA · VIEW ONLY',
         'tokyo.debugOn':'DEBUG ON · 2/4 combo · normal speed','tokyo.debugOff':'Enable playable debug mode','tokyo.dense':'8 runners / 4-digit bibs','tokyo.rotate':'Rotate your device to landscape.','tokyo.isolated':'Preview scores, preferences and practice history are separate from the regular game.',
-        'tokyo.progress':'{{count}} / 10 served','tokyo.paused':'Paused','tokyo.go':'GO!','tokyo.race':'Race {{race}}'},
+        'tokyo.progress':'{{count}} / 10 served','tokyo.paused':'Paused','tokyo.go':'GO!','tokyo.race':'Race {{race}}',
+        'debug.runners.title':'Runner selection','debug.runners.help':'Choose the appearances used in debug races, including new arrivals.',
+        'debug.runners.mode':'DEBUG','debug.runners.all':'Select all','debug.runners.none':'Deselect all','debug.runners.upgraded':'Upgraded animations only',
+        'debug.runners.laneChange':'Dedicated lane-change poses','debug.runners.count':'{{count}} of {{total}} selected',
+        'debug.runners.open':'Runner selection · {{count}}/{{total}}','debug.runners.empty':'Select at least one runner to start.','debug.runners.done':'Done'},
       'zh-Hans':{'tokyo.kicker':'SNACKDASH V2 · 技术评审','tokyo.subtitle':'马拉松补给站 · 十场比赛 · 三种模式',
         'tokyo.staff':'选择补给员','tokyo.female':'女补给员','tokyo.male':'男补给员','tokyo.qa':'测试 · 不保存进度','tokyo.qaActive':'测试 · 仅供查看',
         'tokyo.debugOn':'DEBUG 已开启 · 2/4 连击 · 不加速','tokyo.debugOff':'开启可玩调试模式','tokyo.dense':'8 名运动员 / 四位数号码','tokyo.rotate':'请将设备旋转为横屏。','tokyo.isolated':'试玩版的成绩、设置和练习记录与正式版完全独立。',
-        'tokyo.progress':'已完成 {{count}} / 10 场','tokyo.paused':'已暂停','tokyo.go':'开始！','tokyo.race':'第 {{race}} 场'}
+        'tokyo.progress':'已完成 {{count}} / 10 场','tokyo.paused':'已暂停','tokyo.go':'开始！','tokyo.race':'第 {{race}} 场',
+        'debug.runners.title':'选择运动员','debug.runners.help':'选择调试比赛中出现的运动员，包括后续入场的运动员。',
+        'debug.runners.mode':'调试','debug.runners.all':'全选','debug.runners.none':'取消全选','debug.runners.upgraded':'仅选择已升级动画',
+        'debug.runners.laneChange':'专用变道动作','debug.runners.count':'已选择 {{count}} / {{total}} 名',
+        'debug.runners.open':'选择运动员 · {{count}}/{{total}}','debug.runners.empty':'请至少选择一名运动员才能开始。','debug.runners.done':'完成'}
     };
     const select=$('languageSelect');
     for(const locale of I18n.availableLocales()){
@@ -56,6 +64,78 @@
       b.addEventListener('click',()=>{staff=sex;staffUI();try{localStorage.setItem(staffKey,staff)}catch(_){}});
     }
     staffUI();
+    // A debug preference, independent of scores, practice history and RNG.
+    const runnerIds=manifest.actors.runners.map(a=>a.id);
+    const upgradedIds=new Set(manifest.runnerAnimationModule?(root.SnackDashRunnerPilot?.ids||[]):[]);
+    const runnerKey=staffKey+'/DebugRunnerIdsV1';
+    const runnerDialog=$('debugRunnerDialog'),runnerButton=$('debugRunnerBtn'),runnerCards=new Map();
+    let chosenRunners=new Set(runnerIds),runnerDebugActive=false,pilotControls=[];
+    if(ports.debugRules){
+      try{
+        const saved=JSON.parse(localStorage.getItem(runnerKey));
+        if(Array.isArray(saved)){
+          const valid=saved.filter(id=>runnerIds.includes(id));
+          // If a later art revision removes every saved ID, recover to the full cast.
+          if(valid.length||!saved.length)chosenRunners=new Set(valid);
+        }
+      }catch(_){}
+    }
+    function debugRunnerIds(){return runnerIds.filter(id=>chosenRunners.has(id))}
+    function updateRunnerPicker(){
+      const enabled=Boolean(ports.debugRules&&ports.getDebug()),count=chosenRunners.size,total=runnerIds.length;
+      runnerButton.classList.toggle('hidden',!enabled);
+      runnerButton.disabled=!render.ready();
+      runnerButton.textContent=tr('debug.runners.open',{count,total});
+      $('debugRunnerCount').textContent=count?tr('debug.runners.count',{count,total}):tr('debug.runners.empty');
+      $('debugRunnerCount').dataset.empty=String(!count);
+      $('debugRunnerUpgraded').disabled=!upgradedIds.size;
+      for(const [id,{card,check,mark}] of runnerCards){
+        check.checked=chosenRunners.has(id);card.dataset.selected=String(check.checked);
+        if(mark)mark.textContent=tr('debug.runners.laneChange');
+      }
+      $('startBtn').disabled=!render.ready()||(enabled&&!count);
+      for(const control of pilotControls)control.classList.toggle('hidden',enabled);
+      if(!enabled&&runnerDialog.open)runnerDialog.close();
+    }
+    function chooseRunners(ids){
+      chosenRunners=new Set(ids.filter(id=>runnerIds.includes(id)));
+      try{localStorage.setItem(runnerKey,JSON.stringify(debugRunnerIds()))}catch(_){}
+      updateRunnerPicker();
+    }
+    function openRunnerPicker(){
+      if(ports.debugRules&&ports.getDebug()&&render.ready()&&!runnerDialog.open){
+        updateRunnerPicker();runnerDialog.showModal();
+      }
+    }
+    function buildRunnerPicker(){
+      if(!ports.debugRules)return;
+      const grid=$('debugRunnerGrid');
+      for(const actor of manifest.actors.runners){
+        const card=document.createElement('label');card.className='runner-picker-card';
+        const check=document.createElement('input');check.type='checkbox';check.dataset.athleteId=actor.id;
+        const thumb=document.createElement('canvas');thumb.width=88;thumb.height=124;thumb.setAttribute('aria-hidden','true');
+        const name=document.createElement('span');name.className='runner-picker-name';
+        name.textContent=actor.id.replace(/[-_]/g,' ').replace(/([a-z])(\d)/g,'$1 $2').replace(/\b[a-z]/g,c=>c.toUpperCase());
+        const mark=upgradedIds.has(actor.id)?document.createElement('small'):null;
+        if(mark){mark.className='runner-picker-mark';name.append(mark)}
+        const clip=root.SnackDashAnimation.resolve(manifest.clips,actor,'normal','run','debug-picker','normal').clip;
+        const key=clip.frames[0].image,sprite=pack.sprites[key];
+        const [,,w,h]=sprite.rect,[sw,sh]=sprite.sourceSize,[tx,ty]=sprite.trimOffset;
+        const scale=Math.min(80/w,116/h);
+        render.drawAsset(thumb.getContext('2d'),key,(88-w*scale)/2-tx*scale,(124-h*scale)/2-ty*scale,sw*scale,sh*scale);
+        check.addEventListener('change',()=>{
+          const next=new Set(chosenRunners);if(check.checked)next.add(actor.id);else next.delete(actor.id);
+          chooseRunners([...next]);
+        });
+        card.append(check,thumb,name);grid.append(card);runnerCards.set(actor.id,{card,check,mark});
+      }
+      updateRunnerPicker();
+    }
+    runnerButton.addEventListener('click',openRunnerPicker);
+    $('debugRunnerAll').addEventListener('click',()=>chooseRunners(runnerIds));
+    $('debugRunnerNone').addEventListener('click',()=>chooseRunners([]));
+    $('debugRunnerUpgraded').addEventListener('click',()=>chooseRunners([...upgradedIds]));
+    $('debugRunnerDone').addEventListener('click',()=>runnerDialog.close());
     const controls=[$('startBtn'),...document.querySelectorAll('[data-scene]')];
     controls.forEach(b=>b.disabled=true);
     render.loaded.then(()=>{
@@ -63,8 +143,10 @@
       controls.forEach(b=>b.disabled=false);
       if(manifest.id==='tokyo-demo'&&root.SnackDashRunnerPilot){
         const review=document.createElement('button');review.type='button';review.id='runnerPilotBtn';review.textContent='Runner animation pilot · Blue + Sakura Visor only';review.className=$('startBtn').className;
-        const quiet=document.createElement('label');quiet.style.cssText='display:flex;gap:8px;align-items:center;justify-content:center;margin:6px 0;font-size:13px';const check=document.createElement('input');check.type='checkbox';check.id='pilotQuiet';quiet.append(check,document.createTextNode('Pilot: hide reaction bubbles and hit effects'));$('startBtn').insertAdjacentElement('afterend',review);review.insertAdjacentElement('afterend',quiet);review.addEventListener('click',()=>ports.startLevel(previewCity*10+10,{pilotReview:true,seed:0x53a7,pilotHideFeedback:check.checked}));
+        const quiet=document.createElement('label');quiet.style.cssText='display:flex;gap:8px;align-items:center;justify-content:center;margin:6px 0;font-size:13px';const check=document.createElement('input');check.type='checkbox';check.id='pilotQuiet';quiet.append(check,document.createTextNode('Pilot: hide reaction bubbles and hit effects'));$('startBtn').insertAdjacentElement('afterend',review);review.insertAdjacentElement('afterend',quiet);pilotControls=[review,quiet];review.addEventListener('click',()=>ports.startLevel(previewCity*10+10,{pilotReview:true,seed:0x53a7,pilotHideFeedback:check.checked}));
       }
+      buildRunnerPicker();
+      if(ports.getDebug())openRunnerPicker();
       for(const sex of ['female','male']){
         const node=$('tokyo'+sex[0].toUpperCase()+sex.slice(1)).querySelector('.staff-mark');
         node.style.backgroundImage='url("'+render.imageURL(manifest.ui['avatar/'+sex])+'")';node.classList.add('has-portrait');
@@ -78,6 +160,10 @@
       debug.setAttribute('aria-pressed',String(ports.getDebug()));
       debug.textContent=tr(ports.getDebug()?'tokyo.debugOn':'tokyo.debugOff');
       $('exitDebugBtn').classList.toggle('hidden',!ports.getDebug());
+      const enabled=Boolean(ports.debugRules&&ports.getDebug());
+      updateRunnerPicker();
+      if(enabled&&!runnerDebugActive&&!$('menuScreen').classList.contains('hidden'))openRunnerPicker();
+      runnerDebugActive=enabled;
       if(ports.getSelected()<first||ports.getSelected()>=first+10)ports.select(first);
       grid.replaceChildren();
       $('tokyoProgress').textContent=tr('tokyo.progress',{count:cityCleared(ports.getPrefs().best,previewCity)});
@@ -173,7 +259,7 @@
         pages:Object.keys(pack.images).length,sprites:Object.keys(pack.sprites).length}}});
     root.SnackDashLandscapeQA=qa;
     root.SnackDashTokyoQA=qa; // retained test API name, not a city dependency
-    return {ready:render.ready,renderMenu,resize,syncHUD,syncSound,draw,update:render.update,event,reset,menu,message,hint,
+    return {ready:render.ready,renderMenu,resize,syncHUD,syncSound,draw,update:render.update,event,reset,menu,message,hint,debugRunnerIds,openRunnerPicker,
       roadCenter:render.roadCenter,roadHalfWidth:render.roadHalfWidth,runnerScale:render.runnerScale,trafficFootprint:render.trafficFootprint,
       populate:render.populate,visible:render.visible,pickSlot:render.pickSlot,pickRunner:render.pickRunner,handPoint:render.handPoint,
       suspended:()=>syncOrientation(),pauseHit:()=>false,
