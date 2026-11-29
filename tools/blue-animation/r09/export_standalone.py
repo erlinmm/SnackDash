@@ -30,9 +30,12 @@ def main(output):
     if not match:
         raise ValueError("Missing DATA marker")
     data = json.loads(match[1])
-    for sub, names in (("r06", ("front", "left", "right")), ("r09-interactions", ("catch",)), ("r11-miss", ("miss",))):
+    for sub, names in (("r06", ("front", "left", "right")), ("r09-interactions", ("catch",)), ("r11-miss", ("miss",)), ("r12-powered", ("fever", "inferno"))):
         folder = ART / sub
         source = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+        if sub == "r12-powered":
+            if data["poweredCues"] != source["cues"] or data["poweredLabels"] != source["labels"] or data["fastRunMs"] != source["fastRun"]["periodMs"]:
+                raise ValueError("R12 timing / labels differ from registered manifest")
         for name in names:
             by_id = {f["id"]: f for f in source[name]}
             if {f["id"] for f in data[name]} != set(by_id):
@@ -43,6 +46,10 @@ def main(output):
                     for key in ("foreheadRight", "rightHand", "faceCenter", "shirtPrint", "printScale", "artRevision"):
                         if f.get(key) != approved.get(key):
                             raise ValueError(f"R11 QA metadata mismatch: {f['id']} {key}")
+                if name in ("fever", "inferno"):
+                    for key in ("shirtPrint", "printScale", "hand", "registrationX", "width", "artRevision"):
+                        if f.get(key) != approved.get(key):
+                            raise ValueError(f"R12 QA metadata mismatch: {f['id']} {key}")
                 f["image"] = checked_uri(folder / approved["image"], approved["imageGitBlob"], "image/webp")
                 f["printMask"] = checked_uri(folder / approved["printMask"], approved["printMaskGitBlob"], "image/png")
     html = html[:match.start(1)] + dump(data) + html[match.end(1):]

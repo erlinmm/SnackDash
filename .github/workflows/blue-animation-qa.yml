@@ -1,7 +1,7 @@
 name: Blue animation QA build
 on:
   push:
-    branches: [feature/blue-baked-animation, feature/runner-shadows-and-hitfix]
+    branches: [feature/blue-baked-animation, feature/runner-shadows-and-hitfix, feature/runner-illustrated-animation]
   workflow_dispatch:
 permissions:
   contents: read
@@ -30,8 +30,8 @@ jobs:
       - name: Package illustrated QA with original source art
         run: |
           mkdir -p dist
-          python tools/blue-animation/r09/export_standalone.py dist/SnackDash_Blue_R11_QA.html
-          zip -q -r dist/SnackDash-Illustrated-Runner-QA.zip tools/blue-animation/r09 src/landscape/city_lighting.js assets/source/cities/tokyo/landscape/lighting.json assets/source/cities/tokyo/landscape/normal/environment_plate.webp assets/source/cities/tokyo/landscape/fever/environment_plate.webp assets/source/cities/tokyo/landscape/inferno/environment_plate.webp assets/source/global/athletes/blue/illustrated/r06 assets/source/global/athletes/blue/illustrated/r09-interactions assets/source/global/athletes/blue/illustrated/r11-miss assets/source/global/supplies/shared/retained_atlases/supplies.webp
+          python tools/blue-animation/r09/export_standalone.py dist/SnackDash_Blue_R12_QA.html
+          zip -q -r dist/SnackDash-Illustrated-Runner-QA.zip tools/blue-animation/r09 src/landscape/city_lighting.js assets/source/cities/tokyo/landscape/lighting.json assets/source/cities/tokyo/landscape/normal/environment_plate.webp assets/source/cities/tokyo/landscape/fever/environment_plate.webp assets/source/cities/tokyo/landscape/inferno/environment_plate.webp assets/source/global/athletes/blue/illustrated/r06 assets/source/global/athletes/blue/illustrated/r09-interactions assets/source/global/athletes/blue/illustrated/r11-miss assets/source/global/athletes/blue/illustrated/r12-powered assets/source/global/supplies/shared/retained_atlases/supplies.webp
       - name: Upload review build (not a release)
         uses: actions/upload-artifact@v4
         with:
@@ -40,7 +40,7 @@ jobs:
             dist/Snack_Dash.html
             dist/Snack_Dash_HTML.zip
             dist/SnackDash-Illustrated-Runner-QA.zip
-            dist/SnackDash_Blue_R11_QA.html
+            dist/SnackDash_Blue_R12_QA.html
           if-no-files-found: error
           compression-level: 0
       - name: Install browser dependencies
@@ -48,7 +48,7 @@ jobs:
           python -m pip install playwright==1.58.0
           python -m playwright install --with-deps chromium
       - name: Offline illustrated QA browser acceptance
-        run: python tools/blue-animation/r09/browser_smoke.py dist/SnackDash_Blue_R11_QA.html
+        run: python tools/blue-animation/r09/browser_smoke.py dist/SnackDash_Blue_R12_QA.html
       - name: Browser acceptance
         env:
           SNACKDASH_DEMO_HTML: dist/Snack_Dash.html

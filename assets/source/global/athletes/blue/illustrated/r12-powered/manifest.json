@@ -1,0 +1,476 @@
+{
+  "schemaVersion": 1,
+  "actor": "blue",
+  "artRevision": "r12-powered-catch-candidate",
+  "reviewStatus": "candidate",
+  "registration": {
+    "canvas": [
+      326,
+      334
+    ],
+    "registrationX": 163,
+    "groundY": 324
+  },
+  "provenance": "R07 C01-C04 retained by original Git hash; four new full-body independent illustrations per powered mode, same fixed 0.465 scale and torso/ground registration, manually marked right hand and separate print masks. No mirrored or composited body parts, baked supply, or shadow.",
+  "knownLimitations": [
+    "Fever has repeated leading-leg poses in part of the reaction.",
+    "Inferno new cels repeat the leading leg; alternate-stride generation was rejected for embedded board text/background.",
+    "Inferno raises the bottle near the head rather than a fully overhead straight arm.",
+    "New shirt print area is smaller than R06/R07; temporary speech bubble remains readable."
+  ],
+  "fastRun": {
+    "source": "../r06/manifest.json",
+    "periodMs": 540,
+    "normalPeriodMs": 700,
+    "rampSamples": 8,
+    "holdSamples": 16,
+    "exitRampSamples": 8
+  },
+  "contact": {
+    "releaseMs": 120,
+    "hitMs": 410,
+    "exitPhase": 2
+  },
+  "cues": {
+    "fever": [
+      0,
+      70,
+      155,
+      300,
+      440,
+      525,
+      620,
+      745,
+      875
+    ],
+    "inferno": [
+      0,
+      70,
+      155,
+      300,
+      440,
+      555,
+      690,
+      815,
+      960
+    ]
+  },
+  "labels": {
+    "fever": [
+      "直跑进入",
+      "发现补给",
+      "伸手迎接",
+      "掌心接触",
+      "右手收瓶",
+      "左手振臂",
+      "兴奋庆祝",
+      "恢复跑步"
+    ],
+    "inferno": [
+      "直跑进入",
+      "发现补给",
+      "伸手迎接",
+      "掌心接触",
+      "右手收瓶",
+      "右手举高补给",
+      "举瓶欢呼",
+      "右手放下恢复"
+    ]
+  },
+  "fever": [
+    {
+      "id": "C01",
+      "width": 326,
+      "registrationX": 163,
+      "root": [
+        163,
+        214
+      ],
+      "shirtPrint": [
+        170.48,
+        190.32,
+        0
+      ],
+      "hand": [
+        136.64,
+        194.64
+      ],
+      "image": "../r09-interactions/frames/C01.webp",
+      "printMask": "../r09-interactions/print-masks/C01.png",
+      "imageGitBlob": "5920b6680a3606a0d6b3da0b407826c613535c36",
+      "printMaskGitBlob": "d6a37dc3dad6a0f90113341f0052a520275712f4"
+    },
+    {
+      "id": "C02",
+      "width": 326,
+      "registrationX": 163,
+      "root": [
+        163,
+        214
+      ],
+      "shirtPrint": [
+        169.76,
+        190.32,
+        -3
+      ],
+      "hand": [
+        133.04,
+        193.92
+      ],
+      "image": "../r09-interactions/frames/C02.webp",
+      "printMask": "../r09-interactions/print-masks/C02.png",
+      "imageGitBlob": "38c13fc903892982479faf2115ab36617b177415",
+      "printMaskGitBlob": "aa636c5183632057d3d463f608a886833844028c"
+    },
+    {
+      "id": "C03",
+      "width": 326,
+      "registrationX": 163,
+      "root": [
+        163,
+        214
+      ],
+      "shirtPrint": [
+        167.8,
+        190.32,
+        0
+      ],
+      "hand": [
+        69.16,
+        165.84
+      ],
+      "image": "../r09-interactions/frames/C03.webp",
+      "printMask": "../r09-interactions/print-masks/C03.png",
+      "imageGitBlob": "d9dd74074de5d1af1c0154e65d85acffe3c9e295",
+      "printMaskGitBlob": "3ba26056d47357a95c8ec70f0e1decb7021780e8"
+    },
+    {
+      "id": "C04",
+      "width": 326,
+      "registrationX": 163,
+      "root": [
+        163,
+        214
+      ],
+      "shirtPrint": [
+        167.12,
+        191.04,
+        3
+      ],
+      "hand": [
+        56.24,
+        164.4
+      ],
+      "image": "../r09-interactions/frames/C04.webp",
+      "printMask": "../r09-interactions/print-masks/C04.png",
+      "imageGitBlob": "6f1a570435d16620aab0434ae501dff2a2e49d6f",
+      "printMaskGitBlob": "256694d0672479973587d01f3da346ce027c33f7"
+    },
+    {
+      "id": "V05",
+      "width": 326,
+      "registrationX": 163,
+      "root": [
+        163,
+        214
+      ],
+      "shirtPrint": [
+        166.72,
+        171.95,
+        -1
+      ],
+      "printScale": [
+        0.6,
+        0.7
+      ],
+      "hand": [
+        131.84,
+        153.81
+      ],
+      "image": "frames/V05.webp",
+      "printMask": "print-masks/V05.png",
+      "imageGitBlob": "db7e7069060bd2ad7475e8bedbd115d3de67892d",
+      "printMaskGitBlob": "80c12a70e756b6846ac6bc50def5b4daaec87dff",
+      "artRevision": "r12-powered-catch-candidate"
+    },
+    {
+      "id": "V06",
+      "width": 326,
+      "registrationX": 163,
+      "root": [
+        163,
+        214
+      ],
+      "shirtPrint": [
+        167.65,
+        177.52,
+        0
+      ],
+      "printScale": [
+        0.6,
+        0.7
+      ],
+      "hand": [
+        129.52,
+        185.43
+      ],
+      "image": "frames/V06.webp",
+      "printMask": "print-masks/V06.png",
+      "imageGitBlob": "4376b8cc402bb86d498c5319e5ec30fdbff74bfc",
+      "printMaskGitBlob": "31fa361fd1364e35674dbc199512d05d3a0781ea",
+      "artRevision": "r12-powered-catch-candidate"
+    },
+    {
+      "id": "V07",
+      "width": 326,
+      "registrationX": 163,
+      "root": [
+        163,
+        214
+      ],
+      "shirtPrint": [
+        166.72,
+        174.27,
+        -4
+      ],
+      "printScale": [
+        0.6,
+        0.7
+      ],
+      "hand": [
+        130.91,
+        179.85
+      ],
+      "image": "frames/V07.webp",
+      "printMask": "print-masks/V07.png",
+      "imageGitBlob": "5d6a02bb8f98d73e83ff6f9447faf329651992df",
+      "printMaskGitBlob": "55244ddb06dafd0ac9e2df253b69f10277c67868",
+      "artRevision": "r12-powered-catch-candidate"
+    },
+    {
+      "id": "V08",
+      "width": 326,
+      "registrationX": 163,
+      "root": [
+        163,
+        214
+      ],
+      "shirtPrint": [
+        166.72,
+        169.62,
+        0
+      ],
+      "printScale": [
+        0.6,
+        0.7
+      ],
+      "hand": [
+        132.78,
+        177.06
+      ],
+      "image": "frames/V08.webp",
+      "printMask": "print-masks/V08.png",
+      "imageGitBlob": "25c57e488622d8de03d7549ff578f72673eb2158",
+      "printMaskGitBlob": "4499befe7275f49dcd975493ff5ac87ad22067d9",
+      "artRevision": "r12-powered-catch-candidate"
+    }
+  ],
+  "inferno": [
+    {
+      "id": "C01",
+      "width": 326,
+      "registrationX": 163,
+      "root": [
+        163,
+        214
+      ],
+      "shirtPrint": [
+        170.48,
+        190.32,
+        0
+      ],
+      "hand": [
+        136.64,
+        194.64
+      ],
+      "image": "../r09-interactions/frames/C01.webp",
+      "printMask": "../r09-interactions/print-masks/C01.png",
+      "imageGitBlob": "5920b6680a3606a0d6b3da0b407826c613535c36",
+      "printMaskGitBlob": "d6a37dc3dad6a0f90113341f0052a520275712f4"
+    },
+    {
+      "id": "C02",
+      "width": 326,
+      "registrationX": 163,
+      "root": [
+        163,
+        214
+      ],
+      "shirtPrint": [
+        169.76,
+        190.32,
+        -3
+      ],
+      "hand": [
+        133.04,
+        193.92
+      ],
+      "image": "../r09-interactions/frames/C02.webp",
+      "printMask": "../r09-interactions/print-masks/C02.png",
+      "imageGitBlob": "38c13fc903892982479faf2115ab36617b177415",
+      "printMaskGitBlob": "aa636c5183632057d3d463f608a886833844028c"
+    },
+    {
+      "id": "C03",
+      "width": 326,
+      "registrationX": 163,
+      "root": [
+        163,
+        214
+      ],
+      "shirtPrint": [
+        167.8,
+        190.32,
+        0
+      ],
+      "hand": [
+        69.16,
+        165.84
+      ],
+      "image": "../r09-interactions/frames/C03.webp",
+      "printMask": "../r09-interactions/print-masks/C03.png",
+      "imageGitBlob": "d9dd74074de5d1af1c0154e65d85acffe3c9e295",
+      "printMaskGitBlob": "3ba26056d47357a95c8ec70f0e1decb7021780e8"
+    },
+    {
+      "id": "C04",
+      "width": 326,
+      "registrationX": 163,
+      "root": [
+        163,
+        214
+      ],
+      "shirtPrint": [
+        167.12,
+        191.04,
+        3
+      ],
+      "hand": [
+        56.24,
+        164.4
+      ],
+      "image": "../r09-interactions/frames/C04.webp",
+      "printMask": "../r09-interactions/print-masks/C04.png",
+      "imageGitBlob": "6f1a570435d16620aab0434ae501dff2a2e49d6f",
+      "printMaskGitBlob": "256694d0672479973587d01f3da346ce027c33f7"
+    },
+    {
+      "id": "I05",
+      "width": 326,
+      "registrationX": 163,
+      "root": [
+        163,
+        214
+      ],
+      "shirtPrint": [
+        166.72,
+        169.62,
+        -1
+      ],
+      "printScale": [
+        0.6,
+        0.7
+      ],
+      "hand": [
+        119.76,
+        140.79
+      ],
+      "image": "frames/I05.webp",
+      "printMask": "print-masks/I05.png",
+      "imageGitBlob": "7eaea998bc92553bb4e431e86e4b17cfbb3c0516",
+      "printMaskGitBlob": "235ef43a02ab612e95f07520d29bd5f8763e428b",
+      "artRevision": "r12-powered-catch-candidate"
+    },
+    {
+      "id": "I06",
+      "width": 326,
+      "registrationX": 163,
+      "root": [
+        163,
+        214
+      ],
+      "shirtPrint": [
+        169.97,
+        175.66,
+        1
+      ],
+      "printScale": [
+        0.6,
+        0.7
+      ],
+      "hand": [
+        106.73,
+        84.06
+      ],
+      "image": "frames/I06.webp",
+      "printMask": "print-masks/I06.png",
+      "imageGitBlob": "a731997f5cb57b1a8946b727c462d4e9701acc39",
+      "printMaskGitBlob": "66a2159d679ae973f4b9ba29249d9192732a8dc2",
+      "artRevision": "r12-powered-catch-candidate"
+    },
+    {
+      "id": "I07",
+      "width": 326,
+      "registrationX": 163,
+      "root": [
+        163,
+        214
+      ],
+      "shirtPrint": [
+        164.86,
+        174.27,
+        -3
+      ],
+      "printScale": [
+        0.6,
+        0.7
+      ],
+      "hand": [
+        93.71,
+        90.57
+      ],
+      "image": "frames/I07.webp",
+      "printMask": "print-masks/I07.png",
+      "imageGitBlob": "63b84c575780ae093c5e8233c4538f65328a52f3",
+      "printMaskGitBlob": "a7c4878657526aec2806efcb55819796feeb424f",
+      "artRevision": "r12-powered-catch-candidate"
+    },
+    {
+      "id": "I08",
+      "width": 326,
+      "registrationX": 163,
+      "root": [
+        163,
+        214
+      ],
+      "shirtPrint": [
+        166.72,
+        173.34,
+        1
+      ],
+      "printScale": [
+        0.6,
+        0.7
+      ],
+      "hand": [
+        132.78,
+        157.53
+      ],
+      "image": "frames/I08.webp",
+      "printMask": "print-masks/I08.png",
+      "imageGitBlob": "a75ee817d1e63112069db3015fc6b3e2b2738c9d",
+      "printMaskGitBlob": "e4c7d2e8c321f8d521d63e3b241550d17bd19f87",
+      "artRevision": "r12-powered-catch-candidate"
+    }
+  ]
+}
