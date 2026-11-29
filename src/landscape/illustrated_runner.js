@@ -219,8 +219,9 @@
       // Only actual ordinary running counts toward the inter-lane rest.
       // A catch, jump or acceleration cannot silently consume the cycle.
       const aSpeed=r.acceleration,accelerating=aSpeed&&aSpeed.to>aSpeed.from+.001&&now<aSpeed.start+aSpeed.ms;
-      if(!staticFixture&&r.laneRunRemaining>0&&now>=(r.laneRecoveryUntil??0)&&(!q||q.done)&&!this.action&&!accelerating){
-        r.laneRunRemaining=Math.max(0,r.laneRunRemaining-steps);
+      if(!staticFixture&&r.laneRunRemaining>0&&now>=(r.laneRecoveryUntil??0)&&(!q||q.done)){
+        if(this.action||accelerating)r.laneRunRemaining=r.laneRunRequired??8;
+        else r.laneRunRemaining=Math.max(0,r.laneRunRemaining-steps);
       }
       return this.phase;
     }
@@ -252,8 +253,8 @@
   // Review and game sample the same full-cel clips, anchors and lift curves.
   // Every newly registered action gets an isolated sequence and an entry/exit chain.
   function reviewSequences(actor,lib,laneConfig=null,accelConfig=null,lanePolicy=null){
-    const out=[],names=Object.keys(actor.illustrated.actions),add=(name,parts,suffix='',depthY=null)=>{
-      let at=0,lane=0;const times=[0];
+    const out=[],names=Object.keys(actor.illustrated.actions),add=(name,parts,suffix='',depthY=null,startLane=0)=>{
+      let at=0,lane=startLane;const times=[0];
       const list=parts.map(p=>{
         const c=clip(actor,lib,p.name),ms=p.ms??duration(c),direction=c.illustrated.direction||0;
         const part={...p,start:at,end:at+ms,from:lane,to:lane+direction};
@@ -284,7 +285,7 @@
     if(lanePolicy){
       for(const name of ['lane_left','lane_right']){
         const c=clip(actor,lib,name),exit=c.illustrated.exitPhase??0,ms=laneDuration(c,laneConfig.yRange[0],laneConfig);
-        add(name,[{name:'run'},{name,ms},{name:'run',ms:actor.illustrated.normalPeriodMs*lanePolicy.runCycles,phase:exit},{name,ms},{name:'run',phase:exit}],'-two-leg');
+        add(name,[{name:'run'},{name,ms},{name:'run',ms:actor.illustrated.normalPeriodMs*lanePolicy.runCycles,phase:exit},{name,ms},{name:'run',phase:exit}],'-two-leg',laneConfig.yRange[0],-c.illustrated.direction);
       }
     }
     return out;

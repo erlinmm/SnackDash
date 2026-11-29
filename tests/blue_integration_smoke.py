@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Offline R16 integration: real gameplay, full-cel motion and passive mobile measurements."""
+"""Offline R17 integration: real gameplay, full-cel motion and passive mobile measurements."""
 import json
 import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 HTML=Path(sys.argv[1]).resolve()
-OUT=HTML.parent/"r16-evidence"
+OUT=HTML.parent/"r17-evidence"
 OUT.mkdir(exist_ok=True)
 
 def run(browser):
@@ -45,7 +45,7 @@ def run(browser):
       g.goFlash=0;g.assertReady();g.draw();if(g.phase!=='playing'||!g.pilotReview||!g.nonPersistent||g.debugRules)throw Error('Not real review race')}"""
     page.evaluate(start)
     check_roster="""()=>{const g=SnackDashDebug.getGame(),a=SnackDashAssetPack.manifest.actors.runners,t=SnackDashLandscapeQA.trace();
-      const names=g.runners.map(r=>a[r.artIndex].id);if(names.length!==8||names.filter(n=>n==='blue').length!==4||names.filter(n=>n==='blue-adapted').length!==4)throw Error('Roster '+names);
+      const names=[...g.runners,...g.entryQueue.map(q=>q.old)].map(r=>a[r.artIndex].id);if(names.length!==8||names.filter(n=>n==='blue').length!==4||names.filter(n=>n==='blue-adapted').length!==4)throw Error('Active + queued roster '+names);
       if(!t.runners.every(r=>r.illustrated&&!r.pilot&&r.frame.image.includes('/illustrated/')))throw Error('Mixed engines');
       return {combo:g.combo,mode:t.mode,spawned:g.nextId-1}}"""
     assert page.evaluate(check_roster)["spawned"]==8
@@ -56,7 +56,7 @@ def run(browser):
       const g=SnackDashDebug.getGame(),qa=SnackDashLandscapeQA,I=SnackDashIllustrated,c=SnackDashAssetPack.manifest.scene.perspective.speed;
       const roster=g.runners.slice(),[fast,slow]=roster;
       fast.y=330;slow.y=360;fast.baseSpeed=40;slow.baseSpeed=30;fast.successes=1;slow.successes=0;
-      for(const r of [fast,slow]){r.laneIndex=r.targetLaneIndex=1;r.laneJitter=0;r.lane=g.traffic.laneOffset(r,1);r.illustratedLane=null;r.laneChangeCooldown=0;r.acceleration=null;r.accelerationGate=null;r.laneBoostUntil=r.laneRecoveryUntil=0;r.locomotionSpeed=g.traffic.locomotionSpeed(r)}
+      for(const r of [fast,slow]){r.laneIndex=r.targetLaneIndex=1;r.laneJitter=0;r.lane=g.traffic.laneOffset(r,1);r.illustratedLane=null;r.laneChangeCooldown=0;r.acceleration=null;r.accelerationGate=null;r.laneBoostUntil=r.laneRecoveryUntil=r.laneRestUntil=r.laneRunRemaining=0;r.locomotionSpeed=g.traffic.locomotionSpeed(r)}
       g.runners=[fast,slow];
       const factors=[205,452.5,700].map(y=>g.traffic.speed(slow,y)/g.traffic.locomotionSpeed(slow));
       const before=qa.trace().runners.map(r=>r.id);
@@ -114,7 +114,7 @@ def run(browser):
       g.runners=roster;
       return {factors,maxError,crossed,stayed,oldOrder,orderChanged,far,threshold,fade,hidden,margins,covered,rendered,cleared};
     }""")
-    assert all(abs(x-y)<1e-8 for x,y in zip(motion["factors"],[.35,1,2])),motion
+    assert all(abs(x-y)<1e-8 for x,y in zip(motion["factors"],[.35,1.15,2.8])),motion
     assert motion["crossed"] and motion["stayed"] and motion["orderChanged"] and motion["maxError"]<1e-8,motion
     assert motion["far"]["bibGlyphPx"]<motion["far"]["bubbleGlyphPx"],motion
     assert motion["threshold"] and motion["threshold"]["bibGlyphPx"]>=motion["threshold"]["bubbleGlyphPx"],motion
@@ -123,7 +123,7 @@ def run(browser):
     assert motion["margins"]["tapW"]>=motion["margins"]["oldWidth"],motion
     assert abs(motion["margins"]["angle"]-90)<.1 and 60-1e-6<=motion["rendered"]["angle"]<=120+1e-6,motion
     assert motion["covered"]["alpha"]>=.99 and motion["covered"]["occlusion"]>=.12 and motion["rendered"]["covered"] and motion["cleared"],motion
-    (OUT/"r16-motion-and-bubble.json").write_text(json.dumps(motion,indent=2))
+    (OUT/"r17-motion-and-bubble.json").write_text(json.dumps(motion,indent=2))
     page.locator("#restartBtn").click()
     page.evaluate(start)
     # Real throw at two controlled depths. Preserve the actual contact
@@ -135,7 +135,7 @@ def run(browser):
         for(let i=0;i<100&&g.throwing;i++)g.update(.02);
         const r=g.runners.find(x=>g.onScreen(x)&&M.matches(g.supplies.held.number,x.number));
         if(!r)throw Error('No real match');
-        r.y=depth;r.baseSpeed=12;r.locomotionSpeed=12;r.acceleration=null;r.accelerationGate=null;r.laneBoostUntil=r.laneRecoveryUntil=0;
+        r.y=depth;r.baseSpeed=12;r.locomotionSpeed=12;r.acceleration=null;r.accelerationGate=null;r.laneBoostUntil=r.laneRecoveryUntil=r.laneRestUntil=r.laneRunRemaining=0;
         r.illustratedLane=null;r.laneIndex=r.targetLaneIndex=1;r.lane=g.traffic.laneOffset(r,1);r.laneChangeCooldown=20;
         if(!g.throwSupply(r.id))throw Error('Could not throw');
         let shots=[],held=null,first=null;
@@ -153,7 +153,7 @@ def run(browser):
     assert flights[1]["shots"][-1]["end"]>flights[1]["shots"][0]["start"],flights
     for row in flights:
         assert row["first"]=="C04" and abs(row["held"]-row["shots"][-1]["end"])<5,row
-    (OUT/"r16-projectile-perspective.json").write_text(json.dumps(flights,indent=2))
+    (OUT/"r17-projectile-perspective.json").write_text(json.dumps(flights,indent=2))
     page.locator("#restartBtn").click()
     page.evaluate(start)
     # Drive ordinary rules through 5/10 combos, not artificial visual flags.
@@ -224,7 +224,9 @@ def run(browser):
     for athlete in ("blue","blue-adapted"):
         page.locator(f'[data-review-athlete-id="{athlete}"]').click()
         assert page.locator("#runnerReviewDialog").is_visible()
-        assert page.locator("#runnerReviewSequence option").count()==22
+        assert page.locator("#runnerReviewSequence option").count()==24
+        for direction in ("left","right"):
+            page.locator("#runnerReviewSequence").select_option(athlete+"/full/lane_"+direction+"-two-leg")
         for action in ("fast_run-acceleration","lane_left-reaccelerate","lane_right-reaccelerate"):
             page.locator("#runnerReviewSequence").select_option(athlete+"/full/"+action)
         for depth in ("far","near"):
@@ -279,14 +281,14 @@ def mobile(browser, preference):
         if((t-start>=3000&&Object.values(best).every(n=>n>=8))||t-start>=8000){
           costs.sort((a,b)=>a-b);
           resolve({fps:Math.round(n*1000/Math.max(1,t-start)),frames:n,advanced:SnackDashDebug.getGame().sceneTime-initial,best,
-            count:SnackDashDebug.getGame().runners.length,backing:last?.backing,drawMsMedian:costs[Math.floor(costs.length*.5)],drawMsP95:costs[Math.min(costs.length-1,Math.floor(costs.length*.95))],shadowCache:last?.shadowCache,printCache:last?.printCache});
+            count:SnackDashDebug.getGame().runners.length,queued:SnackDashDebug.getGame().entryQueue.length,backing:last?.backing,drawMsMedian:costs[Math.floor(costs.length*.5)],drawMsP95:costs[Math.min(costs.length-1,Math.floor(costs.length*.95))],shadowCache:last?.shadowCache,printCache:last?.printCache});
         }else requestAnimationFrame(tick);
       }catch(e){reject(e)}}
       requestAnimationFrame(tick);
     })""")
-    print("R16 passive mobile performance",preference,json.dumps(live),flush=True)
+    print("R17 passive mobile performance",preference,json.dumps(live),flush=True)
     (OUT/f"mobile-{preference}-performance.json").write_text(json.dumps(live,indent=2))
-    assert live["count"]==8 and live["fps"]>=8 and live["advanced"]>=1 and min(live["best"].values())>=6,(preference,live)
+    assert live["count"]+live["queued"]==8 and live["count"]>=1 and live["fps"]>=8 and live["advanced"]>=1 and min(live["best"].values())>=6,(preference,live)
     assert live["backing"][0]<=1600 and live["shadowCache"]["hits"]>0 and live["shadowCache"]["projections"]<=192,(preference,live)
     page.locator("#gameScreen").screenshot(path=str(OUT/f"mobile-{preference}-live.png"))
 
@@ -303,7 +305,7 @@ def mobile(browser, preference):
         const r=chosen[i];if(!r)throw Error('Missing variant');
         // Arrange visible, low-depth targets; not changing scoring or mode.
         r.y=225+55*i;r.laneIndex=r.targetLaneIndex=1;r.lane=g.traffic.laneOffset(r,1);
-        r.baseSpeed=r.locomotionSpeed=12;r.acceleration=null;r.accelerationGate=null;r.laneBoostUntil=r.laneRecoveryUntil=0;
+        r.baseSpeed=r.locomotionSpeed=12;r.acceleration=null;r.accelerationGate=null;r.laneBoostUntil=r.laneRecoveryUntil=r.laneRestUntil=r.laneRunRemaining=0;
         r.illustratedLane=null;desired.set(r.id,1);
       }
       g.traffic.laneCost=(r,index)=>index===(desired.get(r.id)??r.targetLaneIndex)?0:100;
@@ -343,7 +345,7 @@ def mobile(browser, preference):
           chosen.forEach((r,j)=>{if(!active[j].done||Math.abs(r.lane-g.traffic.laneOffset(r,indices[j]))>.003)throw Error('Crossing incomplete')});
         }
         function recovery(){
-          for(let i=0;i<58;i++){g.update(.025);const trace=qa.trace();chosen.forEach((r,j)=>{
+          for(let i=0;i<70;i++){g.update(.025);const trace=qa.trace();chosen.forEach((r,j)=>{
             const q=trace.runners.find(p=>p.id===r.id);
             if(q?.action==='accelerate')rows[j].reaccel=true;
             if(q?.action==='fast_run'&&rows[j].reaccel)rows[j].fastCruise=true;

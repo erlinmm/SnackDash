@@ -1,4 +1,4 @@
-name: Blue R16 acceleration and stable runner targeting
+name: Blue R17 spaced entry and safe targeting
 on:
   push:
     branches: [feature/blue-gameplay-integration]
@@ -32,7 +32,7 @@ jobs:
       - name: Upload integration demo (not a release)
         uses: actions/upload-artifact@v4
         with:
-          name: SnackDash-Blue-R16-Integration
+          name: SnackDash-Blue-R17-Integration
           path: |
             dist/Snack_Dash.html
             dist/Snack_Dash_HTML.zip
@@ -44,10 +44,12 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Real gameplay and mobile full-cel acceptance (both motion preferences)
         run: python tests/blue_integration_smoke.py dist/Snack_Dash.html
+      - name: Full-race crowding and targeting stress
+        run: python tests/r17_traffic_stress.py dist/Snack_Dash.html
       - name: Integration evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: SnackDash-Blue-R16-Evidence
-          path: dist/r16-evidence/
+          name: SnackDash-Blue-R17-Evidence
+          path: dist/r17-evidence/
           if-no-files-found: warn

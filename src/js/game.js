@@ -764,7 +764,7 @@
           r.laneRecoveryUntil=now+dt*1000+accelerationConfig.riseMs;
           r.laneBoostUntil=r.laneRecoveryUntil+accelerationConfig.laneExitHoldMs;
           if(lanePolicy){
-            r.laneRunRemaining=8*lanePolicy.runCycles;
+            r.laneRunRequired=r.laneRunRemaining=8*lanePolicy.runCycles;
             r.laneRestUntil=r.laneRecoveryUntil+lanePolicy.settleMs;
           }
         }
@@ -1175,7 +1175,7 @@
       for(const old of departing){if(this.runners.includes(old))this.spawnReplacement(old);}
       // Queue all vacancies, then release at most ONE runner at this time.
       // A single emergency release is allowed only to prevent a dead hand.
-      const admitted=entrySchedule?this.releaseEntrant(this.matchableSupplyNumbers().length===0):null;
+      const admitted=entrySchedule&&this.entryQueue.length?this.releaseEntrant(this.matchableSupplyNumbers().length===0):null;
       if((departing.length||admitted) && !this.throwing)this.reconcileSuppliesAfterRosterChange();
       return departing.length;
     }
@@ -1204,6 +1204,31 @@
           this.syncHUD();
         }else if(this.supplies.queue.length<backupCount)this.refillPendingSlots();
       }
+    }
+    ensureTouchableHand(ids){
+      // The renderer checks the actual displayed frame, not just the
+      // logical visibility rectangle. Preserve the held item unless all
+      // of its targets are covered/unselectable. No scoring transaction.
+      if(!entrySchedule||this.qaFixture||this.phase!=='playing'||this.throwing||!ids.length)return false;
+      const targets=this.runners.filter(r=>ids.includes(r.id)&&this.onScreen(r));
+      if(!targets.length||targets.some(r=>matches(this.supplies.held.number,r.number)))return false;
+      const possible=[];
+      for(let n=2;n<=this.config.supplyMax;n++)if(targets.some(r=>matches(n,r.number)))possible.push(n);
+      if(!possible.length)return false;
+      const fresh=possible.filter(n=>!this.usedSupplies.includes(n)),choices=fresh.length?fresh:possible;
+      const queued=this.supplies.queue.find(item=>choices.includes(item.number));
+      const previous=this.supplies.held;
+      this.supplies.held=queued||this.issueFromChoices(choices);
+      this.supplies.queue=this.supplies.queue.filter(item=>item.number!==this.supplies.held.number);
+      // Keep the previous hand only if it still has a visible match;
+      // otherwise never reinsert an unmatchable reserve supply.
+      if(this.supplies.queue.length<backupCount&&this.visibleMatchCount(previous.number)>0&&!this.supplies.queue.some(item=>item.number===previous.number))
+        this.supplies.queue.push(previous);
+      this.targetRescues=(this.targetRescues||0)+1;
+      this.refillPendingSlots();
+      this.pendingSupply=false;
+      this.syncHUD();
+      return true;
     }
     matchableSupplyNumbers(){
       // One source of truth: ONLY visible, tappable runners count.

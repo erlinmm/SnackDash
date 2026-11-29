@@ -329,6 +329,17 @@
       }).sort((a,b)=>b.depth-a.depth||b.id-a.id);
       return {callouts:callouts.filter(b=>(b.alpha??1)>=.2).map(b=>({...b})),runners};
     }
+    function targetPoint(frame,id){
+      const b=frame.callouts.find(b=>b.id===id);
+      if(b)return [b.x+b.w/2,b.y+b.h/2];
+      const r=frame.runners.find(r=>r.id===id);if(!r)return null;
+      const {pose,left,top,width,height}=r;
+      const head=anchor(pose,'head'),points=[pose.bib.slice(0,2),[head.x,head.y]];
+      // Probe real opaque body regions, never count a transparent margin
+      // as a playable target. Check front-to-back using the actual picker.
+      for(let j=1;j<=6;j++)for(let i=1;i<=4;i++)points.push([left+width*i/5,top+height*j/7]);
+      return points.find(([x,y])=>x>=0&&x<W&&y>=0&&y<H&&I.silhouetteContains(pose,x,y)&&pickDisplayed(frame,x,y)===id)||null;
+    }
     function pickRunner(g,x,y){
       if(scene.bib.callout?.tapGapCssPx&&illustrated){
         const id=pickDisplayed(state(g).hitFrame,x,y);
@@ -783,7 +794,19 @@
       const s=state(g),staff=staffPose(g),shot=projectile(g),queue=[];
       const add=(z,fn)=>queue.push({z,fn});
       const runnerPoses=[...g.runners,...g.departing].map(r=>({r,pose:runnerPose(g,r)}));
-      const callouts=calloutLayout(g,runnerPoses);
+      let callouts=calloutLayout(g,runnerPoses),hitFrame=null;
+      if(illustrated&&scene.bib.callout?.tapGapCssPx){
+        hitFrame=displayedTargets(g,runnerPoses,callouts);
+        if(!g.qaFixture&&g.phase==='playing'&&!g.throwing&&g.supplies.held){
+          const matching=g.runners.filter(r=>root.GameMath.matches(g.supplies.held.number,r.number));
+          if(!matching.some(r=>targetPoint(hitFrame,r.id))){
+            const available=hitFrame.runners.filter(r=>targetPoint(hitFrame,r.id)).map(r=>r.id);
+            // Exceptional visual dead-hand recovery; keep the already
+            // laid-out targets stable for this frame.
+            g.ensureTouchableHand(available);
+          }
+        }
+      }
       const crowdPoses=actors.crowds.map(c=>({c,pose:crowdPose(g,c)}));
       for(const n of manifest.world.nodes){
         const pose=nodePose(g,n,staff);if(pose)add(pose.z,()=>drawNode(n,pose));
@@ -806,7 +829,7 @@
       add(order.slots,()=>drawSlots(g));add(order.bubble,()=>drawNumberBubble(g,staff));
       queue.sort((a,b)=>a.z-b.z);
       for(const q of queue)q.fn();
-      if(illustrated&&scene.bib.callout?.tapGapCssPx)s.hitFrame=displayedTargets(g,runnerPoses,callouts);
+      if(hitFrame)s.hitFrame=hitFrame;
       if(illustrated)lastFrame={serial:++frameSerial,gameTime:g.sceneTime,drawMs:performance.now()-started,backing:[ports.canvas.width,ports.canvas.height],runners:drawn,callouts:callouts.map(({head,...b})=>b),entryQueue:g.entryQueue?.length??0,shadowCache:shadows.stats(),printCache:printed.size};
       if(tracing){
         tracing.staff=staff;tracing.projectile=shot;tracing.deflections=s.deflections.map(d=>({...d}));
@@ -907,6 +930,6 @@
       finally{tracing=null}
     }
     return {loaded,ready:()=>ready,mode,imageURL,drawAsset,draw,update,event,reset,populate,roadCenter,roadHalfWidth,runnerScale,trafficFootprint,visible,pickSlot,pickRunner,handPoint,staffContact,trace,
-      runnerReviewSequences,drawRunnerReview,lastFrame:()=>lastFrame,pilotExport:()=>pilotArt?.exportCels(),slotRects:()=>scene.slots.map(({rect:[x,y,w,h]})=>({x,y,w,h}))};
+      runnerReviewSequences,drawRunnerReview,lastFrame:()=>lastFrame,targetPoints:g=>{const f=state(g).hitFrame;return f?f.runners.map(r=>({id:r.id,point:targetPoint(f,r.id)})).filter(r=>r.point):[]},pilotExport:()=>pilotArt?.exportCels(),slotRects:()=>scene.slots.map(({rect:[x,y,w,h]})=>({x,y,w,h}))};
   };
 })(window);

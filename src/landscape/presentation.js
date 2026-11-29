@@ -259,7 +259,7 @@
     }
     for(const b of document.querySelectorAll('[data-scene]'))b.addEventListener('click',()=>inspect(b.dataset.scene));
     const qa=Object.freeze({
-      inspect,pilotExport:render.pilotExport,lastFrame:render.lastFrame,pickAt:(x,y)=>{const g=ports.getGame();return g?render.pickRunner(g,x,y):null},trace:()=>{const g=ports.getGame();return g?{...render.trace(g),hud:hud.trace(),audio:sound.trace()}:null},
+      inspect,pilotExport:render.pilotExport,lastFrame:render.lastFrame,pickAt:(x,y)=>{const g=ports.getGame();return g?render.pickRunner(g,x,y):null},targetPoints:()=>{const g=ports.getGame();return g?render.targetPoints(g):[]},trace:()=>{const g=ports.getGame();return g?{...render.trace(g),hud:hud.trace(),audio:sound.trace()}:null},
       geometry:()=>{const g=ports.getGame();return {width:W,height:H,lanes:ports.LANES.length,table:{...scene.table},slots:render.slotRects(),staff,
         hand:g?render.handPoint(g):null,staffFoot:g?render.staffContact(g).y:null,
         scaleAt:g?[render.runnerScale(g.runners[0],200),render.runnerScale(g.runners[0],400),render.runnerScale(g.runners[0],640)]:[],

@@ -180,3 +180,53 @@ test('fast strides allocate more time and cels to flight, including above 5x loc
  const seq=I.reviewSequences(actor,lib,{yRange:[205,700],far:.25,middle:.5,near:400/620},{riseMs:520}).find(s=>s.id==='fixture/full/lane_left-reaccelerate');
  assert.ok(seq&&seq.parts.some(p=>p.accelerate));const q=I.reviewSample(actor,lib,seq,seq.parts[2].start+250,false,c);assert.equal(q.name,'accelerate');
 });
+
+test('R17 increases near depth speed without further slowing the entrance',()=>{
+ const old={yRange:[205,700],far:.35,middle:1,near:2},c={...old,middle:1.15,near:2.8};
+ assert.equal(I.perspectiveFactor(205,c),.35);assert.ok(Math.abs(I.perspectiveFactor(452.5,c)-1.15)<1e-9);assert.ok(Math.abs(I.perspectiveFactor(700,c)-2.8)<1e-9);
+ for(let y=205;y<=700;y+=5)assert.ok(I.perspectiveFactor(y,c)>=I.perspectiveFactor(y,old)-1e-9);
+});
+test('R17 lane decisions choose only a necessary adjacent leg',()=>{
+ const c={minImprovement:1.05,twoStepImprovement:2.1,middleCostAllowance:.25};
+ assert.equal(I.adjacentLaneChoice(0,[2,1.5,1.2],c),0);
+ assert.equal(I.adjacentLaneChoice(0,[3,3.2,0],c),1);
+ assert.equal(I.adjacentLaneChoice(2,[0,3.2,3],c),1);
+ assert.equal(I.adjacentLaneChoice(0,[3,4,0],c),0);
+ assert.equal(I.adjacentLaneChoice(1,[0,3,2],c),0);
+ const cfg={yRange:[205,700],far:.25,middle:.5,near:400/620,adjacentOnly:true};
+ const r={...runner(),y:205,lane:-1};
+ for(let i=0;i<400&&!r.illustratedLane?.done;i++)r.lane=I.lane(r,1,.01,actor,lib,cfg,1,205);
+ assert.equal(r.lane,0);assert.equal(r.illustratedLane.spanFactor,1);assert.ok(Math.abs(r.illustratedLane.wallMs-3200)<1e-6);
+});
+test('R17 lane rest consumes a complete actual gait cycle, never a catch or acceleration',()=>{
+ const r={...runner(),laneRunRemaining:8,laneRunRequired:8,laneRecoveryUntil:100},p=new I.Player(actor,lib,0);
+ p.advance(0,r,false);
+ for(let t=10;t<=300;t+=10)p.advance(t,r,false);
+ assert.ok(r.laneRunRemaining>0&&r.laneRunRemaining<8);
+ p.reach(true,300,'normal');p.impact(true,'normal',710,{number:3},40);
+ p.advance(710,r,false);assert.equal(r.laneRunRemaining,8);
+ p.advance(900,r,false);assert.equal(r.laneRunRemaining,8);
+ for(let t=910;t<=1500;t+=10)p.advance(t,r,false);
+ assert.ok(r.laneRunRemaining>0);
+ for(let t=1510;t<=1700;t+=10)p.advance(t,r,false);
+ assert.equal(r.laneRunRemaining,0);
+});
+test('R17 one-at-a-time admission, same-lane and nearby entry spacing',()=>{
+ const c={sameLaneGap:72,nearLaneDepthGap:38,nearLaneScreenGap:92};
+ const q={y:212,x:770,lane:1};
+ assert.equal(I.entrySpacing(q,[{y:230,x:770,lane:1,targetLane:1}],c).safe,false);
+ assert.equal(I.entrySpacing(q,[{y:240,x:838,lane:2,targetLane:2}],c).safe,false);
+ assert.equal(I.entrySpacing(q,[{y:290,x:770,lane:1,targetLane:1}],c).safe,true);
+ assert.equal(I.entrySpacing(q,[{y:220,x:900,lane:2,targetLane:2}],c).safe,true);
+ assert.equal(I.canAdmitEntry(-Infinity,0,800),true);
+ assert.equal(I.canAdmitEntry(100,899,800),false);
+ assert.equal(I.canAdmitEntry(100,900,800),true);
+ assert.equal(I.canAdmitEntry(100,100,800,true),false);
+ assert.equal(I.canAdmitEntry(100,101,800,true),true);
+});
+test('R17 touch separation uses expanded targets, not just the visible bubble',()=>{
+ const a={x:0,y:0,w:20,h:20,tapW:40,tapH:40},b={...a,x:30};
+ assert.equal(I.touchClearance(a,b),-10);
+ assert.equal(I.touchClearance(a,{...b,x:48}),8);
+ assert.equal(I.touchClearance(a,{...b,x:10,y:48}),8);
+});

@@ -26,9 +26,13 @@ class IllustratedAssetTests(unittest.TestCase):
             frames={f["image"] for cid in actor["illustrated"]["actions"].values() for f in p["clips"][cid]["frames"]}
             self.assertEqual(len(frames),48)
             self.assertTrue(all("/illustrated/cel/" in k for k in frames))
-    def test_r16_action_and_scene_parameters(self):
+    def test_r17_action_and_scene_parameters(self):
         p=self.pack
-        self.assertEqual(p["scene"]["perspective"]["speed"],{"yRange":[205,700],"far":.35,"middle":1,"near":2})
+        self.assertEqual(p["scene"]["perspective"]["speed"],{"yRange":[205,700],"far":.35,"middle":1.15,"near":2.8})
+        self.assertTrue(p["scene"]["perspective"]["laneSpeed"]["adjacentOnly"])
+        self.assertEqual(p["scene"]["traffic"]["entrySchedule"]["intervalMs"],800)
+        self.assertEqual(p["scene"]["traffic"]["lanePolicy"]["runCycles"],1)
+        self.assertEqual(p["scene"]["bib"]["callout"]["tapGapCssPx"],8)
         self.assertAlmostEqual(p["scene"]["perspective"]["laneSpeed"]["near"],400/620)
         self.assertEqual(p["scene"]["perspective"]["laneSpeed"]["far"],.25)
         self.assertEqual(p["scene"]["perspective"]["laneSpeed"]["middle"],.5)
