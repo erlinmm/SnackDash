@@ -28,7 +28,7 @@ test('only real impact owns supply and Inferno jump, reduced motion suppresses j
  p.reach(false,1000,'inferno');assert.equal(p.pose(1200,r,'inferno').name,'run');p.impact(false,'inferno',1410,{number:5},61);assert.equal(p.pose(1410,r,'normal').held,false);assert.equal(p.pose(1410,r,'normal').name,'miss');
 });
 test('every registered action generates isolated and transition review, including future actions',()=>{
- const extended={...actor,illustrated:{...actor.illustrated,actions:{...actor.illustrated,celebrate:'catch'}}};
+ const extended={...actor,illustrated:{...actor.illustrated,actions:{...actor.illustrated.actions,celebrate:'catch'}}};
  const sequences=I.reviewSequences(extended,lib);
  assert.equal(sequences.length,17);assert.ok(sequences.some(s=>s.id==='fixture/full/celebrate-transition'));
  for(const s of sequences){assert.ok(s.durationMs>0&&s.boundaries[0]===0&&s.boundaries.at(-1)===s.durationMs);for(const t of s.boundaries){const p=I.reviewSample(extended,lib,s,t);assert.ok(p.frame&&Number.isFinite(p.lift))}}
