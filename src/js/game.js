@@ -395,7 +395,7 @@
   // supplies a validated scene contract before the engine starts.
   const runtime=window.SnackDashRuntime||{};
   const motionScene=window.SnackDashAssetPack?.manifest.illustratedEngine?window.SnackDashAssetPack.manifest.scene:null;
-  const perspectiveSpeed=motionScene?.perspective.speed,sameLanePass=motionScene?.traffic.sameLanePass;
+  const perspectiveSpeed=motionScene?.perspective.speed,perspectiveLaneSpeed=motionScene?.perspective.laneSpeed,sameLanePass=motionScene?.traffic.sameLanePass;
   const W=runtime.width??390,H=runtime.height??700,GOAL=10,TAU=Math.PI*2;
   const backupCount=runtime.backupCount??3;
   const previewCity=runtime.previewCityId==null?null:CITIES.findIndex(c=>c.id===runtime.previewCityId);
@@ -718,9 +718,9 @@
         r.y=perspectiveSpeed?window.SnackDashIllustrated.advanceDepth(beforeY,r.locomotionSpeed,dt,perspectiveSpeed):beforeY+r.locomotionSpeed*dt;
         const to=this.laneOffset(r,r.targetLaneIndex);
         const pack=window.SnackDashAssetPack;
-        if(pack?.manifest.illustratedEngine){const actor=pack.manifest.actors.runners[r.artIndex];if(!actor)throw Error('Undeclared illustrated runner');r.lane=window.SnackDashIllustrated.lane(r,to,dt,actor,pack.manifest.clips)}
+        if(pack?.manifest.illustratedEngine){const actor=pack.manifest.actors.runners[r.artIndex];if(!actor)throw Error('Undeclared illustrated runner');r.lane=window.SnackDashIllustrated.lane(r,to,dt,actor,pack.manifest.clips,perspectiveLaneSpeed,Math.abs(LANES[1]-LANES[0]),(beforeY+r.y)/2)}
         else r.lane=window.SnackDashRunnerPilot&&pack?.manifest.runnerAnimationModule?window.SnackDashRunnerPilot.lane(r,to,dt,LANES[1]-LANES[0]):approach(r.lane,to,LANE_CHANGE_RATE*dt);
-        if(Math.abs(r.lane-to)<.003){r.lane=to;r.laneIndex=r.targetLaneIndex;}
+        if((!r.illustratedLane||r.illustratedLane.done)&&Math.abs(r.lane-to)<.003){r.lane=to;r.laneIndex=r.targetLaneIndex;}
         r.speed=(r.y-beforeY)/Math.max(.000001,dt);
         r.lateralVelocity=(r.lane-beforeLane)/Math.max(.000001,dt);
       }

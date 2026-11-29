@@ -70,9 +70,18 @@
         205,
         700
       ],
-      "far": 0.55,
+      "far": 0.35,
       "middle": 1,
-      "near": 1.6
+      "near": 2
+    },
+    "laneSpeed": {
+      "yRange": [
+        205,
+        700
+      ],
+      "far": 0.5,
+      "middle": 1,
+      "near": 1.2903225806451613
     }
   },
   "traffic": {
@@ -245,7 +254,11 @@
       "fadeInMs": 120,
       "fadeRatio": 1,
       "restoreRatio": 0.93,
-      "minPrintCoverage": 0.62
+      "minPrintCoverage": 0.62,
+      "marginScale": 0.3333333333333333,
+      "minTapCssPx": 32,
+      "occlusionThreshold": 0.12,
+      "occlusionRestoreThreshold": 0.06
     }
   },
   "timing": {
@@ -317,13 +330,13 @@
   },
   "labels": {
     "en-GB": {
-      "title": "Tokyo · R14 Integration Demo",
+      "title": "Tokyo · R15 Integration Demo",
       "normal": "Normal",
       "fever": "Sakura Fever",
       "inferno": "Fireworks Inferno"
     },
     "zh-Hans": {
-      "title": "东京 · R14 集成 Demo",
+      "title": "东京 · R15 集成 Demo",
       "normal": "普通",
       "fever": "樱花 FEVER",
       "inferno": "烟花 INFERNO"

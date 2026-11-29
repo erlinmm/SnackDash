@@ -1,4 +1,5 @@
 """Compiler contract: only accepted full cels; color variants preserve alpha."""
+import base64
 import sys
 from pathlib import Path
 import unittest
@@ -25,19 +26,28 @@ class IllustratedAssetTests(unittest.TestCase):
             frames={f["image"] for cid in actor["illustrated"]["actions"].values() for f in p["clips"][cid]["frames"]}
             self.assertEqual(len(frames),48)
             self.assertTrue(all("/illustrated/cel/" in k for k in frames))
-    def test_r14_action_and_scene_parameters(self):
+    def test_r15_action_and_scene_parameters(self):
         p=self.pack
-        self.assertEqual(p["scene"]["perspective"]["speed"],{"yRange":[205,700],"far":.55,"middle":1,"near":1.6})
+        self.assertEqual(p["scene"]["perspective"]["speed"],{"yRange":[205,700],"far":.35,"middle":1,"near":2})
+        self.assertAlmostEqual(p["scene"]["perspective"]["laneSpeed"]["near"],800/620)
+        self.assertAlmostEqual(p["scene"]["bib"]["callout"]["marginScale"],1/3)
         self.assertEqual(p["scene"]["bib"]["callout"]["fadeOutMs"],250)
         for a in p["actors"]["runners"]:
             clips=p["clips"];actions=a["illustrated"]["actions"];miss=clips[actions["miss"]]
             self.assertEqual(miss["illustrated"]["impactHoldMs"],175)
             self.assertEqual(miss["frames"][2]["durationMs"],175)
             self.assertEqual(clips[actions["inferno"]]["illustrated"]["jump"]["height"],80)
+            for name,hold in (("catch",100),("fever",130),("inferno",150)):
+                clip=clips[actions[name]];self.assertEqual(clip["illustrated"]["impactHoldMs"],hold)
+                self.assertEqual(sum(f["durationMs"] for f in clip["frames"][:4])-410,hold)
+                self.assertEqual(clip["frames"][3]["celId"],"C04")
             for cid in actions.values():
                 for f in clips[cid]["frames"]:
                     self.assertEqual(len(f["printCoverage"]),4)
                     self.assertTrue(all(0<=v<=1 for v in f["printCoverage"]))
+                    grid=f["silhouette"];bits=base64.b64decode(grid["bits"])
+                    self.assertEqual(len(bits),(grid["cols"]*grid["rows"]+7)//8)
+                    self.assertTrue(any(bits));self.assertTrue(any(v!=255 for v in bits))
     def test_palette_preserves_alpha_and_outside_torso(self):
         p=self.pack
         a=p["actors"]["runners"][1]

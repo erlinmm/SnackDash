@@ -98,3 +98,39 @@ test('R14 impact cel remains planted for 175ms and a new throw cannot cancel it 
  assert.equal(p.pose(585,r,'normal').name,'catch');
  const q=new I.Player(actor,{...lib,miss});q.impact(false,'normal',410,null,40);assert.equal(q.pose(585,r,'normal').frame.celId,'M04');assert.equal(q.pose(1150,r,'normal').name,'run');
 });
+
+test('R15 stronger depth curve, continuous lane timing and proportional two-lane duration',()=>{
+ const speed={yRange:[205,700],far:.35,middle:1,near:2},laneCfg={yRange:[205,700],far:.5,middle:1,near:800/620};
+ assert.equal(I.perspectiveFactor(205,speed),.35);assert.ok(Math.abs(I.perspectiveFactor(700,speed)-2)<1e-9);
+ const pass=(depth,span)=>{const r={...runner(),y:depth},ids=new Set();let last=0,n=0;
+  while(!r.illustratedLane?.done&&n++<400){r.lane=I.lane(r,span,.01,actor,lib,laneCfg,1,depth);const q=r.illustratedLane;ids.add(I.sample(lib.lane_right,q.elapsed,false).frame.celId);assert.ok(r.lane>=last-1e-12&&r.lane<=span);last=r.lane}
+  assert.equal(ids.size,8);assert.equal(r.lane,span);return r.illustratedLane.wallMs;};
+ assert.ok(Math.abs(pass(205,1)-1600)<.001);assert.ok(Math.abs(pass(452.5,1)-800)<.001);assert.ok(Math.abs(pass(700,1)-620)<.001);assert.ok(Math.abs(pass(205,2)-3200)<.001);
+ const seq=I.reviewSequences(actor,lib,laneCfg).find(s=>s.id==='fixture/full/lane_left-far-transition');assert.equal(seq.parts[1].end-seq.parts[1].start,1600);
+ for(const c of [lib.lane_left,lib.lane_right]){let prior=-1;for(let t=0;t<=800;t++){const p=I.laneProgress(c,t);assert.ok(p>=prior-1e-12&&p>=0&&p<=1);prior=p}}
+});
+test('compact callout preserves ink and removes exactly two thirds of total padding',()=>{
+ const b=I.compactCallout(30,24,50,48,1/3);assert.ok(Math.abs((b.w-30)-20/3)<1e-10);assert.equal(b.h,32);
+});
+test('foreground alpha silhouettes, not transparent bounding boxes, restore a covered large bib',()=>{
+ const grid=(fn)=>{const cols=16,rows=16,bytes=new Uint8Array(32);for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)if(fn(x,y)){const i=y*cols+x;bytes[i>>3]|=1<<(i&7)}return {cols,rows,bits:Buffer.from(bytes).toString('base64')}};
+ const back={bib:[50,50,46,38],frame:{shirtPrint:[0,0,0]}},front={x:0,y:0,w:100,h:100,frame:{silhouette:grid(()=>true)}};
+ const hollow={...front,frame:{silhouette:grid((x,y)=>x<2||x>13||y<2||y>13)}};
+ assert.equal(I.bibOcclusion(back,[front],123),1);assert.equal(I.bibOcclusion(back,[hollow],123),0);
+ assert.equal(I.bibOcclusion(back,[{...front,x:200}],123),0);
+ const c={fadeRatio:1,fadeOutMs:250,fadeInMs:120},hidden=I.calloutOpacity(null,0,30,12,1,c);assert.equal(hidden.alpha,0);
+ const open=I.calloutOpacity(hidden,100,30,12,1,c,false,true);assert.equal(open.target,1);
+ assert.equal(I.calloutOpacity(open,220,30,12,1,c,false,true).alpha,1);
+});
+test('successful C04 contact holds preserve real contact time, attached prop and delayed jump',()=>{
+ for(const [name,hold] of [['catch',100],['fever',130],['inferno',150]]){
+  const c0=lib[name],cues=[0,70,155,300,410+hold,510+hold,625+hold,745+hold,855+hold],meta={...c0.illustrated,impactHoldMs:hold};
+  if(name==='inferno')meta.jump={start:410+hold+15,apex:410+hold+210,end:410+hold+440,height:80};
+  const clip={...c0,illustrated:meta,frames:cues.slice(1).map((end,i)=>({celId:'C'+String(i+1).padStart(2,'0'),durationMs:end-cues[i]}))};
+  const p=new I.Player(actor,{...lib,[name]:clip}),r=runner(),mode=name==='catch'?'normal':name;
+  p.reach(true,0,mode);assert.equal(p.pose(409,r,mode).held,false);p.impact(true,mode,410,{number:3},40);
+  for(let t=410;t<410+hold;t+=5){const q=p.pose(t,r,mode);assert.equal(q.frame.celId,'C04');assert.ok(q.held&&q.impactHold);assert.equal(q.lift,0);assert.equal(q.jump,0)}
+  assert.equal(p.pose(410+hold,r,mode).frame.celId,'C05');
+  if(name==='inferno')assert.equal(p.pose(meta.jump.apex,r,mode).jump,80);
+ }
+});

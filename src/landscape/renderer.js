@@ -178,6 +178,10 @@
       const result=[];
       const overlap=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
       const active=poses.filter(({r})=>g.runners.includes(r)&&visible(g,r));
+      // The runner queue is sorted by depth, with stable insertion order
+      // at equal depths. Use that same ordering for alpha occlusion.
+      const depthOrdered=poses.slice().sort((a,b)=>a.r.y-b.r.y),frontByRunner=new Map();
+      depthOrdered.forEach(({r},i)=>frontByRunner.set(r,depthOrdered.slice(i+1).map(q=>q.pose)));
       const obstructions=poses.flatMap(({r,pose})=>{
         const [x,y,w,h]=pose.bib;
         const hd=anchor(pose,'head');
@@ -190,7 +194,13 @@
       obstructions.push({id:-1,x:b.xRange[0]-6,y:b.yRange[0]-6,w:b.xRange[1]-b.xRange[0]+b.size[0]+12,h:b.yRange[1]-b.yRange[0]+b.size[1]+12});
       // Protect the staff, reserve controls and top HUD area as well.
       for(const s of scene.slots)obstructions.push({id:-1,x:s.rect[0],y:s.rect[1],w:s.rect[2],h:s.rect[3]});
-      for(const {r,pose} of active.sort((a,b)=>a.r.y-b.r.y||a.r.id-b.r.id)){
+      const ranked=active.map(({r,pose})=>{
+        const store=state(g).bubbles,prev=store.get(r);
+        const occlusion=pose.illustrated&&c.occlusionThreshold?I.bibOcclusion(pose,frontByRunner.get(r)||[],r.number):0;
+        const covered=!!c.occlusionThreshold&&occlusion>=(prev?.covered?(c.occlusionRestoreThreshold??c.occlusionThreshold):c.occlusionThreshold);
+        return {r,pose,occlusion,covered};
+      }).sort((a,b)=>Number(b.covered)-Number(a.covered)||a.r.y-b.r.y||a.r.id-b.r.id);
+      for(const {r,pose,occlusion,covered} of ranked){
         const [bx,by,bw,bh]=pose.bib,n=String(r.number);
         const glyph=pose.illustrated?bh:Math.min(scene.bib.maxFont,bh*.8,(bw*.88)/(n.length*.66));
         const head=anchor(pose,'head'),font=Math.min(c.maxFont??32,Math.max(c.minFont??20,c.minGlyphPx/sx+1));
@@ -201,24 +211,34 @@
           bubbleGlyph=Math.max(c.minGlyphPx/sx,font*inkMetrics(n).mh/100);
           inkWidth=bubbleGlyph*inkBoxWidth(n)/38;
           const coverage=pose.frame.printCoverage?.[Math.min(3,n.length-1)]??1;
-          const store=state(g).bubbles,fade=I.calloutOpacity(store.get(r),now(g),glyph*sx,bubbleGlyph*sx,coverage,c,staticAthleteFixture(g));
-          store.set(r,fade);alpha=fade.alpha;
-          if(tracing)tracing.bubbleStates.push({id:r.id,bibGlyphPx:glyph*sx,bubbleGlyphPx:bubbleGlyph*sx,coverage,alpha,target:fade.target});
+          const store=state(g).bubbles,fade=I.calloutOpacity(store.get(r),now(g),glyph*sx,bubbleGlyph*sx,coverage,c,staticAthleteFixture(g),covered);
+          store.set(r,{...fade,covered});alpha=fade.alpha;
+          if(tracing)tracing.bubbleStates.push({id:r.id,bibGlyphPx:glyph*sx,bubbleGlyphPx:bubbleGlyph*sx,coverage,occlusion,covered,alpha,target:fade.target});
           if(alpha<=.001)continue;
         }else if(glyph*sx>=c.minGlyphPx)continue;
-        const w=Math.max(c.minWidth??46,(inkWidth??(n.length*font*.68))+20),h=Math.max(font*1.43,(bubbleGlyph??0)+10);
-        const top=pose.y-5;
-        const right=head.x+pose.w*.24+6,left=head.x-pose.w*.24-6-w;
+        const oldWidth=Math.max(c.minWidth??46,(inkWidth??(n.length*font*.68))+20),oldHeight=Math.max(font*1.43,(bubbleGlyph??0)+10);
+        const compact=pose.illustrated&&c.marginScale&&bubbleGlyph?I.compactCallout(inkWidth,bubbleGlyph,oldWidth,oldHeight,c.marginScale):{w:oldWidth,h:oldHeight};
+        const {w,h}=compact,top=pose.y-5,right=head.x+pose.w*.24+6,left=head.x-pose.w*.24-6-w;
         const raw=[[head.x-w/2,top-h],[right,head.y-h*.85],[left,head.y-h*.85],
           [right,by-h/2],[left,by-h/2],[head.x-w/2,top-h*1.8]];
+        // Covered bibs take priority. Search nearby positions first, then
+        // expand a deterministic ring around the head if necessary.
+        if(covered)for(let ring=1;ring<=5;ring++){
+          const dx=ring*(w+8),dy=ring*(h+8);
+          for(const sign of [-1,1]){
+            raw.push([head.x-w/2+sign*dx,head.y-h/2],[head.x-w/2+sign*dx,head.y-h/2-dy],[head.x-w/2+sign*dx,head.y-h/2+dy]);
+          }
+          raw.push([head.x-w/2,head.y-h/2-dy],[head.x-w/2,head.y-h/2+dy]);
+        }
         let chosen=null;
         for(const [x,y] of raw){
-          const box={id:r.id,x:clamp(x,4,W-w-4),y:clamp(y,c.topClearance??142,H-h-6),w,h,font,n,head,alpha,bubbleGlyph,inkWidth};
+          const box={id:r.id,x:clamp(x,4,W-w-4),y:clamp(y,c.topClearance??142,H-h-6),w,h,font,n,head,alpha,bubbleGlyph,inkWidth,covered,occlusion,oldWidth,oldHeight,
+            tapW:Math.max(oldWidth,(c.minTapCssPx??0)/sx),tapH:Math.max(oldHeight,(c.minTapCssPx??0)/sx)};
           if(obstructions.some(o=>overlap(box,o))||result.some(o=>overlap(box,o)))continue;
           chosen=box;break;
         }
-        // Never cover a different runner's number to force a callout. The
-        // renderer tries again on the next frame as the roster moves.
+        // Never cover another number just to force placement. Try again on
+        // the next frame if even the expanded search cannot fit.
         if(chosen)result.push(chosen);
       }
       return result;
@@ -229,8 +249,22 @@
       ctx.save();ctx.globalAlpha*=b.alpha??1;
       const ink=c.ink||scene.uiText.ink,base=c.background||'#fffefa';
       ctx.beginPath();
-      const tx=clamp(head.x,x+10,x+w-10);
-      ctx.moveTo(tx-6,y+h-2);ctx.lineTo(clamp(head.x,x-8,x+w+8),y+h+10);ctx.lineTo(tx+7,y+h-2);
+      if(c.marginScale&&b.bubbleGlyph){
+        // Point from the nearest bubble edge toward the owning runner, not
+        // straight down when the compact bubble sits beside the head.
+        const cx=x+w/2,cy=y+h/2,dx=head.x-cx,dy=head.y-cy,vertical=Math.abs(dy)/Math.max(1,h)>Math.abs(dx)/Math.max(1,w);
+        const half=Math.min(4,w*.16,h*.2),tip=7;
+        if(vertical){
+          const sign=dy>=0?1:-1,edge=cy+sign*h/2,tx=clamp(head.x,x+half+1,x+w-half-1);
+          ctx.moveTo(tx-half,edge-sign);ctx.lineTo(tx+clamp(dx,-tip,tip),edge+sign*tip);ctx.lineTo(tx+half,edge-sign);
+        }else{
+          const sign=dx>=0?1:-1,edge=cx+sign*w/2,ty=clamp(head.y,y+half+1,y+h-half-1);
+          ctx.moveTo(edge-sign,ty-half);ctx.lineTo(edge+sign*tip,ty+clamp(dy,-tip,tip));ctx.lineTo(edge-sign,ty+half);
+        }
+      }else{
+        const tx=clamp(head.x,x+10,x+w-10);
+        ctx.moveTo(tx-6,y+h-2);ctx.lineTo(clamp(head.x,x-8,x+w+8),y+h+10);ctx.lineTo(tx+7,y+h-2);
+      }
       ctx.closePath();ctx.fillStyle=base;ctx.fill();ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.stroke();
       rect(x,y,w,h,h*.44,base,ink);
       if(b.bubbleGlyph)drawNumberInk(ctx,n,x+w/2,y+h*.5,0,b.inkWidth,b.bubbleGlyph,ink);
@@ -238,10 +272,13 @@
     }
     function pickRunner(g,x,y){
       const pad=traffic.hitPadding,candidates=[];
+      let expanded=[];
       if(scene.bib.callout){
         const poses=[...g.runners,...g.departing].map(r=>({r,pose:runnerPose(g,r)}));
-        const b=calloutLayout(g,poses).find(b=>(b.alpha??1)>=.2&&x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h);
+        const bubbles=calloutLayout(g,poses).filter(b=>(b.alpha??1)>=.2);
+        const b=bubbles.find(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h);
         if(b)return b.id;
+        expanded=bubbles.filter(b=>Math.abs(x-b.x-b.w/2)<=b.tapW/2&&Math.abs(y-b.y-b.h/2)<=b.tapH/2);
       }
       for(const r of g.runners){
         if(!visible(g,r))continue;
@@ -252,8 +289,11 @@
         const bib=x>=bx-bw/2-pad&&x<=bx+bw/2+pad&&y>=by-bh/2-pad&&y<=by+bh/2+pad;
         if(body||bib)candidates.push({id:r.id,d:Math.hypot(x-bx,y-by),depth:r.y});
       }
+      // Actual visible bubble/body takes precedence over invisible touch
+      // padding. If only padding was tapped, use the nearest bubble.
       candidates.sort((a,b)=>a.d-b.d||b.depth-a.depth);
-      return candidates[0]?.id??null;
+      expanded.sort((a,b)=>Math.hypot(x-a.x-a.w/2,y-a.y-a.h/2)-Math.hypot(x-b.x-b.w/2,y-b.y-b.h/2));
+      return candidates[0]?.id??expanded[0]?.id??null;
     }
     function pickSlot(x,y){
       const i=scene.slots.findIndex(({rect:[l,t,w,h]})=>x>=l&&x<=l+w&&y>=t&&y<=t+h);
@@ -700,7 +740,7 @@
     // Review the same decoded art as gameplay, without creating a Game or a
     // runner session. Never select an old atlas in place of an active pilot.
     function runnerReviewSequences(actor){
-      if(illustrated)return I.reviewSequences(actor,lib);
+      if(illustrated)return I.reviewSequences(actor,lib,scene.perspective.laneSpeed);
       return root.SnackDashRunnerReview.withTransitions(root.SnackDashRunnerReview.enumerate(actor,lib,pilotArt?.has(actor.id)?Pilot.review:null));
     }
     function drawIllustratedReview(g,id,seq,time,scale,showBib,showAnchors,background,shadowStyle){

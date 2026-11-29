@@ -23,22 +23,59 @@
     if(!c)return 1;
     return gap0*gapEnd<=0&&Math.abs(gapEnd-gap0)>=c.minRelativeTravel?c.overlapWeight:1;
   }
-  function calloutOpacity(previous,time,bibGlyph,bubbleGlyph,coverage,c,staticFixture=false){
+  function calloutOpacity(previous,time,bibGlyph,bubbleGlyph,coverage,c,staticFixture=false,forceShow=false){
     const ratio=c.fadeRatio??1,restore=previous?.target===0?(c.restoreRatio??.93):1;
-    const target=coverage<(c.minPrintCoverage??.62)||bibGlyph<bubbleGlyph*ratio*restore?1:0;
+    const target=forceShow||coverage<(c.minPrintCoverage??.62)||bibGlyph<bubbleGlyph*ratio*restore?1:0;
     const value=q=>mix(q.from,q.target,clamp((time-q.start)/(q.target?(c.fadeInMs??120):(c.fadeOutMs??250)),0,1));
     if(!previous||staticFixture)return {from:target,target,start:time,alpha:target};
     const alpha=value(previous);
     if(target!==previous.target)return {from:alpha,target,start:time,alpha};
     return {...previous,alpha};
   }
+  function compactCallout(inkWidth,inkHeight,oldWidth,oldHeight,marginScale=1){
+    return {w:inkWidth+(Math.max(inkWidth,oldWidth)-inkWidth)*marginScale,h:inkHeight+(Math.max(inkHeight,oldHeight)-inkHeight)*marginScale};
+  }
+  const silhouetteCache=new WeakMap();
+  function silhouetteGrid(pose){
+    const grid=pose.frame?.silhouette;if(!grid)return null;
+    let bits=silhouetteCache.get(grid);
+    if(!bits){bits=Uint8Array.from(atob(grid.bits),c=>c.charCodeAt(0));silhouetteCache.set(grid,bits)}
+    return {grid,bits};
+  }
+  function silhouetteContains(pose,x,y,decoded=silhouetteGrid(pose)){
+    if(!decoded||x<pose.x||y<pose.y||x>=pose.x+pose.w||y>=pose.y+pose.h)return false;
+    const {grid,bits}=decoded,col=Math.floor((x-pose.x)*grid.cols/pose.w),row=Math.floor((y-pose.y)*grid.rows/pose.h);
+    const i=row*grid.cols+col;return !!(bits[i>>3]&(1<<(i&7)));
+  }
+  // Test the actual rotated digit area against the union of silhouettes
+  // drawn in front of it. Transparent margins and gaps do not count.
+  function bibOcclusion(pose,front,number){
+    const [bx,by,bw,bh]=pose.bib,n=String(number),w=([29,42,46,50][Math.min(3,n.length-1)]/46)*bw;
+    const rad=(pose.frame.shirtPrint?.[2]||0)*Math.PI/180,cs=Math.cos(rad),sn=Math.sin(rad),rx=(Math.abs(cs)*w+Math.abs(sn)*bh)/2,ry=(Math.abs(sn)*w+Math.abs(cs)*bh)/2;
+    const candidates=front.filter(q=>q.x<bx+rx&&q.x+q.w>bx-rx&&q.y<by+ry&&q.y+q.h>by-ry).map(q=>({pose:q,decoded:silhouetteGrid(q)})).filter(q=>q.decoded);
+    if(!candidates.length)return 0;
+    let blocked=0;const nx=11,ny=9;
+    for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+      const x=((i+.5)/nx-.5)*w,y=((j+.5)/ny-.5)*bh,px=bx+cs*x-sn*y,py=by+sn*x+cs*y;
+      if(candidates.some(q=>silhouetteContains(q.pose,px,py,q.decoded)))blocked++;
+    }
+    return blocked/(nx*ny);
+  }
   function clip(actor,lib,name){const c=lib[actor.illustrated.actions[name]];if(!c?.illustrated)throw Error('Missing full-cel action '+actor.id+'/'+name);return c}
   function sample(c,time,loop=c.playback==='loop'){
     const length=duration(c),t=loop?mod(time,length):clamp(time,0,length-.000001);
     let at=0;for(let i=0;i<c.frames.length;i++){const f=c.frames[i];if(t<at+f.durationMs||i===c.frames.length-1)return {frame:f,index:i,local:t,inFrame:(t-at)/f.durationMs};at+=f.durationMs}
   }
-  function laneProgress(c,time){const q=sample(c,time,false),a=q.frame.laneProgress,b=c.frames[Math.min(q.index+1,c.frames.length-1)].laneProgress;return mix(a,b,q.inFrame)}
-  function lane(r,target,dt,actor,lib){
+  function laneProgress(c,time){
+    // Monotonic cubic interpolation preserves authored lane positions and
+    // avoids velocity jumps at the boundaries between cels.
+    const q=sample(c,time,false),f=c.frames,i=q.index,a=f[i].laneProgress,b=f[Math.min(i+1,f.length-1)].laneProgress;
+    const sec=j=>j>=0&&j<f.length-1?(f[j+1].laneProgress-f[j].laneProgress)/f[j].durationMs:0;
+    const slope=(x,y)=>x>0&&y>0?2*x*y/(x+y):0,h=f[i].durationMs,t=q.inFrame,t2=t*t,t3=t2*t;
+    return clamp((2*t3-3*t2+1)*a+(t3-2*t2+t)*h*slope(sec(i-1),sec(i))+(-2*t3+3*t2)*b+(t3-t2)*h*slope(sec(i),sec(i+1)),a,b);
+  }
+  function laneDuration(c,y,config,spanFactor=1){return duration(c)*spanFactor/perspectiveFactor(y,config)}
+  function lane(r,target,dt,actor,lib,config=null,laneSpan=1,depth=r.y){
     const old=r.illustratedLane;
     // Finish the authored crossing even if traffic requests another target
     // mid-clip. In particular, the first two cels have zero lane progress;
@@ -48,10 +85,13 @@
     if(!q||q.done){
       if(Math.abs(r.lane-target)<.003){r.illustratedLane=null;return target}
       const name=target<r.lane?'lane_left':'lane_right';
-      q=r.illustratedLane={name,from:r.lane,target,elapsed:0,done:false};
+      const spanFactor=config?Math.max(1,Math.abs(target-r.lane)/Math.max(.001,laneSpan)):1;
+      q=r.illustratedLane={name,from:r.lane,target,elapsed:0,wallMs:0,spanFactor,done:false};
     }
     const c=clip(actor,lib,q.name),end=duration(c);
-    q.elapsed=Math.min(end,q.elapsed+Math.max(0,dt)*1000);q.done=q.elapsed>=end;
+    const step=Math.max(0,dt)*1000,rate=perspectiveFactor(depth,config)/q.spanFactor;
+    q.wallMs+=Math.min(step,(end-q.elapsed)/rate);
+    q.elapsed=Math.min(end,q.elapsed+step*rate);q.done=q.elapsed>=end;
     return q.done?q.target:mix(q.from,q.target,laneProgress(c,q.elapsed));
   }
   function gaitLift(phase){const u=mod(phase,4);return u>2.15?11.05*Math.sin(Math.PI*(u-2.15)/(4-2.15))**2:0}
@@ -110,8 +150,8 @@
   }
   // Review and game sample the same full-cel clips, anchors and lift curves.
   // Every newly registered action gets an isolated sequence and an entry/exit chain.
-  function reviewSequences(actor,lib){
-    const out=[],names=Object.keys(actor.illustrated.actions),add=(name,parts,suffix='')=>{
+  function reviewSequences(actor,lib,laneConfig=null){
+    const out=[],names=Object.keys(actor.illustrated.actions),add=(name,parts,suffix='',depthY=null)=>{
       let at=0,lane=0;const times=[0];
       const list=parts.map(p=>{
         const c=clip(actor,lib,p.name),ms=p.ms??duration(c),direction=c.illustrated.direction||0;
@@ -119,11 +159,15 @@
         let t=at;for(const f of c.frames){times.push(t);t+=f.durationMs*ms/duration(c)}
         at+=ms;lane+=direction;times.push(at);return part;
       });
-      const id=actor.id+'/full/'+name+suffix;out.push({id,number:'R13-'+name+suffix,kind:'illustrated',source:'illustrated',mode:['fever','inferno'].includes(name)?name:'all',action:name,parts:list,boundaries:[...new Set(times)].sort((a,b)=>a-b),durationMs:at,loop:false});
+      const id=actor.id+'/full/'+name+suffix;out.push({id,number:'R15-'+name+suffix,kind:'illustrated',source:'illustrated',mode:['fever','inferno'].includes(name)?name:'all',action:name,depthY,parts:list,boundaries:[...new Set(times)].sort((a,b)=>a-b),durationMs:at,loop:false});
     };
     for(const name of names){
       add(name,[{name}]);
-      if(name!=='run')add(name,[{name:'run',phase:clip(actor,lib,name).illustrated.entryPhase??0},{name},{name:'run',phase:clip(actor,lib,name).illustrated.exitPhase??0}],'-transition');
+      const c=clip(actor,lib,name);
+      if(name!=='run')add(name,[{name:'run',phase:c.illustrated.entryPhase??0},{name},{name:'run',phase:c.illustrated.exitPhase??0}],'-transition');
+      if(laneConfig&&c.illustrated.direction)for(const [tag,y] of [['far',laneConfig.yRange[0]],['near',laneConfig.yRange[1]]]){
+        add(name,[{name:'run',phase:c.illustrated.entryPhase??0},{name,ms:laneDuration(c,y,laneConfig)},{name:'run',phase:c.illustrated.exitPhase??0}],'-'+tag+'-transition',y);
+      }
     }
     return out;
   }
@@ -133,5 +177,5 @@
     const q=makePose(c,c.playback==='loop'?phase/8*duration(c):local,phase,staticFixture);
     return {...q,name:part.name,mode:seq.mode,lane:c.illustrated.direction?mix(part.from,part.to,laneProgress(c,local)):part.from,time:t,phase};
   }
-  return {Player,clip,sample,duration,lane,laneProgress,gaitLift,jumpLift,perspectiveFactor,advanceDepth,passingWeight,calloutOpacity,reviewSequences,reviewSample};
+  return {Player,clip,sample,duration,lane,laneProgress,laneDuration,gaitLift,jumpLift,perspectiveFactor,advanceDepth,passingWeight,calloutOpacity,compactCallout,silhouetteContains,bibOcclusion,reviewSequences,reviewSample};
 });

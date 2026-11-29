@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "approval": "R06/R11/R12 art visually accepted. R14 timing and lift integration review",
+  "approval": "R06/R11/R12 art visually accepted. R15 contact timing integration review",
   "groundY": 324,
   "normalPeriodMs": 700,
   "fastPeriodMs": 540,
@@ -46,16 +46,17 @@
         70,
         155,
         300,
-        440,
-        535,
-        655,
-        765,
-        875
+        510,
+        605,
+        725,
+        835,
+        945
       ],
       "contactMs": 410,
       "entryPhase": 0,
       "exitPhase": 2,
-      "held": true
+      "held": true,
+      "impactHoldMs": 100
     },
     "miss": {
       "source": "r11-miss/manifest.json",
@@ -84,16 +85,17 @@
         70,
         155,
         300,
-        440,
-        525,
-        620,
-        745,
-        875
+        540,
+        625,
+        720,
+        845,
+        975
       ],
       "contactMs": 410,
       "entryPhase": 0,
       "exitPhase": 2,
-      "held": true
+      "held": true,
+      "impactHoldMs": 130
     },
     "inferno": {
       "source": "r12-powered/manifest.json",
@@ -103,22 +105,23 @@
         70,
         155,
         300,
-        440,
-        555,
-        730,
-        875,
-        1050
+        560,
+        675,
+        850,
+        995,
+        1170
       ],
       "contactMs": 410,
       "entryPhase": 0,
       "exitPhase": 2,
       "held": true,
       "jump": {
-        "start": 455,
-        "apex": 650,
-        "end": 1000,
+        "start": 575,
+        "apex": 770,
+        "end": 1120,
         "height": 80
-      }
+      },
+      "impactHoldMs": 150
     }
   }
 }

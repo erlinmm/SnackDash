@@ -217,13 +217,14 @@ def validate(pack):
     require(len(ys)>=2 and len(ys)==len(camera["leftX"])==len(camera["rightX"]),"Camera point count mismatch")
     require(all(b>a for a,b in zip(ys,ys[1:])) and all(r>l for l,r in zip(camera["leftX"],camera["rightX"])),"Invalid road boundaries")
     require(len(camera["laneFractions"])==4,"Exactly three lanes are required")
-    speed=scene["perspective"].get("speed")
-    if speed:
-        point(speed["yRange"],2,"Perspective speed depth range")
-        require(speed["yRange"][0]<speed["yRange"][1],"Reversed perspective speed range")
-        for key in ("far","middle","near"):number(speed[key],"Perspective speed "+key,.1,4)
-        a=2*(speed["near"]+speed["far"]-2*speed["middle"]);b=speed["near"]-speed["far"]-a
-        require(b>=0 and b+2*a>=0,"Perspective speed must be monotonic")
+    for field in ("speed","laneSpeed"):
+        speed=scene["perspective"].get(field)
+        if speed:
+            point(speed["yRange"],2,"Perspective "+field+" depth range")
+            require(speed["yRange"][0]<speed["yRange"][1],"Reversed perspective speed range")
+            for key in ("far","middle","near"):number(speed[key],"Perspective "+field+" "+key,.1,4)
+            a=2*(speed["near"]+speed["far"]-2*speed["middle"]);b=speed["near"]-speed["far"]-a
+            require(b>=0 and b+2*a>=0,"Perspective speed must be monotonic")
     passing=scene["traffic"].get("sameLanePass")
     if passing:
         for key,lo,hi in (("horizonSeconds",.9,3),("overlapWeight",0,1),("laneChangeCost",0,4),("minRelativeTravel",0,200)):
@@ -232,6 +233,10 @@ def validate(pack):
     if "fadeOutMs" in bubble:
         for key,lo,hi in (("fadeOutMs",1,2000),("fadeInMs",1,2000),("fadeRatio",.5,3),("restoreRatio",.5,1),("minPrintCoverage",0,1)):
             number(bubble[key],"Callout "+key,lo,hi)
+    if "marginScale" in bubble:
+        for key,lo,hi in (("marginScale",.1,1),("minTapCssPx",24,48),("occlusionThreshold",.01,.9),("occlusionRestoreThreshold",.01,.9)):
+            number(bubble[key],"Callout "+key,lo,hi)
+        require(bubble["occlusionRestoreThreshold"]<bubble["occlusionThreshold"],"Invalid occlusion hysteresis")
     performance=scene.get("performance")
     if performance:
         number(performance["mobileCanvasScale"],"Mobile canvas scale",.75,2)

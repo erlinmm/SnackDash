@@ -3,6 +3,7 @@
 A city opts into exactly one runner engine. Source image and mask Git blob
 identities are checked; a palette variant is compiled to raster atlas pages.
 """
+import base64
 import colorsys
 import hashlib
 import math
@@ -51,7 +52,17 @@ def load_catalog(catalog_path, result, root, read_json, part_path, require, merg
     require(result["reviewStatus"] != "approved" or catalog["reviewStatus"]=="approved", "Unapproved illustrated integration")
     require("runners" not in result["actors"] and "runnerAnimationModule" not in result, "Mixed runner engines prohibited")
     library_root=catalog_path.parent
-    actors=[];ids=set();resources={};clips={}
+    actors=[];ids=set();resources={};clips={};silhouettes={}
+    def silhouette(path,sha):
+        if sha in silhouettes:return silhouettes[sha]
+        with Image.open(root/path) as im:
+            alpha=im.getchannel("A");cols=math.ceil(im.width/4);rows=math.ceil(im.height/4)
+            samples=alpha.resize((cols,rows),Image.Resampling.BOX).tobytes()
+            packed=bytearray((cols*rows+7)//8)
+            for i,value in enumerate(samples):
+                if value>=128:packed[i//8]|=1<<(i%8)
+        value={"cols":cols,"rows":rows,"bits":base64.b64encode(packed).decode("ascii")}
+        silhouettes[sha]=value;return value
     def safe_asset(folder, relative, expected, size, mask=False):
         path=part_path(folder,relative)
         require(path.is_relative_to(library_root),"Illustrated asset outside library")
@@ -112,7 +123,8 @@ def load_catalog(catalog_path, result, root, read_json, part_path, require, merg
                 frame={"image":image_id,"printMask":mask_id,"celId":f["id"],"sourceSize":size,
                        "pivot":[reg,ground-.39*h],"groundY":ground,"durationMs":cues[i+1]-cues[i],
                        "anchors":{"bib":[bx,by,46*ps[0],38*ps[1]],"head":head,"forehead":forehead,"hand":hand,"torso":[bx,by]},
-                       "shirtPrint":[bx,by,angle],"printScale":ps,"printCoverage":coverage}
+                       "shirtPrint":[bx,by,angle],"printScale":ps,"printCoverage":coverage,
+                       "silhouette":silhouette(image,f["imageGitBlob"])}
                 if "laneProgress" in f:frame["laneProgress"]=f["laneProgress"]
                 built.append(frame)
             if "direction" in action:
@@ -124,8 +136,11 @@ def load_catalog(catalog_path, result, root, read_json, part_path, require, merg
             if jump:require(0<=jump["start"]<jump["apex"]<jump["end"]<=cues[-1] and 0<jump["height"]<=h/2,"Invalid jump")
             hold=action.get("impactHoldMs")
             if hold:
-                require(0<hold<=400 and action.get("contactMs") in cues[:-1],"Invalid impact hold")
-                i=cues.index(action["contactMs"]);require(cues[i+1]-cues[i]>=hold,"Impact hold must fit the contact cel")
+                contact=action.get("contactMs")
+                require(0<hold<=400 and isinstance(contact,(int,float)) and 0<=contact<cues[-1],"Invalid impact hold")
+                i=next(i for i in range(len(cues)-1) if cues[i]<=contact<cues[i+1])
+                require(cues[i+1]-contact>=hold,"Impact hold must fit the remaining contact cel")
+                if jump:require(jump["start"]>=contact+hold,"Jump may not start during the contact hold")
             clips[cid]={"playback":"loop" if action.get("loop") else "once","frames":built,
                         "illustrated":{k:v for k,v in action.items() if k not in ("source","group","cues","durationMs")}}
             declared[name]=cid

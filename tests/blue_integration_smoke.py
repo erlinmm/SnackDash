@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Offline R14 integration: real gameplay, full-cel motion and passive mobile measurements."""
+"""Offline R15 integration: real gameplay, full-cel motion and passive mobile measurements."""
 import json
 import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 HTML=Path(sys.argv[1]).resolve()
-OUT=HTML.parent/"r14-evidence"
+OUT=HTML.parent/"r15-evidence"
 OUT.mkdir(exist_ok=True)
 
 def run(browser):
@@ -55,7 +55,7 @@ def run(browser):
     motion=page.evaluate("""()=>{
       const g=SnackDashDebug.getGame(),qa=SnackDashLandscapeQA,I=SnackDashIllustrated,c=SnackDashAssetPack.manifest.scene.perspective.speed;
       const roster=g.runners.slice(),[fast,slow]=roster;
-      fast.y=310;slow.y=352;fast.baseSpeed=40;slow.baseSpeed=30;fast.successes=1;slow.successes=0;
+      fast.y=330;slow.y=360;fast.baseSpeed=40;slow.baseSpeed=30;fast.successes=1;slow.successes=0;
       for(const r of [fast,slow]){r.laneIndex=r.targetLaneIndex=1;r.laneJitter=0;r.lane=g.traffic.laneOffset(r,1);r.illustratedLane=null;r.laneChangeCooldown=0}
       g.runners=[fast,slow];
       const factors=[205,452.5,700].map(y=>g.traffic.speed(slow,y)/g.traffic.locomotionSpeed(slow));
@@ -79,6 +79,9 @@ def run(browser):
       // real fade-in time to settle, rather than expecting instant opacity.
       for(let i=0;i<8;i++){g.sceneTime+=.025;far=bubble()}
       if(!far||far.alpha<.999)throw Error('Far bubble not visible '+JSON.stringify(far));
+      const compact=qa.trace().callouts.find(b=>b.id===slow.id);
+      if(!compact)throw Error('Missing rendered compact bubble');
+      const margins={x:(compact.w-compact.inkWidth)/(compact.oldWidth-compact.inkWidth),y:(compact.h-compact.bubbleGlyph)/(compact.oldHeight-compact.bubbleGlyph),tapW:compact.tapW,oldWidth:compact.oldWidth};
       slow.y=585;let fade=null,hidden=null,threshold=null;
       for(let i=0;i<100;i++){
         g.sceneTime+=.025;const q=bubble();
@@ -87,15 +90,39 @@ def run(browser):
         if(q.alpha>.001&&q.alpha<.999&&q.target===0)fade=q;
         if(q.target===0&&q.alpha<=.001){hidden=q;break}
       }
+      // Find an actual foreground body that covers the rear bib. No
+      // synthetic opacity and no direct manipulation of the bubble state.
+      g.runners=[slow,fast];slow.y=585;slow.lane=g.traffic.laneOffset(slow,1);slow.illustratedLane=null;
+      fast.lane=g.traffic.laneOffset(fast,1);fast.illustratedLane=null;
+      let covered=null,rendered=null,found=null;
+      for(let y=595;y<=695;y+=5){
+        fast.y=y;const trace=qa.trace(),q=trace.bubbleStates.find(b=>b.id===slow.id);
+        if(q?.covered&&q.occlusion>.35&&q.bibGlyphPx>=q.bubbleGlyphPx){found=y;break}
+      }
+      if(found===null)throw Error('No occlusion fixture from actual rendered alpha silhouettes');
+      fast.y=found;
+      for(let i=0;i<8;i++){
+        g.sceneTime+=.025;const trace=qa.trace();
+        covered=trace.bubbleStates.find(b=>b.id===slow.id);rendered=trace.callouts.find(b=>b.id===slow.id);
+      }
+      if(!covered?.covered||covered.alpha<.99||!rendered)throw Error('Occluded bib did not produce visible bubble '+JSON.stringify({covered,rendered,found}));
+      // Moving the front runner sideways makes the large rear bib readable
+      // again; its restored bubble must use the original fade-out.
+      fast.lane=g.traffic.laneOffset(fast,2);
+      let cleared=null;
+      for(let i=0;i<15;i++){g.sceneTime+=.025;const q=bubble();if(q&&!q.covered&&q.target===0&&q.alpha<=.001){cleared=q;break}}
       g.runners=roster;
-      return {factors,maxError,crossed,stayed,oldOrder,orderChanged,far,threshold,fade,hidden};
+      return {factors,maxError,crossed,stayed,oldOrder,orderChanged,far,threshold,fade,hidden,margins,covered,rendered,cleared};
     }""")
-    assert all(abs(x-y)<1e-8 for x,y in zip(motion["factors"],[.55,1,1.6])),motion
+    assert all(abs(x-y)<1e-8 for x,y in zip(motion["factors"],[.35,1,2])),motion
     assert motion["crossed"] and motion["stayed"] and motion["orderChanged"] and motion["maxError"]<1e-8,motion
     assert motion["far"]["bibGlyphPx"]<motion["far"]["bubbleGlyphPx"],motion
     assert motion["threshold"] and motion["threshold"]["bibGlyphPx"]>=motion["threshold"]["bubbleGlyphPx"],motion
     assert motion["fade"] and motion["hidden"],motion
-    (OUT/"r14-motion-and-bubble.json").write_text(json.dumps(motion,indent=2))
+    assert abs(motion["margins"]["x"]-1/3)<1e-8 and abs(motion["margins"]["y"]-1/3)<1e-8,motion
+    assert motion["margins"]["tapW"]>=motion["margins"]["oldWidth"],motion
+    assert motion["covered"]["alpha"]>=.99 and motion["covered"]["occlusion"]>=.12 and motion["rendered"]["covered"] and motion["cleared"],motion
+    (OUT/"r15-motion-and-bubble.json").write_text(json.dumps(motion,indent=2))
     page.locator("#restartBtn").click()
     page.evaluate(start)
     # Drive ordinary rules through 5/10 combos, not artificial visual flags.
@@ -116,7 +143,7 @@ def run(browser):
         if(pose?.action===wanted&&contact){observed=true;frames.add(pose.frame.celId);modes.add(pose.animationMode);
           if(!hitFrame)hitFrame=pose.frame.celId;
           attached ||= !!pose.payload?.item&&pose.attachItem==='hand';jump=Math.max(jump,pose.jump||0);jumpSource=Math.max(jumpSource,(pose.jump||0)/pose.s);
-          if(pose.impactHold){if(pose.frame.celId!=='M03'||pose.lift!==0)throw Error('Impact hold changed pose');holdSamples++;if(lastHoldY!==null&&pose.ground[1]>lastHoldY)holdMoving=true;lastHoldY=pose.ground[1]}
+          if(pose.impactHold){if(pose.frame.celId!==(correct?'C04':'M03')||pose.lift!==0||Boolean(pose.payload?.item)!==correct)throw Error('Impact hold changed pose');holdSamples++;if(lastHoldY!==null&&pose.ground[1]>lastHoldY)holdMoving=true;lastHoldY=pose.ground[1]}
           const s=t.shadows.find(s=>s.id===r.id);if(s&&Math.abs(s.foot[1]-pose.ground[1])<.001&&s.dx>0){shadow=true;if(pose.jump>5&&!(s.air>0))throw Error('Jump shadow failed')}
           if(!correct&&pose.payload)throw Error('Miss incorrectly held supply');
         }
@@ -138,6 +165,8 @@ def run(browser):
     assert any(x["after"]=="normal" and x["attached"] for x in results),results
     assert any(x["after"]=="fever" and any(f.startswith("V") for f in x["frames"]) for x in results),results
     assert any(x["after"]=="inferno" and x["jumpSource"]>75 and any(f.startswith("I") for f in x["frames"]) for x in results),results
+    for mode,hold in (("normal",100),("fever",130),("inferno",150)):
+        assert any(x["after"]==mode and x["attached"] and x["hitFrame"]=="C04" and x["holdSamples"]>=hold//20 and x["holdMoving"] for x in results),results
     miss=page.evaluate(hit,False)
     assert miss["after"]=="normal",miss
     assert miss["observed"] and miss["rebound"] and miss["hitFrame"]=="M03" and miss["holdSamples"]>=8 and miss["holdMoving"],miss
@@ -161,11 +190,14 @@ def run(browser):
     for athlete in ("blue","blue-adapted"):
         page.locator(f'[data-review-athlete-id="{athlete}"]').click()
         assert page.locator("#runnerReviewDialog").is_visible()
-        assert page.locator("#runnerReviewSequence option").count()==15
+        assert page.locator("#runnerReviewSequence option").count()==19
+        for depth in ("far","near"):
+            page.locator("#runnerReviewSequence").select_option(athlete+"/full/lane_left-"+depth+"-transition")
+            assert depth in page.locator("#runnerReviewRef").input_value()
         page.locator("#runnerReviewSequence").select_option(athlete+"/full/inferno-transition")
         for mode in ("normal","fever","inferno"):
             page.locator("#runnerReviewBackground").select_option(mode)
-            page.locator("#runnerReviewSeek").evaluate("(el)=>{el.value=1350;el.dispatchEvent(new Event('input',{bubbles:true}))}")
+            page.locator("#runnerReviewSeek").evaluate("(el)=>{el.value=1470;el.dispatchEvent(new Event('input',{bubbles:true}))}")
             assert "tokyo/"+mode in page.locator("#runnerReviewRef").input_value()
             page.locator("#runnerReviewCanvas").screenshot(path=str(OUT/f"{athlete}-{mode}-jump.png"))
         page.locator("#runnerReviewNextFrame").click()
@@ -216,7 +248,7 @@ def mobile(browser, preference):
       }catch(e){reject(e)}}
       requestAnimationFrame(tick);
     })""")
-    print("R14 passive mobile performance",preference,json.dumps(live),flush=True)
+    print("R15 passive mobile performance",preference,json.dumps(live),flush=True)
     (OUT/f"mobile-{preference}-performance.json").write_text(json.dumps(live,indent=2))
     assert live["count"]==8 and live["fps"]>=8 and live["advanced"]>=1 and min(live["best"].values())>=6,(preference,live)
     assert live["backing"][0]<=1600 and live["shadowCache"]["hits"]>0 and live["shadowCache"]["projections"]<=192,(preference,live)
@@ -238,7 +270,7 @@ def mobile(browser, preference):
         r.illustratedLane=null;desired.set(r.id,1);
       }
       g.traffic.laneCost=(r,index)=>index===(desired.get(r.id)??r.targetLaneIndex)?0:100;
-      const rows=chosen.map(r=>({athlete:actors[r.artIndex].id,run:[],left:[],right:[],lift:0,shadow:0,runSprites:new Set(),leftSprites:new Set(),rightSprites:new Set()}));
+      const rows=chosen.map(r=>({athlete:actors[r.artIndex].id,run:[],left:[],right:[],laneMs:{},lift:0,shadow:0,runSprites:new Set(),leftSprites:new Set(),rightSprites:new Set()}));
       function collect(trace,r,row,key,prefix){
         const p=trace.runners.find(p=>p.id===r.id);if(!p)throw Error('Test target retired');
         if(!p.frame.celId.startsWith(prefix))return;
@@ -253,17 +285,20 @@ def mobile(browser, preference):
         for(let i=0;i<40;i++){g.update(.025);const trace=qa.trace();chosen.forEach((r,j)=>collect(trace,r,rows[j],'run','F'))}
         for(let j=0;j<chosen.length;j++)desired.set(chosen[j].id,j===0?0:2);
         function crossing(indices,keys){
+          chosen.forEach((r,j)=>desired.set(r.id,indices[j]));
           g.traffic.plan(true);
-          const old=chosen.map(r=>r.lane),active=[];
-          for(let i=0;i<32;i++){
-            if(i>0){g.traffic.plan(true);chosen.forEach((r,j)=>{if(r.targetLaneIndex!==indices[j])throw Error('Mid-crossing target changed')})}
+          const old=chosen.map(r=>r.lane),active=[],finished=[false,false];
+          for(let i=0;i<100&&!finished.every(Boolean);i++){
+            if(i>0){g.traffic.plan(true);chosen.forEach((r,j)=>{if(!finished[j]&&r.targetLaneIndex!==indices[j])throw Error('Mid-crossing target changed')})}
             g.update(.025);const trace=qa.trace();
             chosen.forEach((r,j)=>{
+              if(finished[j])return;
               const lane=r.illustratedLane;if(i===0)active[j]=lane;
               if(lane!==active[j])throw Error('Lane action restarted');
               const direction=g.traffic.laneOffset(r,indices[j])<old[j]?-1:1;
               if(direction*(r.lane-old[j])<-.0001)throw Error('Wrong lane movement');
               collect(trace,r,rows[j],keys[j],keys[j]==='left'?'L':'R');
+              if(lane.done){finished[j]=true;desired.set(r.id,indices[j]);rows[j].laneMs[keys[j]]=lane.wallMs}
             });
             // Demand reversal while entry cels still have zero progress.
             if(i===0)chosen.forEach((r,j)=>desired.set(r.id,indices[j]===1?(j===0?0:2):1));
@@ -280,6 +315,7 @@ def mobile(browser, preference):
         assert set(row["run"])==expected("F") and set(row["left"])==expected("L") and set(row["right"])==expected("R"),(preference,row)
         assert row["runSprites"]==row["leftSprites"]==row["rightSprites"]==8 and row["lift"]>0 and row["shadow"]>0,(preference,row)
         assert row["left"]==sorted(row["left"]) and row["right"]==sorted(row["right"]),(preference,row)
+        assert min(row["laneMs"].values())>800 and max(row["laneMs"].values())<=1600,(preference,row)
     page.locator("#restartBtn").click()
     page.wait_for_function("SnackDashDebug.getGame()?.phase==='playing'",timeout=20000)
     # Activate Inferno through genuine successful throws (ordinary thresholds).
@@ -297,7 +333,7 @@ def mobile(browser, preference):
       const attempts=[];
       for(let i=10;i<=12;i++){
         const r=choose(),id=r.id,frames=new Set();let peak=0,landed=false,air=0,attached=false,shadowAligned=true,highFrame=null;
-        for(let k=0;k<60;k++){
+        for(let k=0;k<65;k++){
           g.update(.02);const t=Q.trace(),p=t.runners.find(p=>p.id===id);
           if(!p||p.action!=='inferno')continue;
           if(!t.assets.some(a=>a.key===p.frame.image))throw Error('Inferno pose not drawn');
