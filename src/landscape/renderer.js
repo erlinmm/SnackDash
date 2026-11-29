@@ -67,8 +67,15 @@
     }
     function populate(g,numbers){
       const shuffle=a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=randInt(g.rng,0,i);[b[i],b[j]]=[b[j],b[i]]}return b};
-      const cells=traffic.startBands.flatMap(b=>shuffle(ports.LANES).slice(0,b.count).map((lane,i)=>({lane,y:b.y+i*b.step})));
-      if(numbers.length===6&&traffic.removeCellForSix!=null)cells.splice(traffic.removeCellForSix,1);
+      let cells;
+      if(traffic.entrySchedule&&!g.qaFixture){
+        const [far,near]=traffic.entrySchedule.startDepth,lanes=shuffle(ports.LANES);
+        // Stagger longitudinal positions instead of starting in packed rows.
+        cells=numbers.map((_,i)=>({lane:lanes[i%lanes.length],y:mix(far,near,i/Math.max(1,numbers.length-1))}));
+      }else{
+        cells=traffic.startBands.flatMap(b=>shuffle(ports.LANES).slice(0,b.count).map((lane,i)=>({lane,y:b.y+i*b.step})));
+        if(numbers.length===6&&traffic.removeCellForSix!=null)cells.splice(traffic.removeCellForSix,1);
+      }
       if(cells.length<numbers.length)throw Error('Not enough configured starting positions');
       for(const [i,n] of shuffle(numbers).entries()){
         const c=cells[i];g.runners.push(g.makeRunner(n,c.y+g.rand(-traffic.jitter,traffic.jitter),c.lane));
@@ -87,7 +94,7 @@
     function reset(g,m=mode(g)){
       const s={view:initialView(m),players:new WeakMap(),crowds:new Map(),
         staff:new A.ActorPlayer(lib,actors.staff[getStaff()],'idle','staff/'+getStaff()),
-        effects:[],reactions:[],events:[],throws:new WeakMap(),pilots:new WeakMap(),illustratedPlayers:new WeakMap(),bubbles:new WeakMap(),bubblePositions:new WeakMap(),deflections:[],light:lighting?L.controller(lighting,m,now(g)):null,transition:null,transitionId:null,desired:m,settled:m,transitionTo:null};
+        effects:[],reactions:[],events:[],throws:new WeakMap(),pilots:new WeakMap(),illustratedPlayers:new WeakMap(),bubbles:new WeakMap(),bubblePositions:new WeakMap(),hitFrame:null,deflections:[],light:lighting?L.controller(lighting,m,now(g)):null,transition:null,transitionId:null,desired:m,settled:m,transitionTo:null};
       for(const c of actors.crowds)s.crowds.set(c.id,new A.ActorPlayer(lib,c,'idle',c.id));
       sessions.set(g,s);return s;
     }
@@ -199,8 +206,9 @@
         const store=state(g).bubbles,prev=store.get(r);
         const occlusion=pose.illustrated&&c.occlusionThreshold?I.bibOcclusion(pose,frontByRunner.get(r)||[],r.number):0;
         const covered=!!c.occlusionThreshold&&occlusion>=(prev?.covered?(c.occlusionRestoreThreshold??c.occlusionThreshold):c.occlusionThreshold);
-        return {r,pose,occlusion,covered};
-      }).sort((a,b)=>Number(b.covered)-Number(a.covered)||a.r.y-b.r.y||a.r.id-b.r.id);
+        const matching=c.tapGapCssPx&&g.supplies.held&&root.GameMath.matches(g.supplies.held.number,r.number);
+        return {r,pose,occlusion,covered,matching};
+      }).sort((a,b)=>Number(!!b.matching)-Number(!!a.matching)||Number(b.covered)-Number(a.covered)||a.r.y-b.r.y||a.r.id-b.r.id);
       for(const {r,pose,occlusion,covered} of ranked){
         const [bx,by,bw,bh]=pose.bib,n=String(r.number);
         const glyph=pose.illustrated?bh:Math.min(scene.bib.maxFont,bh*.8,(bw*.88)/(n.length*.66));
@@ -225,9 +233,13 @@
           const boxAt=offset=>({id:r.id,x:head.x+offset.dx-w/2,y:head.y+offset.dy-h/2,w,h,font,n,head,alpha,bubbleGlyph,inkWidth,covered,occlusion,oldWidth,oldHeight,
             tapW:Math.max(oldWidth,(c.minTapCssPx??0)/sx),tapH:Math.max(oldHeight,(c.minTapCssPx??0)/sx),
             offset:[offset.dx,offset.dy],angle:Math.atan2(-offset.dy,offset.dx)*180/Math.PI});
-          const fits=b=>b.x>=3&&b.x+b.w<=W-3&&b.y>=c.topClearance&&b.y+b.h<=H-3&&!obstructions.some(o=>overlap(b,o))&&!result.some(o=>overlap(b,o));
+          const tapGap=(c.tapGapCssPx??0)/sx;
+          const fits=b=>b.x>=3&&b.x+b.w<=W-3&&b.y>=c.topClearance&&b.y+b.h<=H-3&&!obstructions.some(o=>overlap(b,o))&&
+            !result.some(o=>tapGap?I.touchClearance(b,o)<tapGap-1e-7:overlap(b,o));
           const rise=pose.h*.15+h/2+(c.headGap??4)+1;
-          const maxRise=Math.min(head.y-c.topClearance-h/2,rise+Math.max(40,pose.h*.22));
+          // First search vertically, with enough overhead range to stagger
+          // touch targets. Side offsets stay inside the existing cone.
+          const maxRise=Math.min(head.y-c.topClearance-h/2,rise+Math.max(c.tapGapCssPx?120:40,pose.h*.22));
           const offsets=I.aboveHeadCandidates(rise,3+w/2-head.x,W-3-w/2-head.x,maxRise,c);
           const target=offsets.find(o=>fits(boxAt(o)));
           if(target){
@@ -292,7 +304,38 @@
       if(b.bubbleGlyph)drawNumberInk(ctx,n,x+w/2,y+h*.5,0,b.inkWidth,b.bubbleGlyph,ink);
       else fitLabel(n,x+w/2,y+h*.5,font,w-12,ink,10);ctx.restore();
     }
+    function pickDisplayed(frame,x,y){
+      if(!frame)return null;
+      const contains=(b,w,h)=>Math.abs(x-b.x-b.w/2)<=w/2&&Math.abs(y-b.y-b.h/2)<=h/2;
+      // No second layout pass at tap time. These are the exact displayed
+      // labels and their separated touch regions from the completed draw.
+      const direct=frame.callouts.find(b=>contains(b,b.w,b.h));
+      if(direct)return direct.id;
+      const expanded=frame.callouts.find(b=>contains(b,b.tapW,b.tapH));
+      if(expanded)return expanded.id;
+      // Actual silhouette in front wins over a rear rectangular margin.
+      const front=frame.runners.find(({pose})=>I.silhouetteContains(pose,x,y));
+      if(front)return front.id;
+      const pad=traffic.hitPadding;
+      const nearby=frame.runners.filter(({pose,left,top,width,height})=>x>=left-pad&&x<=left+width+pad&&y>=top-pad&&y<=top+height+pad);
+      nearby.sort((a,b)=>Math.hypot(x-a.pose.bib[0],y-a.pose.bib[1])-Math.hypot(x-b.pose.bib[0],y-b.pose.bib[1])||b.depth-a.depth);
+      return nearby[0]?.id??null;
+    }
+    function displayedTargets(g,runnerPoses,callouts){
+      const runners=runnerPoses.filter(({r})=>g.runners.includes(r)&&visible(g,r)).map(({r,pose})=>{
+        const sprite=pack.sprites[pose.frame.image];
+        const [left,top,width,height]=sprite?[pose.x+sprite.trimOffset[0]*pose.s,pose.y+sprite.trimOffset[1]*pose.s,sprite.rect[2]*pose.s,sprite.rect[3]*pose.s]:[pose.x,pose.y,pose.w,pose.h];
+        return {id:r.id,depth:r.y,pose,left,top,width,height};
+      }).sort((a,b)=>b.depth-a.depth||b.id-a.id);
+      return {callouts:callouts.filter(b=>(b.alpha??1)>=.2).map(b=>({...b})),runners};
+    }
     function pickRunner(g,x,y){
+      if(scene.bib.callout?.tapGapCssPx&&illustrated){
+        const id=pickDisplayed(state(g).hitFrame,x,y);
+        // If a tapped runner has just retired, ignore it rather than
+        // redirecting the throw to someone who replaced their pixels.
+        return g.runners.some(r=>r.id===id&&visible(g,r))?id:null;
+      }
       const pad=traffic.hitPadding,candidates=[];
       let expanded=[];
       if(scene.bib.callout){
@@ -763,7 +806,8 @@
       add(order.slots,()=>drawSlots(g));add(order.bubble,()=>drawNumberBubble(g,staff));
       queue.sort((a,b)=>a.z-b.z);
       for(const q of queue)q.fn();
-      if(illustrated)lastFrame={serial:++frameSerial,gameTime:g.sceneTime,drawMs:performance.now()-started,backing:[ports.canvas.width,ports.canvas.height],runners:drawn,shadowCache:shadows.stats(),printCache:printed.size};
+      if(illustrated&&scene.bib.callout?.tapGapCssPx)s.hitFrame=displayedTargets(g,runnerPoses,callouts);
+      if(illustrated)lastFrame={serial:++frameSerial,gameTime:g.sceneTime,drawMs:performance.now()-started,backing:[ports.canvas.width,ports.canvas.height],runners:drawn,callouts:callouts.map(({head,...b})=>b),entryQueue:g.entryQueue?.length??0,shadowCache:shadows.stats(),printCache:printed.size};
       if(tracing){
         tracing.staff=staff;tracing.projectile=shot;tracing.deflections=s.deflections.map(d=>({...d}));
         tracing.callouts=callouts.map(({head,...b})=>b);
@@ -777,7 +821,7 @@
     // Review the same decoded art as gameplay, without creating a Game or a
     // runner session. Never select an old atlas in place of an active pilot.
     function runnerReviewSequences(actor){
-      if(illustrated)return I.reviewSequences(actor,lib,scene.perspective.laneSpeed,scene.perspective.acceleration);
+      if(illustrated)return I.reviewSequences(actor,lib,scene.perspective.laneSpeed,scene.perspective.acceleration,scene.traffic.lanePolicy);
       return root.SnackDashRunnerReview.withTransitions(root.SnackDashRunnerReview.enumerate(actor,lib,pilotArt?.has(actor.id)?Pilot.review:null));
     }
     function drawIllustratedReview(g,id,seq,time,scale,showBib,showAnchors,background,shadowStyle){

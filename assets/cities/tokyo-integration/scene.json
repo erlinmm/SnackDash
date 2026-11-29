@@ -71,8 +71,8 @@
         700
       ],
       "far": 0.35,
-      "middle": 1,
-      "near": 2
+      "middle": 1.15,
+      "near": 2.8
     },
     "laneSpeed": {
       "yRange": [
@@ -81,7 +81,8 @@
       ],
       "far": 0.25,
       "middle": 0.5,
-      "near": 0.6451612903225806
+      "near": 0.6451612903225806,
+      "adjacentOnly": true
     },
     "acceleration": {
       "riseMs": 520,
@@ -135,8 +136,25 @@
     "sameLanePass": {
       "horizonSeconds": 1.25,
       "overlapWeight": 0.08,
-      "laneChangeCost": 0.85,
+      "laneChangeCost": 1.35,
       "minRelativeTravel": 20
+    },
+    "entrySchedule": {
+      "intervalMs": 800,
+      "sameLaneGap": 72,
+      "nearLaneDepthGap": 38,
+      "nearLaneScreenGap": 92,
+      "startDepth": [
+        220,
+        535
+      ]
+    },
+    "lanePolicy": {
+      "minImprovement": 1.05,
+      "twoStepImprovement": 2.1,
+      "middleCostAllowance": 0.25,
+      "runCycles": 1,
+      "settleMs": 750
     }
   },
   "table": {
@@ -277,7 +295,8 @@
       ],
       "slideMs": 180,
       "angleStep": 5,
-      "headGap": 4
+      "headGap": 4,
+      "tapGapCssPx": 8
     }
   },
   "timing": {
@@ -349,13 +368,13 @@
   },
   "labels": {
     "en-GB": {
-      "title": "Tokyo · R16 Integration Demo",
+      "title": "Tokyo · R17 Integration Demo",
       "normal": "Normal",
       "fever": "Sakura Fever",
       "inferno": "Fireworks Inferno"
     },
     "zh-Hans": {
-      "title": "东京 · R16 集成 Demo",
+      "title": "东京 · R17 集成 Demo",
       "normal": "普通",
       "fever": "樱花 FEVER",
       "inferno": "烟花 INFERNO"

@@ -112,6 +112,43 @@
     return clamp((2*t3-3*t2+1)*a+(t3-2*t2+t)*h*slope(sec(i-1),sec(i))+(-2*t3+3*t2)*b+(t3-t2)*h*slope(sec(i),sec(i+1)),a,b);
   }
   function laneDuration(c,y,config,spanFactor=1){return duration(c)*spanFactor/perspectiveFactor(y,config)}
+  function adjacentLaneChoice(current,costs,policy){
+    const base=costs[current];let best=current,bestCost=base;
+    for(const j of [current-1,current+1]){
+      if(j<0||j>=costs.length)continue;
+      if(costs[j]<bestCost-policy.minImprovement){best=j;bestCost=costs[j]}
+    }
+    if(best!==current)return best;
+    // A much better opposite lane may justify the first adjacent leg.
+    // Re-evaluate after a full ordinary running cycle at the middle lane.
+    for(const far of [current-2,current+2]){
+      if(far<0||far>=costs.length)continue;
+      const mid=(far+current)/2;
+      if(base-costs[far]>=policy.twoStepImprovement&&costs[mid]<=base+policy.middleCostAllowance)return mid;
+    }
+    return current;
+  }
+  function entrySpacing(candidate,others,c){
+    let cost=0,safe=true;
+    for(const other of others){
+      const dy=Math.abs(other.y-candidate.y),dx=Math.abs(other.x-candidate.x);
+      const same=other.lane===candidate.lane||other.targetLane===candidate.lane;
+      const gap=same?c.sameLaneGap:dx<c.nearLaneScreenGap?c.nearLaneDepthGap:0;
+      const short=Math.max(0,gap-dy);
+      if(short>0)safe=false;
+      cost+=short*short+Math.max(0,120-dy)*.025;
+    }
+    return {safe,cost};
+  }
+  function canAdmitEntry(lastAt,now,intervalMs,emergency=false){
+    // A recovery entry may protect solvability, but cannot create a batch.
+    return now>lastAt+1e-6&&(emergency||now-lastAt>=intervalMs-1e-6);
+  }
+  function touchClearance(a,b){
+    const dx=Math.abs(a.x+a.w/2-b.x-b.w/2)-(a.tapW+b.tapW)/2;
+    const dy=Math.abs(a.y+a.h/2-b.y-b.h/2)-(a.tapH+b.tapH)/2;
+    return Math.max(dx,dy);
+  }
   function lane(r,target,dt,actor,lib,config=null,laneSpan=1,depth=r.y){
     const old=r.illustratedLane;
     // Finish the authored crossing even if traffic requests another target
@@ -121,6 +158,7 @@
     let q=old;
     if(!q||q.done){
       if(Math.abs(r.lane-target)<.003){r.illustratedLane=null;return target}
+      if(config?.adjacentOnly)target=r.lane+clamp(target-r.lane,-laneSpan,laneSpan);
       const name=target<r.lane?'lane_left':'lane_right';
       const spanFactor=config?Math.max(1,Math.abs(target-r.lane)/Math.max(.001,laneSpan)):1;
       q=r.illustratedLane={name,from:r.lane,target,elapsed:0,wallMs:0,spanFactor,done:false};
@@ -165,10 +203,11 @@
     get(name){return clip(this.actor,this.lib,name)}
     advance(now,r,staticFixture){
       const dt=this.clock===null?0:Math.max(0,now-this.clock);this.clock=now;
+      let steps=0;
       if(!staticFixture){
         this.speedRatio=(r.locomotionSpeed??r.speed)/Math.max(1,r.baseSpeed);
         const a=this.actor.illustrated,target=mix(a.normalPeriodMs,a.fastPeriodMs,clamp((this.speedRatio-1)/4,0,1)),old=this.period;
-        this.period=mix(old,target,1-Math.exp(-dt/220));this.phase=mod(this.phase+dt*16/(old+this.period),8);
+        this.period=mix(old,target,1-Math.exp(-dt/220));steps=dt*16/(old+this.period);this.phase=mod(this.phase+steps,8);
       }
       const q=r.illustratedLane;
       if(q&&q!==this.laneRef){this.laneRef=q;this.phase=physicalGaitPhase(this.get(q.name).illustrated.entryPhase??this.phase,this.speedRatio,this.airborne);}
@@ -177,6 +216,12 @@
         this.phase=physicalGaitPhase(this.get(this.action.name).illustrated.exitPhase??this.phase,this.speedRatio,this.airborne);this.action=null;
       }
       if(this.pendingReach&&now>=this.pendingReach.after){this.action=this.pendingReach.action;this.pendingReach=null;}
+      // Only actual ordinary running counts toward the inter-lane rest.
+      // A catch, jump or acceleration cannot silently consume the cycle.
+      const aSpeed=r.acceleration,accelerating=aSpeed&&aSpeed.to>aSpeed.from+.001&&now<aSpeed.start+aSpeed.ms;
+      if(!staticFixture&&r.laneRunRemaining>0&&now>=(r.laneRecoveryUntil??0)&&(!q||q.done)&&!this.action&&!accelerating){
+        r.laneRunRemaining=Math.max(0,r.laneRunRemaining-steps);
+      }
       return this.phase;
     }
     reach(correct,now,mode){
@@ -206,7 +251,7 @@
   }
   // Review and game sample the same full-cel clips, anchors and lift curves.
   // Every newly registered action gets an isolated sequence and an entry/exit chain.
-  function reviewSequences(actor,lib,laneConfig=null,accelConfig=null){
+  function reviewSequences(actor,lib,laneConfig=null,accelConfig=null,lanePolicy=null){
     const out=[],names=Object.keys(actor.illustrated.actions),add=(name,parts,suffix='',depthY=null)=>{
       let at=0,lane=0;const times=[0];
       const list=parts.map(p=>{
@@ -215,7 +260,7 @@
         let t=at;for(const f of c.frames){times.push(t);t+=f.durationMs*ms/duration(c)}
         at+=ms;lane+=direction;times.push(at);return part;
       });
-      const id=actor.id+'/full/'+name+suffix;out.push({id,number:'R16-'+name+suffix,kind:'illustrated',source:'illustrated',mode:['fever','inferno'].includes(name)?name:'all',action:name,depthY,parts:list,boundaries:[...new Set(times)].sort((a,b)=>a-b),durationMs:at,loop:false});
+      const id=actor.id+'/full/'+name+suffix;out.push({id,number:'R17-'+name+suffix,kind:'illustrated',source:'illustrated',mode:['fever','inferno'].includes(name)?name:'all',action:name,depthY,parts:list,boundaries:[...new Set(times)].sort((a,b)=>a-b),durationMs:at,loop:false});
     };
     for(const name of names){
       add(name,[{name}]);
@@ -236,6 +281,12 @@
         add(name,[{name:'run'},{name,ms:laneDuration(clip(actor,lib,name),laneConfig?.yRange?.[0]??0,laneConfig)},{...ramp,phase:exit},{name:'fast_run',ms:1080,speedRatio:5,phase:exit+rampSteps}],'-reaccelerate');
       }
     }
+    if(lanePolicy){
+      for(const name of ['lane_left','lane_right']){
+        const c=clip(actor,lib,name),exit=c.illustrated.exitPhase??0,ms=laneDuration(c,laneConfig.yRange[0],laneConfig);
+        add(name,[{name:'run'},{name,ms},{name:'run',ms:actor.illustrated.normalPeriodMs*lanePolicy.runCycles,phase:exit},{name,ms},{name:'run',phase:exit}],'-two-leg');
+      }
+    }
     return out;
   }
   function reviewSample(actor,lib,seq,time,staticFixture=false,airborne=null){
@@ -250,5 +301,5 @@
     const q=makePose(c,c.playback==='loop'?gaitCelPhase(phase,speedRatio,airborne)/8*duration(c):local,phase,staticFixture,speedRatio,airborne);
     return {...q,name:part.accelerate?'accelerate':part.name,mode:seq.mode,lane:c.illustrated.direction?mix(part.from,part.to,laneProgress(c,local)):part.from,time:t,phase,speedRatio,airborneFraction:airborneFraction(speedRatio,airborne)};
   }
-  return {Player,clip,sample,duration,lane,laneProgress,laneDuration,gaitLift,airborneFraction,gaitCelPhase,physicalGaitPhase,jumpLift,perspectiveFactor,advanceDepth,accelerationValue,accelerationState,integrateAcceleration,bubbleOffset,aboveHeadCandidates,projectileSize,passingWeight,calloutOpacity,compactCallout,silhouetteContains,bibOcclusion,reviewSequences,reviewSample};
+  return {Player,clip,sample,duration,lane,laneProgress,laneDuration,adjacentLaneChoice,entrySpacing,canAdmitEntry,touchClearance,gaitLift,airborneFraction,gaitCelPhase,physicalGaitPhase,jumpLift,perspectiveFactor,advanceDepth,accelerationValue,accelerationState,integrateAcceleration,bubbleOffset,aboveHeadCandidates,projectileSize,passingWeight,calloutOpacity,compactCallout,silhouetteContains,bibOcclusion,reviewSequences,reviewSample};
 });

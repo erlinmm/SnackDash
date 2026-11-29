@@ -396,6 +396,7 @@
   const runtime=window.SnackDashRuntime||{};
   const motionScene=window.SnackDashAssetPack?.manifest.illustratedEngine?window.SnackDashAssetPack.manifest.scene:null;
   const perspectiveSpeed=motionScene?.perspective.speed,perspectiveLaneSpeed=motionScene?.perspective.laneSpeed,accelerationConfig=motionScene?.perspective.acceleration,sameLanePass=motionScene?.traffic.sameLanePass;
+  const entrySchedule=motionScene?.traffic.entrySchedule,lanePolicy=motionScene?.traffic.lanePolicy;
   const W=runtime.width??390,H=runtime.height??700,GOAL=10,TAU=Math.PI*2;
   const backupCount=runtime.backupCount??3;
   const previewCity=runtime.previewCityId==null?null:CITIES.findIndex(c=>c.id===runtime.previewCityId);
@@ -706,17 +707,23 @@
         // Complete the post-lane acceleration before starting another lane
         // action, even when a supply event requests an immediate replan.
         if(accelerationConfig&&(r.laneRecoveryUntil??0)>this.game.sceneTime*1000)continue;
+        if(lanePolicy&&((r.laneRunRemaining??0)>0||(r.laneRestUntil??0)>this.game.sceneTime*1000))continue;
         if(!force&&(r.laneChangeCooldown||0)>0)continue;
         let best=r.targetLaneIndex;
-        let bestCost=this.laneCost(r,best);
-        for(let lane=0;lane<3;lane++){
-          if(lane===best)continue;
-          const cost=this.laneCost(r,lane);
-          if(cost<bestCost-.4){best=lane;bestCost=cost;}
+        if(lanePolicy){
+          const costs=LANES.map((_,i)=>this.laneCost(r,i));
+          best=window.SnackDashIllustrated.adjacentLaneChoice(r.laneIndex,costs,lanePolicy);
+        }else{
+          let bestCost=this.laneCost(r,best);
+          for(let lane=0;lane<3;lane++){
+            if(lane===best)continue;
+            const cost=this.laneCost(r,lane);
+            if(cost<bestCost-.4){best=lane;bestCost=cost;}
+          }
         }
         if(best!==r.targetLaneIndex){
           r.targetLaneIndex=best;
-          r.laneChangeCooldown=.52;
+          r.laneChangeCooldown=lanePolicy?lanePolicy.settleMs/1000:.52;
           this.laneChanges++;
         }
       }
@@ -742,6 +749,12 @@
           r.locomotionSpeed=this.locomotionSpeed(r);
           r.y=perspectiveSpeed?I.advanceDepth(beforeY,r.locomotionSpeed,dt,perspectiveSpeed):beforeY+r.locomotionSpeed*dt;
         }
+        // The production planner only requests a neighboring lane. Clamp
+        // external/debug requests too, before selecting the lane clip.
+        if(lanePolicy&&(!r.illustratedLane||r.illustratedLane.done)&&Math.abs(r.targetLaneIndex-r.laneIndex)>1)
+          r.targetLaneIndex=r.laneIndex+Math.sign(r.targetLaneIndex-r.laneIndex);
+        if(lanePolicy&&(!r.illustratedLane||r.illustratedLane.done)&&((r.laneRunRemaining??0)>0||(r.laneRestUntil??0)>now))
+          r.targetLaneIndex=r.laneIndex;
         const to=this.laneOffset(r,r.targetLaneIndex);
         const pack=window.SnackDashAssetPack;
         if(pack?.manifest.illustratedEngine){const actor=pack.manifest.actors.runners[r.artIndex];if(!actor)throw Error('Undeclared illustrated runner');r.lane=window.SnackDashIllustrated.lane(r,to,dt,actor,pack.manifest.clips,perspectiveLaneSpeed,Math.abs(LANES[1]-LANES[0]),(beforeY+r.y)/2)}
@@ -750,6 +763,10 @@
           r.illustratedLane.exitBoostApplied=true;
           r.laneRecoveryUntil=now+dt*1000+accelerationConfig.riseMs;
           r.laneBoostUntil=r.laneRecoveryUntil+accelerationConfig.laneExitHoldMs;
+          if(lanePolicy){
+            r.laneRunRemaining=8*lanePolicy.runCycles;
+            r.laneRestUntil=r.laneRecoveryUntil+lanePolicy.settleMs;
+          }
         }
         if((!r.illustratedLane||r.illustratedLane.done)&&Math.abs(r.lane-to)<.003){r.lane=to;r.laneIndex=r.targetLaneIndex;}
         r.speed=(r.y-beforeY)/Math.max(.000001,dt);
@@ -905,7 +922,7 @@
       this.reactionRng=seededRandom((seed^0x9e3779b9)>>>0);
       const {numbers,held}=this.director.createLineup();
       this.supplies=this.director.createSupplies(numbers,held,backupCount);
-      this.runners=[];this.departing=[];this.nextId=1;this.score=0;this.correct=0;this.wrong=0;
+      this.runners=[];this.departing=[];this.entryQueue=[];this.lastEntryAt=-Infinity;this.entryLog=[];this.nextId=1;this.score=0;this.correct=0;this.wrong=0;
       this.combo=0;this.fever=false;this.inferno=false;this.maxCombo=0;this.feverImpact=0;this.feverHits=0;this.usedSupplies=[];
       this.hitstopRemaining=0;this.shakeRemaining=0;this.shakePower=0;this.impactClock=0;this.impactFlash=0;
       this.remaining=config.seconds;this.sceneTime=0;this.phase='countdown';this.countdown=1.5;
@@ -938,7 +955,10 @@
     activeNumbers(){return this.runners.map(r=>r.number);}
     suppliesList(){return [this.supplies.held,...this.supplies.queue];}
     assertReady(){
-      if(this.runners.length!==this.config.runners||this.runners.length<6||this.runners.length>8)
+      if(entrySchedule){
+        if(this.runners.length+this.entryQueue.length!==this.config.runners||this.runners.length>8||!this.runners.length)
+          throw Error('Active + queued runner count invariant failed');
+      }else if(this.runners.length!==this.config.runners||this.runners.length<6||this.runners.length>8)
         throw Error('Runner count invariant failed');
       const listed=this.suppliesList();
       if(!listed.every(s=>s&&s.number>=2&&s.number<=this.config.supplyMax))
@@ -998,7 +1018,50 @@
         this.runners.push(r);
       });
     }
+    queueReplacement(old,forcedNumber=null){
+      if(!this.runners.includes(old))return false;
+      this.runners=this.runners.filter(r=>r!==old);
+      this.entryQueue.push({old,forcedNumber,queuedAt:this.sceneTime*1000});
+      return true;
+    }
+    releaseEntrant(emergency=false,forcedNumber=null){
+      if(!entrySchedule||!this.entryQueue.length)return null;
+      const I=window.SnackDashIllustrated,now=this.sceneTime*1000;
+      if(!I.canAdmitEntry(this.lastEntryAt,now,entrySchedule.intervalMs,emergency))return null;
+      const others=this.runners.filter(r=>this.onScreen(r)).map(r=>({y:r.y,x:runnerXAt(r,r.y,r.lane),lane:r.laneIndex,targetLane:r.targetLaneIndex}));
+      let best=null;
+      for(const y of entryY)for(let lane=0;lane<LANES.length;lane++){
+        const x=runnerXAt(null,y,LANES[lane]);
+        const candidate={y,lane,x},spacing=I.entrySpacing(candidate,others,entrySchedule);
+        if(!spacing.safe&&!emergency)continue;
+        // Prefer a clear same-lane gap, then an uncluttered nearby region.
+        const score=spacing.cost+y*.025+(lane===2?.04:0);
+        if(!best||score<best.score)best={...candidate,score,safe:spacing.safe};
+      }
+      if(!best)return null;
+      const pending=this.entryQueue[0],old=pending.old,active=this.runners.map(r=>r.number);
+      let n=forcedNumber??pending.forcedNumber??this.director.replacement(old.spawnNumber??old.number,active,this.suppliesList());
+      // Every admitted bib must be legal AND have at least one supported
+      // match, so a queued-only roster can never be mistaken for playable.
+      const matchable=n=>legalBib(n,this.config)&&Array.from({length:this.config.supplyMax-1},(_,i)=>i+2).some(s=>matches(s,n));
+      if(!matchable(n)){
+        const pool=[];for(let k=2;k<=this.config.runnerMax;k++)if(matchable(k))pool.push(k);
+        if(!pool.length)throw Error('No legal matchable entry bib');
+        n=pool[Math.floor(this.random()*pool.length)];
+      }
+      const runner=this.makeRunner(n,best.y,LANES[best.lane]);
+      if(this.pilotReview||(this.debugArtIndices&&this.debugArtIndices.length<=this.config.runners))runner.artIndex=old.artIndex;
+      runner.laneIndex=runner.targetLaneIndex=best.lane;runner.lane=LANES[best.lane]+runner.laneJitter;
+      runner.laneChangeCooldown=entrySchedule.intervalMs/1000;runner.laneRestUntil=now+entrySchedule.intervalMs;
+      runner.entryFade=.24;runner.enteredAt=now;
+      this.entryQueue.shift();this.runners.push(runner);
+      this.lastEntryAt=now;
+      this.entryLog.push({id:runner.id,at:now,y:best.y,lane:best.lane,emergency,safe:best.safe,waitMs:now-pending.queuedAt});
+      this.traffic.plan();
+      return runner;
+    }
     spawnReplacement(old,forcedNumber=null){
+      if(entrySchedule){this.queueReplacement(old,forcedNumber);return;}
       // When a transformed bib leaves, replace it with a legal new-entry bib.
       // Dynamic catch numbers are not required to obey the starting pool.
       const others=this.runners.filter(r=>r!==old).map(r=>r.number);
@@ -1110,7 +1173,10 @@
       const departing=this.runners.filter(r=>!this.onScreen(r) &&
         !(this.throwing && !this.throwing.hit && this.throwing.runnerId===r.id));
       for(const old of departing){if(this.runners.includes(old))this.spawnReplacement(old);}
-      if(departing.length && !this.throwing)this.reconcileSuppliesAfterRosterChange();
+      // Queue all vacancies, then release at most ONE runner at this time.
+      // A single emergency release is allowed only to prevent a dead hand.
+      const admitted=entrySchedule?this.releaseEntrant(this.matchableSupplyNumbers().length===0):null;
+      if((departing.length||admitted) && !this.throwing)this.reconcileSuppliesAfterRosterChange();
       return departing.length;
     }
     tickRunners(dt){
@@ -1227,6 +1293,18 @@
       const chosen=top[Math.floor(this.random()*top.length)].number;
       const victim=this.runners.filter(r=>r.id!==this.throwing?.runnerId)
         .sort((a,b)=>b.y-a.y)[0];
+      if(entrySchedule){
+        // Rescue first uses an existing vacancy; do not evict an additional
+        // visible athlete just because entries are being paced.
+        if(this.lastEntryAt>=this.sceneTime*1000-1e-6)return false;
+        if(!this.entryQueue.length){
+          if(!victim)return false;
+          this.queueReplacement(victim,chosen);
+        }
+        const admitted=this.releaseEntrant(true,chosen);
+        if(admitted)this.rescueReplacements=(this.rescueReplacements||0)+1;
+        return !!admitted;
+      }
       if(!victim)return false;
       const snapshot=this.runners.slice();
       try{
@@ -2681,5 +2759,5 @@
     getTraffic:()=>game?{laneChanges:game.traffic.laneChanges,yields:game.traffic.yields,
       replans:game.traffic.replans,overlaps:game.traffic.overlaps(),
       runners:game.runners.map(r=>({id:r.id,y:r.y,lane:r.lane,laneIndex:r.laneIndex,
-        targetLaneIndex:r.targetLaneIndex,desiredSpeed:game.traffic.targetSpeed(r)*(perspectiveSpeed?window.SnackDashIllustrated.perspectiveFactor(r.y,perspectiveSpeed):1),locomotionSpeed:r.locomotionSpeed??game.traffic.locomotionSpeed(r),speed:r.speed,successes:r.successes}))}:null};
+        targetLaneIndex:r.targetLaneIndex,laneRunRemaining:r.laneRunRemaining??0,desiredSpeed:game.traffic.targetSpeed(r)*(perspectiveSpeed?window.SnackDashIllustrated.perspectiveFactor(r.y,perspectiveSpeed):1),locomotionSpeed:r.locomotionSpeed??game.traffic.locomotionSpeed(r),speed:r.speed,successes:r.successes}))}:null};
 })();

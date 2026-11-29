@@ -241,6 +241,17 @@ def validate(pack):
         number(airborne["fastFraction"],"Fast airborne fraction",airborne["normalFraction"],.85)
         number(airborne["fastLiftScale"],"Fast lift scale",1,2)
         number(airborne["maxSpeedRatio"],"Airborne speed range",2,24)
+    entry=scene["traffic"].get("entrySchedule")
+    if entry:
+        for key,lo,hi in (("intervalMs",200,3000),("sameLaneGap",10,160),("nearLaneDepthGap",10,100),("nearLaneScreenGap",20,200)):
+            number(entry[key],"Runner entry "+key,lo,hi)
+        point(entry["startDepth"],2,"Starting depth range")
+        require(205<=entry["startDepth"][0]<entry["startDepth"][1]<=650,"Starting depth outside scene")
+    lane_policy=scene["traffic"].get("lanePolicy")
+    if lane_policy:
+        require(scene["perspective"]["laneSpeed"].get("adjacentOnly") is True,"Adjacent lane policy required")
+        for key,lo,hi in (("minImprovement",.1,5),("twoStepImprovement",.1,8),("middleCostAllowance",0,2),("runCycles",1,3),("settleMs",100,3000)):
+            number(lane_policy[key],"Lane policy "+key,lo,hi)
     passing=scene["traffic"].get("sameLanePass")
     if passing:
         for key,lo,hi in (("horizonSeconds",.9,3),("overlapWeight",0,1),("laneChangeCost",0,4),("minRelativeTravel",0,200)):
@@ -253,6 +264,7 @@ def validate(pack):
         for key,lo,hi in (("marginScale",.1,1),("minTapCssPx",24,48),("occlusionThreshold",.01,.9),("occlusionRestoreThreshold",.01,.9)):
             number(bubble[key],"Callout "+key,lo,hi)
         require(bubble["occlusionRestoreThreshold"]<bubble["occlusionThreshold"],"Invalid occlusion hysteresis")
+    if "tapGapCssPx" in bubble:number(bubble["tapGapCssPx"],"Touch area separation",4,20)
     if "aboveCone" in bubble:
         require(bubble["aboveCone"]==[60,120],"Callout must remain above the head")
         for key,lo,hi in (("slideMs",60,500),("angleStep",1,15),("headGap",1,20)):number(bubble[key],"Callout "+key,lo,hi)
