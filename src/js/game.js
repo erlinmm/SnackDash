@@ -1176,7 +1176,7 @@
       // Queue all vacancies, then release at most ONE runner at this time.
       // A single emergency release is allowed only to prevent a dead hand.
       const admitted=entrySchedule&&this.entryQueue.length?this.releaseEntrant(this.matchableSupplyNumbers().length===0):null;
-      if((departing.length||admitted) && !this.throwing)this.reconcileSuppliesAfterRosterChange();
+      if((departing.length||admitted) && (!this.throwing||(entrySchedule&&this.throwing.hit&&this.throwing.reloaded)))this.reconcileSuppliesAfterRosterChange();
       return departing.length;
     }
     tickRunners(dt){
@@ -1194,7 +1194,7 @@
         if(r.entryFade>0)r.entryFade=Math.max(0,r.entryFade-dt);
       }
       this.retireExitedRunners();
-      if(!this.throwing){
+      if(!this.throwing||(entrySchedule&&this.throwing.hit&&this.throwing.reloaded)){
         if(this.pendingSupply || !this.supplies.held ||
             this.visibleMatchCount(this.supplies.held.number)===0){
           this.rebuildSupplyTray();
@@ -1269,7 +1269,10 @@
       return director.makeSupply(number);
     }
     reconcileSuppliesAfterRosterChange(){
-      if(this.throwing)return;
+      // The in-flight item is protected until its transaction commits.
+      // Once reloaded, the new hand and tray must stay valid even during
+      // the short visual throw recovery period.
+      if(this.throwing&&!(entrySchedule&&this.throwing.hit&&this.throwing.reloaded))return;
       const eligible=new Set(this.matchableSupplyNumbers());
       if(!this.supplies.held || !eligible.has(this.supplies.held.number)){
         this.rebuildSupplyTray();
@@ -1527,6 +1530,7 @@
       }
       if(t.elapsed>=throwTiming.recovery){
         this.throwing=null;
+        if(entrySchedule)this.reconcileSuppliesAfterRosterChange();
         this.assertReady();this.syncHUD();audio.grab();
       }
     }
