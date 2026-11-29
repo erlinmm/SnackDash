@@ -1,0 +1,1241 @@
+{
+  "schemaVersion": 1,
+  "status": "SUP-101 action/serving pose visually accepted; geometry/material candidate; not integrated",
+  "action": "SUP-101",
+  "sourceCommit": "80716d7b556d47bbeee53396ca814f460e8db211",
+  "sourceSize": [
+    512,
+    512
+  ],
+  "pivot": [
+    222,
+    462
+  ],
+  "groundY": 462,
+  "provenance": {
+    "method": "Blue R06-style independent full-body cels; extracted from supplied generated 4x2 contact sheets, one common native pixel scale, translational foot registration; no per-cel rescale",
+    "source": {
+      "female": "chibi_supplier_serving_animation_spritesheet.png",
+      "male": "chibi_festival_supplier_serve_spritesheet.png"
+    },
+    "rights": "user project artwork generated in conversation"
+  },
+  "durationMs": 395,
+  "releaseMs": 110,
+  "geometry": {
+    "name": "SUP-101 R02 wood desk and +35 x station",
+    "ground": [
+      160,
+      612
+    ],
+    "scale": 0.9,
+    "sourceCanvas": [
+      512,
+      512
+    ],
+    "itemSize": 64
+  },
+  "actors": {
+    "female": {
+      "idle": "N01",
+      "entry": "N01",
+      "exit": "N08",
+      "playback": "once",
+      "next": "idle",
+      "frames": [
+        {
+          "id": "N01",
+          "image": "female/N01.webp",
+          "pngMaster": "female/N01.png",
+          "imageGitBlob": "9369e35f139a9c1d5fd1edfa01fd796c6aff19d0",
+          "handOverlay": "female/N01_hand_overlay.png",
+          "handOverlayGitBlob": "fd5c17053da1958d90e1bfb38807e7270a6ee906",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "durationMs": 35,
+          "marks": [],
+          "anchors": {
+            "hand": [
+              275.5,
+              188.5
+            ],
+            "grip": [
+              275.5,
+              211.5
+            ],
+            "palm_near": [
+              270,
+              215
+            ],
+            "palm_far": [
+              281,
+              208
+            ],
+            "head": [
+              235,
+              133
+            ],
+            "foot_screen_left": [
+              173,
+              467
+            ],
+            "foot_screen_right": [
+              270,
+              458
+            ]
+          },
+          "sourceCell": [
+            0,
+            0,
+            444,
+            444
+          ],
+          "translation": [
+            -6,
+            38
+          ],
+          "alphaBounds": [
+            120,
+            46,
+            301,
+            468
+          ],
+          "soleSpan": 97,
+          "provisional": true
+        },
+        {
+          "id": "N02",
+          "image": "female/N02.webp",
+          "pngMaster": "female/N02.png",
+          "imageGitBlob": "263e3fb29c1aafe2dff195386d00fb7419a315c9",
+          "handOverlay": "female/N02_hand_overlay.png",
+          "handOverlayGitBlob": "a4f0b4ed38e5eb10a4e791a4b3d10c3ade50ff83",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "durationMs": 35,
+          "marks": [],
+          "anchors": {
+            "hand": [
+              280.5,
+              197.5
+            ],
+            "grip": [
+              280.5,
+              220.5
+            ],
+            "palm_near": [
+              275,
+              224
+            ],
+            "palm_far": [
+              286,
+              217
+            ],
+            "head": [
+              239,
+              139
+            ],
+            "foot_screen_left": [
+              174,
+              467
+            ],
+            "foot_screen_right": [
+              270,
+              458
+            ]
+          },
+          "sourceCell": [
+            444,
+            0,
+            443,
+            444
+          ],
+          "translation": [
+            -5,
+            38
+          ],
+          "alphaBounds": [
+            121,
+            48,
+            305,
+            468
+          ],
+          "soleSpan": 96,
+          "provisional": true
+        },
+        {
+          "id": "N03",
+          "image": "female/N03.webp",
+          "pngMaster": "female/N03.png",
+          "imageGitBlob": "af9423024ca2df51401c2c5264f7318c50baf3a4",
+          "handOverlay": "female/N03_hand_overlay.png",
+          "handOverlayGitBlob": "cb45693c0de3ed95ea861aaa883353e352746872",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "durationMs": 20,
+          "marks": [],
+          "anchors": {
+            "hand": [
+              309,
+              192
+            ],
+            "grip": [
+              309,
+              215
+            ],
+            "palm_near": [
+              302,
+              219
+            ],
+            "palm_far": [
+              316,
+              211
+            ],
+            "head": [
+              249,
+              143
+            ],
+            "foot_screen_left": [
+              174,
+              467
+            ],
+            "foot_screen_right": [
+              270,
+              458
+            ]
+          },
+          "sourceCell": [
+            887,
+            0,
+            443,
+            444
+          ],
+          "translation": [
+            -6,
+            38
+          ],
+          "alphaBounds": [
+            124,
+            52,
+            330,
+            469
+          ],
+          "soleSpan": 96,
+          "provisional": true
+        },
+        {
+          "id": "N04",
+          "image": "female/N04.webp",
+          "pngMaster": "female/N04.png",
+          "imageGitBlob": "baee1b6b77549ff0d296037c04d6f13211f0f6a1",
+          "handOverlay": "female/N04_hand_overlay.png",
+          "handOverlayGitBlob": "f4bbecf6745a90aab9dc14e4e4bdedd8b65d6f38",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "durationMs": 20,
+          "marks": [],
+          "anchors": {
+            "hand": [
+              339.5,
+              182
+            ],
+            "grip": [
+              339.5,
+              205
+            ],
+            "palm_near": [
+              330,
+              208
+            ],
+            "palm_far": [
+              349,
+              202
+            ],
+            "head": [
+              264,
+              144
+            ],
+            "foot_screen_left": [
+              173,
+              467
+            ],
+            "foot_screen_right": [
+              270,
+              458
+            ]
+          },
+          "sourceCell": [
+            1330,
+            0,
+            444,
+            444
+          ],
+          "translation": [
+            -8,
+            38
+          ],
+          "alphaBounds": [
+            132,
+            54,
+            364,
+            469
+          ],
+          "soleSpan": 97,
+          "provisional": true
+        },
+        {
+          "id": "N05",
+          "image": "female/N05.webp",
+          "pngMaster": "female/N05.png",
+          "imageGitBlob": "e85b4da5b2e1f1c05ccb67d92839032a12fada61",
+          "handOverlay": "female/N05_hand_overlay.png",
+          "handOverlayGitBlob": "ded30ede846e1a08f2793fe8a90aba239e87d439",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "durationMs": 55,
+          "marks": [
+            "release"
+          ],
+          "anchors": {
+            "hand": [
+              336,
+              182.5
+            ],
+            "grip": [
+              336,
+              205.5
+            ],
+            "palm_near": [
+              324,
+              210
+            ],
+            "palm_far": [
+              348,
+              201
+            ],
+            "head": [
+              267,
+              146
+            ],
+            "foot_screen_left": [
+              174,
+              466
+            ],
+            "foot_screen_right": [
+              270,
+              457
+            ]
+          },
+          "sourceCell": [
+            0,
+            444,
+            444,
+            443
+          ],
+          "translation": [
+            -6,
+            38
+          ],
+          "alphaBounds": [
+            135,
+            54,
+            368,
+            468
+          ],
+          "soleSpan": 96,
+          "provisional": true
+        },
+        {
+          "id": "N06",
+          "image": "female/N06.webp",
+          "pngMaster": "female/N06.png",
+          "imageGitBlob": "b5e99f8a05e4b1d2d8be2d12e97aec7fb8322c93",
+          "handOverlay": "female/N06_hand_overlay.png",
+          "handOverlayGitBlob": "44ad2a967e426d25955716447d4228210bdc12f9",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "durationMs": 75,
+          "marks": [],
+          "anchors": {
+            "hand": [
+              305.5,
+              191.5
+            ],
+            "grip": [
+              305.5,
+              214.5
+            ],
+            "palm_near": [
+              296,
+              219
+            ],
+            "palm_far": [
+              315,
+              210
+            ],
+            "head": [
+              246,
+              140
+            ],
+            "foot_screen_left": [
+              173,
+              466
+            ],
+            "foot_screen_right": [
+              270,
+              458
+            ]
+          },
+          "sourceCell": [
+            444,
+            444,
+            443,
+            443
+          ],
+          "translation": [
+            -6,
+            39
+          ],
+          "alphaBounds": [
+            124,
+            51,
+            329,
+            468
+          ],
+          "soleSpan": 97,
+          "provisional": true
+        },
+        {
+          "id": "N07",
+          "image": "female/N07.webp",
+          "pngMaster": "female/N07.png",
+          "imageGitBlob": "4d1a83ec19e9f2626058a6f6b7ef10890b4767f1",
+          "handOverlay": "female/N07_hand_overlay.png",
+          "handOverlayGitBlob": "6ee1792b1fa1245ccd1078833b269398f20f7cea",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "durationMs": 75,
+          "marks": [],
+          "anchors": {
+            "hand": [
+              277,
+              189
+            ],
+            "grip": [
+              277,
+              212
+            ],
+            "palm_near": [
+              271,
+              216
+            ],
+            "palm_far": [
+              283,
+              208
+            ],
+            "head": [
+              235,
+              133
+            ],
+            "foot_screen_left": [
+              173,
+              466
+            ],
+            "foot_screen_right": [
+              270,
+              457
+            ]
+          },
+          "sourceCell": [
+            887,
+            444,
+            443,
+            443
+          ],
+          "translation": [
+            -6,
+            38
+          ],
+          "alphaBounds": [
+            118,
+            47,
+            300,
+            468
+          ],
+          "soleSpan": 97,
+          "provisional": true
+        },
+        {
+          "id": "N08",
+          "image": "female/N08.webp",
+          "pngMaster": "female/N08.png",
+          "imageGitBlob": "6f0e05af59138e968aed0edc5d38580b2f292c96",
+          "handOverlay": "female/N08_hand_overlay.png",
+          "handOverlayGitBlob": "83b0c0792eeefcf30621f8e0f947d24799dd0eb9",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "durationMs": 80,
+          "marks": [],
+          "anchors": {
+            "hand": [
+              275.5,
+              191
+            ],
+            "grip": [
+              275.5,
+              214
+            ],
+            "palm_near": [
+              270,
+              218
+            ],
+            "palm_far": [
+              281,
+              210
+            ],
+            "head": [
+              235,
+              133
+            ],
+            "foot_screen_left": [
+              174,
+              466
+            ],
+            "foot_screen_right": [
+              271,
+              458
+            ]
+          },
+          "sourceCell": [
+            1330,
+            444,
+            444,
+            443
+          ],
+          "translation": [
+            -6,
+            39
+          ],
+          "alphaBounds": [
+            116,
+            47,
+            303,
+            468
+          ],
+          "soleSpan": 97,
+          "provisional": true
+        }
+      ]
+    },
+    "male": {
+      "idle": "N01",
+      "entry": "N01",
+      "exit": "N08",
+      "playback": "once",
+      "next": "idle",
+      "frames": [
+        {
+          "id": "N01",
+          "image": "male/N01.webp",
+          "pngMaster": "male/N01.png",
+          "imageGitBlob": "b1cd21e04bd1162551d5a2e7cd3cb3782e1fa26a",
+          "handOverlay": "male/N01_hand_overlay.png",
+          "handOverlayGitBlob": "b1ec7e28ba4b2f610494c54356c1c9ef67528b7e",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "durationMs": 35,
+          "marks": [],
+          "anchors": {
+            "hand": [
+              275,
+              183.5
+            ],
+            "grip": [
+              275,
+              206.5
+            ],
+            "palm_near": [
+              268,
+              210
+            ],
+            "palm_far": [
+              282,
+              203
+            ],
+            "head": [
+              225,
+              134
+            ],
+            "foot_screen_left": [
+              178,
+              466
+            ],
+            "foot_screen_right": [
+              265,
+              457
+            ]
+          },
+          "sourceCell": [
+            0,
+            0,
+            444,
+            444
+          ],
+          "translation": [
+            -2,
+            32
+          ],
+          "alphaBounds": [
+            124,
+            40,
+            298,
+            467
+          ],
+          "soleSpan": 87,
+          "provisional": true
+        },
+        {
+          "id": "N02",
+          "image": "male/N02.webp",
+          "pngMaster": "male/N02.png",
+          "imageGitBlob": "3d357afda24edc76a605025113b98e92319e484e",
+          "handOverlay": "male/N02_hand_overlay.png",
+          "handOverlayGitBlob": "497a3fcdaa9456111f24b31a6d2baa5064fc31d9",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "durationMs": 35,
+          "marks": [],
+          "anchors": {
+            "hand": [
+              279.5,
+              191.5
+            ],
+            "grip": [
+              279.5,
+              214.5
+            ],
+            "palm_near": [
+              274,
+              218
+            ],
+            "palm_far": [
+              285,
+              211
+            ],
+            "head": [
+              231,
+              143
+            ],
+            "foot_screen_left": [
+              179,
+              466
+            ],
+            "foot_screen_right": [
+              265,
+              457
+            ]
+          },
+          "sourceCell": [
+            444,
+            0,
+            443,
+            444
+          ],
+          "translation": [
+            -1,
+            32
+          ],
+          "alphaBounds": [
+            131,
+            45,
+            301,
+            467
+          ],
+          "soleSpan": 86,
+          "provisional": true
+        },
+        {
+          "id": "N03",
+          "image": "male/N03.webp",
+          "pngMaster": "male/N03.png",
+          "imageGitBlob": "f563e0e31f6ddcc7c118bcd181ee678ade6abcc6",
+          "handOverlay": "male/N03_hand_overlay.png",
+          "handOverlayGitBlob": "23af14dbc7f6d9e52723968428b96005647fa912",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "durationMs": 20,
+          "marks": [],
+          "anchors": {
+            "hand": [
+              301.5,
+              192
+            ],
+            "grip": [
+              301.5,
+              215
+            ],
+            "palm_near": [
+              295,
+              219
+            ],
+            "palm_far": [
+              308,
+              211
+            ],
+            "head": [
+              243,
+              152
+            ],
+            "foot_screen_left": [
+              179.5,
+              466
+            ],
+            "foot_screen_right": [
+              265,
+              457
+            ]
+          },
+          "sourceCell": [
+            887,
+            0,
+            443,
+            444
+          ],
+          "translation": [
+            -1,
+            32
+          ],
+          "alphaBounds": [
+            137,
+            48,
+            322,
+            467
+          ],
+          "soleSpan": 85.5,
+          "provisional": true
+        },
+        {
+          "id": "N04",
+          "image": "male/N04.webp",
+          "pngMaster": "male/N04.png",
+          "imageGitBlob": "f5fe59d5ca037bb694e87d4f33e396ef604a7d4c",
+          "handOverlay": "male/N04_hand_overlay.png",
+          "handOverlayGitBlob": "1031778e884abe996c96d96323789266dc1baf66",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "durationMs": 20,
+          "marks": [],
+          "anchors": {
+            "hand": [
+              340.5,
+              185.5
+            ],
+            "grip": [
+              340.5,
+              208.5
+            ],
+            "palm_near": [
+              333,
+              215
+            ],
+            "palm_far": [
+              348,
+              202
+            ],
+            "head": [
+              264,
+              154
+            ],
+            "foot_screen_left": [
+              178,
+              466
+            ],
+            "foot_screen_right": [
+              265,
+              457
+            ]
+          },
+          "sourceCell": [
+            1330,
+            0,
+            444,
+            444
+          ],
+          "translation": [
+            -2,
+            32
+          ],
+          "alphaBounds": [
+            140,
+            50,
+            359,
+            467
+          ],
+          "soleSpan": 87,
+          "provisional": true
+        },
+        {
+          "id": "N05",
+          "image": "male/N05.webp",
+          "pngMaster": "male/N05.png",
+          "imageGitBlob": "9073b01c3f4b209b5f6de1b4e45b30faed9c119b",
+          "handOverlay": "male/N05_hand_overlay.png",
+          "handOverlayGitBlob": "37872121049ee391c5f5880c48b525728c1065ef",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "durationMs": 55,
+          "marks": [
+            "release"
+          ],
+          "anchors": {
+            "hand": [
+              326,
+              192.5
+            ],
+            "grip": [
+              326,
+              215.5
+            ],
+            "palm_near": [
+              306,
+              217
+            ],
+            "palm_far": [
+              346,
+              214
+            ],
+            "head": [
+              265,
+              157
+            ],
+            "foot_screen_left": [
+              178,
+              466
+            ],
+            "foot_screen_right": [
+              265,
+              458
+            ]
+          },
+          "sourceCell": [
+            0,
+            444,
+            444,
+            443
+          ],
+          "translation": [
+            -2,
+            33
+          ],
+          "alphaBounds": [
+            140,
+            50,
+            366,
+            468
+          ],
+          "soleSpan": 87,
+          "provisional": true
+        },
+        {
+          "id": "N06",
+          "image": "male/N06.webp",
+          "pngMaster": "male/N06.png",
+          "imageGitBlob": "22f5adde9f8babe8801158de990522d93d722f41",
+          "handOverlay": "male/N06_hand_overlay.png",
+          "handOverlayGitBlob": "073180f23dc592b79873725aeb9a9aaaa4aaa41c",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "durationMs": 75,
+          "marks": [],
+          "anchors": {
+            "hand": [
+              309,
+              193
+            ],
+            "grip": [
+              309,
+              216
+            ],
+            "palm_near": [
+              296,
+              220
+            ],
+            "palm_far": [
+              322,
+              212
+            ],
+            "head": [
+              243,
+              148
+            ],
+            "foot_screen_left": [
+              179,
+              466
+            ],
+            "foot_screen_right": [
+              265,
+              458
+            ]
+          },
+          "sourceCell": [
+            444,
+            444,
+            443,
+            443
+          ],
+          "translation": [
+            -1,
+            33
+          ],
+          "alphaBounds": [
+            137,
+            46,
+            330,
+            468
+          ],
+          "soleSpan": 86,
+          "provisional": true
+        },
+        {
+          "id": "N07",
+          "image": "male/N07.webp",
+          "pngMaster": "male/N07.png",
+          "imageGitBlob": "5ab22dd994581fe13ff2d77461777e104c74ed97",
+          "handOverlay": "male/N07_hand_overlay.png",
+          "handOverlayGitBlob": "474fcff8d4ddf055bdf4cac55a66e20d80420348",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "durationMs": 75,
+          "marks": [],
+          "anchors": {
+            "hand": [
+              284,
+              191
+            ],
+            "grip": [
+              284,
+              214
+            ],
+            "palm_near": [
+              269,
+              214
+            ],
+            "palm_far": [
+              299,
+              214
+            ],
+            "head": [
+              230,
+              137
+            ],
+            "foot_screen_left": [
+              179.5,
+              466
+            ],
+            "foot_screen_right": [
+              265,
+              458
+            ]
+          },
+          "sourceCell": [
+            887,
+            444,
+            443,
+            443
+          ],
+          "translation": [
+            -1,
+            33
+          ],
+          "alphaBounds": [
+            130,
+            41,
+            308,
+            468
+          ],
+          "soleSpan": 85.5,
+          "provisional": true
+        },
+        {
+          "id": "N08",
+          "image": "male/N08.webp",
+          "pngMaster": "male/N08.png",
+          "imageGitBlob": "cf2f2a91ee4d73b0901c1f66672f5f868183d906",
+          "handOverlay": "male/N08_hand_overlay.png",
+          "handOverlayGitBlob": "e5a38546f1963669b7d8c0be6f62cd239fd88e52",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "durationMs": 80,
+          "marks": [],
+          "anchors": {
+            "hand": [
+              279.5,
+              183.5
+            ],
+            "grip": [
+              279.5,
+              206.5
+            ],
+            "palm_near": [
+              274,
+              210
+            ],
+            "palm_far": [
+              285,
+              203
+            ],
+            "head": [
+              229,
+              136
+            ],
+            "foot_screen_left": [
+              178,
+              466
+            ],
+            "foot_screen_right": [
+              266,
+              458
+            ]
+          },
+          "sourceCell": [
+            1330,
+            444,
+            444,
+            443
+          ],
+          "translation": [
+            -2,
+            33
+          ],
+          "alphaBounds": [
+            126,
+            40,
+            297,
+            468
+          ],
+          "soleSpan": 88,
+          "provisional": true
+        }
+      ]
+    }
+  },
+  "limitations": [
+    "SUP-101 action naturalness and offering pose visually accepted; all authored frames retained unchanged.",
+    "Original sheet effective detail ~410–425 px tall; no upscale represented as new native detail",
+    "Anatomical hand and foot identity not conclusively resolved by original 3/4 drawings; palm/sole coordinates are image-space provisional estimates",
+    "Hand foreground mask is an approximate palm overlay for review; item-specific finger grips require retouch",
+    "Action naturalness and delivery pose accepted; R02 position/material, hand grip, dynamic shadows, gameplay, and other modes remain under review."
+  ],
+  "runtimeTiming": {
+    "recoveryMs": 480,
+    "hitMs": 410,
+    "releaseMs": 133.67088607594937,
+    "sourceClipMs": 395,
+    "sourceReleaseMs": 110,
+    "source": "R17 SnackDashRuntime.throwRecovery and renderer throwTiming; source cels keep existing 395ms clip and release at 110ms"
+  },
+  "qa": {
+    "target": [
+      402.3328963067554,
+      509.5684926834947
+    ],
+    "receiver": "static R17 fixture runner 1 hand estimate; no simulated catch or scoring",
+    "releaseOrigin": "last held-frame hand center (N04); continuous into independent flight",
+    "background": "actual R17 renderer base queue; transparent desk and slot queues captured separately; R02 desk candidate from previously recorded face homographies",
+    "modes": [
+      "normal"
+    ],
+    "sourceCommit": "80716d7b556d47bbeee53396ca814f460e8db211",
+    "artifactId": 15309409913,
+    "geometryAlternatives": {
+      "r17": {
+        "ground": [
+          143,
+          672
+        ],
+        "scale": 0.9
+      },
+      "r02": {
+        "ground": [
+          125,
+          612
+        ],
+        "scale": 0.9
+      },
+      "r02_wood": {
+        "ground": [
+          160,
+          612
+        ],
+        "scale": 0.9
+      },
+      "r01": {
+        "ground": [
+          125,
+          612
+        ],
+        "scale": 0.9
+      }
+    },
+    "handMask": "approximate cut of real authored palm pixels; not final finger mask",
+    "deskMaterial": {
+      "source": "original R17 station atlas: body and clean tabletop wood pixels",
+      "scroll": "hidden in R02 review; original reference retained",
+      "corners": "G01-R02 unchanged",
+      "bottles": "same independent original sprite positions"
+    },
+    "footClearance": {
+      "method": "Piecewise R17 road left edge (550,281), (635,230), (720,188); estimated sole anchor clearance, not entire shoe alpha",
+      "femaleMinLogicalPx": 41.86,
+      "maleMinLogicalPx": 46.36
+    },
+    "repositoryMasters": "Lossless WebP cels and PNG hand masks archived exactly. pngMaster references identify optional lossless decoded PNG working copies; use export_standalone.py --png-masters to create them.",
+    "verification": {
+      "all52OriginalEmbeddedAssetsByteIdentical": true,
+      "actorsAndTimingIdentical": true,
+      "browser": "Chromium headless: both actors, every prop, pose navigation, guide/mask/occlusion toggles, 2x single action completion; no JS errors. No runtime gameplay test."
+    }
+  },
+  "checks": {
+    "female": {
+      "celCount": 8,
+      "footCoordinateRangesPx": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "maxAdjacentFootShiftPx": 1.4142135623730951,
+      "clipDurationMs": 395,
+      "uniqueImages": 8,
+      "releaseMarks": 1,
+      "entryExitHeadDeltaPx": 0,
+      "entryExitGripDeltaPx": 2.5
+    },
+    "male": {
+      "celCount": 8,
+      "footCoordinateRangesPx": [
+        1.5,
+        0,
+        1,
+        1
+      ],
+      "maxAdjacentFootShiftPx": 1.5,
+      "clipDurationMs": 395,
+      "uniqueImages": 8,
+      "releaseMarks": 1,
+      "entryExitHeadDeltaPx": 4.47213595499958,
+      "entryExitGripDeltaPx": 4.5
+    }
+  },
+  "revision": "R02",
+  "approval": {
+    "userAccepted": [
+      "SUP-101 motion naturalness",
+      "SUP-101 two-handed serving pose"
+    ],
+    "pending": [
+      "R02 position",
+      "R02 wood appearance",
+      "item-specific finger masking",
+      "runtime gameplay integration",
+      "other modes"
+    ]
+  }
+}
