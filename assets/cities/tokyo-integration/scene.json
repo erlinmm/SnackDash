@@ -91,7 +91,7 @@
       "laneExitHoldMs": 900
     },
     "projectile": {
-      "referenceY": 452.5,
+      "referenceY": 390,
       "minScale": 0.34,
       "maxScale": 1.9
     }

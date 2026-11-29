@@ -218,8 +218,12 @@
       // Use the approved running cels in a phase-continuous ramp, then fast
       // steady running. Lane-exit chains include the same acceleration part.
       const ramp={name:'fast_run',ms:accelConfig.riseMs,accelerate:true,phase:0};
-      add('fast_run',[{name:'run'},{...ramp},{name:'fast_run',ms:1080,speedRatio:5}],'-acceleration');
-      for(const name of ['lane_left','lane_right'])add(name,[{name:'run'},{name,ms:laneDuration(clip(actor,lib,name),laneConfig?.yRange?.[0]??0,laneConfig)},{...ramp,phase:clip(actor,lib,name).illustrated.exitPhase??0},{name:'fast_run',ms:1080,speedRatio:3}],'-reaccelerate');
+      const rampSteps=8*accelConfig.riseMs*(.5/actor.illustrated.normalPeriodMs+.5/actor.illustrated.fastPeriodMs);
+      add('fast_run',[{name:'run'},{...ramp},{name:'fast_run',ms:1080,speedRatio:5,phase:rampSteps}],'-acceleration');
+      for(const name of ['lane_left','lane_right']){
+        const exit=clip(actor,lib,name).illustrated.exitPhase??0;
+        add(name,[{name:'run'},{name,ms:laneDuration(clip(actor,lib,name),laneConfig?.yRange?.[0]??0,laneConfig)},{...ramp,phase:exit},{name:'fast_run',ms:1080,speedRatio:5,phase:exit+rampSteps}],'-reaccelerate');
+      }
     }
     return out;
   }

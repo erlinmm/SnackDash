@@ -648,9 +648,9 @@
     targetSpeed(r,now=this.game.sceneTime*1000){
       const earned=this.locomotionSpeed(r);
       if(!accelerationConfig||this.game.debugRules?.noAcceleration)return earned;
-      if(r.illustratedLane&&!r.illustratedLane.done)return earned*accelerationConfig.laneBoost;
-      if((r.laneBoostUntil??0)>now)return earned*accelerationConfig.laneExitBoost;
-      return earned;
+      const target=earned*(r.illustratedLane&&!r.illustratedLane.done?accelerationConfig.laneBoost:(r.laneBoostUntil??0)>now?accelerationConfig.laneExitBoost:1);
+      const gate=r.accelerationGate;
+      return gate&&now<gate.until&&target>gate.cap?gate.cap:target;
     }
     speed(r,y=r.y){
       const actual=accelerationConfig?(r.locomotionSpeed??r.baseSpeed):this.locomotionSpeed(r);
@@ -719,7 +719,7 @@
       }
       this.forecasts=null;
     }
-    move(dt){
+    move(dt,startTime=this.game.sceneTime*1000){
       this.elapsed+=dt;
       for(const r of this.game.runners){
         r.laneChangeCooldown=Math.max(0,(r.laneChangeCooldown||0)-dt);
@@ -729,7 +729,7 @@
         const beforeY=r.y,beforeLane=r.lane;
         // The throw animation follows the moving target, rather than pinning
         // that athlete in place. Do not let traffic or throws slow runners.
-        const I=window.SnackDashIllustrated,now=this.game.sceneTime*1000-dt*1000;
+        const I=window.SnackDashIllustrated,now=startTime;
         if(accelerationConfig){
           const target=this.targetSpeed(r,now);
           r.acceleration=I.accelerationState(r.acceleration,r.locomotionSpeed??r.baseSpeed,target,now,accelerationConfig);
@@ -739,7 +739,7 @@
           r.locomotionSpeed=this.locomotionSpeed(r);
           r.y=perspectiveSpeed?I.advanceDepth(beforeY,r.locomotionSpeed,dt,perspectiveSpeed):beforeY+r.locomotionSpeed*dt;
         }
-        const to=this.laneOffset(r,r.targetLaneIndex),priorCrossing=r.illustratedLane;
+        const to=this.laneOffset(r,r.targetLaneIndex);
         const pack=window.SnackDashAssetPack;
         if(pack?.manifest.illustratedEngine){const actor=pack.manifest.actors.runners[r.artIndex];if(!actor)throw Error('Undeclared illustrated runner');r.lane=window.SnackDashIllustrated.lane(r,to,dt,actor,pack.manifest.clips,perspectiveLaneSpeed,Math.abs(LANES[1]-LANES[0]),(beforeY+r.y)/2)}
         else r.lane=window.SnackDashRunnerPilot&&pack?.manifest.runnerAnimationModule?window.SnackDashRunnerPilot.lane(r,to,dt,LANES[1]-LANES[0]):approach(r.lane,to,LANE_CHANGE_RATE*dt);
@@ -1110,7 +1110,7 @@
       return departing.length;
     }
     tickRunners(dt){
-      this.traffic.move(dt);
+      this.traffic.move(dt,this.sceneTime*1000-dt*1000);
       // Catch celebrations may increase size even when runners are passing.
       // Growth no longer waits for an empty lane.
       for(const r of this.runners){

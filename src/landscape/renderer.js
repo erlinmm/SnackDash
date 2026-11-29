@@ -683,6 +683,12 @@
         const correct=e.type==='hit',m=correct?e.modeAfter:e.modeBefore,dim=scene.projectile[e.modeBefore].size;
         if(!correct){const size=runnerSupplySize(target,dim),a=illustratedContact(g,target,false,m,e.item,size);s.deflections.push({x:a.center.x,y:a.center.y,start:now(g),item:e.item,size,scale:a.scale,direction:-1,forehead:a.point});}
         full.impact(correct,m,now(g),e.item,dim);
+        if(correct&&scene.perspective.acceleration&&!g.debugRules?.noAcceleration){
+          const clip=full.get(m==='normal'?'catch':m),current=target.locomotionSpeed??target.baseSpeed,earned=g.traffic.locomotionSpeed(target);
+          // An initial part of the speed gain is visible during receipt;
+          // reserve the rest for a distinct acceleration after recovery.
+          if(earned>current)target.accelerationGate={until:now(g)+I.duration(clip)-clip.illustrated.contactMs,cap:current+(earned-current)*.35};
+        }
       }
       if(pilot&&(e.type==='hit'||e.type==='miss')){
         if(e.type==='miss'){const a=anchor(runnerPose(g,target),'forehead');s.deflections.push({x:a.x,y:a.y,start:now(g),item:e.item});}
