@@ -75,7 +75,10 @@ def run(browser):
       g.runners=[slow];slow.y=220;slow.illustratedLane=null;slow.speed=slow.baseSpeed;slow.locomotionSpeed=slow.baseSpeed;
       const bubble=()=>qa.trace().bubbleStates.find(x=>x.id===slow.id);
       let far=bubble();
-      if(!far||far.alpha!==1)throw Error('Far bubble not visible');
+      // This is a deliberate near-to-far fixture reposition. Give the
+      // real fade-in time to settle, rather than expecting instant opacity.
+      for(let i=0;i<8;i++){g.sceneTime+=.025;far=bubble()}
+      if(!far||far.alpha<.999)throw Error('Far bubble not visible '+JSON.stringify(far));
       slow.y=585;let fade=null,hidden=null,threshold=null;
       for(let i=0;i<100;i++){
         g.sceneTime+=.025;const q=bubble();
