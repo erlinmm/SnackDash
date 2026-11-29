@@ -182,7 +182,7 @@ test('fast strides allocate more time and cels to flight, including above 5x loc
 });
 
 test('R17 increases near depth speed without further slowing the entrance',()=>{
- const old={yRange:[205,700],far:.35,middle:1,near:2},c={...old,middle:1.15,near:2.8};
+ const old={yRange:[205,700],far:.35,middle:1,near:2},c={...old,middle:1.15,near:2.8,farSlope:.95};
  assert.equal(I.perspectiveFactor(205,c),.35);assert.ok(Math.abs(I.perspectiveFactor(452.5,c)-1.15)<1e-9);assert.ok(Math.abs(I.perspectiveFactor(700,c)-2.8)<1e-9);
  for(let y=205;y<=700;y+=5)assert.ok(I.perspectiveFactor(y,c)>=I.perspectiveFactor(y,old)-1e-9);
 });
@@ -208,7 +208,7 @@ test('R17 lane rest consumes a complete actual gait cycle, never a catch or acce
  p.advance(900,r,false);assert.equal(r.laneRunRemaining,8);
  for(let t=910;t<=1500;t+=10)p.advance(t,r,false);
  assert.ok(r.laneRunRemaining>0);
- for(let t=1510;t<=1700;t+=10)p.advance(t,r,false);
+ for(let t=1510;t<=1900;t+=10)p.advance(t,r,false);
  assert.equal(r.laneRunRemaining,0);
 });
 test('R17 one-at-a-time admission, same-lane and nearby entry spacing',()=>{

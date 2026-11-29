@@ -72,7 +72,8 @@
       ],
       "far": 0.35,
       "middle": 1.15,
-      "near": 2.8
+      "near": 2.8,
+      "farSlope": 0.95
     },
     "laneSpeed": {
       "yRange": [

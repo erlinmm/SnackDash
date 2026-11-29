@@ -8,6 +8,10 @@
   function perspectiveFactor(y,c){
     if(!c)return 1;
     const u=clamp((y-c.yRange[0])/(c.yRange[1]-c.yRange[0]),0,1);
+    if(c.farSlope!=null){
+      const b=c.farSlope,a=8*(c.middle-c.far)-3*b-(c.near-c.far),d=c.near-c.far-b-a;
+      return c.far+b*u+a*u*u+d*u*u*u;
+    }
     const a=2*(c.near+c.far-2*c.middle),b=c.near-c.far-a;
     return c.far+b*u+a*u*u;
   }

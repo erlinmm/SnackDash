@@ -223,8 +223,16 @@ def validate(pack):
             point(speed["yRange"],2,"Perspective "+field+" depth range")
             require(speed["yRange"][0]<speed["yRange"][1],"Reversed perspective speed range")
             for key in ("far","middle","near"):number(speed[key],"Perspective "+field+" "+key,.1,4)
-            a=2*(speed["near"]+speed["far"]-2*speed["middle"]);b=speed["near"]-speed["far"]-a
-            require(b>=0 and b+2*a>=0,"Perspective speed must be monotonic")
+            if "farSlope" in speed:
+                b=speed["farSlope"];number(b,"Perspective far slope",0,5)
+                a=8*(speed["middle"]-speed["far"])-3*b-(speed["near"]-speed["far"])
+                d=speed["near"]-speed["far"]-b-a
+                points=[0,1]
+                if d and 0<-a/(3*d)<1:points.append(-a/(3*d))
+                require(all(b+2*a*u+3*d*u*u>=0 for u in points),"Perspective speed must be monotonic")
+            else:
+                a=2*(speed["near"]+speed["far"]-2*speed["middle"]);b=speed["near"]-speed["far"]-a
+                require(b>=0 and b+2*a>=0,"Perspective speed must be monotonic")
     accel=scene["perspective"].get("acceleration")
     if accel:
         for key,lo,hi in (("riseMs",100,2000),("fallMs",100,2000),("laneBoost",1,1.5),("laneExitBoost",1,1.5),("laneExitHoldMs",100,3000)):

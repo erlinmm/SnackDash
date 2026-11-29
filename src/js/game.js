@@ -1217,15 +1217,15 @@
       if(!possible.length)return false;
       const fresh=possible.filter(n=>!this.usedSupplies.includes(n)),choices=fresh.length?fresh:possible;
       const queued=this.supplies.queue.find(item=>choices.includes(item.number));
-      const previous=this.supplies.held;
       this.supplies.held=queued||this.issueFromChoices(choices);
-      this.supplies.queue=this.supplies.queue.filter(item=>item.number!==this.supplies.held.number);
-      // Keep the previous hand only if it still has a visible match;
-      // otherwise never reinsert an unmatchable reserve supply.
-      if(this.supplies.queue.length<backupCount&&this.visibleMatchCount(previous.number)>0&&!this.supplies.queue.some(item=>item.number===previous.number))
-        this.supplies.queue.push(previous);
+      this.supplies.queue=this.supplies.queue.filter(item=>item.number!==this.supplies.held.number&&possible.includes(item.number));
       this.targetRescues=(this.targetRescues||0)+1;
-      this.refillPendingSlots();
+      // Do not offer the inaccessible hand back as a table choice. Normal
+      // refill resumes once the temporary visual obstruction has cleared.
+      while(this.supplies.queue.length<backupCount){
+        const next=fresh.filter(n=>n!==this.supplies.held.number&&!this.supplies.queue.some(s=>s.number===n));
+        if(!next.length)break;this.supplies.queue.push(this.issueFromChoices(next));
+      }
       this.pendingSupply=false;
       this.syncHUD();
       return true;

@@ -28,7 +28,7 @@ class IllustratedAssetTests(unittest.TestCase):
             self.assertTrue(all("/illustrated/cel/" in k for k in frames))
     def test_r17_action_and_scene_parameters(self):
         p=self.pack
-        self.assertEqual(p["scene"]["perspective"]["speed"],{"yRange":[205,700],"far":.35,"middle":1.15,"near":2.8})
+        self.assertEqual(p["scene"]["perspective"]["speed"],{"yRange":[205,700],"far":.35,"middle":1.15,"near":2.8,"farSlope":.95})
         self.assertTrue(p["scene"]["perspective"]["laneSpeed"]["adjacentOnly"])
         self.assertEqual(p["scene"]["traffic"]["entrySchedule"]["intervalMs"],800)
         self.assertEqual(p["scene"]["traffic"]["lanePolicy"]["runCycles"],1)
