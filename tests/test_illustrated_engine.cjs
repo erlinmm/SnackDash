@@ -18,7 +18,7 @@ test('lane trajectory remains continuous and retargets without teleporting',()=>
  for(let t=0;t<30;t++)r.lane=I.lane(r,-.6,.01,actor,lib);
  const old=r.lane;r.lane=I.lane(r,.6,.01,actor,lib);assert.ok(Math.abs(r.lane-old)<.03);
 });
-test('only real impact owns supply and Inferno jump, reduced motion suppresses jump',()=>{
+test('only real impact owns supply and Inferno jump; only static fixtures suppress lift',()=>{
  const r=runner(),p=new I.Player(actor,lib);p.advance(0,r,false);p.reach(true,0,'normal');
  assert.equal(p.pose(405,r,'normal').held,false);p.impact(true,'inferno',410,{number:8,type:'water'},61);
  const at=p.pose(410,r,'inferno');assert.equal(at.name,'inferno');assert.equal(at.held,true);assert.equal(at.jump,0);
@@ -33,4 +33,31 @@ test('every registered action generates isolated and transition review, includin
  assert.equal(sequences.length,17);assert.ok(sequences.some(s=>s.id==='fixture/full/celebrate-transition'));
  for(const s of sequences){assert.ok(s.durationMs>0&&s.boundaries[0]===0&&s.boundaries.at(-1)===s.durationMs);for(const t of s.boundaries){const p=I.reviewSample(extended,lib,s,t);assert.ok(p.frame&&Number.isFinite(p.lift))}}
  const s=sequences.find(s=>s.id==='fixture/full/inferno-transition');assert.equal(I.reviewSample(extended,lib,s,700+650).jump,44);
+});
+
+test('all eight run cels and gait lift advance on the gameplay clock',()=>{
+ const r=runner(),p=new I.Player(actor,lib,0),ids=new Set();let peak=0;
+ for(let t=0;t<=800;t+=10){const q=p.pose(t,r,'normal');ids.add(q.frame.celId);peak=Math.max(peak,q.lift)}
+ assert.deepEqual([...ids],Array.from({length:8},(_,i)=>'run'+i));assert.ok(peak>9);
+});
+test('a changed lane request cannot restart the eight-cel crossing, including zero-progress entry and final frame',()=>{
+ for(const sign of [-1,1]){
+  const r=runner(),p=new I.Player(actor,lib,0),prefix=sign<0?'left':'right',ids=new Set();let q,previous=0;
+  for(let i=1;i<=80;i++){
+   const target=i===1?.6*sign:-.6*sign;
+   r.lane=I.lane(r,target,.01,actor,lib);
+   if(!q)q=r.illustratedLane;
+   assert.equal(r.illustratedLane,q);assert.ok(sign*(r.lane-previous)>=-1e-8);previous=r.lane;
+   const pose=p.pose(i*10,r,'normal');if(pose.name==='lane_'+prefix)ids.add(pose.frame.celId);
+  }
+  assert.equal(q.done,true);assert.ok(Math.abs(r.lane-.6*sign)<1e-8);
+  assert.deepEqual([...ids],Array.from({length:8},(_,i)=>prefix+i));
+  r.lane=I.lane(r,-.6*sign,.01,actor,lib);assert.notEqual(r.illustratedLane,q);assert.equal(r.illustratedLane.name,sign<0?'lane_right':'lane_left');
+ }
+});
+test('static inspection is distinct from gameplay and does not consume phase',()=>{
+ const r=runner(),p=new I.Player(actor,lib,2);
+ const a=p.pose(0,r,'normal',true),b=p.pose(500,r,'normal',true);
+ assert.equal(a.frame.celId,b.frame.celId);assert.equal(b.lift,0);
+ const c=p.pose(700,r,'normal');assert.notEqual(c.frame.celId,b.frame.celId);
 });

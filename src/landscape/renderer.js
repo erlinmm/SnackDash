@@ -14,6 +14,9 @@
     if(illustrated&&(!I||pilotEnabled||actors.runners.some(a=>a.engine!=='full-cel-v1')))throw Error('Mixed or missing full-cel runner engine');
     const mode=g=>g.inferno?'inferno':g.fever?'fever':'normal';
     const motion=()=>reducedMotion()?'reduced':'normal';
+    // Reduced motion continues to control decorative presentation, never
+    // the core full-cel athlete gait, lane, receive or celebration animation.
+    const staticAthleteFixture=g=>g.qaFixture===true;
     const now=g=>g.sceneTime*1000;
     function loadPage(key,uri){
       return new Promise((resolve,reject)=>{
@@ -133,7 +136,7 @@
         x,y,w:sw*sc,h,s:sc,bib:[x+bx*sc,y+by*sc,bw*sc,bh*sc]};
     }
     function runnerPose(g,r,forced=null,forcedMode=mode(g)){
-      const full=illustratedPlayer(g,r);if(full)return illustratedPose(g,r,full.pose(now(g),r,mode(g),g.qaFixture||reducedMotion()));
+      const full=illustratedPlayer(g,r);if(full)return illustratedPose(g,r,full.pose(now(g),r,mode(g),staticAthleteFixture(g)));
       const pilot=pilotPlayer(g,r);if(pilot)return pilotPose(g,r,pilot);
       const player=runnerPlayer(g,r);
       const selected=forced?player.select(forcedMode,forced,'target',motion()):player.pose(mode(g),now(g),{
@@ -278,7 +281,7 @@
       const [w,h]=s.sourceSize,scale=dim/Math.max(w,h);return {key,w:w*scale,h:h*scale};
     }
     function illustratedContact(g,r,correct,m,item,dim){
-      const player=illustratedPlayer(g,r),q=player.contact(correct,m,reducedMotion()),pose=illustratedPose(g,r,q);
+      const player=illustratedPlayer(g,r),q=player.contact(correct,m,staticAthleteFixture(g)),pose=illustratedPose(g,r,q);
       const point=anchor(pose,correct?'hand':'forehead'),w=itemDimensions(item,dim).w;
       return {point,center:{x:point.x-(correct?0:w/2),y:point.y},scale:pose.s};
     }
@@ -608,7 +611,7 @@
       if(t&&t.elapsed>=throwVisual(g,t).releaseAt)release(g,t);
       const emitFor=target=>e=>publishVisual(g,{type:'marker',target,marker:e.name,clip:e.clip,frame:e.index,modeBefore:e.mode,modeAfter:e.mode});
       s.staff.update(now(g),emitFor('staff'));
-      for(const r of [...g.runners,...g.departing]){const full=illustratedPlayer(g,r);if(full){full.advance(now(g),r,g.qaFixture||reducedMotion());continue}const player=pilotPlayer(g,r);if(player)player.advance(now(g),r.speed,r.baseSpeed,reducedMotion());else runnerPlayer(g,r).update(now(g),emitFor('runner/'+r.id));}
+      for(const r of [...g.runners,...g.departing]){const full=illustratedPlayer(g,r);if(full){full.advance(now(g),r,staticAthleteFixture(g));continue}const player=pilotPlayer(g,r);if(player)player.advance(now(g),r.speed,r.baseSpeed,reducedMotion());else runnerPlayer(g,r).update(now(g),emitFor('runner/'+r.id));}
       s.deflections=s.deflections.filter(x=>now(g)-x.start<310);
       for(const c of actors.crowds)s.crowds.get(c.id).update(now(g),emitFor(c.id));
       if(s.transition&&!s.transition.done&&!g.throwing&&!s.staff.active){

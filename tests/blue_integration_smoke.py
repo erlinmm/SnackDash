@@ -126,24 +126,146 @@ def run(browser):
     print("PASS: only 2 full-cel athletes, 48 exact registered cels each; real hit/miss, modes, Inferno jump, ground shadows, replacement and review")
     context.close()
 
-def mobile(browser):
-    c=browser.new_context(viewport={"width":915,"height":412},device_scale_factor=1,is_mobile=True,has_touch=True,offline=True)
+def mobile(browser, preference):
+    """Use the real animation clock on a phone-sized, high-DPI Chromium page,
+    then sample every drawn cel using deterministic game updates.
+    """
+    c=browser.new_context(viewport={"width":915,"height":412},device_scale_factor=3.5,
+                          is_mobile=True,has_touch=True,offline=True,reduced_motion=preference)
     page=c.new_page();errors=[]
     page.on("pageerror",lambda e:errors.append(str(e)))
+    page.on("console",lambda msg:errors.append(msg.text) if msg.type=="error" else None)
     page.goto(HTML.as_uri())
     page.wait_for_function("document.documentElement.dataset.tokyoAssets==='ready'",timeout=60000)
+    assert page.evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches")==(preference=="reduce")
     page.locator("#runnerPilotBtn").click()
-    page.wait_for_function("SnackDashDebug.getGame()?.phase==='playing'",timeout=15000)
-    result=page.evaluate("""()=>new Promise(resolve=>{let n=0,start=null;function frame(t){if(start===null)start=t;n++;if(t-start>=1500)resolve({fps:Math.round(n*1000/(t-start)),count:SnackDashDebug.getGame().runners.length});else requestAnimationFrame(frame)}requestAnimationFrame(frame)})""")
-    assert result["count"]==8 and result["fps"]>0,result
-    page.locator("#gameScreen").screenshot(path=str(OUT/"mobile-landscape.png"))
-    (OUT/"mobile-fps.json").write_text(json.dumps(result))
-    assert not errors,errors
-    print("Mobile emulation frame callback rate (not real-device performance):",result)
+    page.wait_for_function("SnackDashDebug.getGame()?.phase==='playing'",timeout=20000)
+    # Observe a single runner's changing cel IDs in the actual requestAnimationFrame
+    # loop. Counting screen refreshes alone used to accept completely frozen runners.
+    live=page.evaluate("""()=>new Promise((resolve,reject)=>{
+      let start=null,n=0,last=-Infinity,frames=new Map(),initial=SnackDashDebug.getGame().sceneTime;
+      function tick(t){try{
+        if(start===null)start=t;n++;
+        if(t-last>=45){
+          last=t;const trace=SnackDashLandscapeQA.trace();
+          for(const r of trace.runners)if(r.action==='run'&&trace.assets.some(a=>a.key===r.frame.image)){
+            let row=frames.get(r.id);if(!row)frames.set(r.id,row={athlete:r.athleteId,frames:new Set()});
+            row.frames.add(r.frame.celId);
+          }
+        }
+        const best={blue:0,'blue-adapted':0};
+        for(const r of frames.values())best[r.athlete]=Math.max(best[r.athlete]||0,r.frames.size);
+        if((t-start>=1500&&Object.values(best).every(n=>n>=4))||t-start>=6000)
+          resolve({fps:Math.round(n*1000/Math.max(1,t-start)),count:SnackDashDebug.getGame().runners.length,advanced:SnackDashDebug.getGame().sceneTime-initial,best});
+        else requestAnimationFrame(tick);
+      }catch(e){reject(e)}}
+      requestAnimationFrame(tick);
+    })""")
+    assert live["count"]==8 and live["fps"]>0 and live["advanced"]>0.4 and min(live["best"].values())>=4,(preference,live)
+    page.locator("#gameScreen").screenshot(path=str(OUT/f"mobile-{preference}-live.png"))
+
+    # The same page, real game/renderer, deterministic 25ms steps. Select
+    # two visible athletes and explicitly exercise the traffic planner.
+    # A forced replan requests the opposite lane during each crossing.
+    # There is no fake animation or custom pose sampler in this test.
+    gait=page.evaluate("""()=>{
+      const g=SnackDashDebug.getGame(),qa=SnackDashLandscapeQA,pack=SnackDashAssetPack;
+      const actors=pack.manifest.actors.runners;
+      const chosen=actors.map(a=>g.runners.filter(r=>actors[r.artIndex].id===a.id).sort((a,b)=>a.y-b.y)[0]);
+      const desired=new Map(),originalCost=g.traffic.laneCost;
+      for(let i=0;i<chosen.length;i++){
+        const r=chosen[i];if(!r)throw Error('Missing variant');
+        // Arrange visible, low-depth targets; not changing scoring or mode.
+        r.y=290+35*i;r.laneIndex=r.targetLaneIndex=1;r.lane=g.traffic.laneOffset(r,1);
+        r.illustratedLane=null;desired.set(r.id,1);
+      }
+      g.traffic.laneCost=(r,index)=>index===(desired.get(r.id)??r.targetLaneIndex)?0:100;
+      const rows=chosen.map(r=>({athlete:actors[r.artIndex].id,run:[],left:[],right:[],lift:0,shadow:0,runSprites:new Set(),leftSprites:new Set(),rightSprites:new Set()}));
+      function collect(trace,r,row,key,prefix){
+        const p=trace.runners.find(p=>p.id===r.id);if(!p)throw Error('Test target retired');
+        if(!p.frame.celId.startsWith(prefix))return;
+        if(!trace.assets.some(a=>a.key===p.frame.image))throw Error('Pose not actually drawn');
+        if(!row[key].includes(p.frame.celId))row[key].push(p.frame.celId);
+        const sprite=pack.sprites[p.frame.image];row[key+'Sprites'].add(sprite.page+':'+sprite.rect.join(','));
+        const shadow=trace.shadows.find(s=>s.id===r.id);
+        if(!shadow||shadow.frame!==p.frame.image||Math.abs(shadow.foot[1]-p.ground[1])>.001||shadow.dx<=0)throw Error('Cel/shadow registration mismatch');
+        row.lift=Math.max(row.lift,p.lift);row.shadow=Math.max(row.shadow,shadow.air);
+      }
+      try{
+        for(let i=0;i<40;i++){g.update(.025);const trace=qa.trace();chosen.forEach((r,j)=>collect(trace,r,rows[j],'run','F'))}
+        for(let j=0;j<chosen.length;j++)desired.set(chosen[j].id,j===0?0:2);
+        function crossing(indices,keys){
+          g.traffic.plan(true);
+          const old=chosen.map(r=>r.lane),active=[];
+          for(let i=0;i<32;i++){
+            if(i>0){g.traffic.plan(true);chosen.forEach((r,j)=>{if(r.targetLaneIndex!==indices[j])throw Error('Mid-crossing target changed')})}
+            g.update(.025);const trace=qa.trace();
+            chosen.forEach((r,j)=>{
+              const lane=r.illustratedLane;if(i===0)active[j]=lane;
+              if(lane!==active[j])throw Error('Lane action restarted');
+              const direction=g.traffic.laneOffset(r,indices[j])<old[j]?-1:1;
+              if(direction*(r.lane-old[j])<-.0001)throw Error('Wrong lane movement');
+              collect(trace,r,rows[j],keys[j],keys[j]==='left'?'L':'R');
+            });
+            // Demand reversal while entry cels still have zero progress.
+            if(i===0)chosen.forEach((r,j)=>desired.set(r.id,indices[j]===1?(j===0?0:2):1));
+          }
+          chosen.forEach((r,j)=>{if(!active[j].done||Math.abs(r.lane-g.traffic.laneOffset(r,indices[j]))>.003)throw Error('Crossing incomplete')});
+        }
+        crossing([0,2],['left','right']);
+        crossing([1,1],['right','left']);
+      }finally{g.traffic.laneCost=originalCost}
+      return rows.map(r=>({...r,runSprites:r.runSprites.size,leftSprites:r.leftSprites.size,rightSprites:r.rightSprites.size}));
+    }""")
+    expected=lambda prefix: {prefix+str(i).zfill(2) for i in range(1,9)}
+    for row in gait:
+        assert set(row["run"])==expected("F") and set(row["left"])==expected("L") and set(row["right"])==expected("R"),(preference,row)
+        assert row["runSprites"]==row["leftSprites"]==row["rightSprites"]==8 and row["lift"]>0 and row["shadow"]>0,(preference,row)
+        assert row["left"]==sorted(row["left"]) and row["right"]==sorted(row["right"]),(preference,row)
+    page.locator("#restartBtn").click()
+    page.wait_for_function("SnackDashDebug.getGame()?.phase==='playing'",timeout=20000)
+    # Activate Inferno through genuine successful throws (ordinary thresholds).
+    # No directly assigned mode flags or fake impact calls.
+    jump=page.evaluate("""()=>{
+      const g=SnackDashDebug.getGame(),M=GameMath,Q=SnackDashLandscapeQA;
+      function choose(){
+        let r;for(let i=0;i<60&&!r;i++){
+          r=g.runners.filter(r=>g.onScreen(r)&&M.matches(g.supplies.held.number,r.number)).sort((a,b)=>a.successes-b.successes||a.y-b.y)[0];
+          if(!r)g.update(.03);
+        }
+        if(!r||!g.throwSupply(r.id))throw Error('No correct real target');return r;
+      }
+      for(let i=1;i<=9;i++){choose();for(let k=0;k<100&&g.throwing;k++)g.update(.02);if(g.combo!==i||g.throwing)throw Error('Incorrect combo '+g.combo)}
+      const attempts=[];
+      for(let i=10;i<=12;i++){
+        const r=choose(),id=r.id,frames=new Set();let peak=0,landed=false,air=0,attached=false,shadowAligned=true,highFrame=null;
+        for(let k=0;k<60;k++){
+          g.update(.02);const t=Q.trace(),p=t.runners.find(p=>p.id===id);
+          if(!p||p.action!=='inferno')continue;
+          if(!t.assets.some(a=>a.key===p.frame.image))throw Error('Inferno pose not drawn');
+          frames.add(p.frame.celId);
+          if(p.jump>peak){peak=p.jump;highFrame=p.frame.celId}
+          if(peak>0&&p.jump===0)landed=true;
+          attached ||= !!p.payload?.item&&p.attachItem==='hand';
+          const s=t.shadows.find(s=>s.id===id);
+          if(!s||Math.abs(s.foot[1]-p.ground[1])>.001||s.dx<=0)shadowAligned=false;else if(p.jump>0)air=Math.max(air,s.air);
+        }
+        if(g.combo!==i||!g.inferno||g.throwing)throw Error('Inferno transaction changed');
+        attempts.push({frames:[...frames],peak,landed,air,attached,shadowAligned,highFrame});
+        if(attempts.some(a=>a.peak>5&&a.landed&&a.attached&&a.air>0&&a.shadowAligned&&a.frames.includes('I06')&&a.frames.includes('I08')))break;
+      }
+      g.assertReady();return attempts;
+    }""")
+    assert any(a["peak"]>5 and a["landed"] and a["attached"] and a["air"]>0 and a["shadowAligned"] and "I06" in a["frames"] and "I08" in a["frames"] for a in jump),(preference,jump)
+    page.locator("#gameScreen").screenshot(path=str(OUT/f"mobile-{preference}-inferno.png"))
+    (OUT/f"mobile-{preference}-motion.json").write_text(json.dumps({"preference":preference,"live":live,"gait":gait,"jump":jump},indent=2))
+    assert not errors,(preference,errors)
+    print("PASS mobile motion",preference,": live cel progression; both athletes F01-F08/L01-L08/R01-R08; forced replan; real Inferno takeoff/landing and ground shadow",flush=True)
     c.close()
 
 with sync_playwright() as p:
     browser=p.chromium.launch()
     run(browser)
-    mobile(browser)
+    for preference in ('reduce','no-preference'):
+        mobile(browser,preference)
     browser.close()

@@ -675,6 +675,10 @@
       const ordered=[...this.game.runners].sort((a,b)=>this.speed(b)-this.speed(a));
       for(const r of ordered){
         if(r.y>=EXIT_LANE_LOCK_Y)continue;
+        // Full-cel lane changes last 800ms, longer than the ordinary .52s
+        // replan cooldown. Even a forced hit replan must not restart the
+        // same crossing. Forward speed and overtaking remain unrestricted.
+        if(window.SnackDashAssetPack?.manifest.illustratedEngine&&r.illustratedLane&&!r.illustratedLane.done)continue;
         if(!force&&(r.laneChangeCooldown||0)>0)continue;
         let best=r.targetLaneIndex;
         let bestCost=this.laneCost(r,best);
