@@ -1,0 +1,1964 @@
+{
+  "version": "R03",
+  "sourceCommit": "318715287055fed6df1918f99f2898c782755b4a",
+  "baseline": "SUP-101 R02 unchanged",
+  "canvas": [
+    512,
+    512
+  ],
+  "pivot": [
+    222,
+    462
+  ],
+  "ground": [
+    160,
+    612
+  ],
+  "scale": 0.9,
+  "clips": {
+    "T": {
+      "female": {
+        "frames": [
+          {
+            "id": "T01",
+            "image": "frames/T/female/T01.webp",
+            "handOverlay": null,
+            "pivot": [
+              222,
+              462
+            ],
+            "sourceSize": [
+              512,
+              512
+            ],
+            "durationMs": 70,
+            "marks": [],
+            "label": "Normal 入口",
+            "anchors": {
+              "hand": [
+                280,
+                208
+              ],
+              "grip": [
+                280,
+                208
+              ],
+              "palm_near": [
+                280,
+                208
+              ],
+              "palm_far": [
+                317,
+                200
+              ],
+              "head": [
+                235,
+                131
+              ],
+              "foot_screen_left": [
+                168.0,
+                464.0
+              ],
+              "foot_screen_right": [
+                276.0,
+                459.0
+              ]
+            },
+            "translation": [
+              -20,
+              30
+            ],
+            "alphaBounds": [
+              114,
+              34,
+              338,
+              466
+            ],
+            "sha256": "c7a1c0d8a36e8415c4d74f8e76153b4da712e89af1ec69ba0d0319131b357254",
+            "provisional": true
+          },
+          {
+            "id": "T02",
+            "image": "frames/T/female/T02.webp",
+            "handOverlay": null,
+            "pivot": [
+              222,
+              462
+            ],
+            "sourceSize": [
+              512,
+              512
+            ],
+            "durationMs": 130,
+            "marks": [],
+            "label": "拿起衣帽／衣襟",
+            "anchors": {
+              "hand": [
+                156,
+                95
+              ],
+              "grip": [
+                156,
+                95
+              ],
+              "palm_near": [
+                156,
+                95
+              ],
+              "palm_far": [
+                264,
+                82
+              ],
+              "head": [
+                229,
+                133
+              ],
+              "foot_screen_left": [
+                169.0,
+                464.0
+              ],
+              "foot_screen_right": [
+                276.0,
+                459.0
+              ]
+            },
+            "translation": [
+              -18,
+              30
+            ],
+            "alphaBounds": [
+              107,
+              33,
+              304,
+              466
+            ],
+            "sha256": "fb5baebf574b06ce16132ccc6f0667a8869730e0ebe1321e4d7279dab8179cf0",
+            "provisional": true
+          },
+          {
+            "id": "T03",
+            "image": "frames/T/female/T03.webp",
+            "handOverlay": null,
+            "pivot": [
+              222,
+              462
+            ],
+            "sourceSize": [
+              512,
+              512
+            ],
+            "durationMs": 150,
+            "marks": [],
+            "label": "取下帽子／取衣",
+            "anchors": {
+              "hand": [
+                136,
+                117
+              ],
+              "grip": [
+                136,
+                117
+              ],
+              "palm_near": [
+                136,
+                117
+              ],
+              "palm_far": [
+                279,
+                245
+              ],
+              "head": [
+                234,
+                135
+              ],
+              "foot_screen_left": [
+                166.0,
+                464.0
+              ],
+              "foot_screen_right": [
+                278.0,
+                459.0
+              ]
+            },
+            "translation": [
+              -14,
+              30
+            ],
+            "alphaBounds": [
+              84,
+              48,
+              339,
+              466
+            ],
+            "sha256": "9b9440e2918e0f19f4279d3794c576added54a9ee200c1b42ad95a7e5ed0e298",
+            "provisional": true
+          },
+          {
+            "id": "T04",
+            "image": "frames/T/female/T04.webp",
+            "handOverlay": null,
+            "pivot": [
+              222,
+              462
+            ],
+            "sourceSize": [
+              512,
+              512
+            ],
+            "durationMs": 160,
+            "marks": [],
+            "label": "佩戴头花／披上外衣",
+            "anchors": {
+              "hand": [
+                142,
+                95
+              ],
+              "grip": [
+                142,
+                95
+              ],
+              "palm_near": [
+                142,
+                95
+              ],
+              "palm_far": [
+                260,
+                226
+              ],
+              "head": [
+                241,
+                131
+              ],
+              "foot_screen_left": [
+                167.0,
+                464.0
+              ],
+              "foot_screen_right": [
+                277.0,
+                459.0
+              ]
+            },
+            "translation": [
+              -7,
+              30
+            ],
+            "alphaBounds": [
+              106,
+              37,
+              331,
+              466
+            ],
+            "sha256": "31570ce8777a6da32fc0e9f9244712f8080d71a20cdf069c3f0fc63847854a0a",
+            "provisional": true
+          },
+          {
+            "id": "T05",
+            "image": "frames/T/female/T05.webp",
+            "handOverlay": null,
+            "pivot": [
+              222,
+              462
+            ],
+            "sourceSize": [
+              512,
+              512
+            ],
+            "durationMs": 170,
+            "marks": [],
+            "label": "穿袖／整理衣襟",
+            "anchors": {
+              "hand": [
+                184,
+                191
+              ],
+              "grip": [
+                184,
+                191
+              ],
+              "palm_near": [
+                184,
+                191
+              ],
+              "palm_far": [
+                264,
+                192
+              ],
+              "head": [
+                222,
+                134
+              ],
+              "foot_screen_left": [
+                169.0,
+                465.0
+              ],
+              "foot_screen_right": [
+                275.5,
+                460.0
+              ]
+            },
+            "translation": [
+              -20,
+              32
+            ],
+            "alphaBounds": [
+              95,
+              40,
+              321,
+              467
+            ],
+            "sha256": "8ab82c39165bc2b6623f58862beb845810b68a06bab1723802ebbebd1fbea170",
+            "provisional": true
+          },
+          {
+            "id": "T06",
+            "image": "frames/T/female/T06.webp",
+            "handOverlay": null,
+            "pivot": [
+              222,
+              462
+            ],
+            "sourceSize": [
+              512,
+              512
+            ],
+            "durationMs": 160,
+            "marks": [
+              "costume.changed"
+            ],
+            "label": "系好腰带",
+            "anchors": {
+              "hand": [
+                186,
+                248
+              ],
+              "grip": [
+                186,
+                248
+              ],
+              "palm_near": [
+                186,
+                248
+              ],
+              "palm_far": [
+                250,
+                251
+              ],
+              "head": [
+                224,
+                144
+              ],
+              "foot_screen_left": [
+                171.0,
+                465.0
+              ],
+              "foot_screen_right": [
+                273.0,
+                459.0
+              ]
+            },
+            "translation": [
+              -19,
+              32
+            ],
+            "alphaBounds": [
+              95,
+              39,
+              312,
+              467
+            ],
+            "sha256": "2d0a5c6c68003ed184a7babab6a6edcb17e3a1a61c690e2f0798cf022da328f4",
+            "provisional": true
+          },
+          {
+            "id": "T07",
+            "image": "frames/T/female/T07.webp",
+            "handOverlay": null,
+            "pivot": [
+              222,
+              462
+            ],
+            "sourceSize": [
+              512,
+              512
+            ],
+            "durationMs": 100,
+            "marks": [],
+            "label": "整理服装",
+            "anchors": {
+              "hand": [
+                184,
+                248
+              ],
+              "grip": [
+                184,
+                248
+              ],
+              "palm_near": [
+                184,
+                248
+              ],
+              "palm_far": [
+                256,
+                249
+              ],
+              "head": [
+                228,
+                135
+              ],
+              "foot_screen_left": [
+                173.0,
+                465.0
+              ],
+              "foot_screen_right": [
+                271.0,
+                459.0
+              ]
+            },
+            "translation": [
+              -17,
+              32
+            ],
+            "alphaBounds": [
+              100,
+              41,
+              310,
+              467
+            ],
+            "sha256": "1b495b9fc61889fc95ac826bdec1bcd3428a14c08cf071cbe6d989df301db783",
+            "provisional": true
+          },
+          {
+            "id": "T08",
+            "image": "frames/T/female/T08.webp",
+            "handOverlay": null,
+            "pivot": [
+              222,
+              462
+            ],
+            "sourceSize": [
+              512,
+              512
+            ],
+            "durationMs": 100,
+            "marks": [],
+            "label": "Fever 完成",
+            "anchors": {
+              "hand": [
+                115,
+                213
+              ],
+              "grip": [
+                115,
+                213
+              ],
+              "palm_near": [
+                115,
+                213
+              ],
+              "palm_far": [
+                335,
+                191
+              ],
+              "head": [
+                235,
+                134
+              ],
+              "foot_screen_left": [
+                173.0,
+                465.0
+              ],
+              "foot_screen_right": [
+                272.0,
+                459.0
+              ]
+            },
+            "translation": [
+              -12,
+              32
+            ],
+            "alphaBounds": [
+              90,
+              42,
+              348,
+              467
+            ],
+            "sha256": "607be4982b316346f4c6b3ecd3e88eb76fc2875457398bff7b72989487110472",
+            "provisional": true
+          }
+        ],
+        "entry": "T01",
+        "exit": "T08",
+        "playback": "once",
+        "durationMs": 1040,
+        "footSpanRange": [
+          98.0,
+          112.0
+        ]
+      },
+      "male": {
+        "frames": [
+          {
+            "id": "T01",
+            "image": "frames/T/male/T01.webp",
+            "handOverlay": null,
+            "pivot": [
+              222,
+              462
+            ],
+            "sourceSize": [
+              512,
+              512
+            ],
+            "durationMs": 70,
+            "marks": [],
+            "label": "Normal 入口",
+            "anchors": {
+              "hand": [
+                257,
+                198
+              ],
+              "grip": [
+                257,
+                198
+              ],
+              "palm_near": [
+                257,
+                198
+              ],
+              "palm_far": [
+                296,
+                205
+              ],
+              "head": [
+                235,
+                134
+              ],
+              "foot_screen_left": [
+                176.0,
+                465.0
+              ],
+              "foot_screen_right": [
+                268.0,
+                460.0
+              ]
+            },
+            "translation": [
+              -12,
+              30
+            ],
+            "alphaBounds": [
+              124,
+              35,
+              322,
+              467
+            ],
+            "sha256": "03fb2814fb88bb3b8489bed4a05505a3c167cc957c4d9dec354761925dccdcc4",
+            "provisional": true
+          },
+          {
+            "id": "T02",
+            "image": "frames/T/male/T02.webp",
+            "handOverlay": null,
+            "pivot": [
+              222,
+              462
+            ],
+            "sourceSize": [
+              512,
+              512
+            ],
+            "durationMs": 130,
+            "marks": [],
+            "label": "拿起衣帽／衣襟",
+            "anchors": {
+              "hand": [
+                198,
+                214
+              ],
+              "grip": [
+                198,
+                214
+              ],
+              "palm_near": [
+                198,
+                214
+              ],
+              "palm_far": [
+                276,
+                181
+              ],
+              "head": [
+                234,
+                134
+              ],
+              "foot_screen_left": [
+                176.0,
+                464.0
+              ],
+              "foot_screen_right": [
+                268.0,
+                460.0
+              ]
+            },
+            "translation": [
+              -13,
+              30
+            ],
+            "alphaBounds": [
+              124,
+              35,
+              322,
+              466
+            ],
+            "sha256": "3eec890e3c5c6a30499dee838a08ffacfc3fdab45cdce513ae2ef113f7b2a6a9",
+            "provisional": true
+          },
+          {
+            "id": "T03",
+            "image": "frames/T/male/T03.webp",
+            "handOverlay": null,
+            "pivot": [
+              222,
+              462
+            ],
+            "sourceSize": [
+              512,
+              512
+            ],
+            "durationMs": 150,
+            "marks": [],
+            "label": "取下帽子／取衣",
+            "anchors": {
+              "hand": [
+                173,
+                162
+              ],
+              "grip": [
+                173,
+                162
+              ],
+              "palm_near": [
+                173,
+                162
+              ],
+              "palm_far": [
+                176,
+                180
+              ],
+              "head": [
+                234,
+                135
+              ],
+              "foot_screen_left": [
+                175.0,
+                464.0
+              ],
+              "foot_screen_right": [
+                268.0,
+                460.0
+              ]
+            },
+            "translation": [
+              -14,
+              30
+            ],
+            "alphaBounds": [
+              60,
+              37,
+              296,
+              466
+            ],
+            "sha256": "dacb40ed32a47e49a51bd4fdc8ce662d976ae710e1a746b57f8954f1ee293dd4",
+            "provisional": true
+          },
+          {
+            "id": "T04",
+            "image": "frames/T/male/T04.webp",
+            "handOverlay": null,
+            "pivot": [
+              222,
+              462
+            ],
+            "sourceSize": [
+              512,
+              512
+            ],
+            "durationMs": 160,
+            "marks": [],
+            "label": "佩戴头花／披上外衣",
+            "anchors": {
+              "hand": [
+                240,
+                237
+              ],
+              "grip": [
+                240,
+                237
+              ],
+              "palm_near": [
+                240,
+                237
+              ],
+              "palm_far": [
+                276,
+                199
+              ],
+              "head": [
+                233,
+                134
+              ],
+              "foot_screen_left": [
+                176.0,
+                464.0
+              ],
+              "foot_screen_right": [
+                268.0,
+                460.0
+              ]
+            },
+            "translation": [
+              -14,
+              30
+            ],
+            "alphaBounds": [
+              126,
+              37,
+              309,
+              466
+            ],
+            "sha256": "51c5ed49ce26d50f22973ecda9e37a5cf2ad51558dd1eeec94a64cf1d3f65b2f",
+            "provisional": true
+          },
+          {
+            "id": "T05",
+            "image": "frames/T/male/T05.webp",
+            "handOverlay": null,
+            "pivot": [
+              222,
+              462
+            ],
+            "sourceSize": [
+              512,
+              512
+            ],
+            "durationMs": 170,
+            "marks": [],
+            "label": "穿袖／整理衣襟",
+            "anchors": {
+              "hand": [
+                205,
+                260
+              ],
+              "grip": [
+                205,
+                260
+              ],
+              "palm_near": [
+                205,
+                260
+              ],
+              "palm_far": [
+                265,
+                261
+              ],
+              "head": [
+                230,
+                141
+              ],
+              "foot_screen_left": [
+                175.0,
+                464.0
+              ],
+              "foot_screen_right": [
+                268.5,
+                460.0
+              ]
+            },
+            "translation": [
+              -14,
+              30
+            ],
+            "alphaBounds": [
+              117,
+              39,
+              310,
+              466
+            ],
+            "sha256": "8fec72d4a21528e4059d3dfc02746f9c0cd257aece5217d2d7168980ab10bfd5",
+            "provisional": true
+          },
+          {
+            "id": "T06",
+            "image": "frames/T/male/T06.webp",
+            "handOverlay": null,
+            "pivot": [
+              222,
+              462
+            ],
+            "sourceSize": [
+              512,
+              512
+            ],
+            "durationMs": 160,
+            "marks": [
+              "costume.changed"
+            ],
+            "label": "系好腰带",
+            "anchors": {
+              "hand": [
+                201,
+                244
+              ],
+              "grip": [
+                201,
+                244
+              ],
+              "palm_near": [
+                201,
+                244
+              ],
+              "palm_far": [
+                267,
+                244
+              ],
+              "head": [
+                233,
+                136
+              ],
+              "foot_screen_left": [
+                175.0,
+                464.0
+              ],
+              "foot_screen_right": [
+                268.0,
+                459.0
+              ]
+            },
+            "translation": [
+              -14,
+              30
+            ],
+            "alphaBounds": [
+              126,
+              39,
+              312,
+              466
+            ],
+            "sha256": "7f6651836b06b1d0a73bbc39ca933462e1da6fa3a489708fe9dc0c2e3964aa4d",
+            "provisional": true
+          },
+          {
+            "id": "T07",
+            "image": "frames/T/male/T07.webp",
+            "handOverlay": null,
+            "pivot": [
+              222,
+              462
+            ],
+            "sourceSize": [
+              512,
+              512
+            ],
+            "durationMs": 100,
+            "marks": [],
+            "label": "整理服装",
+            "anchors": {
+              "hand": [
+                202,
+                195
+              ],
+              "grip": [
+                202,
+                195
+              ],
+              "palm_near": [
+                202,
+                195
+              ],
+              "palm_far": [
+                288,
+                236
+              ],
+              "head": [
+                234,
+                136
+              ],
+              "foot_screen_left": [
+                176.0,
+                464.0
+              ],
+              "foot_screen_right": [
+                268.0,
+                460.0
+              ]
+            },
+            "translation": [
+              -13,
+              31
+            ],
+            "alphaBounds": [
+              124,
+              38,
+              319,
+              467
+            ],
+            "sha256": "de756922188f19db2210a87a7b36bcd756856ffa88dcac1222b4ac8869237fea",
+            "provisional": true
+          },
+          {
+            "id": "T08",
+            "image": "frames/T/male/T08.webp",
+            "handOverlay": null,
+            "pivot": [
+              222,
+              462
+            ],
+            "sourceSize": [
+              512,
+              512
+            ],
+            "durationMs": 100,
+            "marks": [],
+            "label": "Fever 完成",
+            "anchors": {
+              "hand": [
+                260,
+                196
+              ],
+              "grip": [
+                260,
+                196
+              ],
+              "palm_near": [
+                260,
+                196
+              ],
+              "palm_far": [
+                306,
+                196
+              ],
+              "head": [
+                233,
+                136
+              ],
+              "foot_screen_left": [
+                176.0,
+                464.0
+              ],
+              "foot_screen_right": [
+                268.0,
+                459.0
+              ]
+            },
+            "translation": [
+              -14,
+              30
+            ],
+            "alphaBounds": [
+              122,
+              36,
+              329,
+              466
+            ],
+            "sha256": "deaa59e81e5cb16072d4e6179c689832546dd7bb64e33f6dfb279daba3acc845",
+            "provisional": true
+          }
+        ],
+        "entry": "T01",
+        "exit": "T08",
+        "playback": "once",
+        "durationMs": 1040,
+        "footSpanRange": [
+          92.0,
+          93.5
+        ]
+      }
+    },
+    "F": {
+      "female": {
+        "frames": [
+          {
+            "id": "F01",
+            "image": "frames/F/female/F01.webp",
+            "handOverlay": "frames/F/female/F01_hand.webp",
+            "pivot": [
+              222,
+              462
+            ],
+            "sourceSize": [
+              512,
+              512
+            ],
+            "durationMs": 35,
+            "marks": [],
+            "label": "左肩领先、左拳蓄势",
+            "anchors": {
+              "hand": [
+                138,
+                161
+              ],
+              "grip": [
+                138,
+                172
+              ],
+              "palm_near": [
+                138,
+                172
+              ],
+              "palm_far": [
+                319,
+                192
+              ],
+              "head": [
+                245,
+                132
+              ],
+              "foot_screen_left": [
+                128.0,
+                463.0
+              ],
+              "foot_screen_right": [
+                316.0,
+                460.0
+              ]
+            },
+            "translation": [
+              3,
+              32
+            ],
+            "alphaBounds": [
+              107,
+              39,
+              341,
+              464
+            ],
+            "sha256": "bc66ff5c63bef776c5ad4d0a1f09dce922945c9963f62d0a8ba368060180e309",
+            "provisional": true
+          },
+          {
+            "id": "F02",
+            "image": "frames/F/female/F02.webp",
+            "handOverlay": "frames/F/female/F02_hand.webp",
+            "pivot": [
+              222,
+              462
+            ],
+            "sourceSize": [
+              512,
+              512
+            ],
+            "durationMs": 35,
+            "marks": [],
+            "label": "右手后引",
+            "anchors": {
+              "hand": [
+                76,
+                174
+              ],
+              "grip": [
+                76,
+                185
+              ],
+              "palm_near": [
+                76,
+                185
+              ],
+              "palm_far": [
+                308,
+                194
+              ],
+              "head": [
+                203,
+                142
+              ],
+              "foot_screen_left": [
+                128.0,
+                465.0
+              ],
+              "foot_screen_right": [
+                316.0,
+                459.0
+              ]
+            },
+            "translation": [
+              2,
+              34
+            ],
+            "alphaBounds": [
+              55,
+              51,
+              340,
+              466
+            ],
+            "sha256": "a2a08f7ed06fc4ba74e9ad1ea7c3b9a2e43e1b335e1d14cb6714418892bc6419",
+            "provisional": true
+          },
+          {
+            "id": "F03",
+            "image": "frames/F/female/F03.webp",
+            "handOverlay": "frames/F/female/F03_hand.webp",
+            "pivot": [
+              222,
+              462
+            ],
+            "sourceSize": [
+              512,
+              512
+            ],
+            "durationMs": 15,
+            "marks": [],
+            "label": "转腰带动肩臂",
+            "anchors": {
+              "hand": [
+                235,
+                176
+              ],
+              "grip": [
+                235,
+                187
+              ],
+              "palm_near": [
+                235,
+                187
+              ],
+              "palm_far": [
+                291,
+                205
+              ],
+              "head": [
+                244,
+                134
+              ],
+              "foot_screen_left": [
+                127.0,
+                466.0
+              ],
+              "foot_screen_right": [
+                317.0,
+                459.0
+              ]
+            },
+            "translation": [
+              3,
+              34
+            ],
+            "alphaBounds": [
+              107,
+              42,
+              341,
+              466
+            ],
+            "sha256": "a0b27e76f3c6d110709f410f3dc8f33949a1b26048bccb9c93ff02213d84cddf",
+            "provisional": true
+          },
+          {
+            "id": "F04",
+            "image": "frames/F/female/F04.webp",
+            "handOverlay": "frames/F/female/F04_hand.webp",
+            "pivot": [
+              222,
+              462
+            ],
+            "sourceSize": [
+              512,
+              512
+            ],
+            "durationMs": 15,
+            "marks": [],
+            "label": "加速到释放前",
+            "anchors": {
+              "hand": [
+                397,
+                161
+              ],
+              "grip": [
+                397,
+                172
+              ],
+              "palm_near": [
+                397,
+                172
+              ],
+              "palm_far": [
+                164,
+                228
+              ],
+              "head": [
+                265,
+                135
+              ],
+              "foot_screen_left": [
+                129.0,
+                465.0
+              ],
+              "foot_screen_right": [
+                314.0,
+                459.0
+              ]
+            },
+            "translation": [
+              2,
+              35
+            ],
+            "alphaBounds": [
+              106,
+              41,
+              422,
+              466
+            ],
+            "sha256": "cab7f4161db33ea92911610dbbc7b7947f2539024f0edfacdc6dc64694168c89",
+            "provisional": true
+          },
+          {
+            "id": "F05",
+            "image": "frames/F/female/F05.webp",
+            "handOverlay": null,
+            "pivot": [
+              222,
+              462
+            ],
+            "sourceSize": [
+              512,
+              512
+            ],
+            "durationMs": 80,
+            "marks": [
+              "release"
+            ],
+            "label": "张手释放、露背",
+            "anchors": {
+              "hand": [
+                404,
+                145
+              ],
+              "grip": [
+                404,
+                156
+              ],
+              "palm_near": [
+                404,
+                156
+              ],
+              "palm_far": [
+                167,
+                228
+              ],
+              "head": [
+                262,
+                137
+              ],
+              "foot_screen_left": [
+                131.0,
+                464.0
+              ],
+              "foot_screen_right": [
+                313.0,
+                460.0
+              ]
+            },
+            "translation": [
+              5,
+              35
+            ],
+            "alphaBounds": [
+              109,
+              42,
+              438,
+              465
+            ],
+            "sha256": "fec54737358b0b41d11e85e57f5b7e6d4f0ed59e1f085fedc642ed4b115282d1",
+            "provisional": true
+          },
+          {
+            "id": "F06",
+            "image": "frames/F/female/F06.webp",
+            "handOverlay": null,
+            "pivot": [
+              222,
+              462
+            ],
+            "sourceSize": [
+              512,
+              512
+            ],
+            "durationMs": 80,
+            "marks": [],
+            "label": "随挥、衣摆惯性",
+            "anchors": {
+              "hand": [
+                356,
+                273
+              ],
+              "grip": [
+                356,
+                284
+              ],
+              "palm_near": [
+                356,
+                284
+              ],
+              "palm_far": [
+                165,
+                227
+              ],
+              "head": [
+                264,
+                138
+              ],
+              "foot_screen_left": [
+                131.0,
+                464.0
+              ],
+              "foot_screen_right": [
+                314.0,
+                459.0
+              ]
+            },
+            "translation": [
+              6,
+              34
+            ],
+            "alphaBounds": [
+              109,
+              43,
+              376,
+              464
+            ],
+            "sha256": "5278ca1fd09eb5c99dd3d1cc1c172b3b761d31d9b2db614b86734a7ae64d471c",
+            "provisional": true
+          },
+          {
+            "id": "F07",
+            "image": "frames/F/female/F07.webp",
+            "handOverlay": null,
+            "pivot": [
+              222,
+              462
+            ],
+            "sourceSize": [
+              512,
+              512
+            ],
+            "durationMs": 65,
+            "marks": [],
+            "label": "转身收势",
+            "anchors": {
+              "hand": [
+                207,
+                176
+              ],
+              "grip": [
+                207,
+                187
+              ],
+              "palm_near": [
+                207,
+                187
+              ],
+              "palm_far": [
+                291,
+                208
+              ],
+              "head": [
+                249,
+                137
+              ],
+              "foot_screen_left": [
+                133.0,
+                464.0
+              ],
+              "foot_screen_right": [
+                312.0,
+                459.0
+              ]
+            },
+            "translation": [
+              6,
+              34
+            ],
+            "alphaBounds": [
+              109,
+              42,
+              344,
+              464
+            ],
+            "sha256": "809c2c911057209c80c2cc795f9b726ff2bf131aade5f4f487b0f94993def094",
+            "provisional": true
+          },
+          {
+            "id": "F08",
+            "image": "frames/F/female/F08.webp",
+            "handOverlay": null,
+            "pivot": [
+              222,
+              462
+            ],
+            "sourceSize": [
+              512,
+              512
+            ],
+            "durationMs": 65,
+            "marks": [],
+            "label": "恢复蓄势",
+            "anchors": {
+              "hand": [
+                141,
+                154
+              ],
+              "grip": [
+                141,
+                165
+              ],
+              "palm_near": [
+                141,
+                165
+              ],
+              "palm_far": [
+                318,
+                186
+              ],
+              "head": [
+                246,
+                135
+              ],
+              "foot_screen_left": [
+                131.0,
+                464.0
+              ],
+              "foot_screen_right": [
+                313.0,
+                460.0
+              ]
+            },
+            "translation": [
+              4,
+              35
+            ],
+            "alphaBounds": [
+              109,
+              43,
+              342,
+              465
+            ],
+            "sha256": "3414d23f3aaf3a517a4c59309b24d3b29b9e946c5c97016d8f4a265d576e1934",
+            "provisional": true
+          }
+        ],
+        "entry": "F01",
+        "exit": "F08",
+        "playback": "once",
+        "durationMs": 390,
+        "footSpanRange": [
+          179.0,
+          190.0
+        ]
+      },
+      "male": {
+        "frames": [
+          {
+            "id": "F01",
+            "image": "frames/F/male/F01.webp",
+            "handOverlay": "frames/F/male/F01_hand.webp",
+            "pivot": [
+              222,
+              462
+            ],
+            "sourceSize": [
+              512,
+              512
+            ],
+            "durationMs": 35,
+            "marks": [],
+            "label": "左肩领先、左拳蓄势",
+            "anchors": {
+              "hand": [
+                193,
+                213
+              ],
+              "grip": [
+                193,
+                224
+              ],
+              "palm_near": [
+                193,
+                224
+              ],
+              "palm_far": [
+                308,
+                215
+              ],
+              "head": [
+                245,
+                144
+              ],
+              "foot_screen_left": [
+                153.0,
+                466.0
+              ],
+              "foot_screen_right": [
+                290.0,
+                458.0
+              ]
+            },
+            "translation": [
+              4,
+              34
+            ],
+            "alphaBounds": [
+              118,
+              44,
+              327,
+              466
+            ],
+            "sha256": "4472489ad425eefc87f81d3d2ee4586aebce7d589889daab5d6780a6bebd1df1",
+            "provisional": true
+          },
+          {
+            "id": "F02",
+            "image": "frames/F/male/F02.webp",
+            "handOverlay": "frames/F/male/F02_hand.webp",
+            "pivot": [
+              222,
+              462
+            ],
+            "sourceSize": [
+              512,
+              512
+            ],
+            "durationMs": 35,
+            "marks": [],
+            "label": "右手后引",
+            "anchors": {
+              "hand": [
+                121,
+                141
+              ],
+              "grip": [
+                121,
+                152
+              ],
+              "palm_near": [
+                121,
+                152
+              ],
+              "palm_far": [
+                307,
+                208
+              ],
+              "head": [
+                245,
+                144
+              ],
+              "foot_screen_left": [
+                153.0,
+                466.0
+              ],
+              "foot_screen_right": [
+                292.0,
+                458.0
+              ]
+            },
+            "translation": [
+              4,
+              34
+            ],
+            "alphaBounds": [
+              103,
+              46,
+              328,
+              466
+            ],
+            "sha256": "bb56ca6302f82debba0c3810d321d5d8fb4a3757def169b45444c91ce11d0dda",
+            "provisional": true
+          },
+          {
+            "id": "F03",
+            "image": "frames/F/male/F03.webp",
+            "handOverlay": "frames/F/male/F03_hand.webp",
+            "pivot": [
+              222,
+              462
+            ],
+            "sourceSize": [
+              512,
+              512
+            ],
+            "durationMs": 15,
+            "marks": [],
+            "label": "转腰带动肩臂",
+            "anchors": {
+              "hand": [
+                233,
+                207
+              ],
+              "grip": [
+                233,
+                218
+              ],
+              "palm_near": [
+                233,
+                218
+              ],
+              "palm_far": [
+                295,
+                221
+              ],
+              "head": [
+                252,
+                146
+              ],
+              "foot_screen_left": [
+                154.0,
+                465.0
+              ],
+              "foot_screen_right": [
+                289.0,
+                458.0
+              ]
+            },
+            "translation": [
+              0,
+              34
+            ],
+            "alphaBounds": [
+              114,
+              46,
+              321,
+              465
+            ],
+            "sha256": "129bf0810308adad28c1d3bf62ed533e5c9a4c111ce6dc9f4302cce9d465a52b",
+            "provisional": true
+          },
+          {
+            "id": "F04",
+            "image": "frames/F/male/F04.webp",
+            "handOverlay": "frames/F/male/F04_hand.webp",
+            "pivot": [
+              222,
+              462
+            ],
+            "sourceSize": [
+              512,
+              512
+            ],
+            "durationMs": 15,
+            "marks": [],
+            "label": "加速到释放前",
+            "anchors": {
+              "hand": [
+                381,
+                181
+              ],
+              "grip": [
+                381,
+                192
+              ],
+              "palm_near": [
+                381,
+                192
+              ],
+              "palm_far": [
+                168,
+                239
+              ],
+              "head": [
+                269,
+                147
+              ],
+              "foot_screen_left": [
+                154.0,
+                466.0
+              ],
+              "foot_screen_right": [
+                291.0,
+                458.0
+              ]
+            },
+            "translation": [
+              2,
+              34
+            ],
+            "alphaBounds": [
+              119,
+              50,
+              398,
+              466
+            ],
+            "sha256": "811250ec76326a35da6e9b07a78dcfa7ade9b01429f36c0ccbf521c0cbc73f9d",
+            "provisional": true
+          },
+          {
+            "id": "F05",
+            "image": "frames/F/male/F05.webp",
+            "handOverlay": null,
+            "pivot": [
+              222,
+              462
+            ],
+            "sourceSize": [
+              512,
+              512
+            ],
+            "durationMs": 80,
+            "marks": [
+              "release"
+            ],
+            "label": "张手释放、露背",
+            "anchors": {
+              "hand": [
+                389,
+                166
+              ],
+              "grip": [
+                389,
+                177
+              ],
+              "palm_near": [
+                389,
+                177
+              ],
+              "palm_far": [
+                173,
+                239
+              ],
+              "head": [
+                262,
+                146
+              ],
+              "foot_screen_left": [
+                153.0,
+                466.0
+              ],
+              "foot_screen_right": [
+                291.0,
+                458.0
+              ]
+            },
+            "translation": [
+              4,
+              34
+            ],
+            "alphaBounds": [
+              119,
+              48,
+              422,
+              466
+            ],
+            "sha256": "ffd51c17ea41f84d271ca7b72070e41cee5e94c3ef72bc2cd185383e3e6afe17",
+            "provisional": true
+          },
+          {
+            "id": "F06",
+            "image": "frames/F/male/F06.webp",
+            "handOverlay": null,
+            "pivot": [
+              222,
+              462
+            ],
+            "sourceSize": [
+              512,
+              512
+            ],
+            "durationMs": 80,
+            "marks": [],
+            "label": "随挥、衣摆惯性",
+            "anchors": {
+              "hand": [
+                363,
+                288
+              ],
+              "grip": [
+                363,
+                299
+              ],
+              "palm_near": [
+                363,
+                299
+              ],
+              "palm_far": [
+                174,
+                239
+              ],
+              "head": [
+                259,
+                147
+              ],
+              "foot_screen_left": [
+                151.0,
+                466.0
+              ],
+              "foot_screen_right": [
+                293.0,
+                458.0
+              ]
+            },
+            "translation": [
+              6,
+              34
+            ],
+            "alphaBounds": [
+              116,
+              46,
+              378,
+              466
+            ],
+            "sha256": "7a32506808f688936dc9effeff89b0683d3d1d3569cc3c673f63a1ad2f058408",
+            "provisional": true
+          },
+          {
+            "id": "F07",
+            "image": "frames/F/male/F07.webp",
+            "handOverlay": null,
+            "pivot": [
+              222,
+              462
+            ],
+            "sourceSize": [
+              512,
+              512
+            ],
+            "durationMs": 65,
+            "marks": [],
+            "label": "转身收势",
+            "anchors": {
+              "hand": [
+                189,
+                204
+              ],
+              "grip": [
+                189,
+                215
+              ],
+              "palm_near": [
+                189,
+                215
+              ],
+              "palm_far": [
+                296,
+                215
+              ],
+              "head": [
+                253,
+                146
+              ],
+              "foot_screen_left": [
+                153.0,
+                466.0
+              ],
+              "foot_screen_right": [
+                292.0,
+                458.0
+              ]
+            },
+            "translation": [
+              4,
+              34
+            ],
+            "alphaBounds": [
+              117,
+              46,
+              320,
+              466
+            ],
+            "sha256": "96501a3719f652680a8a61bbbd474d83179ab813c2eb41d8c72d389a3ff3a36b",
+            "provisional": true
+          },
+          {
+            "id": "F08",
+            "image": "frames/F/male/F08.webp",
+            "handOverlay": null,
+            "pivot": [
+              222,
+              462
+            ],
+            "sourceSize": [
+              512,
+              512
+            ],
+            "durationMs": 65,
+            "marks": [],
+            "label": "恢复蓄势",
+            "anchors": {
+              "hand": [
+                149,
+                182
+              ],
+              "grip": [
+                149,
+                193
+              ],
+              "palm_near": [
+                149,
+                193
+              ],
+              "palm_far": [
+                307,
+                215
+              ],
+              "head": [
+                251,
+                146
+              ],
+              "foot_screen_left": [
+                152.0,
+                466.0
+              ],
+              "foot_screen_right": [
+                292.0,
+                458.0
+              ]
+            },
+            "translation": [
+              3,
+              34
+            ],
+            "alphaBounds": [
+              120,
+              44,
+              328,
+              466
+            ],
+            "sha256": "2560053df2d017a8083e955eadbbe20b31e7c1cb7ac9bf4dc7be994adfa0fe5c",
+            "provisional": true
+          }
+        ],
+        "entry": "F01",
+        "exit": "F08",
+        "playback": "once",
+        "durationMs": 390,
+        "footSpanRange": [
+          135.0,
+          142.0
+        ]
+      }
+    }
+  },
+  "timing": {
+    "normalRecoveryMs": 480,
+    "normalHitMs": 410,
+    "feverSourceMs": 390,
+    "feverSourceReleaseMs": 100,
+    "feverRecoveryMs": 480,
+    "feverHitMs": 410,
+    "changePreviewMs": 1040,
+    "oldChangeSourceMs": 215,
+    "note": "SUP-102 duration is a review proposal only, not a gameplay change. SUP-201 matches old R17 390/100 ms clip and 480/410 runtime."
+  },
+  "notes": [
+    "R02 position and wood desk retained. All new figures stay on the ground.",
+    "Original input alpha had diffuse background in SUP-201. Thresholded largest-component alpha extraction and conservative fringe cleanup; edge retouch may still be required.",
+    "T sequence approved as concept. T08→F01 is a candidate cut; visible stance widening and hand reposition are not interpolated or hidden.",
+    "Female footwear and hair ornament details may jump between the independently illustrated sheets. Female T06 changes shoes with no explicit shoe-change gesture; flag for visual review, not magic.",
+    "Male/ female hand locations are estimates; new right-hand masks are provisional. No gameplay state machine or production asset integration."
+  ],
+  "sources": {
+    "T_f": "sakura_festival_outfit_transformation_spritesheet.png",
+    "T_m": "chibi_supplier_s_sakura_fever_transformation.png",
+    "F_f": "a_clean_high_resolution_sprite_sheet_style_illust.png",
+    "F_m": "a_clean_transparent_background_spritesheet_no_bac.png"
+  },
+  "feverTarget": [
+    402.3328963067554,
+    509.5684926834947
+  ]
+}
