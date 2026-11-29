@@ -7,8 +7,8 @@
     const manifest=pack.manifest,scene=manifest.scene,lib=manifest.clips,actors=manifest.actors;
     const p=scene.perspective,traffic=scene.traffic,order=scene.order;
     const pages=new Map(),sessions=new WeakMap(),cast=new WeakMap();
-    let ready=false,tracing=null,pilotArt=null;
-    const lighting=manifest.lighting?L.valid(manifest.lighting):null,shadows=L.createPainter();
+    let ready=false,tracing=null,pilotArt=null,lastFrame=null,frameSerial=0;
+    const lighting=manifest.lighting?L.valid(manifest.lighting):null,shadows=L.createPainter(undefined,192,scene.performance?.projectedShadowCache??0);
     const Pilot=root.SnackDashRunnerPilot,pilotEnabled=!!manifest.runnerAnimationModule&&!!Pilot;
     const I=root.SnackDashIllustrated,illustrated=manifest.illustratedEngine==='full-cel-v1';
     if(illustrated&&(!I||pilotEnabled||actors.runners.some(a=>a.engine!=='full-cel-v1')))throw Error('Mixed or missing full-cel runner engine');
@@ -87,7 +87,7 @@
     function reset(g,m=mode(g)){
       const s={view:initialView(m),players:new WeakMap(),crowds:new Map(),
         staff:new A.ActorPlayer(lib,actors.staff[getStaff()],'idle','staff/'+getStaff()),
-        effects:[],reactions:[],events:[],throws:new WeakMap(),pilots:new WeakMap(),illustratedPlayers:new WeakMap(),deflections:[],light:lighting?L.controller(lighting,m,now(g)):null,transition:null,transitionId:null,desired:m,settled:m,transitionTo:null};
+        effects:[],reactions:[],events:[],throws:new WeakMap(),pilots:new WeakMap(),illustratedPlayers:new WeakMap(),bubbles:new WeakMap(),deflections:[],light:lighting?L.controller(lighting,m,now(g)):null,transition:null,transitionId:null,desired:m,settled:m,transitionTo:null};
       for(const c of actors.crowds)s.crowds.set(c.id,new A.ActorPlayer(lib,c,'idle',c.id));
       sessions.set(g,s);return s;
     }
@@ -131,7 +131,7 @@
       const x=g.runnerX(r)-ax*sc,y=r.y-ay*sc-lift;
       return {illustrated:true,athleteId:runnerArt(r).id,frame:f,clip:runnerArt(r).illustrated.actions[q.name],
         action:q.name,animationMode:q.mode,index:q.index,stage:q.index,phase:q.phase,period:q.period,
-        lift,jump:q.jump*sc,ground:[g.runnerX(r),y+f.groundY*sc+lift],
+        lift,jump:q.jump*sc,impactHold:!!q.impactHold,ground:[g.runnerX(r),y+f.groundY*sc+lift],
         attachItem:q.held?'hand':null,payload:q.held&&q.item?{item:q.item,dim:q.dim,alpha:q.heldAlpha}:null,
         x,y,w:sw*sc,h,s:sc,bib:[x+bx*sc,y+by*sc,bw*sc,bh*sc]};
     }
@@ -193,17 +193,27 @@
       for(const {r,pose} of active.sort((a,b)=>a.r.y-b.r.y||a.r.id-b.r.id)){
         const [bx,by,bw,bh]=pose.bib,n=String(r.number);
         const glyph=pose.illustrated?bh:Math.min(scene.bib.maxFont,bh*.8,(bw*.88)/(n.length*.66));
-        // Perceived glyph size is evaluated in CSS pixels, not atlas pixels.
-        if(glyph*sx>=c.minGlyphPx)continue;
         const head=anchor(pose,'head'),font=Math.min(c.maxFont??32,Math.max(c.minFont??20,c.minGlyphPx/sx+1));
-        const w=Math.max(c.minWidth??46,n.length*font*.68+20),h=font*1.43;
+        let alpha=1,bubbleGlyph=null,inkWidth=null;
+        if(pose.illustrated&&c.fadeOutMs){
+          // Same actual ink height used for the shirt and bubble, in CSS
+          // pixels. The build-time print mask coverage detects occlusion.
+          bubbleGlyph=Math.max(c.minGlyphPx/sx,font*inkMetrics(n).mh/100);
+          inkWidth=bubbleGlyph*inkBoxWidth(n)/38;
+          const coverage=pose.frame.printCoverage?.[Math.min(3,n.length-1)]??1;
+          const store=state(g).bubbles,fade=I.calloutOpacity(store.get(r),now(g),glyph*sx,bubbleGlyph*sx,coverage,c,staticAthleteFixture(g));
+          store.set(r,fade);alpha=fade.alpha;
+          if(tracing)tracing.bubbleStates.push({id:r.id,bibGlyphPx:glyph*sx,bubbleGlyphPx:bubbleGlyph*sx,coverage,alpha,target:fade.target});
+          if(alpha<=.001)continue;
+        }else if(glyph*sx>=c.minGlyphPx)continue;
+        const w=Math.max(c.minWidth??46,(inkWidth??(n.length*font*.68))+20),h=Math.max(font*1.43,(bubbleGlyph??0)+10);
         const top=pose.y-5;
         const right=head.x+pose.w*.24+6,left=head.x-pose.w*.24-6-w;
         const raw=[[head.x-w/2,top-h],[right,head.y-h*.85],[left,head.y-h*.85],
           [right,by-h/2],[left,by-h/2],[head.x-w/2,top-h*1.8]];
         let chosen=null;
         for(const [x,y] of raw){
-          const box={id:r.id,x:clamp(x,4,W-w-4),y:clamp(y,c.topClearance??142,H-h-6),w,h,font,n,head};
+          const box={id:r.id,x:clamp(x,4,W-w-4),y:clamp(y,c.topClearance??142,H-h-6),w,h,font,n,head,alpha,bubbleGlyph,inkWidth};
           if(obstructions.some(o=>overlap(box,o))||result.some(o=>overlap(box,o)))continue;
           chosen=box;break;
         }
@@ -216,20 +226,21 @@
     function drawCallout(b){
       const {x,y,w,h,font,n,head}=b;
       const c=scene.bib.callout;
-      ctx.save();
+      ctx.save();ctx.globalAlpha*=b.alpha??1;
       const ink=c.ink||scene.uiText.ink,base=c.background||'#fffefa';
       ctx.beginPath();
       const tx=clamp(head.x,x+10,x+w-10);
       ctx.moveTo(tx-6,y+h-2);ctx.lineTo(clamp(head.x,x-8,x+w+8),y+h+10);ctx.lineTo(tx+7,y+h-2);
       ctx.closePath();ctx.fillStyle=base;ctx.fill();ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.stroke();
       rect(x,y,w,h,h*.44,base,ink);
-      fitLabel(n,x+w/2,y+h*.5,font,w-12,ink,10);ctx.restore();
+      if(b.bubbleGlyph)drawNumberInk(ctx,n,x+w/2,y+h*.5,0,b.inkWidth,b.bubbleGlyph,ink);
+      else fitLabel(n,x+w/2,y+h*.5,font,w-12,ink,10);ctx.restore();
     }
     function pickRunner(g,x,y){
       const pad=traffic.hitPadding,candidates=[];
       if(scene.bib.callout){
         const poses=[...g.runners,...g.departing].map(r=>({r,pose:runnerPose(g,r)}));
-        const b=calloutLayout(g,poses).find(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h);
+        const b=calloutLayout(g,poses).find(b=>(b.alpha??1)>=.2&&x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h);
         if(b)return b.id;
       }
       for(const r of g.runners){
@@ -257,24 +268,37 @@
       if(numbered){fitLabel(String(item.number),0,0,Math.min(h*.36,w*.7),Math.max(3,w*.85),'#10284a',3)}ctx.restore();
     }
     // Render shirt-local digits through the authored print mask.
-    const printed=new Map(),printMeasure=document.createElement('canvas').getContext('2d');
+    const printed=new Map(),glyphMetrics=new Map(),printMeasure=document.createElement('canvas').getContext('2d');
+    const inkFont='900 100px "Arial Black", Arial, sans-serif',inkStroke=3.2;
+    const inkBoxWidth=n=>[29,42,46,50][Math.min(3,n.length-1)]||50;
+    function inkMetrics(n){
+      if(glyphMetrics.has(n))return glyphMetrics.get(n);
+      printMeasure.font=inkFont;printMeasure.textAlign='left';printMeasure.textBaseline='alphabetic';
+      const m=printMeasure.measureText(n),q={mw:Math.max(1,m.actualBoundingBoxLeft+m.actualBoundingBoxRight+inkStroke),mh:Math.max(1,m.actualBoundingBoxAscent+m.actualBoundingBoxDescent+inkStroke),
+        x:(m.actualBoundingBoxLeft-m.actualBoundingBoxRight)/2,y:(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2};
+      if(glyphMetrics.size>=256)glyphMetrics.delete(glyphMetrics.keys().next().value);glyphMetrics.set(n,q);return q;
+    }
+    function drawNumberInk(g,n,x,y,angle,w,h,color){
+      const m=inkMetrics(n);g.save();g.translate(x,y);g.rotate(angle*Math.PI/180);g.scale(w/m.mw,h/m.mh);
+      g.font=inkFont;g.textAlign='left';g.textBaseline='alphabetic';g.fillStyle=color;g.strokeStyle=color;g.lineJoin='round';g.lineWidth=inkStroke;
+      g.strokeText(n,m.x,m.y);g.fillText(n,m.x,m.y);g.restore();
+    }
     function printLayer(f,number){
-      const n=String(number),key=f.image+':'+n;
+      const n=String(number),sprite=pack.sprites[f.printMask];
+      const key=[sprite.page,...sprite.rect,...sprite.trimOffset,...f.sourceSize,...f.shirtPrint,...(f.printScale||[1,1]),n].join(':');
       if(printed.has(key)){const value=printed.get(key);printed.delete(key);printed.set(key,value);return value}
-      const [w,h]=f.sourceSize,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
-      const [bx,by,angle]=f.shirtPrint,[px,py]=f.printScale||[1,1],ww=([29,42,46,50][Math.min(3,n.length-1)]||50)*px,hh=38*py;
-      const font='900 100px "Arial Black", Arial, sans-serif';printMeasure.font=font;printMeasure.textAlign='left';printMeasure.textBaseline='alphabetic';
-      const m=printMeasure.measureText(n),stroke=3.2,mw=Math.max(1,m.actualBoundingBoxLeft+m.actualBoundingBoxRight+stroke),mh=Math.max(1,m.actualBoundingBoxAscent+m.actualBoundingBoxDescent+stroke);
-      g.save();g.translate(bx,by);g.rotate(angle*Math.PI/180);g.scale(ww/mw,hh/mh);
-      g.font=font;g.textAlign='left';g.textBaseline='alphabetic';g.fillStyle='#071325';g.strokeStyle='#071325';g.lineJoin='round';g.lineWidth=stroke;
-      const x=(m.actualBoundingBoxLeft-m.actualBoundingBoxRight)/2,y=(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2;
-      g.strokeText(n,x,y);g.fillText(n,x,y);g.restore();g.globalCompositeOperation='destination-in';
-      drawAsset(g,f.printMask,0,0,w,h,false);g.globalCompositeOperation='source-over';
-      if(printed.size>=64)printed.delete(printed.keys().next().value);printed.set(key,c);return c;
+      const [w,h]=f.sourceSize,[bx,by,angle]=f.shirtPrint,[px,py]=f.printScale||[1,1],ww=inkBoxWidth(n)*px,hh=38*py;
+      const rad=angle*Math.PI/180,rx=(Math.abs(Math.cos(rad))*ww+Math.abs(Math.sin(rad))*hh)/2+3,ry=(Math.abs(Math.sin(rad))*ww+Math.abs(Math.cos(rad))*hh)/2+3;
+      const left=Math.floor(bx-rx),top=Math.floor(by-ry),width=Math.ceil(bx+rx)-left,height=Math.ceil(by+ry)-top;
+      const c=document.createElement('canvas');c.width=width;c.height=height;const g=c.getContext('2d');
+      drawNumberInk(g,n,bx-left,by-top,angle,ww,hh,'#071325');g.globalCompositeOperation='destination-in';
+      drawAsset(g,f.printMask,-left,-top,w,h,false);g.globalCompositeOperation='source-over';
+      const value={canvas:c,left,top,width,height},limit=scene.performance?.printCache??64;
+      if(printed.size>=limit)printed.delete(printed.keys().next().value);printed.set(key,value);return value;
     }
     function drawFullCel(c,pose,number,showBib=true){
       drawAsset(c,pose.frame.image,pose.x,pose.y,pose.w,pose.h);
-      if(showBib)c.drawImage(printLayer(pose.frame,number),pose.x,pose.y,pose.w,pose.h);
+      if(showBib){const q=printLayer(pose.frame,number);c.drawImage(q.canvas,pose.x+q.left*pose.s,pose.y+q.top*pose.s,q.width*pose.s,q.height*pose.s)}
     }
     function itemDimensions(item,dim){
       const key=manifest.supplies[item.type]?.flight,s=pack.sprites[key];if(!s)throw Error('Missing illustrated supply '+item.type);
@@ -292,7 +316,9 @@
       const split=cel&&!cel.image,ux=split?cel.offset[0]:0,uy=split?cel.offset[1]-cel.upperTop:0,
         uh=split?h+cel.upperTop:h,ox=Math.min(0,ux),oy=Math.min(0,uy),
         width=Math.max(w,ux+w)-ox,height=Math.max(h,uy+uh)-oy;
-      return {key:f.image,width,height,originX:ox,originY:oy,paint:g=>{
+      // Palette variants retain identical source alpha by compiler contract.
+      const key=illustrated&&f.printMask?manifest.sourceFiles[f.image].sha256:f.image;
+      return {key,width,height,originX:ox,originY:oy,paint:g=>{
         if(cel?.image)g.drawImage(cel.image,0,0,w,h);
         else if(split){g.drawImage(cel.lower,-ox,-oy,w,h);g.drawImage(cel.upper,ux-ox,uy-oy,w,uh)}
         else drawAsset(g,f.image,0,0,w,h,false);
@@ -632,7 +658,7 @@
     }
     function draw(g){
       if(!ready)return;
-      const ratio=ports.getPixelRatio();
+      const started=performance.now(),drawn=[],ratio=ports.getPixelRatio();
       ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,W,H);
       const s=state(g),staff=staffPose(g),shot=projectile(g),queue=[];
       const add=(z,fn)=>queue.push({z,fn});
@@ -645,7 +671,10 @@
       for(const {c,pose} of crowdPoses)add(c.z,()=>drawCrowd(g,c,pose));
       if(s.light){const light=s.light.select(mode(g),now(g));const streetZ=manifest.world.nodes.find(n=>n.role==='street')?.z??0;add(streetZ+.1,()=>{ctx.save();L.clipRoad(ctx,scene.camera);for(const {r,pose} of runnerPoses)drawRunnerShadow(g,r,pose,light);ctx.restore()})}
       for(const {r,pose} of runnerPoses){
-        add(order.runner+r.y/H,()=>drawRunner(g,r,pose));
+        add(order.runner+r.y/H,()=>{
+          drawRunner(g,r,pose);
+          if(illustrated)drawn.push({id:r.id,athleteId:pose.athleteId,action:pose.action,frameId:pose.frame.celId,image:pose.frame.image,depth:r.y,lift:pose.lift,jump:pose.jump});
+        });
         add(order.bib+r.y/H,()=>drawBib(r,pose));
       }
       add(s.view.staff.elevation>scene.staff.layerThreshold?order.staffTable:order.staffGround,()=>drawStaff(g,staff));
@@ -657,6 +686,7 @@
       add(order.slots,()=>drawSlots(g));add(order.bubble,()=>drawNumberBubble(g,staff));
       queue.sort((a,b)=>a.z-b.z);
       for(const q of queue)q.fn();
+      if(illustrated)lastFrame={serial:++frameSerial,gameTime:g.sceneTime,drawMs:performance.now()-started,backing:[ports.canvas.width,ports.canvas.height],runners:drawn,shadowCache:shadows.stats(),printCache:printed.size};
       if(tracing){
         tracing.staff=staff;tracing.projectile=shot;tracing.deflections=s.deflections.map(d=>({...d}));
         tracing.callouts=callouts.map(({head,...b})=>b);
@@ -751,11 +781,11 @@
     }
 
     function trace(g){
-      tracing={mode:mode(g),assets:[],effects:[],nodes:[],shadows:[]};
+      tracing={mode:mode(g),assets:[],effects:[],nodes:[],shadows:[],bubbleStates:[]};
       try{draw(g);return tracing}
       finally{tracing=null}
     }
     return {loaded,ready:()=>ready,mode,imageURL,drawAsset,draw,update,event,reset,populate,roadCenter,roadHalfWidth,runnerScale,trafficFootprint,visible,pickSlot,pickRunner,handPoint,staffContact,trace,
-      runnerReviewSequences,drawRunnerReview,pilotExport:()=>pilotArt?.exportCels(),slotRects:()=>scene.slots.map(({rect:[x,y,w,h]})=>({x,y,w,h}))};
+      runnerReviewSequences,drawRunnerReview,lastFrame:()=>lastFrame,pilotExport:()=>pilotArt?.exportCels(),slotRects:()=>scene.slots.map(({rect:[x,y,w,h]})=>({x,y,w,h}))};
   };
 })(window);

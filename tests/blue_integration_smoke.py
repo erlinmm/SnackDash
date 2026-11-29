@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Offline actual R13 gameplay and in-game full-cel review."""
+"""Offline R14 integration: real gameplay, full-cel motion and passive mobile measurements."""
 import json
 import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 HTML=Path(sys.argv[1]).resolve()
-OUT=HTML.parent/"r13-evidence"
+OUT=HTML.parent/"r14-evidence"
 OUT.mkdir(exist_ok=True)
 
 def run(browser):
@@ -49,6 +49,52 @@ def run(browser):
       if(!t.runners.every(r=>r.illustrated&&!r.pilot&&r.frame.image.includes('/illustrated/')))throw Error('Mixed engines');
       return {combo:g.combo,mode:t.mode,spawned:g.nextId-1}}"""
     assert page.evaluate(check_roster)["spawned"]==8
+    # Isolate two actual game runners to test the traffic planner/renderer
+    # under a controlled same-lane pass. Do not change the production
+    # scoring path; restart this nonpersistent review race afterward.
+    motion=page.evaluate("""()=>{
+      const g=SnackDashDebug.getGame(),qa=SnackDashLandscapeQA,I=SnackDashIllustrated,c=SnackDashAssetPack.manifest.scene.perspective.speed;
+      const roster=g.runners.slice(),[fast,slow]=roster;
+      fast.y=310;slow.y=352;fast.baseSpeed=40;slow.baseSpeed=30;fast.successes=1;slow.successes=0;
+      for(const r of [fast,slow]){r.laneIndex=r.targetLaneIndex=1;r.laneJitter=0;r.lane=g.traffic.laneOffset(r,1);r.illustratedLane=null;r.laneChangeCooldown=0}
+      g.runners=[fast,slow];
+      const factors=[205,452.5,700].map(y=>g.traffic.speed(slow,y)/g.traffic.locomotionSpeed(slow));
+      const before=qa.trace().runners.map(r=>r.id);
+      const drawn=()=>qa.lastFrame().runners.map(r=>r.id);
+      const oldOrder=drawn();
+      let crossed=false,orderChanged=false,stayed=true,maxError=0;
+      for(let i=0;i<70;i++){
+        const expect=g.traffic.predictY(fast,.025),old=fast.y;
+        g.traffic.move(.025);g.sceneTime+=.025;
+        maxError=Math.max(maxError,Math.abs(fast.y-expect));
+        if(fast.y<=old)throw Error('Unwanted braking');
+        stayed&&=fast.targetLaneIndex===1&&slow.targetLaneIndex===1;
+        if(fast.y>slow.y){crossed=true;qa.trace();orderChanged=drawn().at(-1)===fast.id;break}
+      }
+      // One runner, actual glyph sizes and mask coverage, real canvas alpha.
+      g.runners=[slow];slow.y=220;slow.illustratedLane=null;slow.speed=slow.baseSpeed;slow.locomotionSpeed=slow.baseSpeed;
+      const bubble=()=>qa.trace().bubbleStates.find(x=>x.id===slow.id);
+      let far=bubble();
+      if(!far||far.alpha!==1)throw Error('Far bubble not visible');
+      slow.y=585;let fade=null,hidden=null,threshold=null;
+      for(let i=0;i<100;i++){
+        g.sceneTime+=.025;const q=bubble();
+        if(!q)throw Error('Near bubble state unavailable');
+        if(q.target===0&&!threshold)threshold=q;
+        if(q.alpha>.001&&q.alpha<.999&&q.target===0)fade=q;
+        if(q.target===0&&q.alpha<=.001){hidden=q;break}
+      }
+      g.runners=roster;
+      return {factors,maxError,crossed,stayed,oldOrder,orderChanged,far,threshold,fade,hidden};
+    }""")
+    assert all(abs(x-y)<1e-8 for x,y in zip(motion["factors"],[.55,1,1.6])),motion
+    assert motion["crossed"] and motion["stayed"] and motion["orderChanged"] and motion["maxError"]<1e-8,motion
+    assert motion["far"]["bibGlyphPx"]<motion["far"]["bubbleGlyphPx"],motion
+    assert motion["threshold"] and motion["threshold"]["bibGlyphPx"]>=motion["threshold"]["bubbleGlyphPx"],motion
+    assert motion["fade"] and motion["hidden"],motion
+    (OUT/"r14-motion-and-bubble.json").write_text(json.dumps(motion,indent=2))
+    page.locator("#restartBtn").click()
+    page.evaluate(start)
     # Drive ordinary rules through 5/10 combos, not artificial visual flags.
     hit="""correct=>{
       const g=SnackDashDebug.getGame(),M=GameMath,Q=SnackDashLandscapeQA;
@@ -58,15 +104,16 @@ def run(browser):
       if(!r||!g.throwSupply(r.id))throw Error('No real target '+correct);
       const before=g.score,bib=r.number,supply=g.throwing.supply.number,expected=M.resolveHit(g.combo,g.fever,r.successes,correct,g.debugRules),after=expected.inferno?'inferno':expected.fever?'fever':'normal';
       const frames=new Set(),modes=new Set(),wanted=correct?(after==='normal'?'catch':after):'miss';
-      let attached=false,rebound=false,jump=0,shadow=false,flight=false,observed=false,contact=false,hitFrame=null;
-      for(let i=0;i<100&&(g.throwing||i<45);i++){
+      let attached=false,rebound=false,jump=0,jumpSource=0,shadow=false,flight=false,observed=false,contact=false,hitFrame=null,holdSamples=0,holdMoving=false,lastHoldY=null;
+      for(let i=0;i<100&&(g.throwing||i<60);i++){
         g.update(.02);
         const t=Q.trace(),pose=t.runners.find(x=>x.id===r.id);
         if(t.projectile)flight=true;
         if(t.events.some(e=>e.type===(correct?'hit':'miss')&&e.runnerId===r.id))contact=true;
         if(pose?.action===wanted&&contact){observed=true;frames.add(pose.frame.celId);modes.add(pose.animationMode);
           if(!hitFrame)hitFrame=pose.frame.celId;
-          attached ||= !!pose.payload?.item&&pose.attachItem==='hand';jump=Math.max(jump,pose.jump||0);
+          attached ||= !!pose.payload?.item&&pose.attachItem==='hand';jump=Math.max(jump,pose.jump||0);jumpSource=Math.max(jumpSource,(pose.jump||0)/pose.s);
+          if(pose.impactHold){if(pose.frame.celId!=='M03'||pose.lift!==0)throw Error('Impact hold changed pose');holdSamples++;if(lastHoldY!==null&&pose.ground[1]>lastHoldY)holdMoving=true;lastHoldY=pose.ground[1]}
           const s=t.shadows.find(s=>s.id===r.id);if(s&&Math.abs(s.foot[1]-pose.ground[1])<.001&&s.dx>0){shadow=true;if(pose.jump>5&&!(s.air>0))throw Error('Jump shadow failed')}
           if(!correct&&pose.payload)throw Error('Miss incorrectly held supply');
         }
@@ -75,7 +122,7 @@ def run(browser):
       if(g.throwing||g.score!==before+expected.delta||g.combo!==expected.combo||r.number!==(correct?M.transformRunnerNumber(bib,supply):bib))throw Error('Gameplay transaction changed');
       if(!contact||!flight)throw Error('No real flight/contact');
       if(observed&&(!shadow||(correct&&!attached)||(!correct&&!rebound)))throw Error('Bad visible reaction '+JSON.stringify({wanted,attached,rebound,shadow}));
-      g.assertReady();return {after,observed,frames:[...frames],attached,rebound,jump,hitFrame,modes:[...modes],athlete:SnackDashAssetPack.manifest.actors.runners[r.artIndex].id}
+      g.assertReady();return {after,observed,frames:[...frames],attached,rebound,jump,jumpSource,holdSamples,holdMoving,hitFrame,modes:[...modes],athlete:SnackDashAssetPack.manifest.actors.runners[r.artIndex].id}
     }"""
     results=[]
     for i in range(1,12):
@@ -87,10 +134,10 @@ def run(browser):
             page.locator("#gameScreen").screenshot(path=str(OUT/f"real-hit-{i}.png"))
     assert any(x["after"]=="normal" and x["attached"] for x in results),results
     assert any(x["after"]=="fever" and any(f.startswith("V") for f in x["frames"]) for x in results),results
-    assert any(x["after"]=="inferno" and x["jump"]>5 and any(f.startswith("I") for f in x["frames"]) for x in results),results
+    assert any(x["after"]=="inferno" and x["jumpSource"]>75 and any(f.startswith("I") for f in x["frames"]) for x in results),results
     miss=page.evaluate(hit,False)
     assert miss["after"]=="normal",miss
-    assert miss["observed"] and miss["rebound"] and miss["hitFrame"]=="M03",miss
+    assert miss["observed"] and miss["rebound"] and miss["hitFrame"]=="M03" and miss["holdSamples"]>=8 and miss["holdMoving"],miss
     assert page.evaluate(check_roster)["mode"]=="normal"
     page.locator("#gameScreen").screenshot(path=str(OUT/"real-miss.png"))
     # Spawn replacements under real traffic.
@@ -140,28 +187,36 @@ def mobile(browser, preference):
     assert page.evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches")==(preference=="reduce")
     page.locator("#runnerPilotBtn").click()
     page.wait_for_function("SnackDashDebug.getGame()?.phase==='playing'",timeout=20000)
-    # Observe a single runner's changing cel IDs in the actual requestAnimationFrame
-    # loop. Counting screen refreshes alone used to accept completely frozen runners.
+    # Passive inspection of the already drawn frame. Calling trace() in the
+    # requestAnimationFrame loop previously forced a second full scene render.
+    # Measure distinct completed draws and CPU submission time; do not
+    # confuse headless Chromium callback rate with real-device frame rate.
     live=page.evaluate("""()=>new Promise((resolve,reject)=>{
-      let start=null,n=0,last=-Infinity,frames=new Map(),initial=SnackDashDebug.getGame().sceneTime;
+      let start=null,n=0,serial=-1,frames=new Map(),costs=[],initial=SnackDashDebug.getGame().sceneTime,last=null;
       function tick(t){try{
-        if(start===null)start=t;n++;
-        if(t-last>=45){
-          last=t;const trace=SnackDashLandscapeQA.trace();
-          for(const r of trace.runners)if(r.action==='run'&&trace.assets.some(a=>a.key===r.frame.image)){
+        if(start===null)start=t;
+        const f=SnackDashLandscapeQA.lastFrame();
+        if(f&&f.serial!==serial){
+          n++;serial=f.serial;last=f;costs.push(f.drawMs);
+          for(const r of f.runners)if(r.action==='run'&&r.frameId.startsWith('F')){
             let row=frames.get(r.id);if(!row)frames.set(r.id,row={athlete:r.athleteId,frames:new Set()});
-            row.frames.add(r.frame.celId);
+            row.frames.add(r.frameId);
           }
         }
         const best={blue:0,'blue-adapted':0};
         for(const r of frames.values())best[r.athlete]=Math.max(best[r.athlete]||0,r.frames.size);
-        if((t-start>=1500&&Object.values(best).every(n=>n>=4))||t-start>=6000)
-          resolve({fps:Math.round(n*1000/Math.max(1,t-start)),count:SnackDashDebug.getGame().runners.length,advanced:SnackDashDebug.getGame().sceneTime-initial,best});
-        else requestAnimationFrame(tick);
+        if((t-start>=3000&&Object.values(best).every(n=>n>=8))||t-start>=8000){
+          costs.sort((a,b)=>a-b);
+          resolve({fps:Math.round(n*1000/Math.max(1,t-start)),frames:n,advanced:SnackDashDebug.getGame().sceneTime-initial,best,
+            count:SnackDashDebug.getGame().runners.length,backing:last?.backing,drawMsMedian:costs[Math.floor(costs.length*.5)],drawMsP95:costs[Math.min(costs.length-1,Math.floor(costs.length*.95))],shadowCache:last?.shadowCache,printCache:last?.printCache});
+        }else requestAnimationFrame(tick);
       }catch(e){reject(e)}}
       requestAnimationFrame(tick);
     })""")
-    assert live["count"]==8 and live["fps"]>0 and live["advanced"]>0.4 and min(live["best"].values())>=4,(preference,live)
+    print("R14 passive mobile performance",preference,json.dumps(live),flush=True)
+    (OUT/f"mobile-{preference}-performance.json").write_text(json.dumps(live,indent=2))
+    assert live["count"]==8 and live["fps"]>=8 and live["advanced"]>=1 and min(live["best"].values())>=6,(preference,live)
+    assert live["backing"][0]<=1600 and live["shadowCache"]["hits"]>0 and live["shadowCache"]["projections"]<=192,(preference,live)
     page.locator("#gameScreen").screenshot(path=str(OUT/f"mobile-{preference}-live.png"))
 
     # The same page, real game/renderer, deterministic 25ms steps. Select
@@ -244,7 +299,7 @@ def mobile(browser, preference):
           if(!p||p.action!=='inferno')continue;
           if(!t.assets.some(a=>a.key===p.frame.image))throw Error('Inferno pose not drawn');
           frames.add(p.frame.celId);
-          if(p.jump>peak){peak=p.jump;highFrame=p.frame.celId}
+          if(p.jump/p.s>peak){peak=p.jump/p.s;highFrame=p.frame.celId}
           if(peak>0&&p.jump===0)landed=true;
           attached ||= !!p.payload?.item&&p.attachItem==='hand';
           const s=t.shadows.find(s=>s.id===id);
@@ -252,11 +307,11 @@ def mobile(browser, preference):
         }
         if(g.combo!==i||!g.inferno||g.throwing)throw Error('Inferno transaction changed');
         attempts.push({frames:[...frames],peak,landed,air,attached,shadowAligned,highFrame});
-        if(attempts.some(a=>a.peak>5&&a.landed&&a.attached&&a.air>0&&a.shadowAligned&&a.frames.includes('I06')&&a.frames.includes('I08')))break;
+        if(attempts.some(a=>a.peak>75&&a.landed&&a.attached&&a.air>0&&a.shadowAligned&&a.frames.includes('I06')&&a.frames.includes('I08')))break;
       }
       g.assertReady();return attempts;
     }""")
-    assert any(a["peak"]>5 and a["landed"] and a["attached"] and a["air"]>0 and a["shadowAligned"] and "I06" in a["frames"] and "I08" in a["frames"] for a in jump),(preference,jump)
+    assert any(a["peak"]>75 and a["landed"] and a["attached"] and a["air"]>0 and a["shadowAligned"] and "I06" in a["frames"] and "I08" in a["frames"] for a in jump),(preference,jump)
     page.locator("#gameScreen").screenshot(path=str(OUT/f"mobile-{preference}-inferno.png"))
     (OUT/f"mobile-{preference}-motion.json").write_text(json.dumps({"preference":preference,"live":live,"gait":gait,"jump":jump},indent=2))
     assert not errors,(preference,errors)

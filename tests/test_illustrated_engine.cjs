@@ -65,3 +65,36 @@ test('static inspection is distinct from gameplay and does not consume phase',()
  assert.equal(a.frame.celId,b.frame.celId);assert.equal(b.lift,0);
  const c=p.pose(700,r,'normal');assert.notEqual(c.frame.celId,b.frame.celId);
 });
+
+test('R14 depth curve matches endpoints, is monotonic and does not change gait cadence',()=>{
+ const cfg={yRange:[205,700],far:.55,middle:1,near:1.6};
+ assert.equal(I.perspectiveFactor(205,cfg),.55);assert.ok(Math.abs(I.perspectiveFactor(452.5,cfg)-1)<1e-10);assert.ok(Math.abs(I.perspectiveFactor(700,cfg)-1.6)<1e-10);
+ let last=0;for(let y=100;y<800;y++){const q=I.perspectiveFactor(y,cfg);assert.ok(q>=last);last=q}
+ const far=I.advanceDepth(205,32,.1,cfg)-205,near=I.advanceDepth(690,32,.1,cfg)-690;assert.ok(near>2.5*far);
+ const a=runner(),b=runner();a.speed=17.6;b.speed=51.2;a.locomotionSpeed=b.locomotionSpeed=32;
+ const p=new I.Player(actor,lib),q=new I.Player(actor,lib);
+ for(let t=0;t<=1000;t+=25){const x=p.pose(t,a,'normal'),y=q.pose(t,b,'normal');assert.equal(x.frame.celId,y.frame.celId);assert.equal(x.period,y.period)}
+ const speed=96,y=300;let stepped=y;for(let i=0;i<20;i++)stepped=I.advanceDepth(stepped,speed,.05,cfg);
+ assert.ok(Math.abs(stepped-I.advanceDepth(y,speed,1,cfg))<1e-7);
+});
+test('passing encounters are cheaper than sustained bunching without changing travel',()=>{
+ const c={overlapWeight:.08,minRelativeTravel:20};
+ assert.equal(I.passingWeight(-50,70,c),.08);assert.equal(I.passingWeight(50,-70,c),.08);assert.equal(I.passingWeight(-50,-30,c),1);assert.equal(I.passingWeight(-5,4,c),1);
+});
+test('callout waits for true equal glyph height, fades over 250ms and reappears on occlusion',()=>{
+ const c={fadeRatio:1,fadeOutMs:250,fadeInMs:120,restoreRatio:.93,minPrintCoverage:.62};
+ let q=I.calloutOpacity(null,0,11,12,1,c);assert.equal(q.alpha,1);
+ q=I.calloutOpacity(q,100,12,12,1,c);assert.equal(q.alpha,1);assert.equal(q.target,0);
+ q=I.calloutOpacity(q,225,13,12,1,c);assert.equal(q.alpha,.5);
+ q=I.calloutOpacity(q,350,15,12,1,c);assert.equal(q.alpha,0);
+ q=I.calloutOpacity(q,400,15,12,.2,c);assert.equal(q.target,1);assert.equal(q.alpha,0);
+ q=I.calloutOpacity(q,520,15,12,.2,c);assert.equal(q.alpha,1);
+});
+test('R14 impact cel remains planted for 175ms and a new throw cannot cancel it early',()=>{
+ const cues=[0,305,410,585,675,790,910,1020,1150];
+ const miss={...lib.miss,illustrated:{...lib.miss.illustrated,impactHoldMs:175},frames:cues.slice(1).map((end,i)=>({celId:'M'+String(i+1).padStart(2,'0'),durationMs:end-cues[i]}))};
+ const p=new I.Player(actor,{...lib,miss}),r=runner();p.reach(false,0,'normal');p.impact(false,'normal',410,{number:5},40);
+ for(let t=410;t<585;t+=5){if(t===480)p.reach(true,t,'normal');const q=p.pose(t,r,'normal');assert.equal(q.frame.celId,'M03');assert.equal(q.lift,0);assert.equal(q.impactHold,true);assert.equal(q.held,false)}
+ assert.equal(p.pose(585,r,'normal').name,'catch');
+ const q=new I.Player(actor,{...lib,miss});q.impact(false,'normal',410,null,40);assert.equal(q.pose(585,r,'normal').frame.celId,'M04');assert.equal(q.pose(1150,r,'normal').name,'run');
+});

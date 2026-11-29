@@ -2,9 +2,9 @@
   "schemaVersion": 2,
   "id": "tokyo-integration",
   "raceCityId": "tokyo",
-  "artRevision": "r13-full-cel-integration",
+  "artRevision": "r14-motion-polish",
   "reviewStatus": "review",
-  "sourceCommit": "c4343465e455bdfbf9b5f9ca2b0c22ccc5300862",
+  "sourceCommit": "9c9165579973230ab9fc4d36cfbf48772bfc4156",
   "parts": {
     "lighting": "../../source/cities/tokyo/landscape/lighting.json",
     "resources": [

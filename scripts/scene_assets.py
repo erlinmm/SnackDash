@@ -217,6 +217,26 @@ def validate(pack):
     require(len(ys)>=2 and len(ys)==len(camera["leftX"])==len(camera["rightX"]),"Camera point count mismatch")
     require(all(b>a for a,b in zip(ys,ys[1:])) and all(r>l for l,r in zip(camera["leftX"],camera["rightX"])),"Invalid road boundaries")
     require(len(camera["laneFractions"])==4,"Exactly three lanes are required")
+    speed=scene["perspective"].get("speed")
+    if speed:
+        point(speed["yRange"],2,"Perspective speed depth range")
+        require(speed["yRange"][0]<speed["yRange"][1],"Reversed perspective speed range")
+        for key in ("far","middle","near"):number(speed[key],"Perspective speed "+key,.1,4)
+        a=2*(speed["near"]+speed["far"]-2*speed["middle"]);b=speed["near"]-speed["far"]-a
+        require(b>=0 and b+2*a>=0,"Perspective speed must be monotonic")
+    passing=scene["traffic"].get("sameLanePass")
+    if passing:
+        for key,lo,hi in (("horizonSeconds",.9,3),("overlapWeight",0,1),("laneChangeCost",0,4),("minRelativeTravel",0,200)):
+            number(passing[key],"Overtake "+key,lo,hi)
+    bubble=scene["bib"].get("callout",{})
+    if "fadeOutMs" in bubble:
+        for key,lo,hi in (("fadeOutMs",1,2000),("fadeInMs",1,2000),("fadeRatio",.5,3),("restoreRatio",.5,1),("minPrintCoverage",0,1)):
+            number(bubble[key],"Callout "+key,lo,hi)
+    performance=scene.get("performance")
+    if performance:
+        number(performance["mobileCanvasScale"],"Mobile canvas scale",.75,2)
+        for key in ("projectedShadowCache","printCache"):
+            number(performance[key],key,16,512);require(isinstance(performance[key],int),"Cache limit must be integer")
     require(len(scene["slots"])==2,"Exactly two reserve slots are required")
     for i,slot in enumerate(scene["slots"]):
         rect(slot["rect"],f"slot {i} rect");point(slot["icon"],3,"slot icon");point(slot["number"],3,"slot number")

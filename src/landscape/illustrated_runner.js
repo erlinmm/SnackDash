@@ -3,6 +3,35 @@
   'use strict';
   const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t,mod=(x,n)=>(x%n+n)%n;
   const duration=c=>c.frames.reduce((n,f)=>n+f.durationMs,0);
+  // Quadratic through the declared far/middle/near factors. Validation
+  // enforces a positive monotonic curve, so there is no speed discontinuity.
+  function perspectiveFactor(y,c){
+    if(!c)return 1;
+    const u=clamp((y-c.yRange[0])/(c.yRange[1]-c.yRange[0]),0,1);
+    const a=2*(c.near+c.far-2*c.middle),b=c.near-c.far-a;
+    return c.far+b*u+a*u*u;
+  }
+  function advanceDepth(y,speed,dt,c){
+    if(!c)return y+speed*dt;
+    // Same midpoint integrator for physics and traffic forecast. Small
+    // steps also keep long predictions accurate when approaching the camera.
+    const steps=Math.max(1,Math.ceil(dt/.05)),h=dt/steps;
+    for(let i=0;i<steps;i++){const mid=y+speed*perspectiveFactor(y,c)*h/2;y+=speed*perspectiveFactor(mid,c)*h}
+    return y;
+  }
+  function passingWeight(gap0,gapEnd,c){
+    if(!c)return 1;
+    return gap0*gapEnd<=0&&Math.abs(gapEnd-gap0)>=c.minRelativeTravel?c.overlapWeight:1;
+  }
+  function calloutOpacity(previous,time,bibGlyph,bubbleGlyph,coverage,c,staticFixture=false){
+    const ratio=c.fadeRatio??1,restore=previous?.target===0?(c.restoreRatio??.93):1;
+    const target=coverage<(c.minPrintCoverage??.62)||bibGlyph<bubbleGlyph*ratio*restore?1:0;
+    const value=q=>mix(q.from,q.target,clamp((time-q.start)/(q.target?(c.fadeInMs??120):(c.fadeOutMs??250)),0,1));
+    if(!previous||staticFixture)return {from:target,target,start:time,alpha:target};
+    const alpha=value(previous);
+    if(target!==previous.target)return {from:alpha,target,start:time,alpha};
+    return {...previous,alpha};
+  }
   function clip(actor,lib,name){const c=lib[actor.illustrated.actions[name]];if(!c?.illustrated)throw Error('Missing full-cel action '+actor.id+'/'+name);return c}
   function sample(c,time,loop=c.playback==='loop'){
     const length=duration(c),t=loop?mod(time,length):clamp(time,0,length-.000001);
@@ -32,16 +61,19 @@
   // are not a clock/pose input to this gameplay animation engine.
   function makePose(c,t,phase,staticFixture=false){
     const q=sample(c,t),m=c.illustrated;
-    const lift=staticFixture?0:Math.max(m.direction?laneLift(c,q.local):gaitLift(phase),jumpLift(c,q.local));
-    return {...q,lift,jump:staticFixture?0:jumpLift(c,q.local),held:!!m.held&&q.local>=m.contactMs,heldAlpha:m.held?clamp((duration(c)-q.local)/120,0,1):0};
+    const impactHold=!!m.impactHoldMs&&q.local>=m.contactMs&&q.local<m.contactMs+m.impactHoldMs;
+    // Keep the struck silhouette and its ground projection still while the
+    // runner's forward position and the independent rebound continue moving.
+    const lift=staticFixture||impactHold?0:Math.max(m.direction?laneLift(c,q.local):gaitLift(phase),jumpLift(c,q.local));
+    return {...q,lift,impactHold,jump:staticFixture?0:jumpLift(c,q.local),held:!!m.held&&q.local>=m.contactMs,heldAlpha:m.held?clamp((duration(c)-q.local)/120,0,1):0};
   }
   class Player{
-    constructor(actor,lib,seed=0){this.actor=actor;this.lib=lib;this.phase=mod(seed*1.273,8);this.period=actor.illustrated.normalPeriodMs;this.clock=null;this.action=null;this.laneRef=null}
+    constructor(actor,lib,seed=0){this.actor=actor;this.lib=lib;this.phase=mod(seed*1.273,8);this.period=actor.illustrated.normalPeriodMs;this.clock=null;this.action=null;this.pendingReach=null;this.laneRef=null}
     get(name){return clip(this.actor,this.lib,name)}
     advance(now,r,staticFixture){
       const dt=this.clock===null?0:Math.max(0,now-this.clock);this.clock=now;
       if(!staticFixture){
-        const a=this.actor.illustrated,target=mix(a.normalPeriodMs,a.fastPeriodMs,clamp((r.speed/Math.max(1,r.baseSpeed)-1)/4,0,1)),old=this.period;
+        const a=this.actor.illustrated,target=mix(a.normalPeriodMs,a.fastPeriodMs,clamp(((r.locomotionSpeed??r.speed)/Math.max(1,r.baseSpeed)-1)/4,0,1)),old=this.period;
         this.period=mix(old,target,1-Math.exp(-dt/220));this.phase=mod(this.phase+dt*16/(old+this.period),8);
       }
       const q=r.illustratedLane;
@@ -50,16 +82,24 @@
       if(this.action?.committed&&now-this.action.start>=duration(this.get(this.action.name))){
         this.phase=this.get(this.action.name).illustrated.exitPhase??this.phase;this.action=null;
       }
+      if(this.pendingReach&&now>=this.pendingReach.after){this.action=this.pendingReach.action;this.pendingReach=null;}
       return this.phase;
     }
-    reach(correct,now,mode){const name=correct?(mode==='normal'?'catch':mode):'miss';this.action={name,start:now,mode,committed:false,item:null,dim:null}}
-    impact(correct,mode,now,item,dim){const name=correct?(mode==='normal'?'catch':mode):'miss',c=this.get(name);this.action={name,start:now-c.illustrated.contactMs,mode,committed:true,item:correct?item:null,dim};}
+    reach(correct,now,mode){
+      const name=correct?(mode==='normal'?'catch':mode):'miss',action={name,start:now,mode,committed:false,item:null,dim:null};
+      const old=this.action,m=old?.committed?this.get(old.name).illustrated:null,after=m?.impactHoldMs?old.start+m.contactMs+m.impactHoldMs:now;
+      // A new throw is never blocked by a visual hit hold. Delay only the
+      // reach pose until the held impact frame has completed.
+      if(now<after){this.pendingReach={after,action};return}
+      this.pendingReach=null;this.action=action;
+    }
+    impact(correct,mode,now,item,dim){const name=correct?(mode==='normal'?'catch':mode):'miss',c=this.get(name);this.pendingReach=null;this.action={name,start:now-c.illustrated.contactMs,mode,committed:true,item:correct?item:null,dim};}
     contact(correct,mode,staticFixture=false){const name=correct?(mode==='normal'?'catch':mode):'miss',c=this.get(name);return {...makePose(c,c.illustrated.contactMs,this.phase,staticFixture),name,mode,held:false};}
     pose(now,r,mode,staticFixture=false){
       const phase=this.advance(now,r,staticFixture),a=this.action;
       if(a){
         const c=this.get(a.name),t=clamp(now-a.start,0,a.committed?duration(c)-.000001:c.illustrated.contactMs-.000001);
-        // A miss does not staticFixture the gait during the long incoming flight.
+        // A miss does not freeze the gait during the long incoming flight.
         if(a.committed||a.name!=='miss'||t>=305){const q=makePose(c,t,phase,staticFixture);return {...q,name:a.name,mode:a.mode,held:q.held&&a.committed,item:a.item,dim:a.dim,phase,period:this.period}}
       }
       const lane=r.illustratedLane;
@@ -93,5 +133,5 @@
     const q=makePose(c,c.playback==='loop'?phase/8*duration(c):local,phase,staticFixture);
     return {...q,name:part.name,mode:seq.mode,lane:c.illustrated.direction?mix(part.from,part.to,laneProgress(c,local)):part.from,time:t,phase};
   }
-  return {Player,clip,sample,duration,lane,laneProgress,gaitLift,jumpLift,reviewSequences,reviewSample};
+  return {Player,clip,sample,duration,lane,laneProgress,gaitLift,jumpLift,perspectiveFactor,advanceDepth,passingWeight,calloutOpacity,reviewSequences,reviewSample};
 });

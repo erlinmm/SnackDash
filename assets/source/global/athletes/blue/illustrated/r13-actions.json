@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "approval": "R06, R11 and R12 visually accepted by user; R13 integration review",
+  "approval": "R06/R11/R12 art visually accepted. R14 timing and lift integration review",
   "groundY": 324,
   "normalPeriodMs": 700,
   "fastPeriodMs": 540,
@@ -64,16 +64,17 @@
         0,
         305,
         410,
-        485,
-        575,
-        690,
-        810,
-        920,
-        1050
+        585,
+        675,
+        790,
+        910,
+        1020,
+        1150
       ],
       "contactMs": 410,
       "entryPhase": 0,
-      "exitPhase": 0
+      "exitPhase": 0,
+      "impactHoldMs": 175
     },
     "fever": {
       "source": "r12-powered/manifest.json",
@@ -104,19 +105,19 @@
         300,
         440,
         555,
-        690,
-        815,
-        960
+        730,
+        875,
+        1050
       ],
       "contactMs": 410,
       "entryPhase": 0,
       "exitPhase": 2,
       "held": true,
       "jump": {
-        "start": 475,
+        "start": 455,
         "apex": 650,
-        "end": 915,
-        "height": 44
+        "end": 1000,
+        "height": 80
       }
     }
   }

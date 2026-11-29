@@ -25,6 +25,19 @@ class IllustratedAssetTests(unittest.TestCase):
             frames={f["image"] for cid in actor["illustrated"]["actions"].values() for f in p["clips"][cid]["frames"]}
             self.assertEqual(len(frames),48)
             self.assertTrue(all("/illustrated/cel/" in k for k in frames))
+    def test_r14_action_and_scene_parameters(self):
+        p=self.pack
+        self.assertEqual(p["scene"]["perspective"]["speed"],{"yRange":[205,700],"far":.55,"middle":1,"near":1.6})
+        self.assertEqual(p["scene"]["bib"]["callout"]["fadeOutMs"],250)
+        for a in p["actors"]["runners"]:
+            clips=p["clips"];actions=a["illustrated"]["actions"];miss=clips[actions["miss"]]
+            self.assertEqual(miss["illustrated"]["impactHoldMs"],175)
+            self.assertEqual(miss["frames"][2]["durationMs"],175)
+            self.assertEqual(clips[actions["inferno"]]["illustrated"]["jump"]["height"],80)
+            for cid in actions.values():
+                for f in clips[cid]["frames"]:
+                    self.assertEqual(len(f["printCoverage"]),4)
+                    self.assertTrue(all(0<=v<=1 for v in f["printCoverage"]))
     def test_palette_preserves_alpha_and_outside_torso(self):
         p=self.pack
         a=p["actors"]["runners"][1]

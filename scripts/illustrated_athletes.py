@@ -5,6 +5,7 @@ identities are checked; a palette variant is compiled to raster atlas pages.
 """
 import colorsys
 import hashlib
+import math
 from pathlib import Path
 
 from PIL import Image
@@ -91,13 +92,27 @@ def load_catalog(catalog_path, result, root, read_json, part_path, require, merg
                     require(key not in resources or resources[key]==value,f"Inconsistent reused cel {key}")
                     resources[key]=value
                 bx,by,angle=f["shirtPrint"];ps=f.get("printScale",[1,1])
+                # Area coverage of the authored print mask, in the rotated
+                # shirt-local ink box, for 1/2/3/4 digit layouts. This is a
+                # cheap build-time proxy for occlusion, not runtime readback.
+                coverage=[]
+                with Image.open(root/mask) as mask_image:
+                    alpha=mask_image.getchannel("A");rad=math.radians(angle);cs,sn=math.cos(rad),math.sin(rad)
+                    for width in (29,42,46,50):
+                        total=0
+                        for iy in range(16):
+                            for ix in range(16):
+                                x=((ix+.5)/16-.5)*width*ps[0];y=((iy+.5)/16-.5)*38*ps[1]
+                                px=round(bx+cs*x-sn*y);py=round(by+sn*x+cs*y)
+                                total+=alpha.getpixel((px,py)) if 0<=px<w and 0<=py<h else 0
+                        coverage.append(round(total/(256*255),4))
                 head=f.get("faceCenter",[reg,by-80])
                 forehead=f.get("foreheadRight",[head[0]-24,head[1]-25])
                 hand=f.get("hand",f.get("rightHand",[reg-35,by]))
                 frame={"image":image_id,"printMask":mask_id,"celId":f["id"],"sourceSize":size,
                        "pivot":[reg,ground-.39*h],"groundY":ground,"durationMs":cues[i+1]-cues[i],
                        "anchors":{"bib":[bx,by,46*ps[0],38*ps[1]],"head":head,"forehead":forehead,"hand":hand,"torso":[bx,by]},
-                       "shirtPrint":[bx,by,angle],"printScale":ps}
+                       "shirtPrint":[bx,by,angle],"printScale":ps,"printCoverage":coverage}
                 if "laneProgress" in f:frame["laneProgress"]=f["laneProgress"]
                 built.append(frame)
             if "direction" in action:
@@ -106,7 +121,11 @@ def load_catalog(catalog_path, result, root, read_json, part_path, require, merg
             if "contactMs" in action:
                 require(0<action["contactMs"]<cues[-1],"Invalid contact marker")
             jump=action.get("jump")
-            if jump:require(0<=jump["start"]<jump["apex"]<jump["end"]<=cues[-1] and jump["height"]>0,"Invalid jump")
+            if jump:require(0<=jump["start"]<jump["apex"]<jump["end"]<=cues[-1] and 0<jump["height"]<=h/2,"Invalid jump")
+            hold=action.get("impactHoldMs")
+            if hold:
+                require(0<hold<=400 and action.get("contactMs") in cues[:-1],"Invalid impact hold")
+                i=cues.index(action["contactMs"]);require(cues[i+1]-cues[i]>=hold,"Impact hold must fit the contact cel")
             clips[cid]={"playback":"loop" if action.get("loop") else "once","frames":built,
                         "illustrated":{k:v for k,v in action.items() if k not in ("source","group","cues","durationMs")}}
             declared[name]=cid

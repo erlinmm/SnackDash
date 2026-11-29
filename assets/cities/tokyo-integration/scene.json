@@ -64,7 +64,16 @@
       0.3,
       0.51,
       0.42
-    ]
+    ],
+    "speed": {
+      "yRange": [
+        205,
+        700
+      ],
+      "far": 0.55,
+      "middle": 1,
+      "near": 1.6
+    }
   },
   "traffic": {
     "visibleRect": [
@@ -101,7 +110,13 @@
     ],
     "jitter": 2,
     "removeCellForSix": 4,
-    "hitPadding": 8
+    "hitPadding": 8,
+    "sameLanePass": {
+      "horizonSeconds": 1.25,
+      "overlapWeight": 0.08,
+      "laneChangeCost": 0.85,
+      "minRelativeTravel": 20
+    }
   },
   "table": {
     "left": 0,
@@ -225,7 +240,12 @@
       "minWidth": 50,
       "topClearance": 146,
       "background": "#fffefa",
-      "ink": "#12377d"
+      "ink": "#12377d",
+      "fadeOutMs": 250,
+      "fadeInMs": 120,
+      "fadeRatio": 1,
+      "restoreRatio": 0.93,
+      "minPrintCoverage": 0.62
     }
   },
   "timing": {
@@ -297,13 +317,13 @@
   },
   "labels": {
     "en-GB": {
-      "title": "Tokyo · R13 Integration Demo",
+      "title": "Tokyo · R14 Integration Demo",
       "normal": "Normal",
       "fever": "Sakura Fever",
       "inferno": "Fireworks Inferno"
     },
     "zh-Hans": {
-      "title": "东京 · R13 集成 Demo",
+      "title": "东京 · R14 集成 Demo",
       "normal": "普通",
       "fever": "樱花 FEVER",
       "inferno": "烟花 INFERNO"
@@ -359,5 +379,10 @@
     "runnerReferenceSpeed": 32,
     "runnerMinRate": 0.95,
     "runnerMaxRate": 2.3
+  },
+  "performance": {
+    "mobileCanvasScale": 1.25,
+    "projectedShadowCache": 192,
+    "printCache": 256
   }
 }

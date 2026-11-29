@@ -31,3 +31,18 @@ test('padded reaction silhouette retains registration and projects raised arms',
  }
  assert.deepEqual(padded.foot,plain.foot);
 });
+
+test('cached projection keeps exact ground registration, shares scale/lift variants and stays bounded',()=>{
+ let paintings=0,draws=0;
+ const make=()=>({width:0,height:0,getContext:()=>({filter:'none',globalAlpha:1,save(){},restore(){},scale(){},fillRect(){},setTransform(){},drawImage(){},beginPath(){},ellipse(){},fill(){}})});
+ const ctx={globalAlpha:1,save(){},restore(){this.globalAlpha=1},drawImage(){draws++},beginPath(){},ellipse(){},fill(){}};
+ const p=tokyo.modes.inferno,painter=L.createPainter(make,3,2),source=key=>({key,width:326,height:334,paint(){paintings++}});
+ const a={s:1,registrationX:163,groundY:324,lift:0,foot:[600,500]};
+ const first=painter.draw(ctx,p,a,source('F01'));
+ const b={...a,s:.5,foot:[750,520]};
+ const second=painter.draw(ctx,p,b,source('F01'));
+ assert.deepEqual(second,L.geometry(p,b));assert.deepEqual(first,L.geometry(p,a));assert.equal(paintings,1);assert.equal(painter.stats().hits,1);
+ painter.draw(ctx,p,{...b,lift:40},source('F01'));
+ painter.draw(ctx,p,a,source('F02'));
+ assert.equal(painter.stats().projections,2);assert.equal(draws,4);
+});

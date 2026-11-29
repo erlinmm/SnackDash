@@ -9,7 +9,7 @@
     try{if(localStorage.getItem(staffKey)==='male')staff='male'}catch(_){}
     const render=root.SnackDashCreateRenderer(ports,pack,()=>staff);
     const sound=root.SnackDashCreateAudio(ports,pack);
-    let messageText='',messageUntil=0,hintText='';
+    let messageText='',messageUntil=0,hintText='',lastHudSignature=null;
     const hud=root.SnackDashCreateHUD($('landscapeHud'),manifest.hud,manifest.clips,{
       W,H,tr,formatNumber:(v,options)=>I18n.formatNumber(v,options),reducedMotion:ports.reducedMotion,
       drawAsset:render.drawAsset,ready:render.ready,sceneBounds:()=>canvas.getBoundingClientRect(),
@@ -22,7 +22,7 @@
         'message.text':messageText,'message.active':performance.now()<messageUntil,'hint.text':hintText};
     }
     function reset(g){
-      messageText='';messageUntil=0;hintText=tr('hud.tapRunner');
+      messageText='';messageUntil=0;hintText=tr('hud.tapRunner');lastHudSignature=null;
       hud.reset();render.reset(g);sound.reset(g);
     }
     const common={
@@ -209,14 +209,19 @@
         stage.style.width='100%';stage.style.height='100%';
         hud.resize(width,width*H/W);
       }
-      const width=screen.clientWidth||Math.min(innerWidth,W),ratio=Math.max(.75,Math.min(2,(root.devicePixelRatio||1)*width/W));
+      const width=screen.clientWidth||Math.min(innerWidth,W),mobile=matchMedia('(pointer: coarse)').matches||navigator.maxTouchPoints>0;
+      const maxScale=mobile?(scene.performance?.mobileCanvasScale??2):2,ratio=Math.max(.75,Math.min(maxScale,(root.devicePixelRatio||1)*width/W));
+      lastHudSignature=null;
       if(canvas.width!==Math.round(W*ratio)||canvas.height!==Math.round(H*ratio)){canvas.width=Math.round(W*ratio);canvas.height=Math.round(H*ratio)}
       ports.setPixelRatio(canvas.width/W);
     }
     function syncHUD(g){
-      const m=render.mode(g);
+      const m=render.mode(g),data=model(g);
+      // A simulation update and its following draw normally call syncHUD at
+      // the same timestamp. Skip the duplicate DOM/layout and audio pass.
+      if(scene.performance){const signature=g.sceneTime+':'+JSON.stringify(data);if(lastHudSignature===signature)return;lastHudSignature=signature}
       $('gameScreen').dataset.mode=m;$('gameScreen').dataset.qa=String(Boolean(g.qaFixture));
-      hud.render(model(g),g.sceneTime*1000);sound.sync(g,m);
+      hud.render(data,g.sceneTime*1000);sound.sync(g,m);
     }
     function draw(g){
       // Also refresh controls while paused, and expire message overlays.
@@ -254,7 +259,7 @@
     }
     for(const b of document.querySelectorAll('[data-scene]'))b.addEventListener('click',()=>inspect(b.dataset.scene));
     const qa=Object.freeze({
-      inspect,pilotExport:render.pilotExport,trace:()=>{const g=ports.getGame();return g?{...render.trace(g),hud:hud.trace(),audio:sound.trace()}:null},
+      inspect,pilotExport:render.pilotExport,lastFrame:render.lastFrame,trace:()=>{const g=ports.getGame();return g?{...render.trace(g),hud:hud.trace(),audio:sound.trace()}:null},
       geometry:()=>{const g=ports.getGame();return {width:W,height:H,lanes:ports.LANES.length,table:{...scene.table},slots:render.slotRects(),staff,
         hand:g?render.handPoint(g):null,staffFoot:g?render.staffContact(g).y:null,
         scaleAt:g?[render.runnerScale(g.runners[0],200),render.runnerScale(g.runners[0],400),render.runnerScale(g.runners[0],640)]:[],

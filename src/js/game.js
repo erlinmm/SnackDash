@@ -394,6 +394,8 @@
   // The ordinary portrait build uses these defaults. Landscape presentation
   // supplies a validated scene contract before the engine starts.
   const runtime=window.SnackDashRuntime||{};
+  const motionScene=window.SnackDashAssetPack?.manifest.illustratedEngine?window.SnackDashAssetPack.manifest.scene:null;
+  const perspectiveSpeed=motionScene?.perspective.speed,sameLanePass=motionScene?.traffic.sameLanePass;
   const W=runtime.width??390,H=runtime.height??700,GOAL=10,TAU=Math.PI*2;
   const backupCount=runtime.backupCount??3;
   const previewCity=runtime.previewCityId==null?null:CITIES.findIndex(c=>c.id===runtime.previewCityId);
@@ -638,31 +640,37 @@
       this.game=game;this.elapsed=0;this.replans=0;this.laneChanges=0;
       this.yields=0;this.cooperativeYields=0;
     }
-    speed(r){
+    locomotionSpeed(r){
       if(this.game.debugRules?.noAcceleration)return r.baseSpeed;
       const multipliers=this.game.inferno?INFERNO_SPEED_MULTIPLIERS:this.game.fever?FEVER_SPEED_MULTIPLIERS:CATCH_SPEED_MULTIPLIERS;
       return r.baseSpeed*multipliers[Math.min(r.successes,4)];
+    }
+    speed(r,y=r.y){return this.locomotionSpeed(r)*(perspectiveSpeed?window.SnackDashIllustrated.perspectiveFactor(y,perspectiveSpeed):1)}
+    predictY(r,dt){const speed=this.locomotionSpeed(r);return perspectiveSpeed?window.SnackDashIllustrated.advanceDepth(r.y,speed,dt,perspectiveSpeed):r.y+speed*dt}
+    forecast(r){
+      if(this.forecasts?.has(r))return this.forecasts.get(r);
+      const result=[.25,.55,.9,sameLanePass?.horizonSeconds??.9].map(t=>this.predictY(r,t));
+      this.forecasts?.set(r,result);return result;
     }
     laneOffset(r,index){return LANES[index]+r.laneJitter;}
     // Choose the least crowded future path while avoiding rapid lane changes.
     // There is no blocking logic: a runner ALWAYS advances at full speed.
     laneCost(r,index){
-      const ownSpeed=this.speed(r),targetLane=this.laneOffset(r,index);
-      let cost=Math.abs(targetLane-r.lane)*.45;
+      const own=this.forecast(r),targetLane=this.laneOffset(r,index);
+      let cost=Math.abs(targetLane-r.lane)*(sameLanePass?.laneChangeCost??.45);
       for(const other of this.game.runners){
         if(other===r)continue;
-        const otherSpeed=this.speed(other);
-        const otherLane=this.laneOffset(other,other.targetLaneIndex);
-        for(const t of [.25,.55,.9]){
-          const myY=r.y+ownSpeed*t;
-          const otherY=other.y+otherSpeed*t;
+        const forecast=this.forecast(other),otherLane=this.laneOffset(other,other.targetLaneIndex);
+        const weight=sameLanePass?window.SnackDashIllustrated.passingWeight(r.y-other.y,own[3]-forecast[3],sameLanePass):1;
+        for(let i=0;i<3;i++){
+          const myY=own[i],otherY=forecast[i];
           if(myY>H+70||otherY>H+70)continue;
           const xGap=Math.abs(runnerXAt(r,myY,targetLane)-runnerXAt(other,otherY,otherLane));
           const yGap=Math.abs(myY-otherY);
           const scale=Math.max(.5,(runnerScale(r,myY,false)+runnerScale(other,otherY,false))*.5);
           const horizontal=Math.max(0,1-xGap/(69*scale+11));
           const vertical=Math.max(0,1-yGap/(95*scale+18));
-          cost+=horizontal*vertical*(t===.55?3.1:1.9);
+          cost+=horizontal*vertical*(i===1?3.1:1.9)*weight;
         }
       }
       // A successfully served runner slightly prefers the outside lane,
@@ -672,6 +680,7 @@
     }
     plan(force=false){
       this.replans++;
+      this.forecasts=new Map();
       const ordered=[...this.game.runners].sort((a,b)=>this.speed(b)-this.speed(a));
       for(const r of ordered){
         if(r.y>=EXIT_LANE_LOCK_Y)continue;
@@ -693,6 +702,7 @@
           this.laneChanges++;
         }
       }
+      this.forecasts=null;
     }
     move(dt){
       this.elapsed+=dt;
@@ -704,7 +714,8 @@
         const beforeY=r.y,beforeLane=r.lane;
         // The throw animation follows the moving target, rather than pinning
         // that athlete in place. Do not let traffic or throws slow runners.
-        r.y+=this.speed(r)*dt;
+        r.locomotionSpeed=this.locomotionSpeed(r);
+        r.y=perspectiveSpeed?window.SnackDashIllustrated.advanceDepth(beforeY,r.locomotionSpeed,dt,perspectiveSpeed):beforeY+r.locomotionSpeed*dt;
         const to=this.laneOffset(r,r.targetLaneIndex);
         const pack=window.SnackDashAssetPack;
         if(pack?.manifest.illustratedEngine){const actor=pack.manifest.actors.runners[r.artIndex];if(!actor)throw Error('Undeclared illustrated runner');r.lane=window.SnackDashIllustrated.lane(r,to,dt,actor,pack.manifest.clips)}
@@ -922,7 +933,7 @@
       const reviewCast=this.pilotReview?this.pilotArtIndices:this.debugArtIndices||fullCast;
       return {id,...(reviewCast?{artIndex:reviewCast[(id-1)%reviewCast.length]}:{}),number,spawnNumber:number,y,lane:LANES[laneIndex]+jitter,
         laneJitter:jitter,laneIndex,targetLaneIndex:laneIndex,laneChangeCooldown:0,
-        lateralVelocity:0,speed,baseSpeed:speed,sizeBoost:0,
+        lateralVelocity:0,speed,baseSpeed:speed,locomotionSpeed:speed,sizeBoost:0,
         seed:this.rand(0,TAU),sway:this.rand(1.1,3.2),look:createLook(this.rng),
         identity:Reactions.chooseProfile(this.reactionRng),reactionHistory:{},
         mood:'normal',moodTimer:0,successes:0,cheerTimer:0,feverCheerTimer:0,joyJumpTimer:0,joyJumpHeight:0,
@@ -2639,5 +2650,5 @@
     getTraffic:()=>game?{laneChanges:game.traffic.laneChanges,yields:game.traffic.yields,
       replans:game.traffic.replans,overlaps:game.traffic.overlaps(),
       runners:game.runners.map(r=>({id:r.id,y:r.y,lane:r.lane,laneIndex:r.laneIndex,
-        targetLaneIndex:r.targetLaneIndex,desiredSpeed:game.traffic.speed(r),speed:r.speed,successes:r.successes}))}:null};
+        targetLaneIndex:r.targetLaneIndex,desiredSpeed:game.traffic.speed(r),locomotionSpeed:game.traffic.locomotionSpeed(r),speed:r.speed,successes:r.successes}))}:null};
 })();
