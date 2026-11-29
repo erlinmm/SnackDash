@@ -16,7 +16,11 @@ test('lane trajectory remains continuous and retargets without teleporting',()=>
  for(let t=0;t<80;t++){r.lane=I.lane(r,.6,.01,actor,lib);assert.ok(r.lane>=previous&&r.lane<=.6);assert.ok(r.lane-previous<.03);previous=r.lane}
  assert.ok(Math.abs(r.lane-.6)<1e-7);
  for(let t=0;t<30;t++)r.lane=I.lane(r,-.6,.01,actor,lib);
- const old=r.lane;r.lane=I.lane(r,.6,.01,actor,lib);assert.ok(Math.abs(r.lane-old)<.03);
+ const crossing=r.illustratedLane,old=r.lane,elapsed=crossing.elapsed;
+ const expected=crossing.from+(crossing.target-crossing.from)*I.laneProgress(lib.lane_left,elapsed+10);
+ r.lane=I.lane(r,.6,.01,actor,lib);
+ assert.equal(r.illustratedLane,crossing);assert.ok(r.lane<=old);
+ assert.ok(Math.abs(r.lane-expected)<1e-8,'replan must advance exactly along the original registered curve, even across two lanes');
 });
 test('only real impact owns supply and Inferno jump; only static fixtures suppress lift',()=>{
  const r=runner(),p=new I.Player(actor,lib);p.advance(0,r,false);p.reach(true,0,'normal');
