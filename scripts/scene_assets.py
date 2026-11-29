@@ -225,6 +225,21 @@ def validate(pack):
             for key in ("far","middle","near"):number(speed[key],"Perspective "+field+" "+key,.1,4)
             a=2*(speed["near"]+speed["far"]-2*speed["middle"]);b=speed["near"]-speed["far"]-a
             require(b>=0 and b+2*a>=0,"Perspective speed must be monotonic")
+    accel=scene["perspective"].get("acceleration")
+    if accel:
+        for key,lo,hi in (("riseMs",100,2000),("fallMs",100,2000),("laneBoost",1,1.5),("laneExitBoost",1,1.5),("laneExitHoldMs",100,3000)):
+            number(accel[key],"Acceleration "+key,lo,hi)
+        require(accel["laneExitBoost"]>=accel["laneBoost"],"Lane exit must reaccelerate")
+    projection=scene["perspective"].get("projectile")
+    if projection:
+        number(projection["referenceY"],"Projectile reference depth",0,720)
+        number(projection["minScale"],"Projectile min scale",.1,1)
+        number(projection["maxScale"],"Projectile max scale",1,3)
+    airborne=scene.get("animation",{}).get("airborne")
+    if airborne:
+        number(airborne["normalFraction"],"Normal airborne fraction",.1,.8)
+        number(airborne["fastFraction"],"Fast airborne fraction",airborne["normalFraction"],.85)
+        number(airborne["fastLiftScale"],"Fast lift scale",1,2)
     passing=scene["traffic"].get("sameLanePass")
     if passing:
         for key,lo,hi in (("horizonSeconds",.9,3),("overlapWeight",0,1),("laneChangeCost",0,4),("minRelativeTravel",0,200)):
@@ -237,6 +252,9 @@ def validate(pack):
         for key,lo,hi in (("marginScale",.1,1),("minTapCssPx",24,48),("occlusionThreshold",.01,.9),("occlusionRestoreThreshold",.01,.9)):
             number(bubble[key],"Callout "+key,lo,hi)
         require(bubble["occlusionRestoreThreshold"]<bubble["occlusionThreshold"],"Invalid occlusion hysteresis")
+    if "aboveCone" in bubble:
+        require(bubble["aboveCone"]==[60,120],"Callout must remain above the head")
+        for key,lo,hi in (("slideMs",60,500),("angleStep",1,15),("headGap",1,20)):number(bubble[key],"Callout "+key,lo,hi)
     performance=scene.get("performance")
     if performance:
         number(performance["mobileCanvasScale"],"Mobile canvas scale",.75,2)

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "approval": "R06/R11/R12 art visually accepted. R15 contact timing integration review",
+  "approval": "R06/R11/R12 art visually accepted. R16 movement and jump integration review",
   "groundY": 324,
   "normalPeriodMs": 700,
   "fastPeriodMs": 540,
@@ -95,7 +95,13 @@
       "entryPhase": 0,
       "exitPhase": 2,
       "held": true,
-      "impactHoldMs": 130
+      "impactHoldMs": 130,
+      "jump": {
+        "start": 550,
+        "apex": 670,
+        "end": 930,
+        "height": 40
+      }
     },
     "inferno": {
       "source": "r12-powered/manifest.json",

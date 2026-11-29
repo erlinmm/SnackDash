@@ -87,7 +87,7 @@
     function reset(g,m=mode(g)){
       const s={view:initialView(m),players:new WeakMap(),crowds:new Map(),
         staff:new A.ActorPlayer(lib,actors.staff[getStaff()],'idle','staff/'+getStaff()),
-        effects:[],reactions:[],events:[],throws:new WeakMap(),pilots:new WeakMap(),illustratedPlayers:new WeakMap(),bubbles:new WeakMap(),deflections:[],light:lighting?L.controller(lighting,m,now(g)):null,transition:null,transitionId:null,desired:m,settled:m,transitionTo:null};
+        effects:[],reactions:[],events:[],throws:new WeakMap(),pilots:new WeakMap(),illustratedPlayers:new WeakMap(),bubbles:new WeakMap(),bubblePositions:new WeakMap(),deflections:[],light:lighting?L.controller(lighting,m,now(g)):null,transition:null,transitionId:null,desired:m,settled:m,transitionTo:null};
       for(const c of actors.crowds)s.crowds.set(c.id,new A.ActorPlayer(lib,c,'idle',c.id));
       sessions.set(g,s);return s;
     }
@@ -122,17 +122,17 @@
       if(!illustrated)return null;
       const s=state(g),actor=runnerArt(r);
       if(actor.engine!=='full-cel-v1')throw Error('Unexpected runner engine: '+actor.id);
-      if(!s.illustratedPlayers.has(r))s.illustratedPlayers.set(r,new I.Player(actor,lib,r.seed));
+      if(!s.illustratedPlayers.has(r))s.illustratedPlayers.set(r,new I.Player(actor,lib,r.seed,scene.animation?.airborne));
       return s.illustratedPlayers.get(r);
     }
     function illustratedPose(g,r,q){
       const f=q.frame,h=runnerScale(r)*p.scaleUnit,[sw,sh]=f.sourceSize,sc=h/sh,[ax,ay]=f.pivot;
       const [bx,by,bw,bh]=f.anchors.bib,lift=q.lift*sc;
       const x=g.runnerX(r)-ax*sc,y=r.y-ay*sc-lift;
-      return {illustrated:true,athleteId:runnerArt(r).id,frame:f,clip:runnerArt(r).illustrated.actions[q.name],
+      return {illustrated:true,athleteId:runnerArt(r).id,frame:f,clip:runnerArt(r).illustrated.actions[q.name==='accelerate'?'fast_run':q.name],
         action:q.name,animationMode:q.mode,index:q.index,stage:q.index,phase:q.phase,period:q.period,
-        lift,jump:q.jump*sc,impactHold:!!q.impactHold,ground:[g.runnerX(r),y+f.groundY*sc+lift],
-        attachItem:q.held?'hand':null,payload:q.held&&q.item?{item:q.item,dim:q.dim,alpha:q.heldAlpha}:null,
+        lift,jump:q.jump*sc,impactHold:!!q.impactHold,speedRatio:q.speedRatio,airborneFraction:q.airborneFraction,ground:[g.runnerX(r),y+f.groundY*sc+lift],
+        attachItem:q.held?'hand':null,payload:q.held&&q.item?{item:q.item,dim:scene.perspective.projectile?runnerSupplySize(r,q.dim):q.dim,alpha:q.heldAlpha}:null,
         x,y,w:sw*sc,h,s:sc,bib:[x+bx*sc,y+by*sc,bw*sc,bh*sc]};
     }
     function runnerPose(g,r,forced=null,forcedMode=mode(g)){
@@ -185,10 +185,11 @@
       const obstructions=poses.flatMap(({r,pose})=>{
         const [x,y,w,h]=pose.bib;
         const hd=anchor(pose,'head');
-        // The bubble may sit next to another athlete's empty margin, but
-        // must not obscure the athlete's face, bib or a front runner's body.
+        // Protect the face and number. Use a head-relative face box rather
+        // than the top of a raised-arm cel, which would make bubbles jump.
+        const headTop=c.aboveCone?hd.y-pose.h*.15:pose.y;
         return [{id:r.id,x:x-w/2-3,y:y-h/2-3,w:w+6,h:h+6},
-          {id:r.id,x:hd.x-pose.w*.23,y:pose.y,w:pose.w*.46,h:Math.max(18,hd.y-pose.y+pose.h*.12)}];
+          {id:r.id,x:hd.x-pose.w*.23,y:headTop,w:pose.w*.46,h:Math.max(18,hd.y-headTop+pose.h*.12)}];
       });
       const b=scene.staff.bubble;
       obstructions.push({id:-1,x:b.xRange[0]-6,y:b.yRange[0]-6,w:b.xRange[1]-b.xRange[0]+b.size[0]+12,h:b.yRange[1]-b.yRange[0]+b.size[1]+12});
@@ -219,6 +220,27 @@
         const oldWidth=Math.max(c.minWidth??46,(inkWidth??(n.length*font*.68))+20),oldHeight=Math.max(font*1.43,(bubbleGlyph??0)+10);
         const compact=pose.illustrated&&c.marginScale&&bubbleGlyph?I.compactCallout(inkWidth,bubbleGlyph,oldWidth,oldHeight,c.marginScale):{w:oldWidth,h:oldHeight};
         const {w,h}=compact,top=pose.y-5,right=head.x+pose.w*.24+6,left=head.x-pose.w*.24-6-w;
+        if(c.aboveCone&&pose.illustrated){
+          const positionStore=state(g).bubblePositions,old=positionStore.get(r);
+          const boxAt=offset=>({id:r.id,x:head.x+offset.dx-w/2,y:head.y+offset.dy-h/2,w,h,font,n,head,alpha,bubbleGlyph,inkWidth,covered,occlusion,oldWidth,oldHeight,
+            tapW:Math.max(oldWidth,(c.minTapCssPx??0)/sx),tapH:Math.max(oldHeight,(c.minTapCssPx??0)/sx),
+            offset:[offset.dx,offset.dy],angle:Math.atan2(-offset.dy,offset.dx)*180/Math.PI});
+          const fits=b=>b.x>=3&&b.x+b.w<=W-3&&b.y>=c.topClearance&&b.y+b.h<=H-3&&!obstructions.some(o=>overlap(b,o))&&!result.some(o=>overlap(b,o));
+          const rise=pose.h*.15+h/2+(c.headGap??4)+1;
+          const maxRise=Math.min(head.y-c.topClearance-h/2,rise+Math.max(40,pose.h*.22));
+          const offsets=I.aboveHeadCandidates(rise,3+w/2-head.x,W-3-w/2-head.x,maxRise,c);
+          const target=offsets.find(o=>fits(boxAt(o)));
+          if(target){
+            const next=I.bubbleOffset(old,target,now(g),c.slideMs);
+            positionStore.set(r,next);
+            const box=boxAt(next);
+            // Never snap to another slot. A moving label may briefly be
+            // hidden while its interpolated position overlaps a protected
+            // number/face. It resumes at the same continuous trajectory.
+            if(fits(box))result.push(box);
+          }
+          continue;
+        }
         const raw=[[head.x-w/2,top-h],[right,head.y-h*.85],[left,head.y-h*.85],
           [right,by-h/2],[left,by-h/2],[head.x-w/2,top-h*1.8]];
         // Covered bibs take priority. Search nearby positions first, then
@@ -339,6 +361,14 @@
     function drawFullCel(c,pose,number,showBib=true){
       drawAsset(c,pose.frame.image,pose.x,pose.y,pose.w,pose.h);
       if(showBib){const q=printLayer(pose.frame,number);c.drawImage(q.canvas,pose.x+q.left*pose.s,pose.y+q.top*pose.s,q.width*pose.s,q.height*pose.s)}
+    }
+    function runnerSupplySize(r,nominal){
+      const c=scene.perspective.projectile;if(!c)return nominal;
+      // Calibrate the old mode-specific size at middle depth. Use the same
+      // body perspective as the actual runner, including their small size
+      // variation, so flight, contact, held and rebound sizes match.
+      const factor=clamp(runnerScale(r,r.y)*p.scaleUnit/bodyHeight(c.referenceY),c.minScale,c.maxScale);
+      return nominal*factor;
     }
     function itemDimensions(item,dim){
       const key=manifest.supplies[item.type]?.flight,s=pack.sprites[key];if(!s)throw Error('Missing illustrated supply '+item.type);
@@ -514,9 +544,10 @@
       const start=v.origin||staffPoseFrom(g,{...v,frame:f}).hand;
       const q=clamp((t.elapsed-v.releaseAt)/(throwTiming.hit-v.releaseAt),0,1);
       const path=scene.projectile[v.logicalMode],full=illustratedPlayer(g,r),pilot=pilotPlayer(g,r);
-      const end=full?illustratedContact(g,r,v.correct,v.logicalMode,t.supply,path.size).center:pilot?anchor(runnerPose(g,r),v.correct?'hand':'forehead'):anchor(runnerPose(g,r,'receive_supply',v.logicalMode),'hand');
+      const endSize=full&&scene.perspective.projectile?runnerSupplySize(r,path.size):path.size,startSize=full&&scene.perspective.projectile?scene.staff.itemSize:path.size;
+      const end=full?illustratedContact(g,r,v.correct,v.logicalMode,t.supply,endSize).center:pilot?anchor(runnerPose(g,r),v.correct?'hand':'forehead'):anchor(runnerPose(g,r,'receive_supply',v.logicalMode),'hand');
       return {x:mix(start.x,end.x,q),y:mix(start.y,end.y,q)-Math.sin(Math.PI*q)*path.arc,
-        size:path.size,rotation:full?-(1-q)*TAU*path.turns:q*TAU*path.turns,item:t.supply};
+        size:full?I.projectileSize(startSize,endSize,q):path.size,startSize,endSize,progress:q,rotation:full?-(1-q)*TAU*path.turns:q*TAU*path.turns,item:t.supply};
     }
     function effectAnchor(g,e,staff,projectilePose){
       const a=e.spec.anchor;
@@ -650,7 +681,7 @@
       if(e.type==='throw.start'&&g.throwing){const v=throwVisual(g,g.throwing);if(full)full.reach(v.correct,now(g),v.logicalMode);else if(pilot)pilot.reach(v.correct,now(g));}
       if(full&&(e.type==='hit'||e.type==='miss')){
         const correct=e.type==='hit',m=correct?e.modeAfter:e.modeBefore,dim=scene.projectile[e.modeBefore].size;
-        if(!correct){const a=illustratedContact(g,target,false,m,e.item,dim);s.deflections.push({x:a.center.x,y:a.center.y,start:now(g),item:e.item,size:dim,scale:a.scale,direction:-1,forehead:a.point});}
+        if(!correct){const size=runnerSupplySize(target,dim),a=illustratedContact(g,target,false,m,e.item,size);s.deflections.push({x:a.center.x,y:a.center.y,start:now(g),item:e.item,size,scale:a.scale,direction:-1,forehead:a.point});}
         full.impact(correct,m,now(g),e.item,dim);
       }
       if(pilot&&(e.type==='hit'||e.type==='miss')){
@@ -713,7 +744,7 @@
       for(const {r,pose} of runnerPoses){
         add(order.runner+r.y/H,()=>{
           drawRunner(g,r,pose);
-          if(illustrated)drawn.push({id:r.id,athleteId:pose.athleteId,action:pose.action,frameId:pose.frame.celId,image:pose.frame.image,depth:r.y,lift:pose.lift,jump:pose.jump});
+          if(illustrated)drawn.push({id:r.id,athleteId:pose.athleteId,action:pose.action,frameId:pose.frame.celId,image:pose.frame.image,depth:r.y,lift:pose.lift,jump:pose.jump,speed:r.locomotionSpeed,speedRatio:pose.speedRatio,airborneFraction:pose.airborneFraction});
         });
         add(order.bib+r.y/H,()=>drawBib(r,pose));
       }
@@ -740,11 +771,11 @@
     // Review the same decoded art as gameplay, without creating a Game or a
     // runner session. Never select an old atlas in place of an active pilot.
     function runnerReviewSequences(actor){
-      if(illustrated)return I.reviewSequences(actor,lib,scene.perspective.laneSpeed);
+      if(illustrated)return I.reviewSequences(actor,lib,scene.perspective.laneSpeed,scene.perspective.acceleration);
       return root.SnackDashRunnerReview.withTransitions(root.SnackDashRunnerReview.enumerate(actor,lib,pilotArt?.has(actor.id)?Pilot.review:null));
     }
     function drawIllustratedReview(g,id,seq,time,scale,showBib,showAnchors,background,shadowStyle){
-      const actor=actors.runners.find(a=>a.id===id),q=I.reviewSample(actor,lib,seq,time),f=q.frame,[sw,sh]=f.sourceSize,[ax,ay]=f.pivot;
+      const actor=actors.runners.find(a=>a.id===id),q=I.reviewSample(actor,lib,seq,time,false,scene.animation?.airborne),f=q.frame,[sw,sh]=f.sourceSize,[ax,ay]=f.pivot;
       const w=g.canvas.width,h=g.canvas.height,street=manifest.world.nodes.find(n=>n.role==='street');
       const lightMode=background==='neutral'?(seq.mode==='all'?'normal':seq.mode):background,bgKey=background==='neutral'?null:modeRef(street?.images,background);
       const c=scene.camera,i=c.yControlPoints.length-2,foot=c.yControlPoints[i],roadMid=(c.leftX[i]+c.rightX[i])/2,span=(c.rightX[i]-c.leftX[i])/3;

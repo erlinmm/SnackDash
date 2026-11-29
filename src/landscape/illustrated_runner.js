@@ -19,6 +19,43 @@
     for(let i=0;i<steps;i++){const mid=y+speed*perspectiveFactor(y,c)*h/2;y+=speed*perspectiveFactor(mid,c)*h}
     return y;
   }
+  // The velocity ramp is shared by the game and the traffic forecast. It
+  // approaches the same earned multiplier, never steps instantly on impact.
+  const smoothstep=q=>q*q*(3-2*q);
+  function accelerationValue(a,now){return a?mix(a.from,a.to,smoothstep(clamp((now-a.start)/a.ms,0,1))):0}
+  function accelerationState(previous,current,target,now,c){
+    if(!previous||Math.abs(previous.to-target)>.000001){
+      const from=previous?accelerationValue(previous,now):current;
+      return {from,to:target,start:now,ms:target>=from?c.riseMs:c.fallMs};
+    }
+    return previous;
+  }
+  function integrateAcceleration(y,a,now,dt,depth){
+    if(dt<=0)return y;
+    const n=Math.max(1,Math.ceil(dt/.025)),h=dt/n;
+    for(let i=0;i<n;i++)y=advanceDepth(y,accelerationValue(a,now+(i+.5)*h*1000),h,depth);
+    return y;
+  }
+  function bubbleOffset(previous,target,now,ms=180){
+    if(!previous)return {...target,at:now};
+    const dt=Math.max(0,now-previous.at),k=1-Math.exp(-dt/Math.max(1,ms/3));
+    return {dx:mix(previous.dx,target.dx,k),dy:mix(previous.dy,target.dy,k),at:now};
+  }
+  // Offsets are from the head center, with positive rise measured upward.
+  // The two vectors and every interpolated point stay in the convex cone.
+  function aboveHeadCandidates(rise,minX,maxX,maxRise,c,allowSide=true){
+    if(rise>maxRise)return [];
+    const result=[],step=Math.max(6,(maxRise-rise)/5),rises=[rise];
+    for(let y=rise+step;y<maxRise-.001;y+=step)rises.push(y);
+    if(maxRise>rise+.001)rises.push(maxRise);
+    const put=(y,angle)=>{const dx=y/Math.tan(angle*Math.PI/180);if(dx>=minX&&dx<=maxX)result.push({dx:Math.abs(dx)<1e-8?0:dx,dy:-y})};
+    for(const y of rises)put(y,90);
+    if(allowSide){const [lo,hi]=c.aboveCone||[60,120];for(let a=c.angleStep||5;a<=Math.max(90-lo,hi-90)+.001;a+=c.angleStep||5){
+      for(const y of rises){if(90-a>=lo)put(y,90-a);if(90+a<=hi)put(y,90+a)}
+    }}
+    return result;
+  }
+  function projectileSize(start,end,q){return mix(start,end,clamp(q,0,1))}
   function passingWeight(gap0,gapEnd,c){
     if(!c)return 1;
     return gap0*gapEnd<=0&&Math.abs(gapEnd-gap0)>=c.minRelativeTravel?c.overlapWeight:1;
@@ -94,26 +131,32 @@
     q.elapsed=Math.min(end,q.elapsed+step*rate);q.done=q.elapsed>=end;
     return q.done?q.target:mix(q.from,q.target,laneProgress(c,q.elapsed));
   }
-  function gaitLift(phase){const u=mod(phase,4);return u>2.15?11.05*Math.sin(Math.PI*(u-2.15)/(4-2.15))**2:0}
+  function airborneFraction(speedRatio=1,c){return c?mix(c.normalFraction,c.fastFraction,clamp((speedRatio-1)/4,0,1)):.4625}
+  function gaitLift(phase,speedRatio=1,c){
+    const air=airborneFraction(speedRatio,c),u=mod(phase,4),start=4*(1-air);
+    const height=11.05*(c?mix(1,c.fastLiftScale,clamp((speedRatio-1)/4,0,1)):1);
+    return u>start?height*Math.sin(Math.PI*(u-start)/(4-start))**2:0;
+  }
   function laneLift(c,t){const u=clamp(t/duration(c)*8,0,8),f=(a,b)=>u>a&&u<b?Math.sin(Math.PI*(u-a)/(b-a))**2:0;return 1.7*(5.5*f(2.7,4.15)+3.5*f(5.7,7.2))}
   function jumpLift(c,t){const j=c.illustrated.jump;if(!j||t<=j.start||t>=j.end)return 0;const q=t<=j.apex?(t-j.start)/(j.apex-j.start):(j.end-t)/(j.end-j.apex);return j.height*Math.sin(Math.PI*q/2)**2}
   // Static fixtures intentionally do not move. OS reduced-motion preferences
   // are not a clock/pose input to this gameplay animation engine.
-  function makePose(c,t,phase,staticFixture=false){
+  function makePose(c,t,phase,staticFixture=false,speedRatio=1,airborne=null){
     const q=sample(c,t),m=c.illustrated;
     const impactHold=!!m.impactHoldMs&&q.local>=m.contactMs&&q.local<m.contactMs+m.impactHoldMs;
     // Keep the struck silhouette and its ground projection still while the
     // runner's forward position and the independent rebound continue moving.
-    const lift=staticFixture||impactHold?0:Math.max(m.direction?laneLift(c,q.local):gaitLift(phase),jumpLift(c,q.local));
+    const lift=staticFixture||impactHold?0:Math.max(m.direction?laneLift(c,q.local):gaitLift(phase,speedRatio,airborne),jumpLift(c,q.local));
     return {...q,lift,impactHold,jump:staticFixture?0:jumpLift(c,q.local),held:!!m.held&&q.local>=m.contactMs,heldAlpha:m.held?clamp((duration(c)-q.local)/120,0,1):0};
   }
   class Player{
-    constructor(actor,lib,seed=0){this.actor=actor;this.lib=lib;this.phase=mod(seed*1.273,8);this.period=actor.illustrated.normalPeriodMs;this.clock=null;this.action=null;this.pendingReach=null;this.laneRef=null}
+    constructor(actor,lib,seed=0,airborne=null){this.actor=actor;this.lib=lib;this.phase=mod(seed*1.273,8);this.period=actor.illustrated.normalPeriodMs;this.clock=null;this.action=null;this.pendingReach=null;this.laneRef=null;this.airborne=airborne;this.speedRatio=1}
     get(name){return clip(this.actor,this.lib,name)}
     advance(now,r,staticFixture){
       const dt=this.clock===null?0:Math.max(0,now-this.clock);this.clock=now;
       if(!staticFixture){
-        const a=this.actor.illustrated,target=mix(a.normalPeriodMs,a.fastPeriodMs,clamp(((r.locomotionSpeed??r.speed)/Math.max(1,r.baseSpeed)-1)/4,0,1)),old=this.period;
+        this.speedRatio=(r.locomotionSpeed??r.speed)/Math.max(1,r.baseSpeed);
+        const a=this.actor.illustrated,target=mix(a.normalPeriodMs,a.fastPeriodMs,clamp((this.speedRatio-1)/4,0,1)),old=this.period;
         this.period=mix(old,target,1-Math.exp(-dt/220));this.phase=mod(this.phase+dt*16/(old+this.period),8);
       }
       const q=r.illustratedLane;
@@ -134,23 +177,25 @@
       this.pendingReach=null;this.action=action;
     }
     impact(correct,mode,now,item,dim){const name=correct?(mode==='normal'?'catch':mode):'miss',c=this.get(name);this.pendingReach=null;this.action={name,start:now-c.illustrated.contactMs,mode,committed:true,item:correct?item:null,dim};}
-    contact(correct,mode,staticFixture=false){const name=correct?(mode==='normal'?'catch':mode):'miss',c=this.get(name);return {...makePose(c,c.illustrated.contactMs,this.phase,staticFixture),name,mode,held:false};}
+    contact(correct,mode,staticFixture=false){const name=correct?(mode==='normal'?'catch':mode):'miss',c=this.get(name);return {...makePose(c,c.illustrated.contactMs,this.phase,staticFixture,this.speedRatio,this.airborne),name,mode,held:false};}
     pose(now,r,mode,staticFixture=false){
       const phase=this.advance(now,r,staticFixture),a=this.action;
       if(a){
         const c=this.get(a.name),t=clamp(now-a.start,0,a.committed?duration(c)-.000001:c.illustrated.contactMs-.000001);
         // A miss does not freeze the gait during the long incoming flight.
-        if(a.committed||a.name!=='miss'||t>=305){const q=makePose(c,t,phase,staticFixture);return {...q,name:a.name,mode:a.mode,held:q.held&&a.committed,item:a.item,dim:a.dim,phase,period:this.period}}
+        if(a.committed||a.name!=='miss'||t>=305){const q=makePose(c,t,phase,staticFixture,this.speedRatio,this.airborne);return {...q,name:a.name,mode:a.mode,held:q.held&&a.committed,item:a.item,dim:a.dim,phase,period:this.period}}
       }
       const lane=r.illustratedLane;
-      if(lane&&!lane.done){const c=this.get(lane.name);return {...makePose(c,lane.elapsed,phase,staticFixture),name:lane.name,mode,phase,period:this.period}}
-      const c=this.get('run'),q=makePose(c,phase/8*duration(c),phase,staticFixture);
-      return {...q,name:'run',mode,phase,period:this.period};
+      if(lane&&!lane.done){const c=this.get(lane.name);return {...makePose(c,lane.elapsed,phase,staticFixture,this.speedRatio,this.airborne),name:lane.name,mode,phase,period:this.period}}
+      const aSpeed=r.acceleration,accelerating=!!aSpeed&&aSpeed.to>aSpeed.from+.001&&now<aSpeed.start+aSpeed.ms;
+      const name=accelerating?'accelerate':this.speedRatio>1.05?'fast_run':'run';
+      const c=this.get(name==='run'?'run':'fast_run'),q=makePose(c,phase/8*duration(c),phase,staticFixture,this.speedRatio,this.airborne);
+      return {...q,name,mode,phase,period:this.period,speedRatio:this.speedRatio,airborneFraction:airborneFraction(this.speedRatio,this.airborne)};
     }
   }
   // Review and game sample the same full-cel clips, anchors and lift curves.
   // Every newly registered action gets an isolated sequence and an entry/exit chain.
-  function reviewSequences(actor,lib,laneConfig=null){
+  function reviewSequences(actor,lib,laneConfig=null,accelConfig=null){
     const out=[],names=Object.keys(actor.illustrated.actions),add=(name,parts,suffix='',depthY=null)=>{
       let at=0,lane=0;const times=[0];
       const list=parts.map(p=>{
@@ -159,7 +204,7 @@
         let t=at;for(const f of c.frames){times.push(t);t+=f.durationMs*ms/duration(c)}
         at+=ms;lane+=direction;times.push(at);return part;
       });
-      const id=actor.id+'/full/'+name+suffix;out.push({id,number:'R15-'+name+suffix,kind:'illustrated',source:'illustrated',mode:['fever','inferno'].includes(name)?name:'all',action:name,depthY,parts:list,boundaries:[...new Set(times)].sort((a,b)=>a-b),durationMs:at,loop:false});
+      const id=actor.id+'/full/'+name+suffix;out.push({id,number:'R16-'+name+suffix,kind:'illustrated',source:'illustrated',mode:['fever','inferno'].includes(name)?name:'all',action:name,depthY,parts:list,boundaries:[...new Set(times)].sort((a,b)=>a-b),durationMs:at,loop:false});
     };
     for(const name of names){
       add(name,[{name}]);
@@ -169,13 +214,26 @@
         add(name,[{name:'run',phase:c.illustrated.entryPhase??0},{name,ms:laneDuration(c,y,laneConfig)},{name:'run',phase:c.illustrated.exitPhase??0}],'-'+tag+'-transition',y);
       }
     }
+    if(accelConfig){
+      // Use the approved running cels in a phase-continuous ramp, then fast
+      // steady running. Lane-exit chains include the same acceleration part.
+      const ramp={name:'fast_run',ms:accelConfig.riseMs,accelerate:true,phase:0};
+      add('fast_run',[{name:'run'},{...ramp},{name:'fast_run',ms:1080,speedRatio:5}],'-acceleration');
+      for(const name of ['lane_left','lane_right'])add(name,[{name:'run'},{name,ms:laneDuration(clip(actor,lib,name),laneConfig?.yRange?.[0]??0,laneConfig)},{...ramp,phase:clip(actor,lib,name).illustrated.exitPhase??0},{name:'fast_run',ms:1080,speedRatio:3}],'-reaccelerate');
+    }
     return out;
   }
-  function reviewSample(actor,lib,seq,time,staticFixture=false){
+  function reviewSample(actor,lib,seq,time,staticFixture=false,airborne=null){
     const t=clamp(time,0,seq.durationMs-.000001),part=seq.parts.find(p=>t<p.end)||seq.parts.at(-1),c=clip(actor,lib,part.name);
-    const local=(t-part.start)/(part.end-part.start)*duration(c),phase=mod((part.phase||0)+local/duration(c)*8,8);
-    const q=makePose(c,c.playback==='loop'?phase/8*duration(c):local,phase,staticFixture);
-    return {...q,name:part.name,mode:seq.mode,lane:c.illustrated.direction?mix(part.from,part.to,laneProgress(c,local)):part.from,time:t,phase};
+    const elapsed=t-part.start,ratio=clamp(elapsed/(part.end-part.start),0,1),local=ratio*duration(c);
+    const speedRatio=part.accelerate?mix(1,5,smoothstep(ratio)):(part.speedRatio??(part.name==='fast_run'?5:1));
+    // Integrate a rising stride rate across the ramp (analytic smoothstep
+    // integral), rather than restarting at the faster cycle.
+    const normal=actor.illustrated.normalPeriodMs,fast=actor.illustrated.fastPeriodMs;
+    const steps=part.accelerate?8*(elapsed/normal+(1/fast-1/normal)*(part.end-part.start)*(ratio**3-.5*ratio**4)):c.playback==='loop'?elapsed/duration(c)*8:local/duration(c)*8;
+    const phase=mod((part.phase||0)+steps,8);
+    const q=makePose(c,c.playback==='loop'?phase/8*duration(c):local,phase,staticFixture,speedRatio,airborne);
+    return {...q,name:part.accelerate?'accelerate':part.name,mode:seq.mode,lane:c.illustrated.direction?mix(part.from,part.to,laneProgress(c,local)):part.from,time:t,phase,speedRatio,airborneFraction:airborneFraction(speedRatio,airborne)};
   }
-  return {Player,clip,sample,duration,lane,laneProgress,laneDuration,gaitLift,jumpLift,perspectiveFactor,advanceDepth,passingWeight,calloutOpacity,compactCallout,silhouetteContains,bibOcclusion,reviewSequences,reviewSample};
+  return {Player,clip,sample,duration,lane,laneProgress,laneDuration,gaitLift,airborneFraction,jumpLift,perspectiveFactor,advanceDepth,accelerationValue,accelerationState,integrateAcceleration,bubbleOffset,aboveHeadCandidates,projectileSize,passingWeight,calloutOpacity,compactCallout,silhouetteContains,bibOcclusion,reviewSequences,reviewSample};
 });

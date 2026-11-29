@@ -395,7 +395,7 @@
   // supplies a validated scene contract before the engine starts.
   const runtime=window.SnackDashRuntime||{};
   const motionScene=window.SnackDashAssetPack?.manifest.illustratedEngine?window.SnackDashAssetPack.manifest.scene:null;
-  const perspectiveSpeed=motionScene?.perspective.speed,perspectiveLaneSpeed=motionScene?.perspective.laneSpeed,sameLanePass=motionScene?.traffic.sameLanePass;
+  const perspectiveSpeed=motionScene?.perspective.speed,perspectiveLaneSpeed=motionScene?.perspective.laneSpeed,accelerationConfig=motionScene?.perspective.acceleration,sameLanePass=motionScene?.traffic.sameLanePass;
   const W=runtime.width??390,H=runtime.height??700,GOAL=10,TAU=Math.PI*2;
   const backupCount=runtime.backupCount??3;
   const previewCity=runtime.previewCityId==null?null:CITIES.findIndex(c=>c.id===runtime.previewCityId);
@@ -645,8 +645,23 @@
       const multipliers=this.game.inferno?INFERNO_SPEED_MULTIPLIERS:this.game.fever?FEVER_SPEED_MULTIPLIERS:CATCH_SPEED_MULTIPLIERS;
       return r.baseSpeed*multipliers[Math.min(r.successes,4)];
     }
-    speed(r,y=r.y){return this.locomotionSpeed(r)*(perspectiveSpeed?window.SnackDashIllustrated.perspectiveFactor(y,perspectiveSpeed):1)}
-    predictY(r,dt){const speed=this.locomotionSpeed(r);return perspectiveSpeed?window.SnackDashIllustrated.advanceDepth(r.y,speed,dt,perspectiveSpeed):r.y+speed*dt}
+    targetSpeed(r,now=this.game.sceneTime*1000){
+      const earned=this.locomotionSpeed(r);
+      if(!accelerationConfig||this.game.debugRules?.noAcceleration)return earned;
+      if(r.illustratedLane&&!r.illustratedLane.done)return earned*accelerationConfig.laneBoost;
+      if((r.laneBoostUntil??0)>now)return earned*accelerationConfig.laneExitBoost;
+      return earned;
+    }
+    speed(r,y=r.y){
+      const actual=accelerationConfig?(r.locomotionSpeed??r.baseSpeed):this.locomotionSpeed(r);
+      return actual*(perspectiveSpeed?window.SnackDashIllustrated.perspectiveFactor(y,perspectiveSpeed):1);
+    }
+    predictY(r,dt){
+      if(!accelerationConfig){const speed=this.locomotionSpeed(r);return perspectiveSpeed?window.SnackDashIllustrated.advanceDepth(r.y,speed,dt,perspectiveSpeed):r.y+speed*dt}
+      const I=window.SnackDashIllustrated,now=this.game.sceneTime*1000;
+      const a=I.accelerationState(r.acceleration,r.locomotionSpeed??r.baseSpeed,this.targetSpeed(r,now),now,accelerationConfig);
+      return I.integrateAcceleration(r.y,a,now,dt,perspectiveSpeed);
+    }
     forecast(r){
       if(this.forecasts?.has(r))return this.forecasts.get(r);
       const result=[.25,.55,.9,sameLanePass?.horizonSeconds??.9].map(t=>this.predictY(r,t));
@@ -714,12 +729,24 @@
         const beforeY=r.y,beforeLane=r.lane;
         // The throw animation follows the moving target, rather than pinning
         // that athlete in place. Do not let traffic or throws slow runners.
-        r.locomotionSpeed=this.locomotionSpeed(r);
-        r.y=perspectiveSpeed?window.SnackDashIllustrated.advanceDepth(beforeY,r.locomotionSpeed,dt,perspectiveSpeed):beforeY+r.locomotionSpeed*dt;
-        const to=this.laneOffset(r,r.targetLaneIndex);
+        const I=window.SnackDashIllustrated,now=this.game.sceneTime*1000-dt*1000;
+        if(accelerationConfig){
+          const target=this.targetSpeed(r,now);
+          r.acceleration=I.accelerationState(r.acceleration,r.locomotionSpeed??r.baseSpeed,target,now,accelerationConfig);
+          r.y=I.integrateAcceleration(beforeY,r.acceleration,now,dt,perspectiveSpeed);
+          r.locomotionSpeed=I.accelerationValue(r.acceleration,now+dt*1000);
+        }else{
+          r.locomotionSpeed=this.locomotionSpeed(r);
+          r.y=perspectiveSpeed?I.advanceDepth(beforeY,r.locomotionSpeed,dt,perspectiveSpeed):beforeY+r.locomotionSpeed*dt;
+        }
+        const to=this.laneOffset(r,r.targetLaneIndex),priorCrossing=r.illustratedLane;
         const pack=window.SnackDashAssetPack;
         if(pack?.manifest.illustratedEngine){const actor=pack.manifest.actors.runners[r.artIndex];if(!actor)throw Error('Undeclared illustrated runner');r.lane=window.SnackDashIllustrated.lane(r,to,dt,actor,pack.manifest.clips,perspectiveLaneSpeed,Math.abs(LANES[1]-LANES[0]),(beforeY+r.y)/2)}
         else r.lane=window.SnackDashRunnerPilot&&pack?.manifest.runnerAnimationModule?window.SnackDashRunnerPilot.lane(r,to,dt,LANES[1]-LANES[0]):approach(r.lane,to,LANE_CHANGE_RATE*dt);
+        if(accelerationConfig&&r.illustratedLane?.done&&!r.illustratedLane.exitBoostApplied){
+          r.illustratedLane.exitBoostApplied=true;
+          r.laneBoostUntil=now+dt*1000+accelerationConfig.riseMs+accelerationConfig.laneExitHoldMs;
+        }
         if((!r.illustratedLane||r.illustratedLane.done)&&Math.abs(r.lane-to)<.003){r.lane=to;r.laneIndex=r.targetLaneIndex;}
         r.speed=(r.y-beforeY)/Math.max(.000001,dt);
         r.lateralVelocity=(r.lane-beforeLane)/Math.max(.000001,dt);
@@ -2650,5 +2677,5 @@
     getTraffic:()=>game?{laneChanges:game.traffic.laneChanges,yields:game.traffic.yields,
       replans:game.traffic.replans,overlaps:game.traffic.overlaps(),
       runners:game.runners.map(r=>({id:r.id,y:r.y,lane:r.lane,laneIndex:r.laneIndex,
-        targetLaneIndex:r.targetLaneIndex,desiredSpeed:game.traffic.speed(r),locomotionSpeed:game.traffic.locomotionSpeed(r),speed:r.speed,successes:r.successes}))}:null};
+        targetLaneIndex:r.targetLaneIndex,desiredSpeed:game.traffic.targetSpeed(r)*(perspectiveSpeed?window.SnackDashIllustrated.perspectiveFactor(r.y,perspectiveSpeed):1),locomotionSpeed:r.locomotionSpeed??game.traffic.locomotionSpeed(r),speed:r.speed,successes:r.successes}))}:null};
 })();
