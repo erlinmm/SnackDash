@@ -1,0 +1,253 @@
+{
+  "schemaVersion": 1,
+  "actor": "blue",
+  "artRevision": "r11-right-forehead-candidate",
+  "reviewStatus": "candidate",
+  "retainedSource": "../r09-interactions/manifest.json",
+  "provenance": "Three new generated right-sided full-body cels, registered to 326x334, with low-alpha halo removed and manually authored print masks and landmarks. No whole-character mirroring. Other five miss cels retain original Git blob hashes.",
+  "hitSide": "athlete-right",
+  "guardHand": "athlete-right",
+  "hitMs": 410,
+  "releaseMs": 120,
+  "missMs": 1050,
+  "miss": [
+    {
+      "id": "M01",
+      "width": 326,
+      "registrationX": 163,
+      "root": [
+        163,
+        214
+      ],
+      "shirtPrint": [
+        167.1,
+        185.9,
+        -3
+      ],
+      "forehead": [
+        167.1,
+        96.3
+      ],
+      "image": "../r09-interactions/frames/M01.webp",
+      "printMask": "../r09-interactions/print-masks/M01.png",
+      "imageGitBlob": "4d9440e7f2b29202a0808efbc1538b0df274cbd6",
+      "printMaskGitBlob": "13dbc6865a031db96d89df863511d1fc5c3ce87b",
+      "foreheadRight": [
+        145,
+        98
+      ]
+    },
+    {
+      "id": "M02",
+      "width": 326,
+      "registrationX": 163,
+      "root": [
+        163,
+        214
+      ],
+      "shirtPrint": [
+        172.8,
+        181.6,
+        -4
+      ],
+      "forehead": [
+        179.8,
+        83.6
+      ],
+      "image": "../r09-interactions/frames/M02.webp",
+      "printMask": "../r09-interactions/print-masks/M02.png",
+      "imageGitBlob": "e91b6a57bbd0c28aa117ee6d39caf94d7b659273",
+      "printMaskGitBlob": "b0942e20427f4fc1a1ace74f2ff67f84d97032b8",
+      "foreheadRight": [
+        151,
+        86
+      ]
+    },
+    {
+      "id": "M03",
+      "width": 326,
+      "registrationX": 163,
+      "root": [
+        163,
+        214
+      ],
+      "shirtPrint": [
+        169.5,
+        178,
+        6
+      ],
+      "image": "frames/M03.webp",
+      "printMask": "print-masks/M03.png",
+      "imageGitBlob": "dcc308e618be6b22be22e813a92091a48e839627",
+      "printMaskGitBlob": "e1626ff00125cb9bf42be4d3b8f18e7b7b6b20e2",
+      "foreheadRight": [
+        132,
+        84
+      ],
+      "printScale": [
+        0.62,
+        0.45
+      ],
+      "rightHand": [
+        91,
+        111
+      ],
+      "faceCenter": [
+        165,
+        104
+      ],
+      "pose": "right-forehead recoil",
+      "artRevision": "r11-right-forehead-candidate"
+    },
+    {
+      "id": "M04",
+      "width": 326,
+      "registrationX": 163,
+      "root": [
+        163,
+        214
+      ],
+      "shirtPrint": [
+        168,
+        178,
+        0
+      ],
+      "image": "frames/M04.webp",
+      "printMask": "print-masks/M04.png",
+      "imageGitBlob": "8e2ad9592dea632ecc9a517a0f42bcef1656c50e",
+      "printMaskGitBlob": "cf94761790c15b0b05490820c52f7fe2538d4f39",
+      "foreheadRight": [
+        143,
+        94
+      ],
+      "printScale": [
+        0.65,
+        0.48
+      ],
+      "rightHand": [
+        132,
+        84
+      ],
+      "faceCenter": [
+        172,
+        108
+      ],
+      "pose": "right hand protects right forehead",
+      "artRevision": "r11-right-forehead-candidate"
+    },
+    {
+      "id": "M05",
+      "width": 326,
+      "registrationX": 163,
+      "root": [
+        163,
+        214
+      ],
+      "shirtPrint": [
+        167.5,
+        175,
+        0
+      ],
+      "image": "frames/M05.webp",
+      "printMask": "print-masks/M05.png",
+      "imageGitBlob": "b211f9161f2b688f086afcf0c66282d32513408e",
+      "printMaskGitBlob": "cfe6bb57cd6e59c4f00d5eb9d5502997ed472b74",
+      "foreheadRight": [
+        143,
+        93
+      ],
+      "printScale": [
+        0.65,
+        0.46
+      ],
+      "rightHand": [
+        127,
+        93
+      ],
+      "faceCenter": [
+        177,
+        108
+      ],
+      "pose": "right hand lowers from right forehead",
+      "artRevision": "r11-right-forehead-candidate"
+    },
+    {
+      "id": "M06",
+      "width": 326,
+      "registrationX": 163,
+      "root": [
+        163,
+        214
+      ],
+      "shirtPrint": [
+        170.8,
+        190.6,
+        0
+      ],
+      "forehead": [
+        173.6,
+        96.8
+      ],
+      "image": "../r09-interactions/frames/M06.webp",
+      "printMask": "../r09-interactions/print-masks/M06.png",
+      "imageGitBlob": "b8c9dfa7d25f72f5ffdaf571aab9f2623cddf366",
+      "printMaskGitBlob": "3fb5b011adfb5d0f5cf24fa5aafda95ca2f35cff",
+      "foreheadRight": [
+        148,
+        103
+      ]
+    },
+    {
+      "id": "M07",
+      "width": 326,
+      "registrationX": 163,
+      "root": [
+        163,
+        214
+      ],
+      "shirtPrint": [
+        165.3,
+        187.2,
+        -3
+      ],
+      "forehead": [
+        165.3,
+        96.2
+      ],
+      "image": "../r09-interactions/frames/M07.webp",
+      "printMask": "../r09-interactions/print-masks/M07.png",
+      "imageGitBlob": "eb16f1c6b287ba44f3cb8fee6e4f9f2a7dc64c13",
+      "printMaskGitBlob": "213a73b1bec0620afda132ff11d8f34ff77bc86c",
+      "foreheadRight": [
+        144,
+        101
+      ]
+    },
+    {
+      "id": "M08",
+      "width": 326,
+      "registrationX": 163,
+      "root": [
+        163,
+        214
+      ],
+      "shirtPrint": [
+        166.5,
+        186.8,
+        -3
+      ],
+      "forehead": [
+        172.8,
+        97.9
+      ],
+      "image": "../r09-interactions/frames/M08.webp",
+      "printMask": "../r09-interactions/print-masks/M08.png",
+      "imageGitBlob": "23e23740c8d969590dfff7280de0ddf39668e248",
+      "printMaskGitBlob": "3bba098710428b4fa0e71b96ba548ebdd2a5b848",
+      "foreheadRight": [
+        148,
+        104
+      ]
+    }
+  ]
+}

@@ -23,3 +23,6 @@ Run node tools/blue-animation/r09/check_effects.cjs and node tools/blue-animatio
 ## Next gate
 
 Visually approve day/inferno shadow proportions, ground separation, direction and consistency. Redraw right-side recoil and right-hand forehead protection, preserving identity and gait, then re-mark, compare and approve BLUE-414. Add shadow to R06 Z trajectory and 8-runner traffic regression before integration. Do not modify main, main2, base branch or game math; keep existing game renderer unchanged until QA acceptance.
+
+## R11 supersedes the old R09 review status
+The R10 light direction has been visually accepted by the user (Inferno projects right). The R09 description above is historical. R11 adds corrected **candidate** M03–M05 right-hand/forehead art and an all-action timeline, retains all previously approved catch and run cels, and keeps original R08 miss art as an archive. See docs/city-lighting-and-animation-qa.md and the R11 manifest for exact source hashes. Visual approval of the new impact cels remains required.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise the offline review, original background hashes, motion and controls."""
+"""Exercise the offline R11 QA, all action choices and exact source backgrounds."""
 import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -17,33 +17,50 @@ def run(browser):
     page.goto(HTML.as_uri(), wait_until="load")
     page.wait_for_function("window.blueZQA?.state().ready && window.blueZQA.state().artVerified", timeout=30000)
     page.wait_for_function("document.getElementById('supplyStatus').textContent.includes('水瓶图集已加载')", timeout=10000)
-    page.select_option("#scenario", "combined")
+    assert page.locator("#scenario").input_value() == "divide"
+    assert page.locator("#case").is_disabled()
     for mode in ("day", "fever", "inferno"):
         page.select_option("#lighting", mode)
         page.wait_for_function("window.blueZQA.state().artVerified", timeout=15000)
-        results = page.evaluate("""()=>{
-          const q=blueZQA,t=q.timeline(),rows=[];
-          for(const s of t.segments.filter(x=>x.type==='left'||x.type==='right')){
-            const time=s.start+(s.end-s.start)*.55,a=q.sample(time),g=q.shadowGeometry(time);
-            if(a.f.id[0]!==s.type[0].toUpperCase()||g.dx<=0||Math.abs(g.foot[0]-a.pos.cx)>1e-7)throw Error('Bad lane/shadow');
-            rows.push({type:s.type,time,frame:a.f.id,dx:g.dx});
-          }
-          q.seek(rows[0].time);return rows;
-        }""")
-        assert {r["type"] for r in results} == {"left", "right"}
-        assert len(results) >= 4
-        page.locator("#scene").screenshot(path=str(OUT / f"blue-illustrated-{mode}-lane.png"))
-        for case in ("237,4,237", "237,3,79"):
-            page.select_option("#case", case)
-            row = page.evaluate("""()=>{const q=blueZQA;q.seek(q.hitMs);
-              const a=q.sample(q.hitMs),g=q.shadowGeometry(q.hitMs),b=q.bottleAt(q.hitMs);
-              return {id:a.f.id,dx:g.dx,n:q.printedNumber(q.hitMs),held:b.held}
+        for scenario, expected in (("divide", ["catch"]), ("multiply", ["catch"]), ("miss", ["miss"]), ("all", ["catch", "catch", "miss"])):
+            page.select_option("#scenario", scenario)
+            rows = page.evaluate("""()=>{
+              const q=blueZQA,events=q.interactions();
+              return events.map(e=>{
+                const a=q.sample(e.hit),g=q.shadowGeometry(e.hit),b=q.bottleAt(e.hit),c=q.contact(e.hit);
+                if(g.dx<=0||g.dy<=0)throw Error('Lighting changed');
+                return {type:e.type,hit:e.hit,frame:a.f.id,n:q.printedNumber(e.hit),held:b.held,nums:e.nums,
+                  foreheadRight:a.f.foreheadRight,rightHand:a.f.rightHand,faceCenter:a.f.faceCenter,fromLeft:c.center[0]<c.point[0]};
+              });
             }""")
-            assert row["dx"] > 0
-            assert row["id"] == ("M03" if case == "237,4,237" else "C04")
-            assert row["n"] == (237 if case == "237,4,237" else 79)
-            assert row["held"] == (case == "237,3,79")
-        page.locator("#scene").screenshot(path=str(OUT / f"blue-illustrated-{mode}-catch.png"))
+            assert [r["type"] for r in rows] == expected
+            for i,row in enumerate(rows):
+                assert row["n"] == row["nums"][2]
+                assert row["held"] == (row["type"]=="catch")
+                assert row["frame"] == ("C04" if row["held"] else "M03")
+                if not row["held"]:
+                    assert row["fromLeft"] and row["foreheadRight"][0] < row["faceCenter"][0]
+                page.evaluate("ms=>blueZQA.seek(ms)", row["hit"])
+                page.locator("#scene").screenshot(path=str(OUT / f"blue-r11-{mode}-{scenario}-{i}-contact.png"))
+                if not row["held"]:
+                    page.evaluate("ms=>blueZQA.seek(ms)", row["hit"]+75)
+                    guard=page.evaluate("()=>{const f=blueZQA.sample(blueZQA.state().t).f;return [f.id,f.rightHand[0],f.faceCenter[0]]}")
+                    assert guard[0]=="M04" and guard[1]<guard[2]
+                    page.locator("#scene").screenshot(path=str(OUT / f"blue-r11-{mode}-{scenario}-{i}-guard.png"))
+            if scenario=="all":
+                assert page.evaluate("blueZQA.printedNumber(0)")==48
+                assert page.evaluate("blueZQA.printedNumber(blueZQA.timeline().total)")==32
+                assert page.locator('#strip button[data-frame="C04"]').count()==2
+                page.evaluate("blueZQA.seek(0)")
+                for row in rows:
+                    page.locator("#contact").click()
+                    assert abs(page.evaluate("blueZQA.state().t")-row["hit"])<.01
+        for scenario, direction in (("left","left"), ("right","right")):
+            page.select_option("#scenario", scenario)
+            page.evaluate("""dir=>{const q=blueZQA,s=q.timeline().segments.find(s=>s.type===dir);
+                q.seek(s.start+(s.end-s.start)*.55);if(q.sample(q.state().t).f.id[0]!==dir[0].toUpperCase())throw Error('Bad lane frame');
+                if(q.shadowGeometry(q.state().t).dx<=0)throw Error('Bad shadow direction');}""", direction)
+            page.locator("#scene").screenshot(path=str(OUT / f"blue-r11-{mode}-{direction}.png"))
     page.select_option("#scenario", "lanes")
     page.evaluate("blueZQA.seek(blueZQA.timeline().segments.find(s=>s.type==='right').start+350)")
     before = page.evaluate("blueZQA.shadowGeometry(blueZQA.state().t).dx")
@@ -56,9 +73,8 @@ def run(browser):
     cast = page.locator("#scene").screenshot()
     page.select_option("#shadowStyle", "off")
     assert cast != page.locator("#scene").screenshot(), "Shadow off must change canvas"
-    page.select_option("#shadowStyle", "cast")
     assert not errors, errors
-    print("PASS: offline original Tokyo backgrounds, lane transitions, catch/miss, live lighting and shadow controls")
+    print("PASS: R11 all actions, all three original Tokyo backgrounds, both success operations, right-side miss and guard, unchanged shadow direction")
     context.close()
 
 with sync_playwright() as p:

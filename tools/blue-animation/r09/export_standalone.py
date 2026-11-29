@@ -30,7 +30,7 @@ def main(output):
     if not match:
         raise ValueError("Missing DATA marker")
     data = json.loads(match[1])
-    for sub, names in (("r06", ("front", "left", "right")), ("r09-interactions", ("catch", "miss"))):
+    for sub, names in (("r06", ("front", "left", "right")), ("r09-interactions", ("catch",)), ("r11-miss", ("miss",))):
         folder = ART / sub
         source = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
         for name in names:
@@ -39,6 +39,10 @@ def main(output):
                 raise ValueError(f"QA and manifest frame IDs disagree: {name}")
             for f in data[name]:
                 approved = by_id[f["id"]]
+                if name == "miss" and approved.get("artRevision") == "r11-right-forehead-candidate":
+                    for key in ("foreheadRight", "rightHand", "faceCenter", "shirtPrint", "printScale", "artRevision"):
+                        if f.get(key) != approved.get(key):
+                            raise ValueError(f"R11 QA metadata mismatch: {f['id']} {key}")
                 f["image"] = checked_uri(folder / approved["image"], approved["imageGitBlob"], "image/webp")
                 f["printMask"] = checked_uri(folder / approved["printMask"], approved["printMaskGitBlob"], "image/png")
     html = html[:match.start(1)] + dump(data) + html[match.end(1):]
