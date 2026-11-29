@@ -1,5 +1,5 @@
 {
-  "version": "R03",
+  "version": "R04",
   "sourceCommit": "318715287055fed6df1918f99f2898c782755b4a",
   "baseline": "SUP-101 R02 unchanged",
   "canvas": [
@@ -36,46 +36,48 @@
             "label": "Normal 入口",
             "anchors": {
               "hand": [
-                280,
-                208
+                275.5,
+                188.5
               ],
               "grip": [
-                280,
-                208
+                275.5,
+                211.5
               ],
               "palm_near": [
-                280,
-                208
+                270,
+                215
               ],
               "palm_far": [
-                317,
-                200
+                281,
+                208
               ],
               "head": [
                 235,
-                131
+                133
               ],
               "foot_screen_left": [
-                168.0,
-                464.0
+                173,
+                467
               ],
               "foot_screen_right": [
-                276.0,
-                459.0
+                270,
+                458
               ]
             },
             "translation": [
-              -20,
-              30
+              -6,
+              38
             ],
             "alphaBounds": [
-              114,
-              34,
-              338,
-              466
+              120,
+              46,
+              301,
+              468
             ],
-            "sha256": "c7a1c0d8a36e8415c4d74f8e76153b4da712e89af1ec69ba0d0319131b357254",
-            "provisional": true
+            "sha256": "91f08afe71104a1bc8c4eb15e68d0686e3ed55681cf4c4f470579c7da1894b3a",
+            "provisional": true,
+            "source": "Exact approved Normal N01 Git blob",
+            "imageGitBlob": "9369e35f139a9c1d5fd1edfa01fd796c6aff19d0"
           },
           {
             "id": "T02",
@@ -94,46 +96,55 @@
             "label": "拿起衣帽／衣襟",
             "anchors": {
               "hand": [
-                156,
-                95
+                163.44,
+                107.92
               ],
               "grip": [
-                156,
-                95
+                163.44,
+                107.92
               ],
               "palm_near": [
-                156,
-                95
+                163.44,
+                107.92
               ],
               "palm_far": [
-                264,
-                82
+                273.04,
+                90.71
               ],
               "head": [
-                229,
-                133
+                235,
+                136
               ],
               "foot_screen_left": [
-                169.0,
-                464.0
+                168,
+                465
               ],
               "foot_screen_right": [
-                276.0,
-                459.0
+                276,
+                460
               ]
             },
             "translation": [
-              -18,
-              30
+              -11,
+              34
             ],
             "alphaBounds": [
-              107,
-              33,
+              103,
+              47,
               304,
               466
             ],
-            "sha256": "fb5baebf574b06ce16132ccc6f0667a8869730e0ebe1321e4d7279dab8179cf0",
-            "provisional": true
+            "sha256": "a45d16d90bf8b994f29b5e186bdaa2917607e9ef95ed52f76000edab7b308a0e",
+            "provisional": true,
+            "faceScaleReview": 0.9058,
+            "facialMeasureEstimateBefore": [
+              30.5,
+              41
+            ],
+            "facialMeasureEstimateAfter": [
+              27.63,
+              37.14
+            ]
           },
           {
             "id": "T03",
@@ -152,46 +163,55 @@
             "label": "取下帽子／取衣",
             "anchors": {
               "hand": [
-                136,
-                117
+                137.36,
+                127.34
               ],
               "grip": [
-                136,
-                117
+                137.36,
+                127.34
               ],
               "palm_near": [
-                136,
-                117
+                137.36,
+                127.34
               ],
               "palm_far": [
-                279,
-                245
+                293,
+                249
               ],
               "head": [
-                234,
-                135
+                233,
+                137
               ],
               "foot_screen_left": [
-                166.0,
-                464.0
+                168,
+                465
               ],
               "foot_screen_right": [
-                278.0,
-                459.0
+                276,
+                460
               ]
             },
             "translation": [
-              -14,
-              30
+              -12,
+              34
             ],
             "alphaBounds": [
-              84,
-              48,
-              339,
+              86,
+              58,
+              335,
               466
             ],
-            "sha256": "9b9440e2918e0f19f4279d3794c576added54a9ee200c1b42ad95a7e5ed0e298",
-            "provisional": true
+            "sha256": "3d94677167642b284bfef4a4846d9fe4aa100c312e44f55393a5a83c5d106b75",
+            "provisional": true,
+            "faceScaleReview": 0.9537,
+            "facialMeasureEstimateBefore": [
+              28.2,
+              40
+            ],
+            "facialMeasureEstimateAfter": [
+              26.89,
+              38.15
+            ]
           },
           {
             "id": "T04",
@@ -210,46 +230,55 @@
             "label": "佩戴头花／披上外衣",
             "anchors": {
               "hand": [
-                142,
-                95
+                138.86,
+                102.92
               ],
               "grip": [
-                142,
-                95
+                138.86,
+                102.92
               ],
               "palm_near": [
-                142,
-                95
+                138.86,
+                102.92
               ],
               "palm_far": [
-                260,
-                226
+                258,
+                222
               ],
               "head": [
-                241,
-                131
+                238,
+                135
               ],
               "foot_screen_left": [
-                167.0,
-                464.0
+                168,
+                465
               ],
               "foot_screen_right": [
-                277.0,
-                459.0
+                275,
+                460
               ]
             },
             "translation": [
-              -7,
-              30
+              -12,
+              34
             ],
             "alphaBounds": [
-              106,
-              37,
-              331,
+              110,
+              49,
+              330,
               466
             ],
-            "sha256": "31570ce8777a6da32fc0e9f9244712f8080d71a20cdf069c3f0fc63847854a0a",
-            "provisional": true
+            "sha256": "9bdfdacfa81a510cdae48f157fb26fb79aeede68a226ce79cddae9426bf76ba8",
+            "provisional": true,
+            "faceScaleReview": 0.9574,
+            "facialMeasureEstimateBefore": [
+              28.7,
+              39
+            ],
+            "facialMeasureEstimateAfter": [
+              27.48,
+              37.34
+            ]
           },
           {
             "id": "T05",
@@ -268,46 +297,55 @@
             "label": "穿袖／整理衣襟",
             "anchors": {
               "hand": [
-                184,
-                191
+                190.19,
+                181.62
               ],
               "grip": [
-                184,
-                191
+                190.19,
+                181.62
               ],
               "palm_near": [
-                184,
-                191
+                190.19,
+                181.62
               ],
               "palm_far": [
-                264,
-                192
+                247.49,
+                180.57
               ],
               "head": [
-                222,
+                231,
                 134
               ],
               "foot_screen_left": [
-                169.0,
-                465.0
+                167,
+                464
               ],
               "foot_screen_right": [
-                275.5,
-                460.0
+                276,
+                459
               ]
             },
             "translation": [
-              -20,
+              -12,
               32
             ],
             "alphaBounds": [
-              95,
-              40,
-              321,
-              467
+              100,
+              48,
+              307,
+              464
             ],
-            "sha256": "8ab82c39165bc2b6623f58862beb845810b68a06bab1723802ebbebd1fbea170",
-            "provisional": true
+            "sha256": "258162b9e01ed9f03890ab3bf2835383f01906e859e86795b9f476f1e2b6c8e5",
+            "provisional": true,
+            "faceScaleReview": 0.9571,
+            "facialMeasureEstimateBefore": [
+              28,
+              40
+            ],
+            "facialMeasureEstimateAfter": [
+              26.8,
+              38.28
+            ]
           },
           {
             "id": "T06",
@@ -328,46 +366,55 @@
             "label": "系好腰带",
             "anchors": {
               "hand": [
-                186,
-                248
+                195,
+                244
               ],
               "grip": [
-                186,
-                248
+                195,
+                244
               ],
               "palm_near": [
-                186,
-                248
+                195,
+                244
               ],
               "palm_far": [
-                250,
-                251
+                251,
+                248
               ],
               "head": [
-                224,
-                144
+                229,
+                139
               ],
               "foot_screen_left": [
-                171.0,
-                465.0
+                173,
+                466
               ],
               "foot_screen_right": [
-                273.0,
-                459.0
+                272,
+                459
               ]
             },
             "translation": [
-              -19,
-              32
+              -14,
+              36
             ],
             "alphaBounds": [
-              95,
-              39,
-              312,
+              102,
+              52,
+              307,
               467
             ],
-            "sha256": "2d0a5c6c68003ed184a7babab6a6edcb17e3a1a61c690e2f0798cf022da328f4",
-            "provisional": true
+            "sha256": "84db53292f15a15eff0bb1dc869b63f5f86fc8ee1d40c67e18b476329ca62fa8",
+            "provisional": true,
+            "faceScaleReview": 0.9606,
+            "facialMeasureEstimateBefore": [
+              27.8,
+              40
+            ],
+            "facialMeasureEstimateAfter": [
+              26.7,
+              38.42
+            ]
           },
           {
             "id": "T07",
@@ -386,46 +433,55 @@
             "label": "整理服装",
             "anchors": {
               "hand": [
-                184,
-                248
+                197,
+                244
               ],
               "grip": [
-                184,
-                248
+                197,
+                244
               ],
               "palm_near": [
-                184,
-                248
+                197,
+                244
               ],
               "palm_far": [
-                256,
-                249
+                257,
+                244
               ],
               "head": [
                 228,
-                135
+                140
               ],
               "foot_screen_left": [
-                173.0,
-                465.0
+                173,
+                466
               ],
               "foot_screen_right": [
-                271.0,
-                459.0
+                271,
+                459
               ]
             },
             "translation": [
-              -17,
-              32
+              -15,
+              36
             ],
             "alphaBounds": [
-              100,
-              41,
-              310,
+              112,
+              54,
+              307,
               467
             ],
-            "sha256": "1b495b9fc61889fc95ac826bdec1bcd3428a14c08cf071cbe6d989df301db783",
-            "provisional": true
+            "sha256": "f68bb1f4f18f4de826f9e9efb9d40481ef56c90effd3af75570644ff595b4eb5",
+            "provisional": true,
+            "faceScaleReview": 0.937,
+            "facialMeasureEstimateBefore": [
+              28.5,
+              41
+            ],
+            "facialMeasureEstimateAfter": [
+              26.71,
+              38.42
+            ]
           },
           {
             "id": "T08",
@@ -444,46 +500,55 @@
             "label": "Fever 完成",
             "anchors": {
               "hand": [
-                115,
-                213
+                111.01,
+                208.99
               ],
               "grip": [
-                115,
-                213
+                111.01,
+                208.99
               ],
               "palm_near": [
-                115,
-                213
+                111.01,
+                208.99
               ],
               "palm_far": [
-                335,
-                191
+                330.08,
+                196.47
               ],
               "head": [
-                235,
-                134
+                230,
+                139
               ],
               "foot_screen_left": [
-                173.0,
-                465.0
+                172,
+                466
               ],
               "foot_screen_right": [
-                272.0,
-                459.0
+                271,
+                459
               ]
             },
             "translation": [
-              -12,
-              32
+              -16,
+              36
             ],
             "alphaBounds": [
-              90,
-              42,
-              348,
+              93,
+              53,
+              344,
               467
             ],
-            "sha256": "607be4982b316346f4c6b3ecd3e88eb76fc2875457398bff7b72989487110472",
-            "provisional": true
+            "sha256": "7d668a96831f447057c9df6b8c50a9aa5da3af87bd3e31fcc55543fd720899bd",
+            "provisional": true,
+            "faceScaleReview": 0.9537,
+            "facialMeasureEstimateBefore": [
+              28.2,
+              40
+            ],
+            "facialMeasureEstimateAfter": [
+              26.89,
+              38.15
+            ]
           }
         ],
         "entry": "T01",
@@ -491,8 +556,8 @@
         "playback": "once",
         "durationMs": 1040,
         "footSpanRange": [
-          98.0,
-          112.0
+          97,
+          109
         ]
       },
       "male": {
@@ -534,12 +599,12 @@
                 134
               ],
               "foot_screen_left": [
-                176.0,
-                465.0
+                176,
+                465
               ],
               "foot_screen_right": [
-                268.0,
-                460.0
+                268,
+                460
               ]
             },
             "translation": [
@@ -592,12 +657,12 @@
                 134
               ],
               "foot_screen_left": [
-                176.0,
-                464.0
+                176,
+                464
               ],
               "foot_screen_right": [
-                268.0,
-                460.0
+                268,
+                460
               ]
             },
             "translation": [
@@ -650,12 +715,12 @@
                 135
               ],
               "foot_screen_left": [
-                175.0,
-                464.0
+                175,
+                464
               ],
               "foot_screen_right": [
-                268.0,
-                460.0
+                268,
+                460
               ]
             },
             "translation": [
@@ -708,12 +773,12 @@
                 134
               ],
               "foot_screen_left": [
-                176.0,
-                464.0
+                176,
+                464
               ],
               "foot_screen_right": [
-                268.0,
-                460.0
+                268,
+                460
               ]
             },
             "translation": [
@@ -766,12 +831,12 @@
                 141
               ],
               "foot_screen_left": [
-                175.0,
-                464.0
+                175,
+                464
               ],
               "foot_screen_right": [
                 268.5,
-                460.0
+                460
               ]
             },
             "translation": [
@@ -826,12 +891,12 @@
                 136
               ],
               "foot_screen_left": [
-                175.0,
-                464.0
+                175,
+                464
               ],
               "foot_screen_right": [
-                268.0,
-                459.0
+                268,
+                459
               ]
             },
             "translation": [
@@ -884,12 +949,12 @@
                 136
               ],
               "foot_screen_left": [
-                176.0,
-                464.0
+                176,
+                464
               ],
               "foot_screen_right": [
-                268.0,
-                460.0
+                268,
+                460
               ]
             },
             "translation": [
@@ -942,12 +1007,12 @@
                 136
               ],
               "foot_screen_left": [
-                176.0,
-                464.0
+                176,
+                464
               ],
               "foot_screen_right": [
-                268.0,
-                459.0
+                268,
+                459
               ]
             },
             "translation": [
@@ -969,7 +1034,7 @@
         "playback": "once",
         "durationMs": 1040,
         "footSpanRange": [
-          92.0,
+          92,
           93.5
         ]
       }
@@ -1014,12 +1079,12 @@
                 132
               ],
               "foot_screen_left": [
-                128.0,
-                463.0
+                128,
+                463
               ],
               "foot_screen_right": [
-                316.0,
-                460.0
+                316,
+                460
               ]
             },
             "translation": [
@@ -1027,12 +1092,12 @@
               32
             ],
             "alphaBounds": [
-              107,
-              39,
-              341,
-              464
+              110,
+              46,
+              336,
+              461
             ],
-            "sha256": "bc66ff5c63bef776c5ad4d0a1f09dce922945c9963f62d0a8ba368060180e309",
+            "sha256": "aac47f29ac7ddd8ea3a23ff638158ca0be1aa3ff85a63ae155e75677ee45f031",
             "provisional": true
           },
           {
@@ -1072,12 +1137,12 @@
                 142
               ],
               "foot_screen_left": [
-                128.0,
-                465.0
+                128,
+                465
               ],
               "foot_screen_right": [
-                316.0,
-                459.0
+                316,
+                459
               ]
             },
             "translation": [
@@ -1085,12 +1150,12 @@
               34
             ],
             "alphaBounds": [
-              55,
-              51,
-              340,
-              466
+              58,
+              58,
+              335,
+              462
             ],
-            "sha256": "a2a08f7ed06fc4ba74e9ad1ea7c3b9a2e43e1b335e1d14cb6714418892bc6419",
+            "sha256": "daaef3e4438d17419e35c9646fb3ffb711bd4c987755ce5e80b8c3e06ae0798d",
             "provisional": true
           },
           {
@@ -1130,12 +1195,12 @@
                 134
               ],
               "foot_screen_left": [
-                127.0,
-                466.0
+                127,
+                466
               ],
               "foot_screen_right": [
-                317.0,
-                459.0
+                317,
+                459
               ]
             },
             "translation": [
@@ -1143,12 +1208,12 @@
               34
             ],
             "alphaBounds": [
-              107,
-              42,
-              341,
-              466
+              110,
+              48,
+              339,
+              463
             ],
-            "sha256": "a0b27e76f3c6d110709f410f3dc8f33949a1b26048bccb9c93ff02213d84cddf",
+            "sha256": "95c82b90a9594dd4d4fdef14c0e6d7cdb37e156b18520a007f52d1de6577c7dc",
             "provisional": true
           },
           {
@@ -1188,12 +1253,12 @@
                 135
               ],
               "foot_screen_left": [
-                129.0,
-                465.0
+                129,
+                465
               ],
               "foot_screen_right": [
-                314.0,
-                459.0
+                314,
+                459
               ]
             },
             "translation": [
@@ -1201,12 +1266,12 @@
               35
             ],
             "alphaBounds": [
-              106,
-              41,
-              422,
-              466
+              108,
+              48,
+              418,
+              464
             ],
-            "sha256": "cab7f4161db33ea92911610dbbc7b7947f2539024f0edfacdc6dc64694168c89",
+            "sha256": "766234774471fe647d855082219d631e26ea250b808d442cca68f4f82e1133b3",
             "provisional": true
           },
           {
@@ -1248,12 +1313,12 @@
                 137
               ],
               "foot_screen_left": [
-                131.0,
-                464.0
+                131,
+                464
               ],
               "foot_screen_right": [
-                313.0,
-                460.0
+                313,
+                460
               ]
             },
             "translation": [
@@ -1261,12 +1326,12 @@
               35
             ],
             "alphaBounds": [
-              109,
-              42,
-              438,
-              465
+              112,
+              51,
+              427,
+              463
             ],
-            "sha256": "fec54737358b0b41d11e85e57f5b7e6d4f0ed59e1f085fedc642ed4b115282d1",
+            "sha256": "9a96a8cf269550b74451fbc6067cf64db604048ec4a5e0b928dd189555be9971",
             "provisional": true
           },
           {
@@ -1306,12 +1371,12 @@
                 138
               ],
               "foot_screen_left": [
-                131.0,
-                464.0
+                131,
+                464
               ],
               "foot_screen_right": [
-                314.0,
-                459.0
+                314,
+                459
               ]
             },
             "translation": [
@@ -1319,12 +1384,12 @@
               34
             ],
             "alphaBounds": [
-              109,
-              43,
-              376,
-              464
+              111,
+              52,
+              372,
+              462
             ],
-            "sha256": "5278ca1fd09eb5c99dd3d1cc1c172b3b761d31d9b2db614b86734a7ae64d471c",
+            "sha256": "3f3335894dada7e8f49abf4a6c543fe7a5bdac6ab0e40e37fffbcc1745252b26",
             "provisional": true
           },
           {
@@ -1364,12 +1429,12 @@
                 137
               ],
               "foot_screen_left": [
-                133.0,
-                464.0
+                133,
+                464
               ],
               "foot_screen_right": [
-                312.0,
-                459.0
+                312,
+                459
               ]
             },
             "translation": [
@@ -1377,12 +1442,12 @@
               34
             ],
             "alphaBounds": [
-              109,
-              42,
-              344,
-              464
+              113,
+              50,
+              342,
+              462
             ],
-            "sha256": "809c2c911057209c80c2cc795f9b726ff2bf131aade5f4f487b0f94993def094",
+            "sha256": "9767046deba5724b1e2aee98017d21d5659208a6c57803c8ce663f691328a8f2",
             "provisional": true
           },
           {
@@ -1422,12 +1487,12 @@
                 135
               ],
               "foot_screen_left": [
-                131.0,
-                464.0
+                131,
+                464
               ],
               "foot_screen_right": [
-                313.0,
-                460.0
+                313,
+                460
               ]
             },
             "translation": [
@@ -1435,12 +1500,12 @@
               35
             ],
             "alphaBounds": [
-              109,
-              43,
-              342,
-              465
+              110,
+              49,
+              339,
+              463
             ],
-            "sha256": "3414d23f3aaf3a517a4c59309b24d3b29b9e946c5c97016d8f4a265d576e1934",
+            "sha256": "6cc24daeb0359d32bf1344bafbf6e97d5f370246e22fa9ba26ffa31c642e8557",
             "provisional": true
           }
         ],
@@ -1449,8 +1514,8 @@
         "playback": "once",
         "durationMs": 390,
         "footSpanRange": [
-          179.0,
-          190.0
+          179,
+          190
         ]
       },
       "male": {
@@ -1492,12 +1557,12 @@
                 144
               ],
               "foot_screen_left": [
-                153.0,
-                466.0
+                153,
+                466
               ],
               "foot_screen_right": [
-                290.0,
-                458.0
+                290,
+                458
               ]
             },
             "translation": [
@@ -1550,12 +1615,12 @@
                 144
               ],
               "foot_screen_left": [
-                153.0,
-                466.0
+                153,
+                466
               ],
               "foot_screen_right": [
-                292.0,
-                458.0
+                292,
+                458
               ]
             },
             "translation": [
@@ -1608,12 +1673,12 @@
                 146
               ],
               "foot_screen_left": [
-                154.0,
-                465.0
+                154,
+                465
               ],
               "foot_screen_right": [
-                289.0,
-                458.0
+                289,
+                458
               ]
             },
             "translation": [
@@ -1666,12 +1731,12 @@
                 147
               ],
               "foot_screen_left": [
-                154.0,
-                466.0
+                154,
+                466
               ],
               "foot_screen_right": [
-                291.0,
-                458.0
+                291,
+                458
               ]
             },
             "translation": [
@@ -1726,12 +1791,12 @@
                 146
               ],
               "foot_screen_left": [
-                153.0,
-                466.0
+                153,
+                466
               ],
               "foot_screen_right": [
-                291.0,
-                458.0
+                291,
+                458
               ]
             },
             "translation": [
@@ -1784,12 +1849,12 @@
                 147
               ],
               "foot_screen_left": [
-                151.0,
-                466.0
+                151,
+                466
               ],
               "foot_screen_right": [
-                293.0,
-                458.0
+                293,
+                458
               ]
             },
             "translation": [
@@ -1842,12 +1907,12 @@
                 146
               ],
               "foot_screen_left": [
-                153.0,
-                466.0
+                153,
+                466
               ],
               "foot_screen_right": [
-                292.0,
-                458.0
+                292,
+                458
               ]
             },
             "translation": [
@@ -1900,12 +1965,12 @@
                 146
               ],
               "foot_screen_left": [
-                152.0,
-                466.0
+                152,
+                466
               ],
               "foot_screen_right": [
-                292.0,
-                458.0
+                292,
+                458
               ]
             },
             "translation": [
@@ -1927,8 +1992,8 @@
         "playback": "once",
         "durationMs": 390,
         "footSpanRange": [
-          135.0,
-          142.0
+          135,
+          142
         ]
       }
     }
@@ -1949,10 +2014,13 @@
     "Original input alpha had diffuse background in SUP-201. Thresholded largest-component alpha extraction and conservative fringe cleanup; edge retouch may still be required.",
     "T sequence approved as concept. T08→F01 is a candidate cut; visible stance widening and hand reposition are not interpolated or hidden.",
     "Female footwear and hair ornament details may jump between the independently illustrated sheets. Female T06 changes shoes with no explicit shoe-change gesture; flag for visual review, not magic.",
-    "Male/ female hand locations are estimates; new right-hand masks are provisional. No gameplay state machine or production asset integration."
+    "Male/ female hand locations are estimates; new right-hand masks are provisional. No gameplay state machine or production asset integration.",
+    "User accepted male SUP-102/SUP-201 visual review; male frames and registration retained byte-for-byte.",
+    "R04 female: reuse exact SUP-101 N01 for T01; replace T02–T08 with redrawn physical costume gestures, conservative local head registration based on approximate facial landmarks (not hat/bun silhouette); preserve whole-body scale and registered feet. Clean diffuse alpha and edge colors; female Fever F01–F08 and four existing hand masks receive edge cleanup only. All original timing, props, geometry and playback logic unchanged.",
+    "Female R04 technical correction pending user visual reapproval; remaining T08→F01 stance/pose seam, footwear change, hand masks and gameplay integration are not solved by this patch."
   ],
   "sources": {
-    "T_f": "sakura_festival_outfit_transformation_spritesheet.png",
+    "T_f": "Female physical dressing redraw 80847531-4862-4794-8df7-c64db9fa88ad; T01 exact R02 N01",
     "T_m": "chibi_supplier_s_sakura_fever_transformation.png",
     "F_f": "a_clean_high_resolution_sprite_sheet_style_illust.png",
     "F_m": "a_clean_transparent_background_spritesheet_no_bac.png"
