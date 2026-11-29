@@ -74,6 +74,7 @@
   function displayDuration(s){return s.durationMs*(s.loop?2:1)}
   function boundaries(s){
     const d=displayDuration(s),times=[0,d];
+    if(s.kind==='illustrated')return s.boundaries;
     if(s.kind==='chain'){
       let offset=0;
       for(const p of s.parts){
@@ -121,7 +122,7 @@
     'review.play':'Play','review.pause':'Pause','review.prev':'Previous sequence','review.next':'Next sequence','review.backFrame':'Previous frame','review.nextFrame':'Next frame',
     'review.speed':'Speed','review.scale':'Size','review.large':'Large','review.game':'Gameplay','review.far':'Far','review.copy':'Copy QA reference','review.copied':'Copied',
     'review.ref':'QA reference','review.timeline':'Animation timeline','review.bib':'Bib number','review.anchors':'Anchors','review.time':'{{time}} / {{duration}} ms','review.frame':'Frame {{frame}}','review.stage':'Stage {{stage}}',
-    'review.pilot':'Current pilot','review.fallback':'Retained fallback atlas','review.atlas':'Current atlas','review.allModes':'All modes','review.normal':'Normal','review.fever':'Fever','review.inferno':'Inferno',
+    'review.illustrated':'Full-body illustration','review.action.fast_run':'Fast run','review.action.lane_left':'Change lane left','review.action.lane_right':'Change lane right','review.pilot':'Current pilot','review.fallback':'Retained fallback atlas','review.atlas':'Current atlas','review.allModes':'All modes','review.normal':'Normal','review.fever':'Fever','review.inferno':'Inferno',
     'review.dir.front':'Forward','review.dir.left':'Left','review.dir.right':'Right',
     'review.action.run':'Run','review.action.lane_change':'Lane transition','review.action.reach':'Reach (450 ms review hold)','review.action.catch':'Catch / thanks',
     'review.action.fever':'Fever catch','review.action.inferno':'Inferno catch','review.action.miss':'Miss / recovery',
@@ -134,7 +135,7 @@
     'review.play':'播放','review.pause':'暂停','review.prev':'上一序列','review.next':'下一序列','review.backFrame':'上一帧','review.nextFrame':'下一帧',
     'review.speed':'速度','review.scale':'尺寸','review.large':'放大','review.game':'游戏尺寸','review.far':'远处','review.copy':'复制 QA 编号','review.copied':'已复制',
     'review.ref':'QA 编号','review.timeline':'动画时间轴','review.bib':'号码牌','review.anchors':'定位点','review.time':'{{time}} / {{duration}} 毫秒','review.frame':'第 {{frame}} 帧','review.stage':'阶段 {{stage}}',
-    'review.pilot':'当前专用动画','review.fallback':'保留的备用图集','review.atlas':'当前图集','review.allModes':'全部模式','review.normal':'普通','review.fever':'Fever','review.inferno':'Inferno',
+    'review.illustrated':'全身插画','review.action.fast_run':'加速跑','review.action.lane_left':'左换道','review.action.lane_right':'右换道','review.pilot':'当前专用动画','review.fallback':'保留的备用图集','review.atlas':'当前图集','review.allModes':'全部模式','review.normal':'普通','review.fever':'Fever','review.inferno':'Inferno',
     'review.dir.front':'正向','review.dir.left':'向左','review.dir.right':'向右',
     'review.action.run':'跑步','review.action.lane_change':'完整换道过程','review.action.reach':'伸手（审查时展示 450ms）','review.action.catch':'接住并感谢',
     'review.action.fever':'Fever 接住','review.action.inferno':'Inferno 接住','review.action.miss':'受击与恢复',
@@ -150,7 +151,7 @@
     function label(s){
       const actionKey='review.action.'+s.action,modeKey='review.'+(s.mode==='all'?'allModes':s.mode);
       const action=en[actionKey]?tr(actionKey):s.action,mode=en[modeKey]?tr(modeKey):s.mode;
-      const chain=s.kind==='chain'?' · '+s.parts.map(p=>p.sequence.action).join(' → '):'';
+      const chain=s.kind==='chain'?' · '+s.parts.map(p=>p.sequence.action).join(' → '):s.kind==='illustrated'&&s.parts.length>1?' · '+s.parts.map(p=>p.name).join(' → '):'';
       return s.number+' · '+action+chain+(s.direction?' / '+tr('review.dir.'+s.direction):'')+' · '+mode+' · '+tr('review.'+s.source)+(s.motions?.some(m=>m!=='default')?' ['+s.motions.join('/')+']':'');
     }
     function updateControls(){

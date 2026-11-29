@@ -14,6 +14,7 @@ FILES={
  "REACTIONS":("src/js/reactions.js","script"),
  "ANIMATION":("src/landscape/animation.js","script"),
  "LIGHTING":("src/landscape/city_lighting.js","script"),
+ "ILLUSTRATED":("src/landscape/illustrated_runner.js","script"),
  "RENDERER":("src/landscape/renderer.js","script"),
  "HUD":("src/landscape/hud.js","script"),
  "AUDIO":("src/landscape/audio.js","script"),
@@ -31,6 +32,7 @@ def build(destination,city="tokyo",release=False,compiled=None):
     elif release:raise ValueError("Release must compile and validate its own pack")
     page=(ROOT/"src/landscape/index.template.html").read_text(encoding="utf-8")
     sources={k:((ROOT/path).read_text(encoding="utf-8"),tag) for k,(path,tag) in FILES.items()}
+    if not compiled["manifest"].get("illustratedEngine"):sources["ILLUSTRATED"]=("","script")
     module=compiled["manifest"].get("runnerAnimationModule")
     if module:
         pilot=local(module).read_text(encoding="utf-8")

@@ -66,7 +66,7 @@
     staffUI();
     // A debug preference, independent of scores, practice history and RNG.
     const runnerIds=manifest.actors.runners.map(a=>a.id);
-    const upgradedIds=new Set(manifest.runnerAnimationModule?(root.SnackDashRunnerPilot?.ids||[]):[]);
+    const upgradedIds=new Set(manifest.illustratedEngine?runnerIds:manifest.runnerAnimationModule?(root.SnackDashRunnerPilot?.ids||[]):[]);
     const runnerKey=staffKey+'/DebugRunnerIdsV1';
     const runnerDialog=$('debugRunnerDialog'),runnerButton=$('debugRunnerBtn'),runnerCards=new Map();
     let chosenRunners=new Set(runnerIds),runnerDebugActive=false,pilotControls=[];
@@ -148,8 +148,8 @@
     render.loaded.then(()=>{
       document.documentElement.dataset.tokyoAssets='ready';
       controls.forEach(b=>b.disabled=false);
-      if(manifest.id==='tokyo-demo'&&root.SnackDashRunnerPilot){
-        const review=document.createElement('button');review.type='button';review.id='runnerPilotBtn';review.textContent='Runner animation pilot · Blue + Sakura Visor only';review.className=$('startBtn').className;
+      if(manifest.illustratedEngine||(manifest.id==='tokyo-demo'&&root.SnackDashRunnerPilot)){
+        const review=document.createElement('button');review.type='button';review.id='runnerPilotBtn';review.textContent=manifest.illustratedEngine?'Blue Integration Review · '+runnerIds.length+' full-cel athletes':'Runner animation pilot · Blue + Sakura Visor only';review.className=$('startBtn').className;
         const quiet=document.createElement('label');quiet.style.cssText='display:flex;gap:8px;align-items:center;justify-content:center;margin:6px 0;font-size:13px';const check=document.createElement('input');check.type='checkbox';check.id='pilotQuiet';quiet.append(check,document.createTextNode('Pilot: hide reaction bubbles and hit effects'));$('startBtn').insertAdjacentElement('afterend',review);review.insertAdjacentElement('afterend',quiet);pilotControls=[review,quiet];review.addEventListener('click',()=>ports.startLevel(previewCity*10+10,{pilotReview:true,seed:0x53a7,pilotHideFeedback:check.checked}));
       }
       buildRunnerPicker();

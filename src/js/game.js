@@ -702,7 +702,9 @@
         // that athlete in place. Do not let traffic or throws slow runners.
         r.y+=this.speed(r)*dt;
         const to=this.laneOffset(r,r.targetLaneIndex);
-        r.lane=window.SnackDashRunnerPilot&&window.SnackDashAssetPack?.manifest.runnerAnimationModule?window.SnackDashRunnerPilot.lane(r,to,dt,LANES[1]-LANES[0]):approach(r.lane,to,LANE_CHANGE_RATE*dt);
+        const pack=window.SnackDashAssetPack;
+        if(pack?.manifest.illustratedEngine){const actor=pack.manifest.actors.runners[r.artIndex];if(!actor)throw Error('Undeclared illustrated runner');r.lane=window.SnackDashIllustrated.lane(r,to,dt,actor,pack.manifest.clips)}
+        else r.lane=window.SnackDashRunnerPilot&&pack?.manifest.runnerAnimationModule?window.SnackDashRunnerPilot.lane(r,to,dt,LANES[1]-LANES[0]):approach(r.lane,to,LANE_CHANGE_RATE*dt);
         if(Math.abs(r.lane-to)<.003){r.lane=to;r.laneIndex=r.targetLaneIndex;}
         r.speed=(r.y-beforeY)/Math.max(.000001,dt);
         r.lateralVelocity=(r.lane-beforeLane)/Math.max(.000001,dt);
@@ -841,7 +843,7 @@
       if(this.pilotReview){
         // Resolve stable athlete IDs instead of relying on catalog ordering.
         const cast=window.SnackDashAssetPack.manifest.actors.runners;
-        this.pilotArtIndices=['blue','sakura-visor'].map(id=>cast.findIndex(a=>a.id===id));
+        this.pilotArtIndices=(window.SnackDashAssetPack.manifest.illustratedEngine?cast.map(a=>a.id):['blue','sakura-visor']).map(id=>cast.findIndex(a=>a.id===id));
         if(this.pilotArtIndices.some(i=>i<0))throw Error('Missing pilot athlete artwork');
       }
       this.debugRules=debugMode&&!this.qaFixture&&!this.pilotReview?runtime.debugPlaytest:null;
@@ -912,7 +914,8 @@
       const laneIndex=LANES.reduce((best,_,i)=>Math.abs(LANES[i]-lane)<Math.abs(LANES[best]-lane)?i:best,0);
       const jitter=this.rand(-.026,.026);
       const id=this.nextId++;
-      const reviewCast=this.pilotReview?this.pilotArtIndices:this.debugArtIndices;
+      const fullCast=window.SnackDashAssetPack?.manifest.illustratedEngine?window.SnackDashAssetPack.manifest.actors.runners.map((_,i)=>i):null;
+      const reviewCast=this.pilotReview?this.pilotArtIndices:this.debugArtIndices||fullCast;
       return {id,...(reviewCast?{artIndex:reviewCast[(id-1)%reviewCast.length]}:{}),number,spawnNumber:number,y,lane:LANES[laneIndex]+jitter,
         laneJitter:jitter,laneIndex,targetLaneIndex:laneIndex,laneChangeCooldown:0,
         lateralVelocity:0,speed,baseSpeed:speed,sizeBoost:0,
@@ -1306,7 +1309,7 @@
           if(this.fever){
             runner.feverCheerTimer=1.45;
             this.feverImpact=.68;this.feverHits++;
-            if(outcome.delta>BIG_REWARD_JUMP){
+            if(outcome.delta>BIG_REWARD_JUMP&&!window.SnackDashAssetPack?.manifest.illustratedEngine){
               runner.joyJumpTimer=.84;
               runner.joyJumpHeight=Math.min(this.inferno?52:34,24+(outcome.delta-20)*.66);
             }

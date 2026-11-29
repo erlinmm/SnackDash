@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 2,
+  "id": "tokyo-integration",
+  "raceCityId": "tokyo",
+  "artRevision": "r13-full-cel-integration",
+  "reviewStatus": "review",
+  "sourceCommit": "c4343465e455bdfbf9b5f9ca2b0c22ccc5300862",
+  "parts": {
+    "lighting": "../../source/cities/tokyo/landscape/lighting.json",
+    "resources": [
+      "../../source/cities/tokyo/fx/resources.json",
+      "../../source/cities/tokyo/landscape/resources.json",
+      "../../source/global/fx/resources.json",
+      "../../source/global/supplies/gel/resources.json",
+      "../../source/cities/tokyo/crowd/resources.json",
+      "../../source/global/supplies/apple/resources.json",
+      "../../source/global/supplies/banana/resources.json",
+      "../../source/global/supplies/bar/resources.json",
+      "../../source/global/supplies/juice/resources.json",
+      "../../source/global/supplies/orange/resources.json",
+      "../../source/global/supplies/water/resources.json",
+      "../../source/cities/tokyo/staff/female/fever/resources.json",
+      "../../source/cities/tokyo/staff/female/transitions/resources.json",
+      "../../source/cities/tokyo/staff/female/inferno/resources.json",
+      "../../source/cities/tokyo/staff/female/normal/resources.json",
+      "../../source/cities/tokyo/staff/male/fever/resources.json",
+      "../../source/cities/tokyo/staff/male/transitions/resources.json",
+      "../../source/cities/tokyo/staff/male/inferno/resources.json",
+      "../../source/cities/tokyo/staff/male/normal/resources.json",
+      "../../source/cities/tokyo/city_ui/resources.json",
+      "../../source/global/hud/resources.json",
+      "../../source/global/station/resources.json"
+    ],
+    "scene": "scene.json",
+    "clips": [
+      "../../source/global/fx/clips.json",
+      "../../source/cities/tokyo/staff/female/normal/clips.json",
+      "../../source/cities/tokyo/staff/female/transitions/clips.json",
+      "../../source/cities/tokyo/staff/female/fever/clips.json",
+      "../../source/cities/tokyo/staff/female/inferno/clips.json",
+      "../../source/cities/tokyo/staff/male/normal/clips.json",
+      "../../source/cities/tokyo/staff/male/transitions/clips.json",
+      "../../source/cities/tokyo/staff/male/fever/clips.json",
+      "../../source/cities/tokyo/staff/male/inferno/clips.json",
+      "../../source/cities/tokyo/fx/clips.json",
+      "../../source/cities/tokyo/crowd/clips.json"
+    ],
+    "actors": [
+      "../../source/cities/tokyo/staff/actors.json",
+      "../../source/cities/tokyo/crowd/actors.json"
+    ],
+    "world": "../tokyo-demo/world.json",
+    "bindings": "../tokyo-demo/bindings.json",
+    "transitions": "../tokyo-demo/transitions.json",
+    "fx": "../tokyo-demo/fx.json",
+    "audio": "../tokyo-demo/audio.json",
+    "hud": "../tokyo-demo/hud.json",
+    "supplies": "../../source/global/supplies/supplies.json",
+    "ui": "../tokyo-demo/ui.json",
+    "sounds": "../../source/global/audio/sounds.json"
+  },
+  "illustratedLibrary": "../../source/global/athletes/illustrated_catalog.json"
+}

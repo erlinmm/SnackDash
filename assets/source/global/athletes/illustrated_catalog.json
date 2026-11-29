@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "engine": "full-cel-v1",
+  "reviewStatus": "review",
+  "athletes": [
+    {
+      "id": "blue",
+      "gender": "male",
+      "actionSet": "blue/illustrated/r13-actions.json"
+    },
+    {
+      "id": "blue-adapted",
+      "gender": "male",
+      "actionSet": "blue/illustrated/r13-actions.json",
+      "palette": {
+        "id": "purple-kit",
+        "hueShift": 44,
+        "hueMin": 128,
+        "hueMax": 184,
+        "saturationMin": 75,
+        "kitY": [
+          146,
+          261
+        ],
+        "kitHalfWidth": 57
+      }
+    }
+  ]
+}

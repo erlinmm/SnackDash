@@ -98,7 +98,7 @@ def load_pack(city, seen=()):
     data = read_json(path)
     require(data.get("schemaVersion")==2 and data.get("id")==city, f"Invalid pack identity/schema: {path}")
     result=load_pack(data["extends"],(*seen,city)) if "extends" in data else {}
-    result.update({k:copy.deepcopy(v) for k,v in data.items() if k not in ("extends","patches","parts","athleteLibrary")})
+    result.update({k:copy.deepcopy(v) for k,v in data.items() if k not in ("extends","patches","parts","athleteLibrary","illustratedLibrary")})
     for name,relative in data.get("parts",{}).items():
         require(name not in data,f"Duplicate inline and file part: {name}")
         require(name not in ("id","schemaVersion","reviewStatus","raceCityId","runnerAnimationModule"),f"Reserved part: {name}")
@@ -115,6 +115,12 @@ def load_pack(city, seen=()):
         catalog = part_path(path.parent, data["athleteLibrary"])
         require(catalog.is_relative_to(ROOT / "assets/source/global/athletes"), "Athlete catalog must be global")
         load_athletes(catalog, result)
+    if "illustratedLibrary" in data:
+        from illustrated_athletes import load_catalog
+        require("athleteLibrary" not in data,"Mixed runner catalogs prohibited")
+        catalog=part_path(path.parent,data["illustratedLibrary"])
+        require(catalog.is_relative_to(ROOT/"assets/source/global/athletes"),"Illustrated catalog must be global")
+        load_catalog(catalog,result,ROOT,read_json,part_path,require,merge_disjoint)
     for patch in data.get("patches",[]):
         parts=patch["path"]
         require(parts and parts[0] not in ("id","schemaVersion"),"Invalid patch path")
@@ -233,6 +239,7 @@ def validate(pack):
         if "repeat" in clip:require(isinstance(clip["repeat"],int) and clip["repeat"]>=0,f"{cid}: invalid repeat")
         for frame in clip["frames"]:
             asset(frame["image"],cid);number(frame["durationMs"],cid+" duration",.001,60000)
+            if "printMask" in frame:asset(frame["printMask"],cid+" print mask")
             require(all(isinstance(x,str) and x for x in frame.get("marks",[])),f"{cid}: invalid marker")
         if "size" in clip:
             point(clip["size"],2,cid+" size");require(min(clip["size"])>0,f"{cid}: zero size")
@@ -258,10 +265,19 @@ def validate(pack):
                         require(len(times)==1 and times[0]>0,f"{cid}: exactly one release marker after windup")
                         release=times[0]/clip_length(c)*scene["timing"]["throwRecovery"]
                         require(release<.41,f"{cid}: release marker after gameplay hit")
-    require(len(actors["runners"])>=2 and {r["gender"] for r in actors["runners"]}>={"female","male"},"Both runner cast groups required")
+    if pack.get("illustratedEngine"):
+        from illustrated_athletes import REQUIRED
+        require(not pack.get("runnerAnimationModule") and bool(actors["runners"]),"Mixed or empty illustrated runner engine")
+        for r in actors["runners"]:
+            require(r.get("engine")==pack["illustratedEngine"] and REQUIRED<=set(r["illustrated"]["actions"]),"Incomplete illustrated athlete")
+            for name,cid in r["illustrated"]["actions"].items():
+                clip_ref(cid,r["id"]+"/"+name)
+                require("illustrated" in library[cid] and all("printMask" in f and "groundY" in f for f in library[cid]["frames"]),"Missing full cel registration")
+    else:require(len(actors["runners"])>=2 and {r["gender"] for r in actors["runners"]}>={"female","male"},"Both runner cast groups required")
     require(len({r["id"] for r in actors["runners"]})==len(actors["runners"]),"Duplicate runner ids")
     require(set(actors["staff"])=={"female","male"},"Both staff appearances required")
-    for r in actors["runners"]:actor(r,"runner")
+    if not pack.get("illustratedEngine"):
+        for r in actors["runners"]:actor(r,"runner")
     for a in actors["staff"].values():actor(a,"staff")
     crowd_ids=set()
     for c in actors["crowds"]:
@@ -273,6 +289,7 @@ def validate(pack):
         for rule in rules:
             event_rule(rule,role)
             require(rule.get("interrupt","higher") in ("never","higher","allow"),"Invalid interruption policy")
+            if role=="runner" and pack.get("illustratedEngine"):continue
             for a in sets:
                 for m in MODES:clip_ref(a["modes"][m][rule["action"]],a["id"]+" binding")
     nodes=pack["world"]["nodes"];node_ids={n["id"] for n in nodes}
@@ -598,6 +615,10 @@ def compile_pack(pack, release=False):
         source, raw, digest, direct = read_source(spec, source_cache)
         image, source_size, trim, (sx, sy) = crop_source(source, spec)
         sources[key] = {"path": spec["path"], "sha256": digest}
+        if spec.get("palette"):
+            from illustrated_athletes import recolor_kit
+            image=recolor_kit(image,spec["palette"]);direct=False
+            sources[key]["palette"]=spec["palette"]["id"]
         if spec.get("standalone"):
             # Preserve the existing standalone ID convention used by imageURL.
             page = "single/"+key
@@ -635,6 +656,7 @@ def compile_pack(pack, release=False):
             if "sourceSize" in frame:
                 require(frame["sourceSize"] == sprites[frame["image"]]["sourceSize"],
                         f"Frame sourceSize mismatch: {frame['image']}")
+                if "printMask" in frame:require(frame["sourceSize"]==sprites[frame["printMask"]]["sourceSize"],"Print mask sourceSize mismatch")
     manifest = {k: copy.deepcopy(v) for k, v in pack.items()
                 if k not in ("resources", "sounds")}
     manifest["sourceFiles"] = sources

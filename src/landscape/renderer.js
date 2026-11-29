@@ -10,6 +10,8 @@
     let ready=false,tracing=null,pilotArt=null;
     const lighting=manifest.lighting?L.valid(manifest.lighting):null,shadows=L.createPainter();
     const Pilot=root.SnackDashRunnerPilot,pilotEnabled=!!manifest.runnerAnimationModule&&!!Pilot;
+    const I=root.SnackDashIllustrated,illustrated=manifest.illustratedEngine==='full-cel-v1';
+    if(illustrated&&(!I||pilotEnabled||actors.runners.some(a=>a.engine!=='full-cel-v1')))throw Error('Mixed or missing full-cel runner engine');
     const mode=g=>g.inferno?'inferno':g.fever?'fever':'normal';
     const motion=()=>reducedMotion()?'reduced':'normal';
     const now=g=>g.sceneTime*1000;
@@ -82,7 +84,7 @@
     function reset(g,m=mode(g)){
       const s={view:initialView(m),players:new WeakMap(),crowds:new Map(),
         staff:new A.ActorPlayer(lib,actors.staff[getStaff()],'idle','staff/'+getStaff()),
-        effects:[],reactions:[],events:[],throws:new WeakMap(),pilots:new WeakMap(),deflections:[],light:lighting?L.controller(lighting,m,now(g)):null,transition:null,transitionId:null,desired:m,settled:m,transitionTo:null};
+        effects:[],reactions:[],events:[],throws:new WeakMap(),pilots:new WeakMap(),illustratedPlayers:new WeakMap(),deflections:[],light:lighting?L.controller(lighting,m,now(g)):null,transition:null,transitionId:null,desired:m,settled:m,transitionTo:null};
       for(const c of actors.crowds)s.crowds.set(c.id,new A.ActorPlayer(lib,c,'idle',c.id));
       sessions.set(g,s);return s;
     }
@@ -113,7 +115,25 @@
       const x=g.runnerX(r)-ax*sc,y=r.y-ay*sc;
       return {frame:f,clip:f.image,action:cel.action,animationMode:actionMode||mode(g),attachItem:cel.held?'hand':null,payload:cel.held?{item:cel.held}:null,index:cel.index,stage:cel.stage,x,y,w:sw*sc,h,s:sc,bib:[x+bx*sc,y+by*sc,bw*sc,bh*sc],pilot:cel};
     }
+    function illustratedPlayer(g,r){
+      if(!illustrated)return null;
+      const s=state(g),actor=runnerArt(r);
+      if(actor.engine!=='full-cel-v1')throw Error('Unexpected runner engine: '+actor.id);
+      if(!s.illustratedPlayers.has(r))s.illustratedPlayers.set(r,new I.Player(actor,lib,r.seed));
+      return s.illustratedPlayers.get(r);
+    }
+    function illustratedPose(g,r,q){
+      const f=q.frame,h=runnerScale(r)*p.scaleUnit,[sw,sh]=f.sourceSize,sc=h/sh,[ax,ay]=f.pivot;
+      const [bx,by,bw,bh]=f.anchors.bib,lift=q.lift*sc;
+      const x=g.runnerX(r)-ax*sc,y=r.y-ay*sc-lift;
+      return {illustrated:true,athleteId:runnerArt(r).id,frame:f,clip:runnerArt(r).illustrated.actions[q.name],
+        action:q.name,animationMode:q.mode,index:q.index,stage:q.index,phase:q.phase,period:q.period,
+        lift,jump:q.jump*sc,ground:[g.runnerX(r),y+f.groundY*sc+lift],
+        attachItem:q.held?'hand':null,payload:q.held&&q.item?{item:q.item,dim:q.dim,alpha:q.heldAlpha}:null,
+        x,y,w:sw*sc,h,s:sc,bib:[x+bx*sc,y+by*sc,bw*sc,bh*sc]};
+    }
     function runnerPose(g,r,forced=null,forcedMode=mode(g)){
+      const full=illustratedPlayer(g,r);if(full)return illustratedPose(g,r,full.pose(now(g),r,mode(g),g.qaFixture||reducedMotion()));
       const pilot=pilotPlayer(g,r);if(pilot)return pilotPose(g,r,pilot);
       const player=runnerPlayer(g,r);
       const selected=forced?player.select(forcedMode,forced,'target',motion()):player.pose(mode(g),now(g),{
@@ -140,6 +160,7 @@
       return {n,w:Math.max(scene.bib.minimumWidth[i],nw),h:Math.max(scene.bib.minimumHeight[i],nh)};
     }
     function drawBib(r,pose){
+      if(pose.illustrated)return;
       const [x,y,nw,nh]=pose.bib,{n,w,h}=bibSize(r,pose);
       if(w>nw+.2||h>nh+.2)rect(x-w/2,y-h/2,w,h,Math.max(2,h*.09),scene.bib.background||'#fffdf6',scene.bib.border||'#1e3051');
       // Artwork owns the natural bib shape. Do not enlarge distant bibs
@@ -168,7 +189,7 @@
       for(const s of scene.slots)obstructions.push({id:-1,x:s.rect[0],y:s.rect[1],w:s.rect[2],h:s.rect[3]});
       for(const {r,pose} of active.sort((a,b)=>a.r.y-b.r.y||a.r.id-b.r.id)){
         const [bx,by,bw,bh]=pose.bib,n=String(r.number);
-        const glyph=Math.min(scene.bib.maxFont,bh*.8,(bw*.88)/(n.length*.66));
+        const glyph=pose.illustrated?bh:Math.min(scene.bib.maxFont,bh*.8,(bw*.88)/(n.length*.66));
         // Perceived glyph size is evaluated in CSS pixels, not atlas pixels.
         if(glyph*sx>=c.minGlyphPx)continue;
         const head=anchor(pose,'head'),font=Math.min(c.maxFont??32,Math.max(c.minFont??20,c.minGlyphPx/sx+1));
@@ -211,7 +232,9 @@
       for(const r of g.runners){
         if(!visible(g,r))continue;
         const b=runnerPose(g,r),[bx,by]=b.bib,{w:bw,h:bh}=bibSize(r,b);
-        const body=x>=b.x-pad&&x<=b.x+b.w+pad&&y>=b.y-pad&&y<=Math.min(H,b.y+b.h)+pad;
+        const sprite=b.illustrated?pack.sprites[b.frame.image]:null;
+        const [left,top,width,height]=sprite?[b.x+sprite.trimOffset[0]*b.s,b.y+sprite.trimOffset[1]*b.s,sprite.rect[2]*b.s,sprite.rect[3]*b.s]:[b.x,b.y,b.w,b.h];
+        const body=x>=left-pad&&x<=left+width+pad&&y>=top-pad&&y<=Math.min(H,top+height)+pad;
         const bib=x>=bx-bw/2-pad&&x<=bx+bw/2+pad&&y>=by-bh/2-pad&&y<=by+bh/2+pad;
         if(body||bib)candidates.push({id:r.id,d:Math.hypot(x-bx,y-by),depth:r.y});
       }
@@ -222,12 +245,42 @@
       const i=scene.slots.findIndex(({rect:[l,t,w,h]})=>x>=l&&x<=l+w&&y>=t&&y<=t+h);
       return i<0?null:i;
     }
-    function supply(item,x,y,dim,rotation=0,placement='hand'){
+    function supply(item,x,y,dim,rotation=0,placement='hand',numbered=false){
       if(!item)return;
       const key=manifest.supplies[item.type]?.[placement];
       if(!key)throw Error('No declared physical item: '+item.type+'/'+placement);
       const [sw,sh]=pack.sprites[key].sourceSize,w=dim*sw/Math.max(sw,sh),h=dim*sh/Math.max(sw,sh);
-      ctx.save();ctx.translate(x,y);ctx.rotate(rotation);drawAsset(ctx,key,-w/2,-h/2,w,h);ctx.restore();
+      ctx.save();ctx.translate(x,y);ctx.rotate(rotation);drawAsset(ctx,key,-w/2,-h/2,w,h);
+      if(numbered){fitLabel(String(item.number),0,0,Math.min(h*.36,w*.7),Math.max(3,w*.85),'#10284a',3)}ctx.restore();
+    }
+    // Render shirt-local digits through the authored print mask.
+    const printed=new Map(),printMeasure=document.createElement('canvas').getContext('2d');
+    function printLayer(f,number){
+      const n=String(number),key=f.image+':'+n;
+      if(printed.has(key)){const value=printed.get(key);printed.delete(key);printed.set(key,value);return value}
+      const [w,h]=f.sourceSize,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
+      const [bx,by,angle]=f.shirtPrint,[px,py]=f.printScale||[1,1],ww=([29,42,46,50][Math.min(3,n.length-1)]||50)*px,hh=38*py;
+      const font='900 100px "Arial Black", Arial, sans-serif';printMeasure.font=font;printMeasure.textAlign='left';printMeasure.textBaseline='alphabetic';
+      const m=printMeasure.measureText(n),stroke=3.2,mw=Math.max(1,m.actualBoundingBoxLeft+m.actualBoundingBoxRight+stroke),mh=Math.max(1,m.actualBoundingBoxAscent+m.actualBoundingBoxDescent+stroke);
+      g.save();g.translate(bx,by);g.rotate(angle*Math.PI/180);g.scale(ww/mw,hh/mh);
+      g.font=font;g.textAlign='left';g.textBaseline='alphabetic';g.fillStyle='#071325';g.strokeStyle='#071325';g.lineJoin='round';g.lineWidth=stroke;
+      const x=(m.actualBoundingBoxLeft-m.actualBoundingBoxRight)/2,y=(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2;
+      g.strokeText(n,x,y);g.fillText(n,x,y);g.restore();g.globalCompositeOperation='destination-in';
+      drawAsset(g,f.printMask,0,0,w,h,false);g.globalCompositeOperation='source-over';
+      if(printed.size>=64)printed.delete(printed.keys().next().value);printed.set(key,c);return c;
+    }
+    function drawFullCel(c,pose,number,showBib=true){
+      drawAsset(c,pose.frame.image,pose.x,pose.y,pose.w,pose.h);
+      if(showBib)c.drawImage(printLayer(pose.frame,number),pose.x,pose.y,pose.w,pose.h);
+    }
+    function itemDimensions(item,dim){
+      const key=manifest.supplies[item.type]?.flight,s=pack.sprites[key];if(!s)throw Error('Missing illustrated supply '+item.type);
+      const [w,h]=s.sourceSize,scale=dim/Math.max(w,h);return {key,w:w*scale,h:h*scale};
+    }
+    function illustratedContact(g,r,correct,m,item,dim){
+      const player=illustratedPlayer(g,r),q=player.contact(correct,m,reducedMotion()),pose=illustratedPose(g,r,q);
+      const point=anchor(pose,correct?'hand':'forehead'),w=itemDimensions(item,dim).w;
+      return {point,center:{x:point.x-(correct?0:w/2),y:point.y},scale:pose.s};
     }
     function shadowSource(f,cel){
       const [w,h]=f.sourceSize;
@@ -252,12 +305,13 @@
       return {s:pose.s,registrationX:f.pivot[0],groundY,lift,foot:[groundX,pose.y+groundY*pose.s+lift]};
     }
     function drawRunnerShadow(g,r,pose,profile){
-      const a=shadowSample(pose,g.runnerX(r),pose.pilot?0:Math.max(0,-runnerVisualOffset(r)));
+      const a=shadowSample(pose,g.runnerX(r),pose.illustrated?pose.lift:pose.pilot?0:Math.max(0,-runnerVisualOffset(r)));
       const projected=shadows.draw(ctx,profile,a,shadowSource(pose.frame,pose.pilot));
       if(tracing&&projected)tracing.shadows.push({id:r.id,frame:pose.frame.image,foot:projected.foot,dx:projected.dx,dy:projected.dy,matrix:projected.matrix,air:projected.air});
       return projected;
     }
     function drawRunner(g,r,pose){
+      if(pose.illustrated){drawFullCel(ctx,pose,r.number);if(pose.payload?.item){const point=anchor(pose,'hand');ctx.save();ctx.globalAlpha=pose.payload.alpha;supply(pose.payload.item,point.x,point.y,pose.payload.dim??47*pose.s,0,'flight',true);ctx.restore()}return;}
       if(pose.pilot){const a=pose.pilot;
         if(a.image)ctx.drawImage(a.image,pose.x,pose.y,pose.w,pose.h);else{ctx.drawImage(a.lower,pose.x,pose.y,pose.w,pose.h);ctx.drawImage(a.upper,pose.x+a.offset[0]*pose.s,pose.y+(a.offset[1]-a.upperTop)*pose.s,pose.w,pose.h+a.upperTop*pose.s)}
         if(a.held){const point=anchor(pose,'hand');supply(a.held,point.x,point.y,Math.max(16,pose.h*.125),-.18,'flight')}
@@ -390,10 +444,10 @@
       const f=A.sample(v.clip,v.releaseAt*1000/v.scale,false).frame;
       const start=v.origin||staffPoseFrom(g,{...v,frame:f}).hand;
       const q=clamp((t.elapsed-v.releaseAt)/(throwTiming.hit-v.releaseAt),0,1);
-      const pilot=pilotPlayer(g,r),end=pilot?anchor(runnerPose(g,r),v.correct?'hand':'forehead'):anchor(runnerPose(g,r,'receive_supply',v.logicalMode),'hand');
-      const path=scene.projectile[v.logicalMode];
+      const path=scene.projectile[v.logicalMode],full=illustratedPlayer(g,r),pilot=pilotPlayer(g,r);
+      const end=full?illustratedContact(g,r,v.correct,v.logicalMode,t.supply,path.size).center:pilot?anchor(runnerPose(g,r),v.correct?'hand':'forehead'):anchor(runnerPose(g,r,'receive_supply',v.logicalMode),'hand');
       return {x:mix(start.x,end.x,q),y:mix(start.y,end.y,q)-Math.sin(Math.PI*q)*path.arc,
-        size:path.size,rotation:q*TAU*path.turns,item:t.supply};
+        size:path.size,rotation:full?-(1-q)*TAU*path.turns:q*TAU*path.turns,item:t.supply};
     }
     function effectAnchor(g,e,staff,projectilePose){
       const a=e.spec.anchor;
@@ -403,7 +457,7 @@
       else if(a.type.startsWith('staff.'))point=anchor(staff,a.type.split('.')[1]);
       else if(a.type.startsWith('runner.')){
         const r=g.runners.find(r=>r.id===e.event.runnerId)||g.departing.find(r=>r.id===e.event.runnerId);
-        if(r)point=anchor(runnerPose(g,r),a.type.split('.')[1]);
+        if(r)point=anchor(runnerPose(g,r),illustrated&&e.event.type==='miss'&&a.type==='runner.head'?'forehead':a.type.split('.')[1]);
       }else if(a.type==='hud.binding'||a.type==='hud.score')point=ports.hudAnchor?.(a.binding||'score.current');
       else if(a.type==='object'){
         const o=state(g).view[a.target];if(o)point={x:o.position[0],y:o.position[1]};
@@ -523,8 +577,13 @@
     }
     function event(g,e){
       const s=state(g);
-      const target=g.runners.find(r=>r.id===e.runnerId),pilot=target&&pilotPlayer(g,target);
-      if(e.type==='throw.start'&&g.throwing){const v=throwVisual(g,g.throwing);if(pilot)pilot.reach(v.correct,now(g));}
+      const target=g.runners.find(r=>r.id===e.runnerId),full=target&&illustratedPlayer(g,target),pilot=target&&pilotPlayer(g,target);
+      if(e.type==='throw.start'&&g.throwing){const v=throwVisual(g,g.throwing);if(full)full.reach(v.correct,now(g),v.logicalMode);else if(pilot)pilot.reach(v.correct,now(g));}
+      if(full&&(e.type==='hit'||e.type==='miss')){
+        const correct=e.type==='hit',m=correct?e.modeAfter:e.modeBefore,dim=scene.projectile[e.modeBefore].size;
+        if(!correct){const a=illustratedContact(g,target,false,m,e.item,dim);s.deflections.push({x:a.center.x,y:a.center.y,start:now(g),item:e.item,size:dim,scale:a.scale,direction:-1,forehead:a.point});}
+        full.impact(correct,m,now(g),e.item,dim);
+      }
       if(pilot&&(e.type==='hit'||e.type==='miss')){
         if(e.type==='miss'){const a=anchor(runnerPose(g,target),'forehead');s.deflections.push({x:a.x,y:a.y,start:now(g),item:e.item});}
         pilot.impact(e.type==='hit',e.type==='miss'?e.modeBefore:e.modeAfter,now(g),e.item);
@@ -532,14 +591,14 @@
       if((e.type==='hit'||e.type==='miss')&&g.throwing)release(g,g.throwing);
       record(s,e);
       for(const r of g.runners)if(e.runnerId===r.id||e.type==='mode.change'){
-        if(!pilotPlayer(g,r))runnerPlayer(g,r).trigger(manifest.bindings.runner,e,now(g),s.view.staff.costume,motion());
+        if(!illustrated&&!pilotPlayer(g,r))runnerPlayer(g,r).trigger(manifest.bindings.runner,e,now(g),s.view.staff.costume,motion());
       }
       s.staff.trigger(manifest.bindings.staff,e,now(g),s.view.staff.costume,motion());
       for(const c of actors.crowds)s.crowds.get(c.id).trigger(manifest.bindings.crowd,e,now(g),s.view.staff.costume,motion());
       if(e.type==='mode.change')requestTransition(g,e);
       if(e.type==='runner.reaction'){
         s.reactions=s.reactions.filter(x=>x.runnerId!==e.runnerId);
-        s.reactions.push({...e,start:now(g)+(pilot?(e.reaction==='pain'?210:170):0)});
+        s.reactions.push({...e,start:now(g)+((full||pilot)?(e.reaction==='pain'?210:170):0)});
       }
       enqueueEffects(g,e);
       ports.visualEvent?.(g,e);
@@ -549,7 +608,7 @@
       if(t&&t.elapsed>=throwVisual(g,t).releaseAt)release(g,t);
       const emitFor=target=>e=>publishVisual(g,{type:'marker',target,marker:e.name,clip:e.clip,frame:e.index,modeBefore:e.mode,modeAfter:e.mode});
       s.staff.update(now(g),emitFor('staff'));
-      for(const r of [...g.runners,...g.departing]){const player=pilotPlayer(g,r);if(player)player.advance(now(g),r.speed,r.baseSpeed,reducedMotion());else runnerPlayer(g,r).update(now(g),emitFor('runner/'+r.id));}
+      for(const r of [...g.runners,...g.departing]){const full=illustratedPlayer(g,r);if(full){full.advance(now(g),r,g.qaFixture||reducedMotion());continue}const player=pilotPlayer(g,r);if(player)player.advance(now(g),r.speed,r.baseSpeed,reducedMotion());else runnerPlayer(g,r).update(now(g),emitFor('runner/'+r.id));}
       s.deflections=s.deflections.filter(x=>now(g)-x.start<310);
       for(const c of actors.crowds)s.crowds.get(c.id).update(now(g),emitFor(c.id));
       if(s.transition&&!s.transition.done&&!g.throwing&&!s.staff.active){
@@ -587,8 +646,8 @@
         add(order.bib+r.y/H,()=>drawBib(r,pose));
       }
       add(s.view.staff.elevation>scene.staff.layerThreshold?order.staffTable:order.staffGround,()=>drawStaff(g,staff));
-      if(shot)add(order.projectile??100,()=>supply(shot.item,shot.x,shot.y,shot.size,shot.rotation,'flight'));
-      for(const d of s.deflections)add(order.projectile??100,()=>{const q=clamp((now(g)-d.start)/310,0,1);ctx.save();ctx.globalAlpha=1-q;supply(d.item,d.x+q*90,d.y-45*Math.sin(Math.PI*q)+q*24,35,q*5,'flight');ctx.restore()});
+      if(shot)add(order.projectile??100,()=>supply(shot.item,shot.x,shot.y,shot.size,shot.rotation,'flight',illustrated));
+      for(const d of s.deflections)add(order.projectile??100,()=>{const q=clamp((now(g)-d.start)/310,0,1);ctx.save();ctx.globalAlpha=1-q;if(d.direction===-1)supply(d.item,d.x-130*q*d.scale,d.y-105*q*d.scale+178*q*q*d.scale,d.size,-q*5.2,'flight',true);else supply(d.item,d.x+q*90,d.y-45*Math.sin(Math.PI*q)+q*24,35,q*5,'flight');ctx.restore()});
       for(const e of s.effects)if(!g.pilotHideFeedback)add(e.spec.z,()=>drawEffect(g,e,staff,shot));
       for(const e of s.reactions)if(!g.pilotHideFeedback)add(order.feedback,()=>drawReaction(g,e));
       for(const b of callouts)add(order.bubble-.5,()=>drawCallout(b));
@@ -608,9 +667,29 @@
     // Review the same decoded art as gameplay, without creating a Game or a
     // runner session. Never select an old atlas in place of an active pilot.
     function runnerReviewSequences(actor){
+      if(illustrated)return I.reviewSequences(actor,lib);
       return root.SnackDashRunnerReview.withTransitions(root.SnackDashRunnerReview.enumerate(actor,lib,pilotArt?.has(actor.id)?Pilot.review:null));
     }
+    function drawIllustratedReview(g,id,seq,time,scale,showBib,showAnchors,background,shadowStyle){
+      const actor=actors.runners.find(a=>a.id===id),q=I.reviewSample(actor,lib,seq,time),f=q.frame,[sw,sh]=f.sourceSize,[ax,ay]=f.pivot;
+      const w=g.canvas.width,h=g.canvas.height,street=manifest.world.nodes.find(n=>n.role==='street');
+      const lightMode=background==='neutral'?(seq.mode==='all'?'normal':seq.mode):background,bgKey=background==='neutral'?null:modeRef(street?.images,background);
+      const c=scene.camera,i=c.yControlPoints.length-2,foot=c.yControlPoints[i],roadMid=(c.leftX[i]+c.rightX[i])/2,span=(c.rightX[i]-c.leftX[i])/3;
+      const k=bgKey?Math.min(w/W,h/H):1,ox=bgKey?(w-W*k)/2:0,oy=bgKey?(h-H*k)/2:0;
+      scale=Math.min(scale,bgKey?Math.max(.1,foot*k/(f.groundY+44)*.93):Math.max(.1,h*.77/(f.groundY+44)));
+      const center=bgKey?ox+(roadMid+q.lane*span)*k:w/2+q.lane*86,footY=bgKey?oy+foot*k:h*.82,lift=q.lift*scale;
+      const pose={frame:f,x:center-ax*scale,y:footY-f.groundY*scale-lift,w:sw*scale,h:sh*scale,s:scale,illustrated:true};
+      g.save();g.clearRect(0,0,w,h);g.fillStyle='#304359';g.fillRect(0,0,w,h);
+      if(bgKey)drawAsset(g,bgKey,ox,oy,W*k,H*k);
+      if(lighting){g.save();if(bgKey)L.clipRoad(g,{ys:c.yControlPoints.map(v=>oy+v*k),left:c.leftX.map(v=>ox+v*k),right:c.rightX.map(v=>ox+v*k)});
+        shadows.draw(g,L.profile(lighting,lightMode),{s:scale,registrationX:ax,groundY:f.groundY,lift,foot:[center,footY]},shadowSource(f,null),shadowStyle);g.restore()}
+      drawFullCel(g,pose,48,showBib);
+      if(q.held){const a=anchor(pose,'hand'),item={type:'water',number:8},d=itemDimensions(item,47*scale);g.save();g.globalAlpha=q.heldAlpha;drawAsset(g,d.key,a.x-d.w/2,a.y-d.h/2,d.w,d.h);g.fillStyle='#10284a';g.font='bold '+Math.max(5,d.w*.6)+'px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText('8',a.x,a.y);g.restore()}
+      if(showAnchors){g.font='10px system-ui';g.textAlign='left';g.textBaseline='alphabetic';g.fillStyle='#fff397';for(const [name,a] of Object.entries(f.anchors)){const xx=pose.x+a[0]*scale,yy=pose.y+a[1]*scale;g.beginPath();g.arc(xx,yy,2.5,0,TAU);g.fill();g.fillText(name,xx+4,yy-4)}}
+      g.restore();return {index:q.index,stage:q.index,time:q.time,segment:seq.id+'/'+q.name,lighting:lightMode,background:bgKey};
+    }
     function drawRunnerReview(g,id,seq,time,scale,showBib,showAnchors,background='neutral',shadowStyle='cast'){
+      if(illustrated)return drawIllustratedReview(g,id,seq,time,scale,showBib,showAnchors,background,shadowStyle);
       const q=root.SnackDashRunnerReview.sample(seq,time),w=g.canvas.width,h=g.canvas.height;
       seq=q.sequence||seq;
       let f,index,stage=null,cel=null,lane=0;

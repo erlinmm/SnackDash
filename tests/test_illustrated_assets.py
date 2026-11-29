@@ -1,0 +1,43 @@
+"""Compiler contract: only accepted full cels; color variants preserve alpha."""
+import sys
+from pathlib import Path
+import unittest
+from PIL import Image
+
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/"scripts"))
+from scene_assets import load_pack, validate
+from illustrated_athletes import REQUIRED, recolor_kit
+
+class IllustratedAssetTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pack=load_pack("tokyo-integration")
+    def test_registry_and_no_fallback(self):
+        p=self.pack
+        self.assertEqual(p["illustratedEngine"],"full-cel-v1")
+        self.assertNotIn("runnerAnimationModule",p)
+        self.assertEqual([a["id"] for a in p["actors"]["runners"]],["blue","blue-adapted"])
+        needed=validate(p)
+        self.assertTrue(all("/illustrated/" in k for k in needed if k.startswith("demo/runner/")))
+        for actor in p["actors"]["runners"]:
+            self.assertEqual(set(actor["illustrated"]["actions"]),REQUIRED)
+            frames={f["image"] for cid in actor["illustrated"]["actions"].values() for f in p["clips"][cid]["frames"]}
+            self.assertEqual(len(frames),48)
+            self.assertTrue(all("/illustrated/cel/" in k for k in frames))
+    def test_palette_preserves_alpha_and_outside_torso(self):
+        p=self.pack
+        a=p["actors"]["runners"][1]
+        count=0
+        for cid in a["illustrated"]["actions"].values():
+            for f in p["clips"][cid]["frames"]:
+                spec=p["resources"][f["image"]]
+                with Image.open(ROOT/spec["path"]) as raw:
+                    im=raw.convert("RGBA")
+                variant=recolor_kit(im,spec["palette"])
+                self.assertEqual(im.getchannel("A").tobytes(),variant.getchannel("A").tobytes())
+                self.assertEqual(im.crop((0,0,im.width,146)).tobytes(),variant.crop((0,0,im.width,146)).tobytes())
+                self.assertEqual(im.crop((0,262,im.width,im.height)).tobytes(),variant.crop((0,262,im.width,im.height)).tobytes())
+                if variant.tobytes()!=im.tobytes():count+=1
+        self.assertGreaterEqual(count,48)
+if __name__=="__main__":unittest.main()

@@ -5,7 +5,7 @@ import argparse
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_CITY = 'tokyo-demo'
+DEFAULT_CITY = 'tokyo-integration'
 SOURCES = {
     '<!-- BUILD:CSS -->': ('src/css/app.css', '<style>\n', '</style>'),
     '<!-- BUILD:I18N -->': ('src/js/i18n.js', '<script>\n', '</script>'),
@@ -46,7 +46,7 @@ def build(destination: Path, *, city=DEFAULT_CITY, legacy=False, release=False) 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path)
-    parser.add_argument('--city', default=DEFAULT_CITY, help='Landscape asset pack (default: tokyo-demo)')
+    parser.add_argument('--city', default=DEFAULT_CITY, help='Landscape asset pack (default: tokyo-integration)')
     parser.add_argument('--legacy', action='store_true', help='Build the original portrait regression target')
     parser.add_argument('--release', action='store_true', help='Require approved landscape artwork')
     parser.add_argument('--zip', action='store_true', help='Also create Snack_Dash_HTML.zip next to the HTML')

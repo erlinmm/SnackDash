@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "approval": "R06, R11 and R12 visually accepted by user; R13 integration review",
+  "groundY": 324,
+  "normalPeriodMs": 700,
+  "fastPeriodMs": 540,
+  "actions": {
+    "run": {
+      "source": "r06/manifest.json",
+      "group": "front",
+      "durationMs": 700,
+      "loop": true,
+      "entryPhase": 0,
+      "exitPhase": 0
+    },
+    "fast_run": {
+      "source": "r06/manifest.json",
+      "group": "front",
+      "durationMs": 540,
+      "loop": true,
+      "entryPhase": 0,
+      "exitPhase": 0,
+      "review": "cadence"
+    },
+    "lane_left": {
+      "source": "r06/manifest.json",
+      "group": "left",
+      "durationMs": 800,
+      "entryPhase": 0,
+      "exitPhase": 1,
+      "direction": -1
+    },
+    "lane_right": {
+      "source": "r06/manifest.json",
+      "group": "right",
+      "durationMs": 800,
+      "entryPhase": 4,
+      "exitPhase": 5,
+      "direction": 1
+    },
+    "catch": {
+      "source": "r09-interactions/manifest.json",
+      "group": "catch",
+      "cues": [
+        0,
+        70,
+        155,
+        300,
+        440,
+        535,
+        655,
+        765,
+        875
+      ],
+      "contactMs": 410,
+      "entryPhase": 0,
+      "exitPhase": 2,
+      "held": true
+    },
+    "miss": {
+      "source": "r11-miss/manifest.json",
+      "group": "miss",
+      "cues": [
+        0,
+        305,
+        410,
+        485,
+        575,
+        690,
+        810,
+        920,
+        1050
+      ],
+      "contactMs": 410,
+      "entryPhase": 0,
+      "exitPhase": 0
+    },
+    "fever": {
+      "source": "r12-powered/manifest.json",
+      "group": "fever",
+      "cues": [
+        0,
+        70,
+        155,
+        300,
+        440,
+        525,
+        620,
+        745,
+        875
+      ],
+      "contactMs": 410,
+      "entryPhase": 0,
+      "exitPhase": 2,
+      "held": true
+    },
+    "inferno": {
+      "source": "r12-powered/manifest.json",
+      "group": "inferno",
+      "cues": [
+        0,
+        70,
+        155,
+        300,
+        440,
+        555,
+        690,
+        815,
+        960
+      ],
+      "contactMs": 410,
+      "entryPhase": 0,
+      "exitPhase": 2,
+      "held": true,
+      "jump": {
+        "start": 475,
+        "apex": 650,
+        "end": 915,
+        "height": 44
+      }
+    }
+  }
+}
