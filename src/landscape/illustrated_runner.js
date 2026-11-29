@@ -131,10 +131,21 @@
     q.elapsed=Math.min(end,q.elapsed+step*rate);q.done=q.elapsed>=end;
     return q.done?q.target:mix(q.from,q.target,laneProgress(c,q.elapsed));
   }
-  function airborneFraction(speedRatio=1,c){return c?mix(c.normalFraction,c.fastFraction,clamp((speedRatio-1)/4,0,1)):.4625}
+  function airborneAmount(speedRatio,c){return Math.sqrt(clamp((speedRatio-1)/((c?.maxSpeedRatio??12)-1),0,1))}
+  function airborneFraction(speedRatio=1,c){return c?mix(c.normalFraction,c.fastFraction,airborneAmount(speedRatio,c)):.4625}
+  // Retiming the original cels as well as root lift makes the airborne part
+  // of each half-stride longer without dropping or synthesizing any frame.
+  function gaitCelPhase(phase,speedRatio=1,c){
+    const cycle=Math.floor(phase/4)*4,u=mod(phase,4),start=4*(1-airborneFraction(speedRatio,c)),normal=2.15;
+    return cycle+(u<=start?u*normal/start:normal+(u-start)*(4-normal)/(4-start));
+  }
+  function physicalGaitPhase(celPhase,speedRatio=1,c){
+    const cycle=Math.floor(celPhase/4)*4,u=mod(celPhase,4),start=4*(1-airborneFraction(speedRatio,c)),normal=2.15;
+    return cycle+(u<=normal?u*start/normal:start+(u-normal)*(4-start)/(4-normal));
+  }
   function gaitLift(phase,speedRatio=1,c){
     const air=airborneFraction(speedRatio,c),u=mod(phase,4),start=4*(1-air);
-    const height=11.05*(c?mix(1,c.fastLiftScale,clamp((speedRatio-1)/4,0,1)):1);
+    const height=11.05*(c?mix(1,c.fastLiftScale,airborneAmount(speedRatio,c)):1);
     return u>start?height*Math.sin(Math.PI*(u-start)/(4-start))**2:0;
   }
   function laneLift(c,t){const u=clamp(t/duration(c)*8,0,8),f=(a,b)=>u>a&&u<b?Math.sin(Math.PI*(u-a)/(b-a))**2:0;return 1.7*(5.5*f(2.7,4.15)+3.5*f(5.7,7.2))}
@@ -160,10 +171,10 @@
         this.period=mix(old,target,1-Math.exp(-dt/220));this.phase=mod(this.phase+dt*16/(old+this.period),8);
       }
       const q=r.illustratedLane;
-      if(q&&q!==this.laneRef){this.laneRef=q;this.phase=this.get(q.name).illustrated.entryPhase??this.phase;}
-      if(this.laneRef?.done&&!this.laneRef.exitApplied){this.phase=this.get(this.laneRef.name).illustrated.exitPhase??this.phase;this.laneRef.exitApplied=true;}
+      if(q&&q!==this.laneRef){this.laneRef=q;this.phase=physicalGaitPhase(this.get(q.name).illustrated.entryPhase??this.phase,this.speedRatio,this.airborne);}
+      if(this.laneRef?.done&&!this.laneRef.exitApplied){this.phase=physicalGaitPhase(this.get(this.laneRef.name).illustrated.exitPhase??this.phase,this.speedRatio,this.airborne);this.laneRef.exitApplied=true;}
       if(this.action?.committed&&now-this.action.start>=duration(this.get(this.action.name))){
-        this.phase=this.get(this.action.name).illustrated.exitPhase??this.phase;this.action=null;
+        this.phase=physicalGaitPhase(this.get(this.action.name).illustrated.exitPhase??this.phase,this.speedRatio,this.airborne);this.action=null;
       }
       if(this.pendingReach&&now>=this.pendingReach.after){this.action=this.pendingReach.action;this.pendingReach=null;}
       return this.phase;
@@ -189,7 +200,7 @@
       if(lane&&!lane.done){const c=this.get(lane.name);return {...makePose(c,lane.elapsed,phase,staticFixture,this.speedRatio,this.airborne),name:lane.name,mode,phase,period:this.period}}
       const aSpeed=r.acceleration,accelerating=!!aSpeed&&aSpeed.to>aSpeed.from+.001&&now<aSpeed.start+aSpeed.ms;
       const name=accelerating?'accelerate':this.speedRatio>1.05?'fast_run':'run';
-      const c=this.get(name==='run'?'run':'fast_run'),q=makePose(c,phase/8*duration(c),phase,staticFixture,this.speedRatio,this.airborne);
+      const c=this.get(name==='run'?'run':'fast_run'),q=makePose(c,gaitCelPhase(phase,this.speedRatio,this.airborne)/8*duration(c),phase,staticFixture,this.speedRatio,this.airborne);
       return {...q,name,mode,phase,period:this.period,speedRatio:this.speedRatio,airborneFraction:airborneFraction(this.speedRatio,this.airborne)};
     }
   }
@@ -236,8 +247,8 @@
     const normal=actor.illustrated.normalPeriodMs,fast=actor.illustrated.fastPeriodMs;
     const steps=part.accelerate?8*(elapsed/normal+(1/fast-1/normal)*(part.end-part.start)*(ratio**3-.5*ratio**4)):c.playback==='loop'?elapsed/duration(c)*8:local/duration(c)*8;
     const phase=mod((part.phase||0)+steps,8);
-    const q=makePose(c,c.playback==='loop'?phase/8*duration(c):local,phase,staticFixture,speedRatio,airborne);
+    const q=makePose(c,c.playback==='loop'?gaitCelPhase(phase,speedRatio,airborne)/8*duration(c):local,phase,staticFixture,speedRatio,airborne);
     return {...q,name:part.accelerate?'accelerate':part.name,mode:seq.mode,lane:c.illustrated.direction?mix(part.from,part.to,laneProgress(c,local)):part.from,time:t,phase,speedRatio,airborneFraction:airborneFraction(speedRatio,airborne)};
   }
-  return {Player,clip,sample,duration,lane,laneProgress,laneDuration,gaitLift,airborneFraction,jumpLift,perspectiveFactor,advanceDepth,accelerationValue,accelerationState,integrateAcceleration,bubbleOffset,aboveHeadCandidates,projectileSize,passingWeight,calloutOpacity,compactCallout,silhouetteContains,bibOcclusion,reviewSequences,reviewSample};
+  return {Player,clip,sample,duration,lane,laneProgress,laneDuration,gaitLift,airborneFraction,gaitCelPhase,physicalGaitPhase,jumpLift,perspectiveFactor,advanceDepth,accelerationValue,accelerationState,integrateAcceleration,bubbleOffset,aboveHeadCandidates,projectileSize,passingWeight,calloutOpacity,compactCallout,silhouetteContains,bibOcclusion,reviewSequences,reviewSample};
 });

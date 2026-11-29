@@ -1,4 +1,4 @@
-name: Blue R15 perspective and readability review
+name: Blue R16 acceleration and stable runner targeting
 on:
   push:
     branches: [feature/blue-gameplay-integration]
@@ -32,7 +32,7 @@ jobs:
       - name: Upload integration demo (not a release)
         uses: actions/upload-artifact@v4
         with:
-          name: SnackDash-Blue-R15-Integration
+          name: SnackDash-Blue-R16-Integration
           path: |
             dist/Snack_Dash.html
             dist/Snack_Dash_HTML.zip
@@ -48,6 +48,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: SnackDash-Blue-R15-Evidence
-          path: dist/r15-evidence/
+          name: SnackDash-Blue-R16-Evidence
+          path: dist/r16-evidence/
           if-no-files-found: warn

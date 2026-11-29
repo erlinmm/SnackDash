@@ -703,6 +703,9 @@
         // replan cooldown. Even a forced hit replan must not restart the
         // same crossing. Forward speed and overtaking remain unrestricted.
         if(window.SnackDashAssetPack?.manifest.illustratedEngine&&r.illustratedLane&&!r.illustratedLane.done)continue;
+        // Complete the post-lane acceleration before starting another lane
+        // action, even when a supply event requests an immediate replan.
+        if(accelerationConfig&&(r.laneRecoveryUntil??0)>this.game.sceneTime*1000)continue;
         if(!force&&(r.laneChangeCooldown||0)>0)continue;
         let best=r.targetLaneIndex;
         let bestCost=this.laneCost(r,best);
@@ -745,7 +748,8 @@
         else r.lane=window.SnackDashRunnerPilot&&pack?.manifest.runnerAnimationModule?window.SnackDashRunnerPilot.lane(r,to,dt,LANES[1]-LANES[0]):approach(r.lane,to,LANE_CHANGE_RATE*dt);
         if(accelerationConfig&&r.illustratedLane?.done&&!r.illustratedLane.exitBoostApplied){
           r.illustratedLane.exitBoostApplied=true;
-          r.laneBoostUntil=now+dt*1000+accelerationConfig.riseMs+accelerationConfig.laneExitHoldMs;
+          r.laneRecoveryUntil=now+dt*1000+accelerationConfig.riseMs;
+          r.laneBoostUntil=r.laneRecoveryUntil+accelerationConfig.laneExitHoldMs;
         }
         if((!r.illustratedLane||r.illustratedLane.done)&&Math.abs(r.lane-to)<.003){r.lane=to;r.laneIndex=r.targetLaneIndex;}
         r.speed=(r.y-beforeY)/Math.max(.000001,dt);

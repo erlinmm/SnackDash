@@ -240,6 +240,7 @@ def validate(pack):
         number(airborne["normalFraction"],"Normal airborne fraction",.1,.8)
         number(airborne["fastFraction"],"Fast airborne fraction",airborne["normalFraction"],.85)
         number(airborne["fastLiftScale"],"Fast lift scale",1,2)
+        number(airborne["maxSpeedRatio"],"Airborne speed range",2,24)
     passing=scene["traffic"].get("sameLanePass")
     if passing:
         for key,lo,hi in (("horizonSeconds",.9,3),("overlapWeight",0,1),("laneChangeCost",0,4),("minRelativeTravel",0,200)):

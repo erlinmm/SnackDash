@@ -413,8 +413,9 @@
     "runnerMaxRate": 2.3,
     "airborne": {
       "normalFraction": 0.4625,
-      "fastFraction": 0.68,
-      "fastLiftScale": 1.35
+      "fastFraction": 0.72,
+      "fastLiftScale": 1.35,
+      "maxSpeedRatio": 12
     }
   },
   "performance": {

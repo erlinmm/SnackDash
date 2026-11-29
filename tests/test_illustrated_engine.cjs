@@ -134,3 +134,49 @@ test('successful C04 contact holds preserve real contact time, attached prop and
   if(name==='inferno')assert.equal(p.pose(meta.jump.apex,r,mode).jump,80);
  }
 });
+
+test('R16 halves the lateral rate at every depth, retaining perspective and all authored cels',()=>{
+ const previous={yRange:[205,700],far:.5,middle:1,near:800/620},next={...previous,far:.25,middle:.5,near:400/620};
+ for(let y=205;y<=700;y+=5)assert.ok(Math.abs(I.perspectiveFactor(y,next)-I.perspectiveFactor(y,previous)/2)<1e-10);
+ for(const [y,ms] of [[205,3200],[452.5,1600],[700,1240]]){
+  assert.ok(Math.abs(I.laneDuration(lib.lane_left,y,next)-ms)<1e-7);
+  const r={...runner(),y},ids=new Set();
+  for(let i=0;i<1000&&!r.illustratedLane?.done;i++){r.lane=I.lane(r,-1,.01,actor,lib,next,1,y);ids.add(I.sample(lib.lane_left,r.illustratedLane.elapsed,false).frame.celId)}
+  assert.equal(ids.size,8);assert.ok(Math.abs(r.illustratedLane.wallMs-ms)<1e-6);
+ }
+});
+test('overhead bubbles favor the center, slide continuously and stay within the 60-120 degree cone',()=>{
+ const c={aboveCone:[60,120],angleStep:5,slideMs:180};
+ const choices=I.aboveHeadCandidates(30,-150,150,90,c);
+ assert.equal(choices[0].dx,0);assert.equal(choices[0].dy,-30);
+ const right=choices.find(o=>o.dx>10),left=choices.find(o=>o.dx<-10);
+ assert.ok(right&&left);let q=I.bubbleOffset(null,right,0,c.slideMs);
+ for(let t=15;t<=300;t+=15){
+  const old=q;q=I.bubbleOffset(q,left,t,c.slideMs);
+  const angle=Math.atan2(-q.dy,q.dx)*180/Math.PI;
+  assert.ok(angle>=60-1e-8&&angle<=120+1e-8);assert.ok(Math.abs(q.dx-old.dx)<Math.abs(left.dx-old.dx)+1e-10);
+ }
+ assert.ok(Math.abs(q.dx-left.dx)<1);
+ assert.ok(I.aboveHeadCandidates(30,-150,150,90,c,false).every(o=>o.dx===0));
+});
+test('projectile grows or shrinks continuously and matches the held or impact scale',()=>{
+ for(const end of [18,90]){let old=64;for(let i=0;i<=20;i++){const s=I.projectileSize(64,end,i/20);assert.ok(end<64?s<=old:s>=old);old=s}assert.equal(old,end)}
+});
+test('actual acceleration changes smoothly, uses fast cels and preserves phase at cruise',()=>{
+ const c={riseMs:520,fallMs:320},depth={yRange:[205,700],far:.35,middle:1,near:2};
+ let a=I.accelerationState(null,32,96,0,c);
+ assert.equal(I.accelerationValue(a,0),32);assert.equal(I.accelerationValue(a,520),96);
+ const r={...runner(),locomotionSpeed:32,acceleration:a},p=new I.Player(actor,lib,0,{normalFraction:.4625,fastFraction:.72,maxSpeedRatio:12,fastLiftScale:1.35});
+ let previous=32,y=300,phase,frames=new Set();
+ for(let t=0;t<=520;t+=20){r.locomotionSpeed=I.accelerationValue(a,t);const q=p.pose(t,r,'normal');assert.ok(r.locomotionSpeed>=previous);assert.equal(q.name,t<520?'accelerate':'fast_run');frames.add(q.frame.celId);previous=r.locomotionSpeed;if(t>0)y=I.integrateAcceleration(y,a,t-20,.02,depth);phase=q.phase}
+ assert.ok(frames.size>=5);assert.ok(y>300);
+ const again=I.accelerationState(a,96,115.2,520,c);assert.equal(I.accelerationValue(again,520),96);assert.equal(I.accelerationValue(again,1040),115.2);
+ const retarget=I.accelerationState(again,0,32,780,c);assert.equal(I.accelerationValue(retarget,780),I.accelerationValue(again,780));
+});
+test('fast strides allocate more time and cels to flight, including above 5x locomotion speed',()=>{
+ const c={normalFraction:.4625,fastFraction:.72,maxSpeedRatio:12,fastLiftScale:1.35};
+ let last=0;for(const ratio of [1,2,3,5,8,12]){const f=I.airborneFraction(ratio,c);assert.ok(f>last);last=f;let count=0,previous=-1;for(let i=0;i<400;i++){const p=i/100,w=I.gaitCelPhase(p,ratio,c);assert.ok(w>=previous);assert.ok(Math.abs(I.physicalGaitPhase(w,ratio,c)-p)<1e-8);if(I.gaitLift(p,ratio,c)>1e-9)count++;previous=w}assert.ok(Math.abs(count/400-f)<.01)}
+ assert.ok(I.gaitLift(2,8,c)>I.gaitLift(2,1,c));
+ const seq=I.reviewSequences(actor,lib,{yRange:[205,700],far:.25,middle:.5,near:400/620},{riseMs:520}).find(s=>s.id==='fixture/full/lane_left-reaccelerate');
+ assert.ok(seq&&seq.parts.some(p=>p.accelerate));const q=I.reviewSample(actor,lib,seq,seq.parts[2].start+250,false,c);assert.equal(q.name,'accelerate');
+});

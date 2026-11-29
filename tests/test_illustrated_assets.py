@@ -26,10 +26,14 @@ class IllustratedAssetTests(unittest.TestCase):
             frames={f["image"] for cid in actor["illustrated"]["actions"].values() for f in p["clips"][cid]["frames"]}
             self.assertEqual(len(frames),48)
             self.assertTrue(all("/illustrated/cel/" in k for k in frames))
-    def test_r15_action_and_scene_parameters(self):
+    def test_r16_action_and_scene_parameters(self):
         p=self.pack
         self.assertEqual(p["scene"]["perspective"]["speed"],{"yRange":[205,700],"far":.35,"middle":1,"near":2})
-        self.assertAlmostEqual(p["scene"]["perspective"]["laneSpeed"]["near"],800/620)
+        self.assertAlmostEqual(p["scene"]["perspective"]["laneSpeed"]["near"],400/620)
+        self.assertEqual(p["scene"]["perspective"]["laneSpeed"]["far"],.25)
+        self.assertEqual(p["scene"]["perspective"]["laneSpeed"]["middle"],.5)
+        self.assertEqual(p["scene"]["bib"]["callout"]["aboveCone"],[60,120])
+        self.assertGreater(p["scene"]["animation"]["airborne"]["fastFraction"],p["scene"]["animation"]["airborne"]["normalFraction"])
         self.assertAlmostEqual(p["scene"]["bib"]["callout"]["marginScale"],1/3)
         self.assertEqual(p["scene"]["bib"]["callout"]["fadeOutMs"],250)
         for a in p["actors"]["runners"]:
@@ -37,6 +41,8 @@ class IllustratedAssetTests(unittest.TestCase):
             self.assertEqual(miss["illustrated"]["impactHoldMs"],175)
             self.assertEqual(miss["frames"][2]["durationMs"],175)
             self.assertEqual(clips[actions["inferno"]]["illustrated"]["jump"]["height"],80)
+            self.assertEqual(clips[actions["fever"]]["illustrated"]["jump"]["height"],40)
+            self.assertGreater(clips[actions["fever"]]["illustrated"]["jump"]["start"],540)
             for name,hold in (("catch",100),("fever",130),("inferno",150)):
                 clip=clips[actions[name]];self.assertEqual(clip["illustrated"]["impactHoldMs"],hold)
                 self.assertEqual(sum(f["durationMs"] for f in clip["frames"][:4])-410,hold)
