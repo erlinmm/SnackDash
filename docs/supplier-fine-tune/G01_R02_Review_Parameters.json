@@ -1,0 +1,457 @@
+{
+  "head": "80716d7b556d47bbeee53396ca814f460e8db211",
+  "revision": "r17-spaced-entries-and-targeting",
+  "source_corners": {
+    "near_left_top": [
+      0,
+      74
+    ],
+    "near_right_top": [
+      171,
+      74
+    ],
+    "far_right_top": [
+      284,
+      0
+    ],
+    "far_left_top": [
+      73,
+      0
+    ],
+    "near_left_bottom": [
+      0,
+      229
+    ],
+    "near_right_bottom": [
+      171,
+      229
+    ],
+    "far_right_bottom": [
+      284,
+      164
+    ]
+  },
+  "candidate_corners": {
+    "near_left_top": [
+      0,
+      558
+    ],
+    "near_right_top": [
+      177,
+      558
+    ],
+    "far_right_top": [
+      220,
+      490
+    ],
+    "far_left_top": [
+      70,
+      490
+    ],
+    "near_left_bottom": [
+      0,
+      719
+    ],
+    "near_right_bottom": [
+      177,
+      719
+    ],
+    "far_right_bottom": [
+      220,
+      626
+    ],
+    "far_left_bottom": [
+      70,
+      626
+    ]
+  },
+  "candidate_staff": {
+    "ground": [
+      125,
+      612
+    ],
+    "table": [
+      108,
+      540
+    ],
+    "height": 400,
+    "enterMs": 550,
+    "exitMs": 420,
+    "layerThreshold": 0.55,
+    "itemSize": 64,
+    "bubble": {
+      "size": [
+        112,
+        90
+      ],
+      "offset": [
+        46,
+        -180
+      ],
+      "xRange": [
+        200,
+        295
+      ],
+      "yRange": [
+        115,
+        245
+      ],
+      "text": [
+        0.5,
+        0.41
+      ],
+      "fontSize": 53
+    },
+    "idleElevation": 0
+  },
+  "slots": [
+    {
+      "rect": [
+        12,
+        548,
+        122,
+        67
+      ],
+      "icon": [
+        0.28,
+        0.5,
+        0.78
+      ],
+      "number": [
+        0.72,
+        0.5,
+        0.42
+      ],
+      "fontSize": 39
+    },
+    {
+      "rect": [
+        12,
+        624,
+        122,
+        67
+      ],
+      "icon": [
+        0.28,
+        0.5,
+        0.78
+      ],
+      "number": [
+        0.72,
+        0.5,
+        0.42
+      ],
+      "fontSize": 39
+    }
+  ],
+  "modes": {
+    "female": {
+      "normal": {
+        "image": "demo/staff/female/normal/throw/01",
+        "oldPivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "reviewPivot": [
+          125.5,
+          316
+        ],
+        "alphaBounds": [
+          58,
+          193,
+          316
+        ],
+        "candidateExtent": [
+          44.40298507462687,
+          205.59701492537312
+        ],
+        "soleCenters": [],
+        "candidateAnchor": [
+          125,
+          612
+        ],
+        "height": 400
+      },
+      "fever": {
+        "image": "demo/staff/female/fever/throw/01",
+        "oldPivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "reviewPivot": [
+          117.0,
+          315
+        ],
+        "alphaBounds": [
+          49,
+          185,
+          315
+        ],
+        "candidateExtent": [
+          43.80597014925374,
+          206.19402985074626
+        ],
+        "soleCenters": [],
+        "candidateAnchor": [
+          125,
+          612
+        ],
+        "height": 400
+      },
+      "inferno": {
+        "image": "demo/staff/female/inferno_to_normal/0",
+        "oldPivot": [
+          131.57999999999998,
+          316.48
+        ],
+        "reviewPivot": [
+          145.0,
+          311.5
+        ],
+        "alphaBounds": [
+          87,
+          207,
+          314
+        ],
+        "candidateExtent": [
+          38.746268656716424,
+          182.02985074626866
+        ],
+        "soleCenters": [
+          [
+            60.23880597014926,
+            540.5970149253732
+          ],
+          [
+            155.76119402985074,
+            539.4029850746268
+          ]
+        ],
+        "candidateAnchor": [
+          108,
+          540
+        ],
+        "height": 400
+      }
+    },
+    "male": {
+      "normal": {
+        "image": "demo/staff/male/normal/throw/01",
+        "oldPivot": [
+          124.7,
+          316.48
+        ],
+        "reviewPivot": [
+          105.5,
+          315
+        ],
+        "alphaBounds": [
+          34,
+          177,
+          315
+        ],
+        "candidateExtent": [
+          39.626865671641795,
+          210.37313432835822
+        ],
+        "soleCenters": [],
+        "candidateAnchor": [
+          125,
+          612
+        ],
+        "height": 400
+      },
+      "fever": {
+        "image": "demo/staff/male/fever/throw/01",
+        "oldPivot": [
+          124.7,
+          316.48
+        ],
+        "reviewPivot": [
+          105.5,
+          315
+        ],
+        "alphaBounds": [
+          34,
+          177,
+          315
+        ],
+        "candidateExtent": [
+          39.626865671641795,
+          210.37313432835822
+        ],
+        "soleCenters": [],
+        "candidateAnchor": [
+          125,
+          612
+        ],
+        "height": 400
+      },
+      "inferno": {
+        "image": "demo/staff/male/inferno_to_normal/0",
+        "oldPivot": [
+          124.7,
+          316.48
+        ],
+        "reviewPivot": [
+          95.5,
+          312.0
+        ],
+        "alphaBounds": [
+          14,
+          183,
+          315
+        ],
+        "candidateExtent": [
+          10.68656716417911,
+          212.47761194029852
+        ],
+        "soleCenters": [
+          [
+            45.313432835820905,
+            540.0
+          ],
+          [
+            170.6865671641791,
+            540.0
+          ]
+        ],
+        "candidateAnchor": [
+          108,
+          540
+        ],
+        "height": 400
+      }
+    }
+  },
+  "bottles": [
+    {
+      "id": "bottle1",
+      "role": "decorative",
+      "rect": [
+        62.65720602182242,
+        467.8603935241699,
+        23.98076923076923,
+        58
+      ],
+      "z": 53,
+      "attachedZ": 61,
+      "images": {
+        "normal": "demo/supply/water",
+        "fever": "demo/supply/water",
+        "inferno": "demo/supply/water"
+      },
+      "state": {
+        "position": [
+          74.64759063720703,
+          496.8603935241699
+        ],
+        "rotation": 0,
+        "visible": true,
+        "atHome": true,
+        "attach": null
+      },
+      "modeState": {
+        "inferno": {
+          "position": [
+            -74,
+            739
+          ],
+          "visible": false,
+          "atHome": false,
+          "attach": null
+        }
+      }
+    },
+    {
+      "id": "bottle2",
+      "role": "decorative",
+      "rect": [
+        88.82238241342398,
+        460.5863437652588,
+        23.98076923076923,
+        58
+      ],
+      "z": 53,
+      "attachedZ": 61,
+      "images": {
+        "normal": "demo/supply/water",
+        "fever": "demo/supply/water",
+        "inferno": "demo/supply/water"
+      },
+      "state": {
+        "position": [
+          100.8127670288086,
+          489.5863437652588
+        ],
+        "rotation": 0,
+        "visible": true,
+        "atHome": true,
+        "attach": null
+      },
+      "modeState": {
+        "inferno": {
+          "position": [
+            -48,
+            755
+          ],
+          "visible": false,
+          "atHome": false,
+          "attach": null
+        }
+      }
+    },
+    {
+      "id": "bottle3",
+      "role": "decorative",
+      "rect": [
+        114.19136282113882,
+        454.67523193359375,
+        23.98076923076923,
+        58
+      ],
+      "z": 53,
+      "attachedZ": 61,
+      "images": {
+        "normal": "demo/supply/water",
+        "fever": "demo/supply/water",
+        "inferno": "demo/supply/water"
+      },
+      "state": {
+        "position": [
+          126.18174743652344,
+          483.67523193359375
+        ],
+        "rotation": 0,
+        "visible": true,
+        "atHome": true,
+        "attach": null
+      },
+      "modeState": {
+        "inferno": {
+          "position": [
+            -19,
+            762
+          ],
+          "visible": false,
+          "atHome": false,
+          "attach": null
+        }
+      }
+    }
+  ],
+  "evidence": {
+    "artifactId": 15309409913,
+    "runId": 46261368975,
+    "capture": "real game QA fixtures, 1280×720, 12 views",
+    "outside_supplier_diff_x_ge_420": {
+      "female/normal": 0.0,
+      "female/fever": 0.0,
+      "female/inferno": 0.0,
+      "male/normal": 0.0,
+      "male/fever": 0.0,
+      "male/inferno": 0.0
+    },
+    "limitations": "Candidate only static idle first frame registration, no transition changes or gameplay validation; male shoes overhang, female visual height mismatch; no shadows, no costume refinement. Source corners visually sampled, not physical 3D survey."
+  }
+}

@@ -1,0 +1,308 @@
+{
+  "female_normal": {
+    "frame": {
+      "image": "demo/staff/female/normal/throw/01",
+      "durationMs": 610,
+      "sourceSize": [
+        353,
+        335
+      ],
+      "pivot": [
+        131.57999999999998,
+        316.48
+      ],
+      "anchors": {
+        "hand": [
+          249.52899999999997,
+          124.528
+        ],
+        "prop": [
+          172.07739999999998,
+          198.832
+        ],
+        "head": [
+          151.69539999999998,
+          74.992
+        ]
+      }
+    },
+    "sprite": {
+      "page": "source/b6bc9bfa75c79f62139bfdd24354cbee054f8272e2ec52b902d8ba1908dad021",
+      "rect": [
+        380,
+        634,
+        206,
+        314
+      ],
+      "sourceSize": [
+        353,
+        335
+      ],
+      "trimOffset": [
+        55,
+        5
+      ]
+    },
+    "alpha_bbox": [
+      55,
+      5,
+      261,
+      319
+    ]
+  },
+  "female_fever": {
+    "frame": {
+      "image": "demo/staff/female/fever/throw/01",
+      "durationMs": 610,
+      "sourceSize": [
+        353,
+        335
+      ],
+      "pivot": [
+        131.57999999999998,
+        316.48
+      ],
+      "anchors": {
+        "hand": [
+          270.943,
+          126.1276
+        ],
+        "prop": [
+          179.76579999999998,
+          199.8124
+        ],
+        "head": [
+          155.77179999999998,
+          77.0044
+        ]
+      }
+    },
+    "sprite": {
+      "page": "source/b6bc9bfa75c79f62139bfdd24354cbee054f8272e2ec52b902d8ba1908dad021",
+      "rect": [
+        372,
+        1,
+        243,
+        311
+      ],
+      "sourceSize": [
+        353,
+        335
+      ],
+      "trimOffset": [
+        43,
+        7
+      ]
+    },
+    "alpha_bbox": [
+      43,
+      7,
+      286,
+      318
+    ]
+  },
+  "female_inferno": {
+    "frame": {
+      "image": "demo/staff/female/inferno_to_normal/0",
+      "durationMs": 420,
+      "sourceSize": [
+        353,
+        335
+      ],
+      "pivot": [
+        131.57999999999998,
+        316.48
+      ],
+      "anchors": {
+        "hand": [
+          202.53,
+          185.33859999999999
+        ],
+        "prop": [
+          146.845,
+          218.7668
+        ],
+        "head": [
+          131.795,
+          115.9108
+        ]
+      }
+    },
+    "sprite": {
+      "page": "source/b6bc9bfa75c79f62139bfdd24354cbee054f8272e2ec52b902d8ba1908dad021",
+      "rect": [
+        382,
+        318,
+        151,
+        261
+      ],
+      "sourceSize": [
+        353,
+        335
+      ],
+      "trimOffset": [
+        61,
+        57
+      ]
+    },
+    "alpha_bbox": [
+      61,
+      57,
+      212,
+      318
+    ]
+  },
+  "male_normal": {
+    "frame": {
+      "image": "demo/staff/male/normal/throw/01",
+      "durationMs": 610,
+      "sourceSize": [
+        353,
+        335
+      ],
+      "pivot": [
+        124.7,
+        316.48
+      ],
+      "anchors": {
+        "hand": [
+          228.9581100290436,
+          129.67503518649477
+        ],
+        "prop": [
+          216.05811002904363,
+          139.9950351864948
+        ],
+        "head": [
+          142.72560000000001,
+          57.964000000000006
+        ]
+      }
+    },
+    "sprite": {
+      "page": "source/dcb79eb20b2da3cb7de1ce60a91e1426b694d8c6f8adb3779ac7775b0a3a908c",
+      "rect": [
+        256,
+        932,
+        243,
+        316
+      ],
+      "sourceSize": [
+        353,
+        335
+      ],
+      "trimOffset": [
+        12,
+        2
+      ]
+    },
+    "alpha_bbox": [
+      12,
+      2,
+      255,
+      318
+    ]
+  },
+  "male_fever": {
+    "frame": {
+      "image": "demo/staff/male/fever/throw/01",
+      "durationMs": 610,
+      "sourceSize": [
+        353,
+        335
+      ],
+      "pivot": [
+        124.7,
+        316.48
+      ],
+      "anchors": {
+        "hand": [
+          220.85345726843934,
+          129.16488997876135
+        ],
+        "prop": [
+          207.95345726843934,
+          139.48488997876134
+        ],
+        "head": [
+          141.5818,
+          57.964000000000006
+        ]
+      }
+    },
+    "sprite": {
+      "page": "source/b6bc9bfa75c79f62139bfdd24354cbee054f8272e2ec52b902d8ba1908dad021",
+      "rect": [
+        471,
+        950,
+        228,
+        316
+      ],
+      "sourceSize": [
+        353,
+        335
+      ],
+      "trimOffset": [
+        18,
+        2
+      ]
+    },
+    "alpha_bbox": [
+      18,
+      2,
+      246,
+      318
+    ]
+  },
+  "male_inferno": {
+    "frame": {
+      "image": "demo/staff/male/inferno_to_normal/0",
+      "durationMs": 420,
+      "sourceSize": [
+        353,
+        335
+      ],
+      "pivot": [
+        124.7,
+        316.48
+      ],
+      "anchors": {
+        "hand": [
+          262.9053947368421,
+          170.4060642570281
+        ],
+        "prop": [
+          250.00539473684208,
+          180.72606425702813
+        ],
+        "head": [
+          143.1126,
+          84.62400000000001
+        ]
+      }
+    },
+    "sprite": {
+      "page": "source/dcb79eb20b2da3cb7de1ce60a91e1426b694d8c6f8adb3779ac7775b0a3a908c",
+      "rect": [
+        1,
+        616,
+        269,
+        294
+      ],
+      "sourceSize": [
+        353,
+        335
+      ],
+      "trimOffset": [
+        11,
+        24
+      ]
+    },
+    "alpha_bbox": [
+      11,
+      24,
+      280,
+      318
+    ]
+  }
+}

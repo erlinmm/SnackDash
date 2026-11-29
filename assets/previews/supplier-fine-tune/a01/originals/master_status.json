@@ -1,0 +1,44 @@
+{
+  "stage": "A01",
+  "revision": "static-master-preparation R01",
+  "source_commit": "80716d7b556d47bbeee53396ca814f460e8db211",
+  "source_build": "SnackDash-Blue-R17-Integration.zip",
+  "status": "incomplete; no production replacement approved",
+  "candidate": {
+    "female_normal_idle": {
+      "path": "female_normal_idle_candidate_native_384x512.png",
+      "native_size": [
+        384,
+        512
+      ],
+      "alpha_bbox": [
+        58,
+        5,
+        308,
+        504
+      ],
+      "alpha_zero_fraction": 0.6674652099609375,
+      "alpha_255_fraction": 0.3325347900390625,
+      "source": "first frame of generated GIF, extracted without rescaling",
+      "limitations": [
+        "not high-resolution target",
+        "binary GIF alpha, edge review and repaint needed",
+        "pose and gameplay registration not approved",
+        "not a production animation frame"
+      ]
+    }
+  },
+  "costume_reference": {
+    "female_inferno": "costume only previously approved; pose rejected",
+    "male_inferno": "previous standalone purple-gold costume candidate; not explicitly approved as final pose; approved overview design governs"
+  },
+  "master_requirements": {
+    "female_normal": "blue-white cap, brown ponytail, white undershirt, blue short happi and shorts, sneakers; empty hands near chest",
+    "male_normal": "plain white hachimaki, blue short happi with white festival motif and checkerboard trim, white short trousers, tabi and sandals; two-hand serving ready pose",
+    "female_fever": "pink sakura yukata, hair flowers and golden obi; separate front-loaded throwing stance",
+    "male_fever": "pink sakura happi, white/pink headband, white trousers; separate front-loaded throwing stance",
+    "female_inferno": "approved purple/gold long kimono and hair ornaments, legs covered; left foot and shoulder forward, chest visible, head up, right hand ready to hold independent prop",
+    "male_inferno": "deep blue/gold firework festival coat, approved motif; left foot and shoulder forward, chest visible, head up, right hand ready to hold independent prop"
+  },
+  "git": "No GitHub write."
+}
