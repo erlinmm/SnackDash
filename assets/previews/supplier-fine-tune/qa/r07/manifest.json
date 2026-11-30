@@ -1,0 +1,3019 @@
+{
+  "revision": "Supplier QA R07 — female four-frame head correction",
+  "baselineCommit": "b7539acab5163a3108600895a367264e11e5ac92",
+  "canvas": [
+    512,
+    512
+  ],
+  "pivot": [
+    222,
+    462
+  ],
+  "ground": [
+    160,
+    612
+  ],
+  "scale": 0.9,
+  "clips": {
+    "male": {
+      "N": [
+        {
+          "id": "N01",
+          "asset": "male/N01",
+          "durationMs": 35,
+          "label": "准备",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "hand": [
+              275,
+              183.5
+            ],
+            "palm_near": [
+              268,
+              210
+            ],
+            "palm_far": [
+              282,
+              203
+            ],
+            "head": [
+              225,
+              134
+            ],
+            "l": [
+              178,
+              466
+            ],
+            "r": [
+              265,
+              457
+            ]
+          },
+          "transform": [
+            1,
+            0,
+            0
+          ],
+          "sha256": "064622fa08241ad34a839666853a9fb5f55cc8d294d8d5ae7b98399bc9736a43",
+          "gitBlob": "b1cd21e04bd1162551d5a2e7cd3cb3782e1fa26a",
+          "source": "exact archived cel",
+          "marks": [],
+          "mask": "male/N01_mask"
+        },
+        {
+          "id": "N02",
+          "asset": "male/N02",
+          "durationMs": 35,
+          "label": "关注跑者",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "hand": [
+              279.5,
+              191.5
+            ],
+            "palm_near": [
+              274,
+              218
+            ],
+            "palm_far": [
+              285,
+              211
+            ],
+            "head": [
+              231,
+              143
+            ],
+            "l": [
+              179,
+              466
+            ],
+            "r": [
+              265,
+              457
+            ]
+          },
+          "transform": [
+            1,
+            0,
+            0
+          ],
+          "sha256": "ca48c5a2eb2ea93112a46e52bf2e3adcd905d9c3101cc084f901e0757ec84fa1",
+          "gitBlob": "3d357afda24edc76a605025113b98e92319e484e",
+          "source": "exact archived cel",
+          "marks": [],
+          "mask": "male/N02_mask"
+        },
+        {
+          "id": "N03",
+          "asset": "male/N03",
+          "durationMs": 20,
+          "label": "前倾",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "hand": [
+              301.5,
+              192
+            ],
+            "palm_near": [
+              295,
+              219
+            ],
+            "palm_far": [
+              308,
+              211
+            ],
+            "head": [
+              243,
+              152
+            ],
+            "l": [
+              179.5,
+              466
+            ],
+            "r": [
+              265,
+              457
+            ]
+          },
+          "transform": [
+            1,
+            0,
+            0
+          ],
+          "sha256": "19a97ccd48228bbf32fe36c8fb98ecc6869d0f94ecfd3fd4dd9ad36d2e52dc50",
+          "gitBlob": "f563e0e31f6ddcc7c118bcd181ee678ade6abcc6",
+          "source": "exact archived cel",
+          "marks": [],
+          "mask": "male/N03_mask"
+        },
+        {
+          "id": "N04",
+          "asset": "male/N04",
+          "durationMs": 20,
+          "label": "递出",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "hand": [
+              340.5,
+              185.5
+            ],
+            "palm_near": [
+              333,
+              215
+            ],
+            "palm_far": [
+              348,
+              202
+            ],
+            "head": [
+              264,
+              154
+            ],
+            "l": [
+              178,
+              466
+            ],
+            "r": [
+              265,
+              457
+            ]
+          },
+          "transform": [
+            1,
+            0,
+            0
+          ],
+          "sha256": "6e381136dce90158a98009bad271d258765d98dd6e5ec536a5028b8387576a03",
+          "gitBlob": "f5fe59d5ca037bb694e87d4f33e396ef604a7d4c",
+          "source": "exact archived cel",
+          "marks": [],
+          "mask": "male/N04_mask"
+        },
+        {
+          "id": "N05",
+          "asset": "male/N05",
+          "durationMs": 55,
+          "label": "释放",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "hand": [
+              326,
+              192.5
+            ],
+            "palm_near": [
+              306,
+              217
+            ],
+            "palm_far": [
+              346,
+              214
+            ],
+            "head": [
+              265,
+              157
+            ],
+            "l": [
+              178,
+              466
+            ],
+            "r": [
+              265,
+              458
+            ]
+          },
+          "transform": [
+            1,
+            0,
+            0
+          ],
+          "sha256": "34ffc2a0bd40638cc3d77486f3281bbfa59825ac0b4f1efb044b353223857eb6",
+          "gitBlob": "9073b01c3f4b209b5f6de1b4e45b30faed9c119b",
+          "source": "exact archived cel",
+          "marks": [
+            "release"
+          ]
+        },
+        {
+          "id": "N06",
+          "asset": "male/N06",
+          "durationMs": 75,
+          "label": "随动",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "hand": [
+              309,
+              193
+            ],
+            "palm_near": [
+              296,
+              220
+            ],
+            "palm_far": [
+              322,
+              212
+            ],
+            "head": [
+              243,
+              148
+            ],
+            "l": [
+              179,
+              466
+            ],
+            "r": [
+              265,
+              458
+            ]
+          },
+          "transform": [
+            1,
+            0,
+            0
+          ],
+          "sha256": "59306f0d157f094dd9012f515a119426ec5bb613d0d38136164ca16cc698742e",
+          "gitBlob": "22f5adde9f8babe8801158de990522d93d722f41",
+          "source": "exact archived cel",
+          "marks": []
+        },
+        {
+          "id": "N07",
+          "asset": "male/N07",
+          "durationMs": 75,
+          "label": "收臂",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "hand": [
+              284,
+              191
+            ],
+            "palm_near": [
+              269,
+              214
+            ],
+            "palm_far": [
+              299,
+              214
+            ],
+            "head": [
+              230,
+              137
+            ],
+            "l": [
+              179.5,
+              466
+            ],
+            "r": [
+              265,
+              458
+            ]
+          },
+          "transform": [
+            1,
+            0,
+            0
+          ],
+          "sha256": "e3f2ed3fbae41c961990a47da8fca8674cac7153dfda8b552b828d81984305c5",
+          "gitBlob": "5ab22dd994581fe13ff2d77461777e104c74ed97",
+          "source": "exact archived cel",
+          "marks": []
+        },
+        {
+          "id": "N08",
+          "asset": "male/N08",
+          "durationMs": 80,
+          "label": "复位",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "hand": [
+              279.5,
+              183.5
+            ],
+            "palm_near": [
+              274,
+              210
+            ],
+            "palm_far": [
+              285,
+              203
+            ],
+            "head": [
+              229,
+              136
+            ],
+            "l": [
+              178,
+              466
+            ],
+            "r": [
+              266,
+              458
+            ]
+          },
+          "transform": [
+            1,
+            0,
+            0
+          ],
+          "sha256": "d9c7c4d39be600eabf125aa95b1a9e0b70eb65124c74b908a6c806daa2479fd4",
+          "gitBlob": "cf2f2a91ee4d73b0901c1f66672f5f868183d906",
+          "source": "exact archived cel",
+          "marks": []
+        }
+      ],
+      "T": [
+        {
+          "id": "T01",
+          "asset": "male/T01",
+          "durationMs": 70,
+          "label": "Normal 入口",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "head": [
+              235,
+              134
+            ],
+            "l": [
+              176,
+              465
+            ],
+            "r": [
+              268,
+              460
+            ],
+            "hand": [
+              257,
+              198
+            ]
+          },
+          "transform": [
+            1,
+            0,
+            0
+          ],
+          "sha256": "03fb2814fb88bb3b8489bed4a05505a3c167cc957c4d9dec354761925dccdcc4",
+          "gitBlob": "536603a7189955c48f40a6c9147f3af96da9b142",
+          "source": "exact archived cel"
+        },
+        {
+          "id": "T02",
+          "asset": "male/T02",
+          "durationMs": 130,
+          "label": "松衣襟",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "head": [
+              234,
+              134
+            ],
+            "l": [
+              176,
+              464
+            ],
+            "r": [
+              268,
+              460
+            ],
+            "hand": [
+              198,
+              214
+            ]
+          },
+          "transform": [
+            1,
+            0,
+            0
+          ],
+          "sha256": "3eec890e3c5c6a30499dee838a08ffacfc3fdab45cdce513ae2ef113f7b2a6a9",
+          "gitBlob": "f8b57776b1eb80ebb444ab83f9309060ae4d9ff5",
+          "source": "exact archived cel"
+        },
+        {
+          "id": "T03",
+          "asset": "male/T03",
+          "durationMs": 150,
+          "label": "取衣",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "head": [
+              234,
+              135
+            ],
+            "l": [
+              175,
+              464
+            ],
+            "r": [
+              268,
+              460
+            ],
+            "hand": [
+              173,
+              162
+            ]
+          },
+          "transform": [
+            1,
+            0,
+            0
+          ],
+          "sha256": "dacb40ed32a47e49a51bd4fdc8ce662d976ae710e1a746b57f8954f1ee293dd4",
+          "gitBlob": "76f3ce5b54227e8b424b01dbfe0f8d6928a43ab1",
+          "source": "exact archived cel"
+        },
+        {
+          "id": "T04",
+          "asset": "male/T04",
+          "durationMs": 160,
+          "label": "披衣",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "head": [
+              233,
+              134
+            ],
+            "l": [
+              176,
+              464
+            ],
+            "r": [
+              268,
+              460
+            ],
+            "hand": [
+              240,
+              237
+            ]
+          },
+          "transform": [
+            1,
+            0,
+            0
+          ],
+          "sha256": "51c5ed49ce26d50f22973ecda9e37a5cf2ad51558dd1eeec94a64cf1d3f65b2f",
+          "gitBlob": "1fcd01f8be11b9852288fd653334a686b36ead8d",
+          "source": "exact archived cel"
+        },
+        {
+          "id": "T05",
+          "asset": "male/T05",
+          "durationMs": 170,
+          "label": "整理衣襟",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "head": [
+              230,
+              141
+            ],
+            "l": [
+              175,
+              464
+            ],
+            "r": [
+              268.5,
+              460
+            ],
+            "hand": [
+              205,
+              260
+            ]
+          },
+          "transform": [
+            1,
+            0,
+            0
+          ],
+          "sha256": "8fec72d4a21528e4059d3dfc02746f9c0cd257aece5217d2d7168980ab10bfd5",
+          "gitBlob": "ae7250e1ac12b92ba09545c981c9e24f57cd9b95",
+          "source": "exact archived cel"
+        },
+        {
+          "id": "T06",
+          "asset": "male/T06",
+          "durationMs": 160,
+          "label": "系腰带",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "head": [
+              233,
+              136
+            ],
+            "l": [
+              175,
+              464
+            ],
+            "r": [
+              268,
+              459
+            ],
+            "hand": [
+              201,
+              244
+            ]
+          },
+          "transform": [
+            1,
+            0,
+            0
+          ],
+          "sha256": "7f6651836b06b1d0a73bbc39ca933462e1da6fa3a489708fe9dc0c2e3964aa4d",
+          "gitBlob": "bb3f7de9a233c8adc068f73d8304104c1bb7da2d",
+          "source": "exact archived cel"
+        },
+        {
+          "id": "T07",
+          "asset": "male/T07",
+          "durationMs": 100,
+          "label": "整理",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "head": [
+              234,
+              136
+            ],
+            "l": [
+              176,
+              464
+            ],
+            "r": [
+              268,
+              460
+            ],
+            "hand": [
+              202,
+              195
+            ]
+          },
+          "transform": [
+            1,
+            0,
+            0
+          ],
+          "sha256": "de756922188f19db2210a87a7b36bcd756856ffa88dcac1222b4ac8869237fea",
+          "gitBlob": "e3b8ed763f20f6b55dd0b840b55188f2915a13b0",
+          "source": "exact archived cel"
+        },
+        {
+          "id": "T08",
+          "asset": "male/T08",
+          "durationMs": 100,
+          "label": "Fever 完成",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "head": [
+              233,
+              136
+            ],
+            "l": [
+              176,
+              464
+            ],
+            "r": [
+              268,
+              459
+            ],
+            "hand": [
+              260,
+              196
+            ]
+          },
+          "transform": [
+            1,
+            0,
+            0
+          ],
+          "sha256": "deaa59e81e5cb16072d4e6179c689832546dd7bb64e33f6dfb279daba3acc845",
+          "gitBlob": "995db8d52359bedc944d6bae409630756fe41d7d",
+          "source": "exact archived cel"
+        }
+      ],
+      "F": [
+        {
+          "id": "F01",
+          "asset": "male/F01",
+          "durationMs": 35,
+          "label": "蓄势",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "hand": [
+              193,
+              213
+            ],
+            "palm_near": [
+              193,
+              224
+            ],
+            "palm_far": [
+              308,
+              215
+            ],
+            "head": [
+              245,
+              144
+            ],
+            "l": [
+              153,
+              466
+            ],
+            "r": [
+              290,
+              458
+            ]
+          },
+          "transform": [
+            1,
+            0,
+            0
+          ],
+          "sha256": "4472489ad425eefc87f81d3d2ee4586aebce7d589889daab5d6780a6bebd1df1",
+          "gitBlob": "783fb3a8708e7d3f0aee7aa92d8216a66be80f62",
+          "source": "exact archived cel",
+          "marks": [],
+          "mask": "male/F01_mask"
+        },
+        {
+          "id": "F02",
+          "asset": "male/F02",
+          "durationMs": 35,
+          "label": "后引",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "hand": [
+              121,
+              141
+            ],
+            "palm_near": [
+              121,
+              152
+            ],
+            "palm_far": [
+              307,
+              208
+            ],
+            "head": [
+              245,
+              144
+            ],
+            "l": [
+              153,
+              466
+            ],
+            "r": [
+              292,
+              458
+            ]
+          },
+          "transform": [
+            1,
+            0,
+            0
+          ],
+          "sha256": "bb56ca6302f82debba0c3810d321d5d8fb4a3757def169b45444c91ce11d0dda",
+          "gitBlob": "49e9911a63a09df75cdfba67942c01db87ac4daa",
+          "source": "exact archived cel",
+          "marks": [],
+          "mask": "male/F02_mask"
+        },
+        {
+          "id": "F03",
+          "asset": "male/F03",
+          "durationMs": 15,
+          "label": "转腰",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "hand": [
+              233,
+              207
+            ],
+            "palm_near": [
+              233,
+              218
+            ],
+            "palm_far": [
+              295,
+              221
+            ],
+            "head": [
+              252,
+              146
+            ],
+            "l": [
+              154,
+              465
+            ],
+            "r": [
+              289,
+              458
+            ]
+          },
+          "transform": [
+            1,
+            0,
+            0
+          ],
+          "sha256": "129bf0810308adad28c1d3bf62ed533e5c9a4c111ce6dc9f4302cce9d465a52b",
+          "gitBlob": "b63edc0846ffb5988cae66d7d08cc7c5fa2b2dff",
+          "source": "exact archived cel",
+          "marks": [],
+          "mask": "male/F03_mask"
+        },
+        {
+          "id": "F04",
+          "asset": "male/F04",
+          "durationMs": 15,
+          "label": "释放前",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "hand": [
+              381,
+              181
+            ],
+            "palm_near": [
+              381,
+              192
+            ],
+            "palm_far": [
+              168,
+              239
+            ],
+            "head": [
+              269,
+              147
+            ],
+            "l": [
+              154,
+              466
+            ],
+            "r": [
+              291,
+              458
+            ]
+          },
+          "transform": [
+            1,
+            0,
+            0
+          ],
+          "sha256": "811250ec76326a35da6e9b07a78dcfa7ade9b01429f36c0ccbf521c0cbc73f9d",
+          "gitBlob": "9ed3610b935d18018758f6758fec5da764326fff",
+          "source": "exact archived cel",
+          "marks": [],
+          "mask": "male/F04_mask"
+        },
+        {
+          "id": "F05",
+          "asset": "male/F05",
+          "durationMs": 80,
+          "label": "释放、露背",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "hand": [
+              389,
+              166
+            ],
+            "palm_near": [
+              389,
+              177
+            ],
+            "palm_far": [
+              173,
+              239
+            ],
+            "head": [
+              262,
+              146
+            ],
+            "l": [
+              153,
+              466
+            ],
+            "r": [
+              291,
+              458
+            ]
+          },
+          "transform": [
+            1,
+            0,
+            0
+          ],
+          "sha256": "ffd51c17ea41f84d271ca7b72070e41cee5e94c3ef72bc2cd185383e3e6afe17",
+          "gitBlob": "992b2fb43072bf463e5e03e942cdd95507d55db3",
+          "source": "exact archived cel",
+          "marks": [
+            "release"
+          ]
+        },
+        {
+          "id": "F06",
+          "asset": "male/F06",
+          "durationMs": 80,
+          "label": "随挥",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "hand": [
+              363,
+              288
+            ],
+            "palm_near": [
+              363,
+              299
+            ],
+            "palm_far": [
+              174,
+              239
+            ],
+            "head": [
+              259,
+              147
+            ],
+            "l": [
+              151,
+              466
+            ],
+            "r": [
+              293,
+              458
+            ]
+          },
+          "transform": [
+            1,
+            0,
+            0
+          ],
+          "sha256": "7a32506808f688936dc9effeff89b0683d3d1d3569cc3c673f63a1ad2f058408",
+          "gitBlob": "52263e7c3d047c3f83b1c88f7357b89150a586ff",
+          "source": "exact archived cel",
+          "marks": []
+        },
+        {
+          "id": "F07",
+          "asset": "male/F07",
+          "durationMs": 65,
+          "label": "收势",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "hand": [
+              189,
+              204
+            ],
+            "palm_near": [
+              189,
+              215
+            ],
+            "palm_far": [
+              296,
+              215
+            ],
+            "head": [
+              253,
+              146
+            ],
+            "l": [
+              153,
+              466
+            ],
+            "r": [
+              292,
+              458
+            ]
+          },
+          "transform": [
+            1,
+            0,
+            0
+          ],
+          "sha256": "96501a3719f652680a8a61bbbd474d83179ab813c2eb41d8c72d389a3ff3a36b",
+          "gitBlob": "8bc6aaefcb894772fa851ce2fab5c7a9aa652585",
+          "source": "exact archived cel",
+          "marks": []
+        },
+        {
+          "id": "F08",
+          "asset": "male/F08",
+          "durationMs": 65,
+          "label": "复位",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "hand": [
+              149,
+              182
+            ],
+            "palm_near": [
+              149,
+              193
+            ],
+            "palm_far": [
+              307,
+              215
+            ],
+            "head": [
+              251,
+              146
+            ],
+            "l": [
+              152,
+              466
+            ],
+            "r": [
+              292,
+              458
+            ]
+          },
+          "transform": [
+            1,
+            0,
+            0
+          ],
+          "sha256": "2560053df2d017a8083e955eadbbe20b31e7c1cb7ac9bf4dc7be994adfa0fe5c",
+          "gitBlob": "81dd6f55b5b84aa2b5135a3c2eafa2a2c185b3cf",
+          "source": "exact archived cel",
+          "marks": []
+        }
+      ],
+      "E": [
+        {
+          "id": "E01",
+          "asset": "male/E01",
+          "image": "male/E01.webp",
+          "durationMs": 110,
+          "label": "解开腰带",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "head": [
+              234.83,
+              137.05
+            ],
+            "neck": [
+              227.89,
+              174.71
+            ],
+            "waist": [
+              226.9,
+              270.84
+            ],
+            "l": [
+              171.41,
+              464.08
+            ],
+            "r": [
+              273.48,
+              460.12
+            ],
+            "hand": [
+              218.97,
+              266.87
+            ]
+          },
+          "transform": [
+            1,
+            0,
+            0
+          ],
+          "sourceScale": [
+            0.990990990990991,
+            0.990990990990991
+          ],
+          "sourceTranslation": [
+            -4,
+            33
+          ],
+          "alphaBounds": [
+            122,
+            38,
+            320,
+            465
+          ],
+          "sha256": "c9a06481d3884dfe6bf069e31bd4340cd79cab22c503b53daf541a63478b4ef3",
+          "gitBlob": "7fa1d4fa19e6eab2113728e512a9473c8a95465c",
+          "provisional": true
+        },
+        {
+          "id": "E02",
+          "asset": "male/E02",
+          "image": "male/E02.webp",
+          "durationMs": 140,
+          "label": "松开外衣",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "head": [
+              234.82,
+              137.05
+            ],
+            "neck": [
+              227.89,
+              174.71
+            ],
+            "waist": [
+              226.9,
+              274.8
+            ],
+            "l": [
+              171.4,
+              464.08
+            ],
+            "r": [
+              273.47,
+              460.12
+            ],
+            "hand": [
+              189.24,
+              280.75
+            ]
+          },
+          "transform": [
+            1,
+            0,
+            0
+          ],
+          "sourceScale": [
+            0.9909706546275395,
+            0.990990990990991
+          ],
+          "sourceTranslation": [
+            -4,
+            33
+          ],
+          "alphaBounds": [
+            116,
+            38,
+            337,
+            465
+          ],
+          "sha256": "e9b9e8feaa2b9bd01293e5aa3867a6407d5287b8739f3a3878c686201f4ec405",
+          "gitBlob": "d26d0a3f9304e1616fc9cbe34eadd415403cda68",
+          "provisional": true
+        },
+        {
+          "id": "E03",
+          "asset": "male/E03",
+          "image": "male/E03.webp",
+          "durationMs": 145,
+          "label": "脱下外衣",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "head": [
+              234.82,
+              137.05
+            ],
+            "neck": [
+              227.89,
+              174.71
+            ],
+            "waist": [
+              227.89,
+              272.82
+            ],
+            "l": [
+              170.41,
+              464.08
+            ],
+            "r": [
+              273.47,
+              460.12
+            ],
+            "hand": [
+              174.37,
+              177.68
+            ]
+          },
+          "transform": [
+            1,
+            0,
+            0
+          ],
+          "sourceScale": [
+            0.9909706546275395,
+            0.990990990990991
+          ],
+          "sourceTranslation": [
+            -4,
+            33
+          ],
+          "alphaBounds": [
+            71,
+            38,
+            308,
+            465
+          ],
+          "sha256": "a2636fc9ed7fed1bf3b6a3dc25aa3f922fec9de0504f68753a84f740b21d19cc",
+          "gitBlob": "ec7b4d3a08666d079507acd594b57f26f3f06d24",
+          "provisional": true
+        },
+        {
+          "id": "E04",
+          "asset": "male/E04",
+          "image": "male/E04.webp",
+          "durationMs": 125,
+          "label": "接住衣服",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "head": [
+              233.83,
+              137.05
+            ],
+            "neck": [
+              226.89,
+              174.71
+            ],
+            "waist": [
+              226.89,
+              272.82
+            ],
+            "l": [
+              170.41,
+              464.08
+            ],
+            "r": [
+              273.47,
+              460.12
+            ],
+            "hand": [
+              268.51,
+              248.05
+            ]
+          },
+          "transform": [
+            1,
+            0,
+            0
+          ],
+          "sourceScale": [
+            0.990990990990991,
+            0.990990990990991
+          ],
+          "sourceTranslation": [
+            -5,
+            33
+          ],
+          "alphaBounds": [
+            121,
+            38,
+            355,
+            465
+          ],
+          "sha256": "b1a301a6611f4ff19fd23dfe48e016a67a660982280d37ef0dc6486fbbb6ada6",
+          "gitBlob": "53351051d0be11ca8370a497622b3ffab42d386e",
+          "provisional": true
+        },
+        {
+          "id": "E05",
+          "asset": "male/E05",
+          "image": "male/E05.webp",
+          "durationMs": 120,
+          "label": "收起衣服",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "head": [
+              235.83,
+              137.05
+            ],
+            "neck": [
+              228.89,
+              174.71
+            ],
+            "waist": [
+              228.89,
+              272.81
+            ],
+            "l": [
+              171.41,
+              464.07
+            ],
+            "r": [
+              273.49,
+              460.11
+            ],
+            "hand": [
+              262.59,
+              247.05
+            ]
+          },
+          "transform": [
+            1,
+            0,
+            0
+          ],
+          "sourceScale": [
+            0.990990990990991,
+            0.9909706546275395
+          ],
+          "sourceTranslation": [
+            -3,
+            33
+          ],
+          "alphaBounds": [
+            123,
+            39,
+            335,
+            465
+          ],
+          "sha256": "0108a6bf3b1261108d6330c0687ec285681daca38991ea1e7f730f59e581c759",
+          "gitBlob": "199359deaa08b7581d28a3ef94a112246702dedc",
+          "provisional": true
+        },
+        {
+          "id": "E06",
+          "asset": "male/E06",
+          "image": "male/E06.webp",
+          "durationMs": 120,
+          "label": "整理蓝色工作服",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "head": [
+              235.82,
+              137.05
+            ],
+            "neck": [
+              228.89,
+              174.71
+            ],
+            "waist": [
+              228.89,
+              272.81
+            ],
+            "l": [
+              171.41,
+              464.07
+            ],
+            "r": [
+              272.49,
+              460.11
+            ],
+            "hand": [
+              279.43,
+              254.98
+            ]
+          },
+          "transform": [
+            1,
+            0,
+            0
+          ],
+          "sourceScale": [
+            0.9909706546275395,
+            0.9909706546275395
+          ],
+          "sourceTranslation": [
+            -3,
+            33
+          ],
+          "alphaBounds": [
+            122,
+            39,
+            337,
+            465
+          ],
+          "sha256": "5290155666cf08bec13d1ecfd1a96555a9ff445d718d67e3dc4707bd29117c94",
+          "gitBlob": "d08485343ea1d6cd8551c52545ced22792364daa",
+          "provisional": true
+        },
+        {
+          "id": "E07",
+          "asset": "male/E07",
+          "image": "male/E07.webp",
+          "durationMs": 110,
+          "label": "调整衣襟",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "head": [
+              234.82,
+              137.05
+            ],
+            "neck": [
+              227.89,
+              174.71
+            ],
+            "waist": [
+              227.89,
+              272.81
+            ],
+            "l": [
+              171.4,
+              464.07
+            ],
+            "r": [
+              272.48,
+              460.11
+            ],
+            "hand": [
+              214.01,
+              211.37
+            ]
+          },
+          "transform": [
+            1,
+            0,
+            0
+          ],
+          "sourceScale": [
+            0.9909706546275395,
+            0.9909706546275395
+          ],
+          "sourceTranslation": [
+            -4,
+            33
+          ],
+          "alphaBounds": [
+            122,
+            39,
+            307,
+            465
+          ],
+          "sha256": "202f62a8781c648e8a54ea42fb923651489e73cae8485fdeac2fdbb5313f71a0",
+          "gitBlob": "9bbb06fb6dfb95a7215b99eae2694a5c3875bedb",
+          "provisional": true
+        },
+        {
+          "id": "E08",
+          "asset": "male/E08",
+          "image": "male/E08.webp",
+          "durationMs": 110,
+          "label": "恢复双手准备",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "head": [
+              234.83,
+              137.05
+            ],
+            "neck": [
+              227.89,
+              174.71
+            ],
+            "waist": [
+              227.89,
+              272.81
+            ],
+            "l": [
+              171.41,
+              464.07
+            ],
+            "r": [
+              273.48,
+              460.11
+            ],
+            "hand": [
+              296.27,
+              227.23
+            ]
+          },
+          "transform": [
+            1,
+            0,
+            0
+          ],
+          "sourceScale": [
+            0.990990990990991,
+            0.9909706546275395
+          ],
+          "sourceTranslation": [
+            -4,
+            33
+          ],
+          "alphaBounds": [
+            122,
+            39,
+            322,
+            465
+          ],
+          "sha256": "4e279dd082192806163eabb3533dfa17db5de4ccb0d60309a0f53ae6c85ccdc7",
+          "gitBlob": "84249ec917baf1ab1f72836d6f4be322b5b3ee3c",
+          "provisional": true
+        }
+      ]
+    },
+    "female": {
+      "N": [
+        {
+          "id": "N01",
+          "asset": "female/N01",
+          "durationMs": 35,
+          "label": "准备",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "hand": [
+              275.5,
+              188.5
+            ],
+            "palm_near": [
+              270,
+              215
+            ],
+            "palm_far": [
+              281,
+              208
+            ],
+            "head": [
+              235,
+              133
+            ],
+            "l": [
+              173,
+              467
+            ],
+            "r": [
+              270,
+              458
+            ]
+          },
+          "transform": [
+            1,
+            0,
+            0
+          ],
+          "source": "accepted R06 QA",
+          "marks": [],
+          "mask": "female/N01_mask"
+        },
+        {
+          "id": "N02",
+          "asset": "female/N02",
+          "durationMs": 35,
+          "label": "关注跑者",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "hand": [
+              280.5,
+              197.5
+            ],
+            "palm_near": [
+              275,
+              224
+            ],
+            "palm_far": [
+              286,
+              217
+            ],
+            "head": [
+              239,
+              139
+            ],
+            "l": [
+              174,
+              467
+            ],
+            "r": [
+              270,
+              458
+            ]
+          },
+          "transform": [
+            1,
+            0,
+            0
+          ],
+          "source": "accepted R06 QA",
+          "marks": [],
+          "mask": "female/N02_mask"
+        },
+        {
+          "id": "N03",
+          "asset": "female/N03",
+          "durationMs": 20,
+          "label": "前倾",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "hand": [
+              309,
+              192
+            ],
+            "palm_near": [
+              302,
+              219
+            ],
+            "palm_far": [
+              316,
+              211
+            ],
+            "head": [
+              249,
+              143
+            ],
+            "l": [
+              174,
+              467
+            ],
+            "r": [
+              270,
+              458
+            ]
+          },
+          "transform": [
+            1,
+            0,
+            0
+          ],
+          "source": "accepted R06 QA",
+          "marks": [],
+          "mask": "female/N03_mask"
+        },
+        {
+          "id": "N04",
+          "asset": "female/N04",
+          "durationMs": 20,
+          "label": "递出",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "hand": [
+              339.5,
+              182
+            ],
+            "palm_near": [
+              330,
+              208
+            ],
+            "palm_far": [
+              349,
+              202
+            ],
+            "head": [
+              264,
+              144
+            ],
+            "l": [
+              173,
+              467
+            ],
+            "r": [
+              270,
+              458
+            ]
+          },
+          "transform": [
+            1,
+            0,
+            0
+          ],
+          "source": "accepted R06 QA",
+          "marks": [],
+          "mask": "female/N04_mask"
+        },
+        {
+          "id": "N05",
+          "asset": "female/N05",
+          "durationMs": 55,
+          "label": "释放",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "hand": [
+              336,
+              182.5
+            ],
+            "palm_near": [
+              324,
+              210
+            ],
+            "palm_far": [
+              348,
+              201
+            ],
+            "head": [
+              267,
+              146
+            ],
+            "l": [
+              174,
+              466
+            ],
+            "r": [
+              270,
+              457
+            ]
+          },
+          "transform": [
+            1,
+            0,
+            0
+          ],
+          "source": "accepted R06 QA",
+          "marks": [
+            "release"
+          ]
+        },
+        {
+          "id": "N06",
+          "asset": "female/N06",
+          "durationMs": 75,
+          "label": "随动",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "hand": [
+              305.5,
+              191.5
+            ],
+            "palm_near": [
+              296,
+              219
+            ],
+            "palm_far": [
+              315,
+              210
+            ],
+            "head": [
+              246,
+              140
+            ],
+            "l": [
+              173,
+              466
+            ],
+            "r": [
+              270,
+              458
+            ]
+          },
+          "transform": [
+            1,
+            0,
+            0
+          ],
+          "source": "accepted R06 QA",
+          "marks": []
+        },
+        {
+          "id": "N07",
+          "asset": "female/N07",
+          "durationMs": 75,
+          "label": "收臂",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "hand": [
+              277,
+              189
+            ],
+            "palm_near": [
+              271,
+              216
+            ],
+            "palm_far": [
+              283,
+              208
+            ],
+            "head": [
+              235,
+              133
+            ],
+            "l": [
+              173,
+              466
+            ],
+            "r": [
+              270,
+              457
+            ]
+          },
+          "transform": [
+            1,
+            0,
+            0
+          ],
+          "source": "accepted R06 QA",
+          "marks": []
+        },
+        {
+          "id": "N08",
+          "asset": "female/N08",
+          "durationMs": 80,
+          "label": "复位",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "hand": [
+              275.5,
+              191
+            ],
+            "palm_near": [
+              270,
+              218
+            ],
+            "palm_far": [
+              281,
+              210
+            ],
+            "head": [
+              235,
+              133
+            ],
+            "l": [
+              174,
+              466
+            ],
+            "r": [
+              271,
+              458
+            ]
+          },
+          "transform": [
+            1,
+            0,
+            0
+          ],
+          "source": "accepted R06 QA",
+          "marks": []
+        }
+      ],
+      "T": [
+        {
+          "id": "T01",
+          "asset": "female/T01",
+          "durationMs": 70,
+          "label": "Normal 入口",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "l": [
+              173,
+              467
+            ],
+            "r": [
+              270,
+              458
+            ],
+            "head": [
+              245.0,
+              127.5
+            ],
+            "neck": [
+              227,
+              175
+            ],
+            "waist": [
+              230,
+              254
+            ]
+          },
+          "transform": [
+            1,
+            0,
+            0
+          ],
+          "source": "accepted R06 QA"
+        },
+        {
+          "id": "T02",
+          "asset": "female/T02",
+          "durationMs": 130,
+          "label": "抓住帽子",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "l": [
+              168.0,
+              464.5
+            ],
+            "r": [
+              276.0,
+              459.5
+            ],
+            "head": [
+              235.0,
+              135.5
+            ],
+            "neck": [
+              228.0,
+              174.5
+            ],
+            "waist": [
+              228.0,
+              251.5
+            ]
+          },
+          "transform": [
+            1.0,
+            0.0,
+            -0.5
+          ],
+          "source": "accepted R06 QA"
+        },
+        {
+          "id": "T03",
+          "asset": "female/T03",
+          "durationMs": 150,
+          "label": "取下帽子",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "l": [
+              168.0,
+              464.5
+            ],
+            "r": [
+              276.0,
+              459.5
+            ],
+            "head": [
+              232.88,
+              138.78
+            ],
+            "neck": [
+              231.0,
+              174.5
+            ],
+            "waist": [
+              228.0,
+              250.5
+            ]
+          },
+          "transform": [
+            1.0,
+            0.0,
+            -0.5
+          ],
+          "source": "R07 local head registration of accepted R06",
+          "headCorrection": {
+            "scale": 0.94,
+            "neckPivotRaw": [
+              231.0,
+              175.0
+            ],
+            "taperRawY": [
+              157.0,
+              187.0
+            ]
+          },
+          "sha256": "67a21ed961fdde15df549bba96aacaff4bb5815e7d80c8faf93c1f0e1f50e985",
+          "gitBlob": "3d3ea23cdcc7d742869aefd49774395f9c16431a",
+          "alphaBounds": [
+            88,
+            65,
+            335,
+            466
+          ]
+        },
+        {
+          "id": "T04",
+          "asset": "female/T04",
+          "durationMs": 160,
+          "label": "佩戴头花／取衣",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "l": [
+              168.685,
+              464.491
+            ],
+            "r": [
+              275.315,
+              459.509
+            ],
+            "head": [
+              238.164,
+              138.356
+            ],
+            "neck": [
+              234.457,
+              174.5
+            ],
+            "waist": [
+              231.467,
+              253.226
+            ]
+          },
+          "transform": [
+            0.996534,
+            1.2678,
+            1.1031
+          ],
+          "source": "R07 local head registration of accepted R06",
+          "headCorrection": {
+            "scale": 0.93,
+            "neckPivotRaw": [
+              234.0,
+              174.0
+            ],
+            "taperRawY": [
+              156.0,
+              186.0
+            ]
+          },
+          "sha256": "5416b2ef05024b8c2435af6c0e1f316094943b8b03b8fbcddfc69ef3d0f920bb",
+          "gitBlob": "1df722bb860d5ba6e73beaec502d89a0142818f9",
+          "alphaBounds": [
+            113,
+            57,
+            330,
+            466
+          ]
+        },
+        {
+          "id": "T05",
+          "asset": "female/T05",
+          "durationMs": 170,
+          "label": "披上外衣",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "l": [
+              168.614,
+              464.449
+            ],
+            "r": [
+              275.386,
+              459.551
+            ],
+            "head": [
+              231.306,
+              141.195
+            ],
+            "neck": [
+              221.51,
+              174.5
+            ],
+            "waist": [
+              225.428,
+              255.803
+            ]
+          },
+          "transform": [
+            0.979557,
+            5.0281,
+            9.9344
+          ],
+          "source": "accepted R06 QA"
+        },
+        {
+          "id": "T06",
+          "asset": "female/T06",
+          "durationMs": 160,
+          "label": "系腰带",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "l": [
+              172.327,
+              465.512
+            ],
+            "r": [
+              271.673,
+              458.488
+            ],
+            "head": [
+              228.362,
+              138.856
+            ],
+            "neck": [
+              224.509,
+              174.5
+            ],
+            "waist": [
+              225.512,
+              240.73
+            ]
+          },
+          "transform": [
+            1.00349,
+            -1.2766,
+            -2.1143
+          ],
+          "source": "R07 local head registration of accepted R06",
+          "headCorrection": {
+            "scale": 0.96,
+            "neckPivotRaw": [
+              225.0,
+              176.0
+            ],
+            "taperRawY": [
+              158.0,
+              188.0
+            ]
+          },
+          "sha256": "2d9d94e1c313c1f9438e71d5767b69201623fc845af0a19eb318c934bc178014",
+          "gitBlob": "48936e5d79750677e20e474e30b7fe311beb695c",
+          "alphaBounds": [
+            102,
+            57,
+            307,
+            467
+          ]
+        },
+        {
+          "id": "T07",
+          "asset": "female/T07",
+          "durationMs": 100,
+          "label": "整理衣服",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "l": [
+              172.829,
+              465.512
+            ],
+            "r": [
+              271.171,
+              458.488
+            ],
+            "head": [
+              228.021,
+              138.374
+            ],
+            "neck": [
+              226.014,
+              174.5
+            ],
+            "waist": [
+              225.01,
+              240.73
+            ]
+          },
+          "transform": [
+            1.00349,
+            -0.7749,
+            -2.1143
+          ],
+          "source": "accepted R06 QA"
+        },
+        {
+          "id": "T08",
+          "asset": "female/T08",
+          "durationMs": 100,
+          "label": "Fever 完成",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "l": [
+              172.153,
+              465.525
+            ],
+            "r": [
+              271.847,
+              458.475
+            ],
+            "head": [
+              230.5,
+              138.53
+            ],
+            "neck": [
+              229.553,
+              174.5
+            ],
+            "waist": [
+              228.546,
+              241.969
+            ]
+          },
+          "transform": [
+            1.007005,
+            -1.0517,
+            -3.7399
+          ],
+          "source": "R07 local head registration of accepted R06",
+          "headCorrection": {
+            "scale": 0.94,
+            "neckPivotRaw": [
+              229.001,
+              177.0
+            ],
+            "taperRawY": [
+              159.0,
+              189.0
+            ]
+          },
+          "sha256": "f0101feeefcca2d869fa72cc1f03760ac0b9a206c7c6355606c3d6ccceae1cda",
+          "gitBlob": "d4a1b5677102a13df983a60ba845df153313e545",
+          "alphaBounds": [
+            93,
+            60,
+            344,
+            467
+          ]
+        }
+      ],
+      "F": [
+        {
+          "id": "F01",
+          "asset": "female/F01",
+          "durationMs": 35,
+          "label": "蓄势",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "hand": [
+              138,
+              161
+            ],
+            "palm_near": [
+              138,
+              172
+            ],
+            "palm_far": [
+              319,
+              192
+            ],
+            "head": [
+              245,
+              132
+            ],
+            "l": [
+              128,
+              463
+            ],
+            "r": [
+              316,
+              460
+            ]
+          },
+          "transform": [
+            1,
+            0,
+            0
+          ],
+          "source": "accepted R06 QA",
+          "marks": [],
+          "mask": "female/F01_mask"
+        },
+        {
+          "id": "F02",
+          "asset": "female/F02",
+          "durationMs": 35,
+          "label": "后引",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "hand": [
+              76,
+              174
+            ],
+            "palm_near": [
+              76,
+              185
+            ],
+            "palm_far": [
+              308,
+              194
+            ],
+            "head": [
+              203,
+              142
+            ],
+            "l": [
+              128,
+              465
+            ],
+            "r": [
+              316,
+              459
+            ]
+          },
+          "transform": [
+            1,
+            0,
+            0
+          ],
+          "source": "accepted R06 QA",
+          "marks": [],
+          "mask": "female/F02_mask"
+        },
+        {
+          "id": "F03",
+          "asset": "female/F03",
+          "durationMs": 15,
+          "label": "转腰",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "hand": [
+              235,
+              176
+            ],
+            "palm_near": [
+              235,
+              187
+            ],
+            "palm_far": [
+              291,
+              205
+            ],
+            "head": [
+              244,
+              134
+            ],
+            "l": [
+              127,
+              466
+            ],
+            "r": [
+              317,
+              459
+            ]
+          },
+          "transform": [
+            1,
+            0,
+            0
+          ],
+          "source": "accepted R06 QA",
+          "marks": [],
+          "mask": "female/F03_mask"
+        },
+        {
+          "id": "F04",
+          "asset": "female/F04",
+          "durationMs": 15,
+          "label": "释放前",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "hand": [
+              397,
+              161
+            ],
+            "palm_near": [
+              397,
+              172
+            ],
+            "palm_far": [
+              164,
+              228
+            ],
+            "head": [
+              265,
+              135
+            ],
+            "l": [
+              129,
+              465
+            ],
+            "r": [
+              314,
+              459
+            ]
+          },
+          "transform": [
+            1,
+            0,
+            0
+          ],
+          "source": "accepted R06 QA",
+          "marks": [],
+          "mask": "female/F04_mask"
+        },
+        {
+          "id": "F05",
+          "asset": "female/F05",
+          "durationMs": 80,
+          "label": "释放、露背",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "hand": [
+              404,
+              145
+            ],
+            "palm_near": [
+              404,
+              156
+            ],
+            "palm_far": [
+              167,
+              228
+            ],
+            "head": [
+              262,
+              137
+            ],
+            "l": [
+              131,
+              464
+            ],
+            "r": [
+              313,
+              460
+            ]
+          },
+          "transform": [
+            1,
+            0,
+            0
+          ],
+          "source": "accepted R06 QA",
+          "marks": [
+            "release"
+          ]
+        },
+        {
+          "id": "F06",
+          "asset": "female/F06",
+          "durationMs": 80,
+          "label": "随挥",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "hand": [
+              356,
+              273
+            ],
+            "palm_near": [
+              356,
+              284
+            ],
+            "palm_far": [
+              165,
+              227
+            ],
+            "head": [
+              264,
+              138
+            ],
+            "l": [
+              131,
+              464
+            ],
+            "r": [
+              314,
+              459
+            ]
+          },
+          "transform": [
+            1,
+            0,
+            0
+          ],
+          "source": "accepted R06 QA",
+          "marks": []
+        },
+        {
+          "id": "F07",
+          "asset": "female/F07",
+          "durationMs": 65,
+          "label": "收势",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "hand": [
+              207,
+              176
+            ],
+            "palm_near": [
+              207,
+              187
+            ],
+            "palm_far": [
+              291,
+              208
+            ],
+            "head": [
+              249,
+              137
+            ],
+            "l": [
+              133,
+              464
+            ],
+            "r": [
+              312,
+              459
+            ]
+          },
+          "transform": [
+            1,
+            0,
+            0
+          ],
+          "source": "accepted R06 QA",
+          "marks": []
+        },
+        {
+          "id": "F08",
+          "asset": "female/F08",
+          "durationMs": 65,
+          "label": "复位",
+          "sourceSize": [
+            512,
+            512
+          ],
+          "pivot": [
+            222,
+            462
+          ],
+          "anchors": {
+            "hand": [
+              141,
+              154
+            ],
+            "palm_near": [
+              141,
+              165
+            ],
+            "palm_far": [
+              318,
+              186
+            ],
+            "head": [
+              246,
+              135
+            ],
+            "l": [
+              131,
+              464
+            ],
+            "r": [
+              313,
+              460
+            ]
+          },
+          "transform": [
+            1,
+            0,
+            0
+          ],
+          "source": "accepted R06 QA",
+          "marks": []
+        }
+      ]
+    }
+  },
+  "notes": [
+    "Male N/T/F all 24 reconstructed files hash-identical to branch. Female N/F and T R06 derived directly from approved R06 QA data; T transforms retained at display time.",
+    "E is review-only, 8 new native full-body cels; two exact existing boundary holds. No independent head resize; a common whole-cel scale of 0.99, foot registration translations. No generated extra artwork.",
+    "E duration 980 ms is a review cadence, not gameplay timing; old exit change 215ms stress option.",
+    "F08 -> E01 has remaining stance narrowing / hand change. No tween or magic hides this; E06 -> E07 puts garment out of view but placement is not depicted. Female E source rejected for wrong Normal checkerboard costume; no reverse playback or fabricated female E.",
+    "No GitHub write or production integration.",
+    "Actual R17 scene base and slot layers rendered locally; R02 wood sampling geometry replicated in Python. Existing hand overlays are approximate QA masks regenerated from archived points; no changes to original N/T/F cels.",
+    "Male SUP-202 user accepted; all male assets and registration unchanged.",
+    "R07 only female T03/T04/T06/T08: conservative local isotropic head correction about neck, torso/legs unchanged; pending visual review. Female E remains absent."
+  ],
+  "boundaryHolds": {
+    "E_entry": "male/F08",
+    "E_exit": "male/N01"
+  },
+  "timing": {
+    "E_ms": 980,
+    "entryHoldMs": 65,
+    "exitHoldMs": 80,
+    "legacyChangeMs": 215,
+    "sourceReleaseMs": {
+      "N": 110,
+      "F": 100
+    },
+    "recoveryMs": 480,
+    "hitMs": 410,
+    "changeInMs": 1040,
+    "releaseRuntimeMs": {
+      "N": 133.67088607594937,
+      "F": 123.07692307692308
+    }
+  },
+  "target": [
+    402.3328963067554,
+    509.5684926834947
+  ],
+  "headCorrectionReview": {
+    "revision": "R07",
+    "source": "SUP-202 R01 Integrated QA, female T R06",
+    "method": "Local isotropic head correction using neck-centered smooth inverse mapping in premultiplied RGBA. Only T03/T04/T06/T08; R06 display transforms retained. No new illustration. Full untouched lower-body pixels verified.",
+    "edits": [
+      {
+        "id": "T03",
+        "headScale": 0.94,
+        "sourceHead": [
+          233.0,
+          136.5
+        ],
+        "newHead": [
+          232.88,
+          138.78
+        ],
+        "unchangedRawFromY": 187,
+        "preservedAnchors": {
+          "neck": [
+            231.0,
+            174.5
+          ],
+          "waist": [
+            228.0,
+            250.5
+          ],
+          "l": [
+            168.0,
+            464.5
+          ],
+          "r": [
+            276.0,
+            459.5
+          ]
+        },
+        "gitBlob": "3d3ea23cdcc7d742869aefd49774395f9c16431a",
+        "sha256": "67a21ed961fdde15df549bba96aacaff4bb5815e7d80c8faf93c1f0e1f50e985",
+        "sourceSha256": "3d94677167642b284bfef4a4846d9fe4aa100c312e44f55393a5a83c5d106b75"
+      },
+      {
+        "id": "T04",
+        "headScale": 0.93,
+        "sourceHead": [
+          238.443,
+          135.635
+        ],
+        "newHead": [
+          238.164,
+          138.356
+        ],
+        "unchangedRawFromY": 186,
+        "preservedAnchors": {
+          "neck": [
+            234.457,
+            174.5
+          ],
+          "waist": [
+            231.467,
+            253.226
+          ],
+          "l": [
+            168.685,
+            464.491
+          ],
+          "r": [
+            275.315,
+            459.509
+          ]
+        },
+        "gitBlob": "1df722bb860d5ba6e73beaec502d89a0142818f9",
+        "sha256": "5416b2ef05024b8c2435af6c0e1f316094943b8b03b8fbcddfc69ef3d0f920bb",
+        "sourceSha256": "9bdfdacfa81a510cdae48f157fb26fb79aeede68a226ce79cddae9426bf76ba8"
+      },
+      {
+        "id": "T06",
+        "headScale": 0.96,
+        "sourceHead": [
+          228.523,
+          137.371
+        ],
+        "newHead": [
+          228.362,
+          138.856
+        ],
+        "unchangedRawFromY": 189,
+        "preservedAnchors": {
+          "neck": [
+            224.509,
+            174.5
+          ],
+          "waist": [
+            225.512,
+            240.73
+          ],
+          "l": [
+            172.327,
+            465.512
+          ],
+          "r": [
+            271.673,
+            458.488
+          ]
+        },
+        "gitBlob": "48936e5d79750677e20e474e30b7fe311beb695c",
+        "sha256": "2d9d94e1c313c1f9438e71d5767b69201623fc845af0a19eb318c934bc178014",
+        "sourceSha256": "84db53292f15a15eff0bb1dc869b63f5f86fc8ee1d40c67e18b476329ca62fa8"
+      },
+      {
+        "id": "T08",
+        "headScale": 0.94,
+        "sourceHead": [
+          230.56,
+          136.234
+        ],
+        "newHead": [
+          230.5,
+          138.53
+        ],
+        "unchangedRawFromY": 190,
+        "preservedAnchors": {
+          "neck": [
+            229.553,
+            174.5
+          ],
+          "waist": [
+            228.546,
+            241.969
+          ],
+          "l": [
+            172.153,
+            465.525
+          ],
+          "r": [
+            271.847,
+            458.475
+          ]
+        },
+        "gitBlob": "d4a1b5677102a13df983a60ba845df153313e545",
+        "sha256": "f0101feeefcca2d869fa72cc1f03760ac0b9a206c7c6355606c3d6ccceae1cda",
+        "sourceSha256": "7d668a96831f447057c9df6b8c50a9aa5da3af87bd3e31fcc55543fd720899bd"
+      }
+    ],
+    "unchangedExistingAssets": 88,
+    "changedExistingAssets": [
+      "female/T03",
+      "female/T04",
+      "female/T06",
+      "female/T08"
+    ],
+    "maleAssetsUnchanged": true
+  }
+}

@@ -1,0 +1,151 @@
+{
+  "revision": "R07",
+  "source": "SUP-202 R01 Integrated QA, female T R06",
+  "method": "Local isotropic head correction using neck-centered smooth inverse mapping in premultiplied RGBA. Only T03/T04/T06/T08; R06 display transforms retained. No new illustration. Full untouched lower-body pixels verified.",
+  "edits": [
+    {
+      "id": "T03",
+      "headScale": 0.94,
+      "sourceHead": [
+        233.0,
+        136.5
+      ],
+      "newHead": [
+        232.88,
+        138.78
+      ],
+      "unchangedRawFromY": 187,
+      "preservedAnchors": {
+        "neck": [
+          231.0,
+          174.5
+        ],
+        "waist": [
+          228.0,
+          250.5
+        ],
+        "l": [
+          168.0,
+          464.5
+        ],
+        "r": [
+          276.0,
+          459.5
+        ]
+      },
+      "gitBlob": "3d3ea23cdcc7d742869aefd49774395f9c16431a",
+      "sha256": "67a21ed961fdde15df549bba96aacaff4bb5815e7d80c8faf93c1f0e1f50e985",
+      "sourceSha256": "3d94677167642b284bfef4a4846d9fe4aa100c312e44f55393a5a83c5d106b75"
+    },
+    {
+      "id": "T04",
+      "headScale": 0.93,
+      "sourceHead": [
+        238.443,
+        135.635
+      ],
+      "newHead": [
+        238.164,
+        138.356
+      ],
+      "unchangedRawFromY": 186,
+      "preservedAnchors": {
+        "neck": [
+          234.457,
+          174.5
+        ],
+        "waist": [
+          231.467,
+          253.226
+        ],
+        "l": [
+          168.685,
+          464.491
+        ],
+        "r": [
+          275.315,
+          459.509
+        ]
+      },
+      "gitBlob": "1df722bb860d5ba6e73beaec502d89a0142818f9",
+      "sha256": "5416b2ef05024b8c2435af6c0e1f316094943b8b03b8fbcddfc69ef3d0f920bb",
+      "sourceSha256": "9bdfdacfa81a510cdae48f157fb26fb79aeede68a226ce79cddae9426bf76ba8"
+    },
+    {
+      "id": "T06",
+      "headScale": 0.96,
+      "sourceHead": [
+        228.523,
+        137.371
+      ],
+      "newHead": [
+        228.362,
+        138.856
+      ],
+      "unchangedRawFromY": 189,
+      "preservedAnchors": {
+        "neck": [
+          224.509,
+          174.5
+        ],
+        "waist": [
+          225.512,
+          240.73
+        ],
+        "l": [
+          172.327,
+          465.512
+        ],
+        "r": [
+          271.673,
+          458.488
+        ]
+      },
+      "gitBlob": "48936e5d79750677e20e474e30b7fe311beb695c",
+      "sha256": "2d9d94e1c313c1f9438e71d5767b69201623fc845af0a19eb318c934bc178014",
+      "sourceSha256": "84db53292f15a15eff0bb1dc869b63f5f86fc8ee1d40c67e18b476329ca62fa8"
+    },
+    {
+      "id": "T08",
+      "headScale": 0.94,
+      "sourceHead": [
+        230.56,
+        136.234
+      ],
+      "newHead": [
+        230.5,
+        138.53
+      ],
+      "unchangedRawFromY": 190,
+      "preservedAnchors": {
+        "neck": [
+          229.553,
+          174.5
+        ],
+        "waist": [
+          228.546,
+          241.969
+        ],
+        "l": [
+          172.153,
+          465.525
+        ],
+        "r": [
+          271.847,
+          458.475
+        ]
+      },
+      "gitBlob": "d4a1b5677102a13df983a60ba845df153313e545",
+      "sha256": "f0101feeefcca2d869fa72cc1f03760ac0b9a206c7c6355606c3d6ccceae1cda",
+      "sourceSha256": "7d668a96831f447057c9df6b8c50a9aa5da3af87bd3e31fcc55543fd720899bd"
+    }
+  ],
+  "unchangedExistingAssets": 88,
+  "changedExistingAssets": [
+    "female/T03",
+    "female/T04",
+    "female/T06",
+    "female/T08"
+  ],
+  "maleAssetsUnchanged": true
+}
