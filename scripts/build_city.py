@@ -15,6 +15,7 @@ FILES={
  "ANIMATION":("src/landscape/animation.js","script"),
  "LIGHTING":("src/landscape/city_lighting.js","script"),
  "ILLUSTRATED":("src/landscape/illustrated_runner.js","script"),
+ "VFX":("src/landscape/vfx.js","script"),
  "RENDERER":("src/landscape/renderer.js","script"),
  "HUD":("src/landscape/hud.js","script"),
  "AUDIO":("src/landscape/audio.js","script"),

@@ -476,5 +476,40 @@
     "mobileCanvasScale": 1.25,
     "projectedShadowCache": 192,
     "printCache": 256
+  },
+  "impactVfx": {
+    "enabled": true,
+    "city": "tokyo",
+    "maxParticles": 480,
+    "normal": {
+      "stop": [
+        0,
+        12
+      ],
+      "shake": [
+        0,
+        1
+      ]
+    },
+    "fever": {
+      "stop": [
+        35,
+        65
+      ],
+      "shake": [
+        2,
+        5
+      ]
+    },
+    "inferno": {
+      "stop": [
+        65,
+        110
+      ],
+      "shake": [
+        5,
+        12
+      ]
+    }
   }
 }

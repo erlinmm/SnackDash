@@ -15,6 +15,8 @@
     const mode=g=>g.inferno?'inferno':g.fever?'fever':'normal';
     const supplierR15=scene.staff.animationRevision==='r15';
     const motion=()=>reducedMotion()?'reduced':'normal';
+    const impactConfig=scene.impactVfx?.enabled?scene.impactVfx:null;
+    const impactNow=g=>g.impactClock*1000;
     // Reduced motion continues to control decorative presentation, never
     // the core full-cel athlete gait, lane, receive or celebration animation.
     const staticAthleteFixture=g=>g.qaFixture===true;
@@ -97,6 +99,7 @@
         staff:new A.ActorPlayer(lib,actors.staff[getStaff()],'idle','staff/'+getStaff()),
         effects:[],reactions:[],events:[],throws:new WeakMap(),pilots:new WeakMap(),illustratedPlayers:new WeakMap(),bubbles:new WeakMap(),bubblePositions:new WeakMap(),hitFrame:null,deflections:[],light:lighting?L.controller(lighting,m,now(g)):null,transition:null,transitionId:null,desired:m,settled:m,transitionTo:null};
       for(const c of actors.crowds)s.crowds.set(c.id,new A.ActorPlayer(lib,c,'idle',c.id));
+      s.vfx=impactConfig?root.SnackDashVfx.create(impactConfig):null;s.vfxTrails=new Map();
       sessions.set(g,s);return s;
     }
     function state(g){return sessions.get(g)||reset(g)}
@@ -410,7 +413,8 @@
     }
     function pickRunner(g,x,y){
       if(scene.bib.callout?.tapGapCssPx&&illustrated){
-        const id=pickDisplayed(state(g).hitFrame,x,y);
+        const frame=state(g).hitFrame,shake=frame?.shake||{x:0,y:0};
+        const id=pickDisplayed(frame,x-shake.x,y-shake.y);
         // If a tapped runner has just retired, ignore it rather than
         // redirecting the throw to someone who replaced their pixels.
         return g.runners.some(r=>r.id===id&&visible(g,r))?id:null;
@@ -726,6 +730,9 @@
     function enqueueEffects(g,event){
       const s=state(g);
       for(const spec of manifest.fx.bindings){
+        // The new engine owns successful impact and entry bursts. Keep the
+        // existing swap, projectile, score, miss and exit choreography.
+        if(s.vfx&&(spec.id==='receive'||spec.id==='mode_enter'))continue;
         if(!A.matches(spec,event,s.view.staff.costume))continue;
         const m=A.eventMode(spec,event,s.view.staff.costume),id=modeRef(spec.clips,m),clip=lib[id];
         if(!clip)throw Error('Missing effect clip '+id);
@@ -840,6 +847,14 @@
       const s=state(g);
       const target=g.runners.find(r=>r.id===e.runnerId),full=target&&illustratedPlayer(g,target),pilot=target&&pilotPlayer(g,target);
       if(e.type==='throw.start'&&g.throwing){const v=throwVisual(g,g.throwing);if(full)full.reach(v.correct,now(g),v.logicalMode);else if(pilot)pilot.reach(v.correct,now(g));}
+      if(s.vfx&&target&&e.type==='hit'&&!g.pilotHideFeedback){
+        const m=e.modeAfter,dim=scene.projectile[e.modeBefore].size;
+        const p=full?illustratedContact(g,target,true,e.modeBefore,e.item,runnerSupplySize(target,dim)):null;
+        const pose=runnerPose(g,target),a=p?.center||anchor(pose,'hand');
+        const origin=g.throwing?throwVisual(g,g.throwing).origin:null;
+        const profile=s.vfx.trigger({mode:m,combo:e.combo,successes:e.successes,x:a.x,y:a.y,scale:clamp((p?.scale||pose.s)*1.25,.48,1.65),angle:origin?Math.atan2(a.y-origin.y,a.x-origin.x):0,entry:e.modeBefore!==m,width:W,height:H},impactNow(g),reducedMotion());
+        if(profile){g.hitstopRemaining=Math.max(g.hitstopRemaining,profile.stopMs/1000);if(profile.tier>=3&&m!=='normal'&&!reducedMotion())s.vfxTrails.set(target.id,{mode:m,until:impactNow(g)+780,last:-1e6});}
+      }
       if(full&&(e.type==='hit'||e.type==='miss')){
         const correct=e.type==='hit',m=correct?e.modeAfter:e.modeBefore,dim=scene.projectile[e.modeBefore].size;
         if(!correct){const size=runnerSupplySize(target,dim),a=illustratedContact(g,target,false,m,e.item,size);s.deflections.push({x:a.center.x,y:a.center.y,start:now(g),item:e.item,size,scale:a.scale,direction:-1,forehead:a.point});}
@@ -892,6 +907,10 @@
         }
       }
       if(supplierR15&&(!s.transition||s.transition.done)&&!g.throwing&&!s.staff.active&&s.settled!==s.desired){const next=route(s.settled,s.desired);if(next)beginTransition(g,next)}
+      if(s.vfx){const t=impactNow(g);for(const [id,trail] of s.vfxTrails){
+        const r=g.runners.find(r=>r.id===id);if(!r||t>=trail.until||reducedMotion()){s.vfxTrails.delete(id);continue}
+        if(t-trail.last>=45){trail.last=t;const pose=runnerPose(g,r);s.vfx.trail(pose.bib[0],pose.ground?.[1]??pose.bib[1],t,trail.mode,pose.s,Math.floor(t)+id);}
+      }}
       s.effects=s.effects.filter(x=>now(g)-x.start<x.length);
       s.reactions=s.reactions.filter(x=>now(g)-x.start<scene.reaction.durationMs);
     }
@@ -919,8 +938,9 @@
       if(!ready)return;
       const started=performance.now(),drawn=[],ratio=ports.getPixelRatio();
       ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,W,H);
-      const s=state(g),staff=staffPose(g),shot=projectile(g),queue=[];
-      const add=(z,fn)=>queue.push({z,fn});
+      const s=state(g),staff=staffPose(g),shot=projectile(g),queue=[],vfxTime=impactNow(g);
+      const shake=s.vfx&&!reducedMotion()&&!g.pilotHideFeedback?s.vfx.camera(vfxTime):{x:0,y:0};
+      const add=(z,fn,fixed=false)=>queue.push({z,fn,fixed});
       const runnerPoses=[...g.runners,...g.departing].map(r=>({r,pose:runnerPose(g,r)}));
       let callouts=calloutLayout(g,runnerPoses),hitFrame=null;
       if(illustrated&&scene.bib.callout?.tapGapCssPx){
@@ -937,8 +957,13 @@
       }
       const crowdPoses=actors.crowds.map(c=>({c,pose:crowdPose(g,c)}));
       for(const n of manifest.world.nodes){
-        const pose=nodePose(g,n,staff);if(pose)add(pose.z,()=>drawNode(n,pose));
+        const pose=nodePose(g,n,staff);if(pose){
+          // A stationary street under the displaced world avoids empty edges.
+          if(n.role==='street'&&(shake.x||shake.y))drawNode(n,pose);
+          add(pose.z,()=>drawNode(n,pose));
+        }
       }
+      if(s.vfx&&!g.pilotHideFeedback){add(order.runner-.05,()=>s.vfx.draw(ctx,vfxTime,'back'));add(order.bib-1.1,()=>s.vfx.draw(ctx,vfxTime,'front'));}
       for(const {c,pose} of crowdPoses)add(c.z,()=>drawCrowd(g,c,pose));
       if(s.light){const light=s.light.select(mode(g),now(g));const streetZ=manifest.world.nodes.find(n=>n.role==='street')?.z??0;add(streetZ+.1,()=>{ctx.save();L.clipRoad(ctx,scene.camera);for(const {r,pose} of runnerPoses)drawRunnerShadow(g,r,pose,light);ctx.restore()})}
       for(const {r,pose} of runnerPoses){
@@ -960,16 +985,16 @@
       if(scene.staff.bottleHandlingRevision==='r18')add(order.staffTable+.5,()=>bottleKickAccent(g,staff));
       if(shot)add(order.projectile??100,()=>supply(shot.item,shot.x,shot.y,shot.size,shot.rotation,'flight',illustrated));
       for(const d of s.deflections)add(order.projectile??100,()=>{const q=clamp((now(g)-d.start)/310,0,1);ctx.save();ctx.globalAlpha=1-q;if(d.direction===-1)supply(d.item,d.x-130*q*d.scale,d.y-105*q*d.scale+178*q*q*d.scale,d.size,-q*5.2,'flight',true);else supply(d.item,d.x+q*90,d.y-45*Math.sin(Math.PI*q)+q*24,35,q*5,'flight');ctx.restore()});
-      for(const e of s.effects)if(!g.pilotHideFeedback)add(e.spec.z,()=>drawEffect(g,e,staff,shot));
+      for(const e of s.effects)if(!g.pilotHideFeedback)add(e.spec.z,()=>drawEffect(g,e,staff,shot),e.spec.anchor.type.startsWith('hud.'));
       for(const e of s.reactions)if(!g.pilotHideFeedback)add(order.feedback,()=>drawReaction(g,e));
       for(const b of callouts)add(order.bubble-.5,()=>drawCallout(b));
-      add(order.slots,()=>drawSlots(g));add(order.bubble,()=>drawNumberBubble(g,staff));
+      add(order.slots,()=>drawSlots(g),true);add(order.bubble,()=>drawNumberBubble(g,staff),true);
       queue.sort((a,b)=>a.z-b.z);
-      for(const q of queue)q.fn();
-      if(hitFrame)s.hitFrame=hitFrame;
+      for(const q of queue){if(!q.fixed&&(shake.x||shake.y)){ctx.save();ctx.translate(shake.x,shake.y);q.fn();ctx.restore()}else q.fn()}
+      if(hitFrame){hitFrame.shake=shake;s.hitFrame=hitFrame;}
       if(illustrated)lastFrame={serial:++frameSerial,gameTime:g.sceneTime,drawMs:performance.now()-started,backing:[ports.canvas.width,ports.canvas.height],runners:drawn,callouts:callouts.map(({head,...b})=>b),entryQueue:g.entryQueue?.length??0,shadowCache:shadows.stats(),printCache:printed.size};
       if(tracing){
-        tracing.staff=staff;tracing.projectile=shot;tracing.deflections=s.deflections.map(d=>({...d}));
+        tracing.impact=s.vfx?.stats(vfxTime)||null;tracing.staff=staff;tracing.projectile=shot;tracing.deflections=s.deflections.map(d=>({...d}));
         tracing.callouts=callouts.map(({head,...b})=>b);
         tracing.runners=runnerPoses.filter(x=>g.runners.includes(x.r)).map(({r,pose})=>({id:r.id,...pose}));
         tracing.crowds=crowdPoses.map(({c,pose})=>({id:c.id,clip:pose.id,action:pose.action,mode:pose.mode,index:pose.index,frame:pose.frame}));
@@ -1067,6 +1092,6 @@
       finally{tracing=null}
     }
     return {loaded,ready:()=>ready,mode,imageURL,drawAsset,draw,update,event,reset,populate,roadCenter,roadHalfWidth,runnerScale,trafficFootprint,visible,pickSlot,pickRunner,handPoint,staffContact,staffBusy,entryBubbleCheck,trace,
-      runnerReviewSequences,drawRunnerReview,lastFrame:()=>lastFrame,targetPoints:g=>{const f=state(g).hitFrame;return f?f.runners.map(r=>({id:r.id,point:targetPoint(f,r.id)})).filter(r=>r.point):[]},pilotExport:()=>pilotArt?.exportCels(),slotRects:()=>scene.slots.map(({rect:[x,y,w,h]})=>({x,y,w,h}))};
+      runnerReviewSequences,drawRunnerReview,lastFrame:()=>lastFrame,targetPoints:g=>{const f=state(g).hitFrame;return f?f.runners.map(r=>({id:r.id,point:(()=>{const p=targetPoint(f,r.id);return p?[p[0]+(f.shake?.x||0),p[1]+(f.shake?.y||0)]:null})()})).filter(r=>r.point):[]},pilotExport:()=>pilotArt?.exportCels(),slotRects:()=>scene.slots.map(({rect:[x,y,w,h]})=>({x,y,w,h}))};
   };
 })(window);

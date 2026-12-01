@@ -1114,6 +1114,9 @@
         const hold=Math.min(dt,this.hitstopRemaining);
         this.hitstopRemaining-=hold;
         this.remaining=Math.max(0,this.remaining-hold);
+        // Finish the already-resolved throw on real time, even when the
+        // world is frozen. Never advance or resolve a new throw in hitstop.
+        if(window.SnackDashAssetPack?.manifest.scene.impactVfx?.enabled&&this.throwing?.hit)this.tickThrow(hold);
         dt-=hold;
         if(dt<=0||this.remaining<=0){
           if(this.remaining<=0)this.finish();
