@@ -274,8 +274,15 @@ def validate(pack):
         require(bubble["occlusionRestoreThreshold"]<bubble["occlusionThreshold"],"Invalid occlusion hysteresis")
     if "tapGapCssPx" in bubble:number(bubble["tapGapCssPx"],"Touch area separation",4,20)
     if "aboveCone" in bubble:
-        require(bubble["aboveCone"]==[60,120],"Callout must remain above the head")
+        cone=bubble["aboveCone"];point(cone,2,"Callout upper cone")
+        require(0<=cone[0]<cone[1]<=180 and cone[0]<=90<=cone[1],"Callout must remain above the head")
         for key,lo,hi in (("slideMs",60,500),("angleStep",1,15),("headGap",1,20)):number(bubble[key],"Callout "+key,lo,hi)
+    if bubble.get("nearHeadOnly"):
+        number(bubble["maxHeadGap"],"Maximum callout head gap",bubble["headGap"],20)
+        number(bubble["readableHoldMs"],"Callout readable hold",0,5000)
+    if bubble.get("entryGuard"):
+        number(bubble["entryBufferPx"],"Callout entry buffer",0,40)
+        number(bubble["entryLookaheadMs"],"Callout entry lookahead",0,1000)
     performance=scene.get("performance")
     if performance:
         number(performance["mobileCanvasScale"],"Mobile canvas scale",.75,2)
@@ -304,6 +311,9 @@ def validate(pack):
         for frame in clip["frames"]:
             asset(frame["image"],cid);number(frame["durationMs"],cid+" duration",.001,60000)
             if "printMask" in frame:asset(frame["printMask"],cid+" print mask")
+            if "handMask" in frame:asset(frame["handMask"],cid+" hand mask")
+            if "calloutHeadBounds" in frame:
+                rect(frame["calloutHeadBounds"],cid+" callout head bounds")
             require(all(isinstance(x,str) and x for x in frame.get("marks",[])),f"{cid}: invalid marker")
         if "size" in clip:
             point(clip["size"],2,cid+" size");require(min(clip["size"])>0,f"{cid}: zero size")
@@ -721,6 +731,7 @@ def compile_pack(pack, release=False):
                 require(frame["sourceSize"] == sprites[frame["image"]]["sourceSize"],
                         f"Frame sourceSize mismatch: {frame['image']}")
                 if "printMask" in frame:require(frame["sourceSize"]==sprites[frame["printMask"]]["sourceSize"],"Print mask sourceSize mismatch")
+                if "handMask" in frame:require(frame["sourceSize"]==sprites[frame["handMask"]]["sourceSize"],"Hand mask sourceSize mismatch")
     manifest = {k: copy.deepcopy(v) for k, v in pack.items()
                 if k not in ("resources", "sounds")}
     manifest["sourceFiles"] = sources
