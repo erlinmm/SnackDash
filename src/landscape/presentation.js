@@ -263,7 +263,7 @@
       geometry:()=>{const g=ports.getGame();return {width:W,height:H,lanes:ports.LANES.length,table:{...scene.table},slots:render.slotRects(),staff,
         hand:g?render.handPoint(g):null,staffFoot:g?render.staffContact(g).y:null,
         scaleAt:g?[render.runnerScale(g.runners[0],200),render.runnerScale(g.runners[0],400),render.runnerScale(g.runners[0],640)]:[],
-        mode:g?render.mode(g):null,fixture:!!g?.qaFixture,assetsReady:render.ready(),
+        mode:g?render.mode(g):null,staffBusy:g?render.staffBusy(g):false,fixture:!!g?.qaFixture,assetsReady:render.ready(),
         schemaVersion:manifest.schemaVersion,artRevision:manifest.artRevision,sourceCommit:manifest.sourceCommit,cityId:manifest.id,
         runnerCast:manifest.actors.runners.length,runFrames:Object.values(manifest.clips).reduce((n,c)=>n+c.frames.length,0),
         staffFrames:Object.keys(manifest.clips).filter(k=>k.startsWith('staff/')).reduce((n,k)=>n+manifest.clips[k].frames.length,0),
@@ -273,7 +273,7 @@
     root.SnackDashTokyoQA=qa; // retained test API name, not a city dependency
     return {ready:render.ready,renderMenu,resize,syncHUD,syncSound,draw,update:render.update,event,reset,menu,message,hint,debugRunnerIds,openRunnerPicker,
       roadCenter:render.roadCenter,roadHalfWidth:render.roadHalfWidth,runnerScale:render.runnerScale,trafficFootprint:render.trafficFootprint,
-      populate:render.populate,visible:render.visible,pickSlot:render.pickSlot,pickRunner:render.pickRunner,handPoint:render.handPoint,
+      populate:render.populate,visible:render.visible,pickSlot:render.pickSlot,pickRunner:render.pickRunner,handPoint:render.handPoint,staffBusy:render.staffBusy,entryBubbleCheck:render.entryBubbleCheck,
       suspended:()=>syncOrientation(),pauseHit:()=>false,
       raceStarted:g=>{syncOrientation(g);syncHUD(g)}};
   };

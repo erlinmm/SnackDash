@@ -1,0 +1,13 @@
+# R15 — native supplier integration
+
+User visually approved R15. The Tokyo integration pack uses the exact final N/T/F/E/C/I/D cels, R08 corrected female T variants, and R15 transforms. Atlas crops preserve the accepted RGBA pixels losslessly. R17 runner frames, math, scoring, recovery (480 ms), hit (410 ms), traffic and mode thresholds are unchanged. Other city packs and portrait fallback are unchanged. No App Store release is authorized by this visual approval.
+
+## Choreography
+
+C02 anticipates for 185 ms (the first 140 ms grounded); C03/C04 rise for 50/45 ms; C05 contacts the tabletop and holds 155 ms; C06 kicks for 55 ms; C10 completes costume. Native timeline markers: table.contact at 360 ms; bottle.kick at 515 ms; costume.changed at 850 ms. D02 holds 185 ms before descent; D03/D04 55/55 ms; D05 ground.contact at 385 ms with 140 ms landing/undress. Position tween follows those phase boundaries independently of sprite scale. Bottle flight uses three independent world objects; each returns to its exact approved home through attach/detach/place events. D07 transitions through the accepted E clip to restore the actual uniform rather than instant wardrobe substitution. This extends the full exit sequence (male 2.96 s, female 3.45 s). Idle and swap use accepted ready/recovery cels; no new illustration.
+
+Logical mode changes are immediate; a current throw completes before physical choreography begins. While the supplier is busy, the most recent valid target tap is queued with the selected supply ID. Swap cancels it; a disappeared target or replaced supply is not retargeted. Timer and traffic continue. The held number remains readable independently of the occupied hands, with a small queued indicator. Non-R15 cities retain the prior input behavior. R15 uses the QA's transform for the sprite and all anchors; no vertical-height perspective scaling.
+
+## Evidence and limits
+
+Local original R17 offline game was rebuilt with the new atlas and native source changes, then run in Chromium. Both supplier identities, all three steady modes, 11 consecutive correct hits and one incorrect hit per sex, 24 real release transactions, score/number/mode assertions, desk contact, kick, land, three pickups and three placements passed. Separate queued tap and swap-cancellation checks passed. Source-build CI is the final repository compiler validation. Real phone performance and final in-game visual polish still need user review; supplied hand/sole estimates and existing art seams are not a new anatomical rig. Inactive legacy art remains in the repository for other packs. The generated local build is a review/playtest, not a release.

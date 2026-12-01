@@ -1,0 +1,678 @@
+{
+  "normal>fever": {
+    "tracks": [
+      {
+        "id": "change",
+        "type": "clip",
+        "target": "staff",
+        "action": "change_normal",
+        "mode": "fever",
+        "start": 0
+      },
+      {
+        "id": "costume",
+        "type": "set",
+        "target": "staff",
+        "start": {
+          "track": "change",
+          "marker": "costume.changed",
+          "offsetMs": 0
+        },
+        "values": {
+          "costume": "fever"
+        }
+      }
+    ]
+  },
+  "fever>normal": {
+    "tracks": [
+      {
+        "id": "change",
+        "type": "clip",
+        "target": "staff",
+        "action": "change_fever",
+        "mode": "normal",
+        "start": 0
+      },
+      {
+        "id": "costume",
+        "type": "set",
+        "target": "staff",
+        "start": {
+          "track": "change",
+          "marker": "costume.changed",
+          "offsetMs": 0
+        },
+        "values": {
+          "costume": "normal"
+        }
+      }
+    ]
+  },
+  "fever>inferno": {
+    "tracks": [
+      {
+        "id": "climb",
+        "type": "clip",
+        "target": "staff",
+        "action": "climb",
+        "mode": "fever",
+        "start": 0
+      },
+      {
+        "id": "rise",
+        "type": "tween",
+        "target": "staff",
+        "start": 220,
+        "to": {
+          "elevation": 1
+        },
+        "end": {
+          "track": "climb",
+          "marker": "table.contact",
+          "offsetMs": 0
+        },
+        "keyframes": [
+          {
+            "at": 0.32142857142857145,
+            "values": {
+              "elevation": 0.4
+            }
+          },
+          {
+            "at": 0.6785714285714286,
+            "values": {
+              "elevation": 0.75
+            }
+          }
+        ]
+      },
+      {
+        "id": "kick",
+        "type": "clip",
+        "target": "staff",
+        "action": "kick",
+        "mode": "fever",
+        "start": {
+          "track": "climb",
+          "point": "end",
+          "offsetMs": 0
+        }
+      },
+      {
+        "id": "launch-bottle1",
+        "type": "set",
+        "target": "bottle1",
+        "start": {
+          "track": "kick",
+          "marker": "bottle.kick",
+          "offsetMs": 0
+        },
+        "values": {
+          "atHome": false,
+          "attach": null,
+          "visible": true
+        }
+      },
+      {
+        "id": "fly-bottle1",
+        "type": "tween",
+        "target": "bottle1",
+        "start": {
+          "track": "kick",
+          "marker": "bottle.kick",
+          "offsetMs": 0
+        },
+        "to": {
+          "position": [
+            432,
+            786
+          ],
+          "rotation": 600,
+          "scale": 0.65
+        },
+        "durationMs": 155,
+        "keyframes": [
+          {
+            "at": 0.22,
+            "values": {
+              "position": [
+                179.64758999999998,
+                453.86039
+              ],
+              "scale": 0.96
+            }
+          },
+          {
+            "at": 0.52,
+            "values": {
+              "position": [
+                292.64759,
+                560.86039
+              ],
+              "scale": 0.83
+            }
+          }
+        ],
+        "finish": {
+          "visible": false,
+          "attach": null
+        }
+      },
+      {
+        "id": "hide-bottle1",
+        "type": "set",
+        "target": "bottle1",
+        "start": {
+          "track": "fly-bottle1",
+          "point": "end",
+          "offsetMs": 0
+        },
+        "values": {
+          "visible": false,
+          "attach": null
+        }
+      },
+      {
+        "id": "launch-bottle2",
+        "type": "set",
+        "target": "bottle2",
+        "start": {
+          "track": "kick",
+          "marker": "bottle.kick",
+          "offsetMs": 0
+        },
+        "values": {
+          "atHome": false,
+          "attach": null,
+          "visible": true
+        }
+      },
+      {
+        "id": "fly-bottle2",
+        "type": "tween",
+        "target": "bottle2",
+        "start": {
+          "track": "kick",
+          "marker": "bottle.kick",
+          "offsetMs": 0
+        },
+        "to": {
+          "position": [
+            510,
+            850
+          ],
+          "rotation": -660,
+          "scale": 0.65
+        },
+        "durationMs": 170,
+        "keyframes": [
+          {
+            "at": 0.22,
+            "values": {
+              "position": [
+                218.81277,
+                454.58634
+              ],
+              "scale": 0.96
+            }
+          },
+          {
+            "at": 0.52,
+            "values": {
+              "position": [
+                342.81277,
+                578.5863400000001
+              ],
+              "scale": 0.83
+            }
+          }
+        ],
+        "finish": {
+          "visible": false,
+          "attach": null
+        }
+      },
+      {
+        "id": "hide-bottle2",
+        "type": "set",
+        "target": "bottle2",
+        "start": {
+          "track": "fly-bottle2",
+          "point": "end",
+          "offsetMs": 0
+        },
+        "values": {
+          "visible": false,
+          "attach": null
+        }
+      },
+      {
+        "id": "launch-bottle3",
+        "type": "set",
+        "target": "bottle3",
+        "start": {
+          "track": "kick",
+          "marker": "bottle.kick",
+          "offsetMs": 0
+        },
+        "values": {
+          "atHome": false,
+          "attach": null,
+          "visible": true
+        }
+      },
+      {
+        "id": "fly-bottle3",
+        "type": "tween",
+        "target": "bottle3",
+        "start": {
+          "track": "kick",
+          "marker": "bottle.kick",
+          "offsetMs": 0
+        },
+        "to": {
+          "position": [
+            582,
+            914
+          ],
+          "rotation": 720,
+          "scale": 0.65
+        },
+        "durationMs": 185,
+        "keyframes": [
+          {
+            "at": 0.22,
+            "values": {
+              "position": [
+                257.18174999999997,
+                456.67523
+              ],
+              "scale": 0.96
+            }
+          },
+          {
+            "at": 0.52,
+            "values": {
+              "position": [
+                392.18174999999997,
+                597.67523
+              ],
+              "scale": 0.83
+            }
+          }
+        ],
+        "finish": {
+          "visible": false,
+          "attach": null
+        }
+      },
+      {
+        "id": "hide-bottle3",
+        "type": "set",
+        "target": "bottle3",
+        "start": {
+          "track": "fly-bottle3",
+          "point": "end",
+          "offsetMs": 0
+        },
+        "values": {
+          "visible": false,
+          "attach": null
+        }
+      },
+      {
+        "id": "dress",
+        "type": "clip",
+        "target": "staff",
+        "action": "change_fever",
+        "mode": "inferno",
+        "start": {
+          "track": "kick",
+          "point": "end",
+          "offsetMs": 0
+        }
+      },
+      {
+        "id": "costume",
+        "type": "set",
+        "target": "staff",
+        "start": {
+          "track": "dress",
+          "marker": "costume.changed",
+          "offsetMs": 0
+        },
+        "values": {
+          "costume": "inferno"
+        }
+      }
+    ]
+  },
+  "inferno>normal": {
+    "tracks": [
+      {
+        "id": "descend",
+        "type": "clip",
+        "target": "staff",
+        "action": "descend",
+        "mode": "inferno",
+        "start": 0
+      },
+      {
+        "id": "fall",
+        "type": "tween",
+        "target": "staff",
+        "start": 230,
+        "to": {
+          "elevation": 0
+        },
+        "end": {
+          "track": "descend",
+          "marker": "ground.contact",
+          "offsetMs": 0
+        },
+        "keyframes": [
+          {
+            "at": 0.2903225806451613,
+            "values": {
+              "elevation": 0.7
+            }
+          },
+          {
+            "at": 0.6451612903225806,
+            "values": {
+              "elevation": 0.35
+            }
+          }
+        ]
+      },
+      {
+        "id": "undress",
+        "type": "clip",
+        "target": "staff",
+        "action": "change_inferno",
+        "mode": "normal",
+        "start": {
+          "track": "descend",
+          "point": "end",
+          "offsetMs": 0
+        }
+      },
+      {
+        "id": "pink-layer",
+        "type": "set",
+        "target": "staff",
+        "start": {
+          "track": "undress",
+          "point": "end",
+          "offsetMs": 0
+        },
+        "values": {
+          "costume": "fever"
+        }
+      },
+      {
+        "id": "change",
+        "type": "clip",
+        "target": "staff",
+        "action": "change_fever",
+        "mode": "normal",
+        "start": {
+          "track": "undress",
+          "point": "end",
+          "offsetMs": 0
+        }
+      },
+      {
+        "id": "costume",
+        "type": "set",
+        "target": "staff",
+        "start": {
+          "track": "change",
+          "marker": "costume.changed",
+          "offsetMs": 0
+        },
+        "values": {
+          "costume": "normal"
+        }
+      },
+      {
+        "id": "sweep-bottle1",
+        "type": "set",
+        "target": "bottle1",
+        "start": {
+          "track": "change",
+          "marker": "bottle.sweep",
+          "offsetMs": 0
+        },
+        "values": {
+          "position": [
+            139.64758999999998,
+            519.86039
+          ],
+          "rotation": -20,
+          "scale": 0.78,
+          "attach": null,
+          "visible": true,
+          "atHome": false
+        }
+      },
+      {
+        "id": "return-bottle1",
+        "type": "tween",
+        "target": "bottle1",
+        "start": {
+          "track": "change",
+          "marker": "bottle.sweep",
+          "offsetMs": 0
+        },
+        "end": {
+          "track": "change",
+          "point": "end",
+          "offsetMs": 0
+        },
+        "to": {
+          "position": [
+            74.64759,
+            496.86039
+          ],
+          "rotation": 0,
+          "scale": 1
+        },
+        "keyframes": [
+          {
+            "at": 0.45,
+            "values": {
+              "position": [
+                103.64759,
+                488.86039
+              ],
+              "rotation": -8,
+              "scale": 0.93
+            }
+          }
+        ],
+        "ease": "easeOut"
+      },
+      {
+        "id": "place-bottle1",
+        "type": "set",
+        "target": "bottle1",
+        "start": {
+          "track": "change",
+          "point": "end",
+          "offsetMs": 0
+        },
+        "values": {
+          "position": [
+            74.64759,
+            496.86039
+          ],
+          "rotation": 0,
+          "scale": 1,
+          "attach": null,
+          "visible": true,
+          "atHome": true
+        }
+      },
+      {
+        "id": "sweep-bottle2",
+        "type": "set",
+        "target": "bottle2",
+        "start": {
+          "track": "change",
+          "marker": "bottle.sweep",
+          "offsetMs": 0
+        },
+        "values": {
+          "position": [
+            165.81277,
+            512.5863400000001
+          ],
+          "rotation": -20,
+          "scale": 0.78,
+          "attach": null,
+          "visible": true,
+          "atHome": false
+        }
+      },
+      {
+        "id": "return-bottle2",
+        "type": "tween",
+        "target": "bottle2",
+        "start": {
+          "track": "change",
+          "marker": "bottle.sweep",
+          "offsetMs": 0
+        },
+        "end": {
+          "track": "change",
+          "point": "end",
+          "offsetMs": 0
+        },
+        "to": {
+          "position": [
+            100.81277,
+            489.58634
+          ],
+          "rotation": 0,
+          "scale": 1
+        },
+        "keyframes": [
+          {
+            "at": 0.45,
+            "values": {
+              "position": [
+                129.81277,
+                481.58634
+              ],
+              "rotation": -8,
+              "scale": 0.93
+            }
+          }
+        ],
+        "ease": "easeOut"
+      },
+      {
+        "id": "place-bottle2",
+        "type": "set",
+        "target": "bottle2",
+        "start": {
+          "track": "change",
+          "point": "end",
+          "offsetMs": 0
+        },
+        "values": {
+          "position": [
+            100.81277,
+            489.58634
+          ],
+          "rotation": 0,
+          "scale": 1,
+          "attach": null,
+          "visible": true,
+          "atHome": true
+        }
+      },
+      {
+        "id": "sweep-bottle3",
+        "type": "set",
+        "target": "bottle3",
+        "start": {
+          "track": "change",
+          "marker": "bottle.sweep",
+          "offsetMs": 0
+        },
+        "values": {
+          "position": [
+            191.18175,
+            506.67523
+          ],
+          "rotation": -20,
+          "scale": 0.78,
+          "attach": null,
+          "visible": true,
+          "atHome": false
+        }
+      },
+      {
+        "id": "return-bottle3",
+        "type": "tween",
+        "target": "bottle3",
+        "start": {
+          "track": "change",
+          "marker": "bottle.sweep",
+          "offsetMs": 0
+        },
+        "end": {
+          "track": "change",
+          "point": "end",
+          "offsetMs": 0
+        },
+        "to": {
+          "position": [
+            126.18175,
+            483.67523
+          ],
+          "rotation": 0,
+          "scale": 1
+        },
+        "keyframes": [
+          {
+            "at": 0.45,
+            "values": {
+              "position": [
+                155.18175,
+                475.67523
+              ],
+              "rotation": -8,
+              "scale": 0.93
+            }
+          }
+        ],
+        "ease": "easeOut"
+      },
+      {
+        "id": "place-bottle3",
+        "type": "set",
+        "target": "bottle3",
+        "start": {
+          "track": "change",
+          "point": "end",
+          "offsetMs": 0
+        },
+        "values": {
+          "position": [
+            126.18175,
+            483.67523
+          ],
+          "rotation": 0,
+          "scale": 1,
+          "attach": null,
+          "visible": true,
+          "atHome": true
+        }
+      }
+    ]
+  }
+}

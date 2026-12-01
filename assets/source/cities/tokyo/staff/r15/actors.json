@@ -1,0 +1,64 @@
+{
+  "staff": {
+    "male": {
+      "id": "male",
+      "modes": {
+        "normal": {
+          "idle": "staff/r15/male/normal/idle",
+          "throw": "staff/r15/male/N",
+          "swap": "staff/r15/male/normal/swap",
+          "change_fever": "staff/r15/male/E",
+          "change_inferno": "staff/r15/male/D/undress",
+          "restore_uniform": "staff/r15/male/D/uniform",
+          "pickup": "staff/r15/male/D/pickup",
+          "restore_ready": "staff/r15/male/D/ready"
+        },
+        "fever": {
+          "idle": "staff/r15/male/fever/idle",
+          "throw": "staff/r15/male/F",
+          "swap": "staff/r15/male/fever/swap",
+          "change_normal": "staff/r15/male/T",
+          "climb": "staff/r15/male/C/climb",
+          "kick": "staff/r15/male/C/kick"
+        },
+        "inferno": {
+          "idle": "staff/r15/male/inferno/idle",
+          "throw": "staff/r15/male/I",
+          "swap": "staff/r15/male/inferno/swap",
+          "change_fever": "staff/r15/male/C/dress",
+          "descend": "staff/r15/male/D/descend"
+        }
+      }
+    },
+    "female": {
+      "id": "female",
+      "modes": {
+        "normal": {
+          "idle": "staff/r15/female/normal/idle",
+          "throw": "staff/r15/female/N",
+          "swap": "staff/r15/female/normal/swap",
+          "change_fever": "staff/r15/female/E",
+          "change_inferno": "staff/r15/female/D/undress",
+          "restore_uniform": "staff/r15/female/D/uniform",
+          "pickup": "staff/r15/female/D/pickup",
+          "restore_ready": "staff/r15/female/D/ready"
+        },
+        "fever": {
+          "idle": "staff/r15/female/fever/idle",
+          "throw": "staff/r15/female/F",
+          "swap": "staff/r15/female/fever/swap",
+          "change_normal": "staff/r15/female/T",
+          "climb": "staff/r15/female/C/climb",
+          "kick": "staff/r15/female/C/kick"
+        },
+        "inferno": {
+          "idle": "staff/r15/female/inferno/idle",
+          "throw": "staff/r15/female/I",
+          "swap": "staff/r15/female/inferno/swap",
+          "change_fever": "staff/r15/female/C/dress",
+          "descend": "staff/r15/female/D/descend"
+        }
+      }
+    }
+  }
+}

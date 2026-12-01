@@ -2,9 +2,9 @@
   "schemaVersion": 2,
   "id": "tokyo-integration",
   "raceCityId": "tokyo",
-  "artRevision": "r17-spaced-entries-and-targeting",
+  "artRevision": "r20-close-head-callouts",
   "reviewStatus": "review",
-  "sourceCommit": "82184a52ff437133dbc9bace6b1382d2dfb1d0ed",
+  "sourceCommit": "00016afaa46e6d03a7bfbd9f88885c2043599f1e",
   "parts": {
     "lighting": "../../source/cities/tokyo/landscape/lighting.json",
     "resources": [
@@ -19,39 +19,25 @@
       "../../source/global/supplies/juice/resources.json",
       "../../source/global/supplies/orange/resources.json",
       "../../source/global/supplies/water/resources.json",
-      "../../source/cities/tokyo/staff/female/fever/resources.json",
-      "../../source/cities/tokyo/staff/female/transitions/resources.json",
-      "../../source/cities/tokyo/staff/female/inferno/resources.json",
-      "../../source/cities/tokyo/staff/female/normal/resources.json",
-      "../../source/cities/tokyo/staff/male/fever/resources.json",
-      "../../source/cities/tokyo/staff/male/transitions/resources.json",
-      "../../source/cities/tokyo/staff/male/inferno/resources.json",
-      "../../source/cities/tokyo/staff/male/normal/resources.json",
       "../../source/cities/tokyo/city_ui/resources.json",
       "../../source/global/hud/resources.json",
-      "../../source/global/station/resources.json"
+      "../../source/global/station/resources.json",
+      "../../source/cities/tokyo/staff/r15/resources.json"
     ],
     "scene": "scene.json",
     "clips": [
       "../../source/global/fx/clips.json",
-      "../../source/cities/tokyo/staff/female/normal/clips.json",
-      "../../source/cities/tokyo/staff/female/transitions/clips.json",
-      "../../source/cities/tokyo/staff/female/fever/clips.json",
-      "../../source/cities/tokyo/staff/female/inferno/clips.json",
-      "../../source/cities/tokyo/staff/male/normal/clips.json",
-      "../../source/cities/tokyo/staff/male/transitions/clips.json",
-      "../../source/cities/tokyo/staff/male/fever/clips.json",
-      "../../source/cities/tokyo/staff/male/inferno/clips.json",
       "../../source/cities/tokyo/fx/clips.json",
-      "../../source/cities/tokyo/crowd/clips.json"
+      "../../source/cities/tokyo/crowd/clips.json",
+      "../../source/cities/tokyo/staff/r15/clips.json"
     ],
     "actors": [
-      "../../source/cities/tokyo/staff/actors.json",
-      "../../source/cities/tokyo/crowd/actors.json"
+      "../../source/cities/tokyo/crowd/actors.json",
+      "../../source/cities/tokyo/staff/r15/actors.json"
     ],
-    "world": "../tokyo-demo/world.json",
+    "world": "world_r15.json",
     "bindings": "../tokyo-demo/bindings.json",
-    "transitions": "../tokyo-demo/transitions.json",
+    "transitions": "transitions_r15.json",
     "fx": "../tokyo-demo/fx.json",
     "audio": "../tokyo-demo/audio.json",
     "hud": "../tokyo-demo/hud.json",
@@ -59,5 +45,1927 @@
     "ui": "../tokyo-demo/ui.json",
     "sounds": "../../source/global/audio/sounds.json"
   },
-  "illustratedLibrary": "../../source/global/athletes/illustrated_catalog.json"
+  "illustratedLibrary": "../../source/global/athletes/illustrated_catalog.json",
+  "patches": [
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/run",
+        "frames",
+        0,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        58,
+        27,
+        193,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/run",
+        "frames",
+        1,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        58,
+        27,
+        193,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/run",
+        "frames",
+        2,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        59,
+        27,
+        193,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/run",
+        "frames",
+        3,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        58,
+        28,
+        194,
+        150
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/run",
+        "frames",
+        4,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        59,
+        28,
+        193,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/run",
+        "frames",
+        5,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        59,
+        28,
+        193,
+        150
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/run",
+        "frames",
+        6,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        60,
+        28,
+        192,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/run",
+        "frames",
+        7,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        60,
+        27,
+        194,
+        150
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/fast_run",
+        "frames",
+        0,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        58,
+        27,
+        193,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/fast_run",
+        "frames",
+        1,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        58,
+        27,
+        193,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/fast_run",
+        "frames",
+        2,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        59,
+        27,
+        193,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/fast_run",
+        "frames",
+        3,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        58,
+        28,
+        194,
+        150
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/fast_run",
+        "frames",
+        4,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        59,
+        28,
+        193,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/fast_run",
+        "frames",
+        5,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        59,
+        28,
+        193,
+        150
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/fast_run",
+        "frames",
+        6,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        60,
+        28,
+        192,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/fast_run",
+        "frames",
+        7,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        60,
+        27,
+        194,
+        150
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/lane_left",
+        "frames",
+        0,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        59,
+        28,
+        195,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/lane_left",
+        "frames",
+        1,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        58,
+        28,
+        195,
+        150
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/lane_left",
+        "frames",
+        2,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        58,
+        29,
+        195,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/lane_left",
+        "frames",
+        3,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        51,
+        29,
+        188,
+        152
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/lane_left",
+        "frames",
+        4,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        51,
+        30,
+        188,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/lane_left",
+        "frames",
+        5,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        51,
+        30,
+        190,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/lane_left",
+        "frames",
+        6,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        54,
+        29,
+        189,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/lane_left",
+        "frames",
+        7,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        52,
+        29,
+        186,
+        150
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/lane_right",
+        "frames",
+        0,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        56,
+        31,
+        194,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/lane_right",
+        "frames",
+        1,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        58,
+        30,
+        194,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/lane_right",
+        "frames",
+        2,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        66,
+        30,
+        199,
+        153
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/lane_right",
+        "frames",
+        3,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        78,
+        31,
+        212,
+        154
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/lane_right",
+        "frames",
+        4,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        96,
+        30,
+        226,
+        154
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/lane_right",
+        "frames",
+        5,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        74,
+        29,
+        210,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/lane_right",
+        "frames",
+        6,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        59,
+        30,
+        195,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/lane_right",
+        "frames",
+        7,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        56,
+        29,
+        193,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/catch",
+        "frames",
+        0,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        94,
+        34,
+        230,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/catch",
+        "frames",
+        1,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        103,
+        33,
+        240,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/catch",
+        "frames",
+        2,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        66,
+        34,
+        233,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/catch",
+        "frames",
+        3,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        66,
+        36,
+        228,
+        152
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/catch",
+        "frames",
+        4,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        66,
+        33,
+        235,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/catch",
+        "frames",
+        5,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        96,
+        33,
+        231,
+        152
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/catch",
+        "frames",
+        6,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        93,
+        34,
+        228,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/catch",
+        "frames",
+        7,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        91,
+        33,
+        229,
+        152
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/miss",
+        "frames",
+        0,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        88,
+        24,
+        229,
+        146
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/miss",
+        "frames",
+        1,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        73,
+        27,
+        220,
+        142
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/miss",
+        "frames",
+        2,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        69,
+        25,
+        208,
+        145
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/miss",
+        "frames",
+        3,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        82,
+        25,
+        226,
+        149
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/miss",
+        "frames",
+        4,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        87,
+        25,
+        223,
+        149
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/miss",
+        "frames",
+        5,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        81,
+        21,
+        246,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/miss",
+        "frames",
+        6,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        68,
+        19,
+        219,
+        148
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/miss",
+        "frames",
+        7,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        79,
+        20,
+        231,
+        147
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/fever",
+        "frames",
+        0,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        94,
+        34,
+        230,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/fever",
+        "frames",
+        1,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        103,
+        33,
+        240,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/fever",
+        "frames",
+        2,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        66,
+        34,
+        233,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/fever",
+        "frames",
+        3,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        66,
+        36,
+        228,
+        152
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/fever",
+        "frames",
+        4,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        89,
+        29,
+        209,
+        133
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/fever",
+        "frames",
+        5,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        90,
+        34,
+        220,
+        138
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/fever",
+        "frames",
+        6,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        84,
+        36,
+        231,
+        135
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/fever",
+        "frames",
+        7,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        86,
+        30,
+        205,
+        130
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/inferno",
+        "frames",
+        0,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        94,
+        34,
+        230,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/inferno",
+        "frames",
+        1,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        103,
+        33,
+        240,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/inferno",
+        "frames",
+        2,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        66,
+        34,
+        233,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/inferno",
+        "frames",
+        3,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        66,
+        36,
+        228,
+        152
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/inferno",
+        "frames",
+        4,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        86,
+        28,
+        209,
+        130
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/inferno",
+        "frames",
+        5,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        93,
+        32,
+        219,
+        136
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/inferno",
+        "frames",
+        6,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        81,
+        35,
+        205,
+        135
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue/illustrated/inferno",
+        "frames",
+        7,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        85,
+        32,
+        204,
+        134
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/run",
+        "frames",
+        0,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        58,
+        27,
+        193,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/run",
+        "frames",
+        1,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        58,
+        27,
+        193,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/run",
+        "frames",
+        2,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        59,
+        27,
+        193,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/run",
+        "frames",
+        3,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        58,
+        28,
+        194,
+        150
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/run",
+        "frames",
+        4,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        59,
+        28,
+        193,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/run",
+        "frames",
+        5,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        59,
+        28,
+        193,
+        150
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/run",
+        "frames",
+        6,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        60,
+        28,
+        192,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/run",
+        "frames",
+        7,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        60,
+        27,
+        194,
+        150
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/fast_run",
+        "frames",
+        0,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        58,
+        27,
+        193,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/fast_run",
+        "frames",
+        1,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        58,
+        27,
+        193,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/fast_run",
+        "frames",
+        2,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        59,
+        27,
+        193,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/fast_run",
+        "frames",
+        3,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        58,
+        28,
+        194,
+        150
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/fast_run",
+        "frames",
+        4,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        59,
+        28,
+        193,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/fast_run",
+        "frames",
+        5,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        59,
+        28,
+        193,
+        150
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/fast_run",
+        "frames",
+        6,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        60,
+        28,
+        192,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/fast_run",
+        "frames",
+        7,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        60,
+        27,
+        194,
+        150
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/lane_left",
+        "frames",
+        0,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        59,
+        28,
+        195,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/lane_left",
+        "frames",
+        1,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        58,
+        28,
+        195,
+        150
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/lane_left",
+        "frames",
+        2,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        58,
+        29,
+        195,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/lane_left",
+        "frames",
+        3,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        51,
+        29,
+        188,
+        152
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/lane_left",
+        "frames",
+        4,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        51,
+        30,
+        188,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/lane_left",
+        "frames",
+        5,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        51,
+        30,
+        190,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/lane_left",
+        "frames",
+        6,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        54,
+        29,
+        189,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/lane_left",
+        "frames",
+        7,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        52,
+        29,
+        186,
+        150
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/lane_right",
+        "frames",
+        0,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        56,
+        31,
+        194,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/lane_right",
+        "frames",
+        1,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        58,
+        30,
+        194,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/lane_right",
+        "frames",
+        2,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        66,
+        30,
+        199,
+        153
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/lane_right",
+        "frames",
+        3,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        78,
+        31,
+        212,
+        154
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/lane_right",
+        "frames",
+        4,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        96,
+        30,
+        226,
+        154
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/lane_right",
+        "frames",
+        5,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        74,
+        29,
+        210,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/lane_right",
+        "frames",
+        6,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        59,
+        30,
+        195,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/lane_right",
+        "frames",
+        7,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        56,
+        29,
+        193,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/catch",
+        "frames",
+        0,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        94,
+        34,
+        230,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/catch",
+        "frames",
+        1,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        103,
+        33,
+        240,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/catch",
+        "frames",
+        2,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        66,
+        34,
+        233,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/catch",
+        "frames",
+        3,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        66,
+        36,
+        228,
+        152
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/catch",
+        "frames",
+        4,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        66,
+        33,
+        235,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/catch",
+        "frames",
+        5,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        96,
+        33,
+        231,
+        152
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/catch",
+        "frames",
+        6,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        93,
+        34,
+        228,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/catch",
+        "frames",
+        7,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        91,
+        33,
+        229,
+        152
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/miss",
+        "frames",
+        0,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        88,
+        24,
+        229,
+        146
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/miss",
+        "frames",
+        1,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        73,
+        27,
+        220,
+        142
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/miss",
+        "frames",
+        2,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        69,
+        25,
+        208,
+        145
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/miss",
+        "frames",
+        3,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        82,
+        25,
+        226,
+        149
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/miss",
+        "frames",
+        4,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        87,
+        25,
+        223,
+        149
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/miss",
+        "frames",
+        5,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        81,
+        21,
+        246,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/miss",
+        "frames",
+        6,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        68,
+        19,
+        219,
+        148
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/miss",
+        "frames",
+        7,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        79,
+        20,
+        231,
+        147
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/fever",
+        "frames",
+        0,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        94,
+        34,
+        230,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/fever",
+        "frames",
+        1,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        103,
+        33,
+        240,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/fever",
+        "frames",
+        2,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        66,
+        34,
+        233,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/fever",
+        "frames",
+        3,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        66,
+        36,
+        228,
+        152
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/fever",
+        "frames",
+        4,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        89,
+        29,
+        209,
+        133
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/fever",
+        "frames",
+        5,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        90,
+        34,
+        220,
+        138
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/fever",
+        "frames",
+        6,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        84,
+        36,
+        231,
+        135
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/fever",
+        "frames",
+        7,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        86,
+        30,
+        205,
+        130
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/inferno",
+        "frames",
+        0,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        94,
+        34,
+        230,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/inferno",
+        "frames",
+        1,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        103,
+        33,
+        240,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/inferno",
+        "frames",
+        2,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        66,
+        34,
+        233,
+        151
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/inferno",
+        "frames",
+        3,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        66,
+        36,
+        228,
+        152
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/inferno",
+        "frames",
+        4,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        86,
+        28,
+        209,
+        130
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/inferno",
+        "frames",
+        5,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        93,
+        32,
+        219,
+        136
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/inferno",
+        "frames",
+        6,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        81,
+        35,
+        205,
+        135
+      ]
+    },
+    {
+      "path": [
+        "clips",
+        "demo/runner/blue-adapted/illustrated/inferno",
+        "frames",
+        7,
+        "calloutHeadBounds"
+      ],
+      "value": [
+        85,
+        32,
+        204,
+        134
+      ]
+    }
+  ]
 }

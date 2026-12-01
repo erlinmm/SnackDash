@@ -691,7 +691,7 @@
       }
       // A successfully served runner slightly prefers the outside lane,
       // but it never depends on that lane being empty to move forward.
-      if(r.successes>0&&index===2)cost-=.18;
+      if(!lanePolicy?.keepLane&&r.successes>0&&index===2)cost-=.18;
       return cost;
     }
     plan(force=false){
@@ -708,7 +708,7 @@
         // action, even when a supply event requests an immediate replan.
         if(accelerationConfig&&(r.laneRecoveryUntil??0)>this.game.sceneTime*1000)continue;
         if(lanePolicy&&((r.laneRunRemaining??0)>0||(r.laneRestUntil??0)>this.game.sceneTime*1000))continue;
-        if(!force&&(r.laneChangeCooldown||0)>0)continue;
+        if((!force||lanePolicy?.keepLane)&&(r.laneChangeCooldown||0)>0)continue;
         let best=r.targetLaneIndex;
         if(lanePolicy){
           const costs=LANES.map((_,i)=>this.laneCost(r,i));
@@ -956,8 +956,10 @@
     suppliesList(){return [this.supplies.held,...this.supplies.queue];}
     assertReady(){
       if(entrySchedule){
-        if(this.runners.length+this.entryQueue.length!==this.config.runners||this.runners.length>8||!this.runners.length)
+        const waiting=motionScene?.bib?.callout?.entryGuard&&this.pendingSupply&&this.entryQueue.length>0;
+        if(this.runners.length+this.entryQueue.length!==this.config.runners||this.runners.length>8||(!this.runners.length&&!waiting))
           throw Error('Active + queued runner count invariant failed');
+        if(waiting&&!this.matchableSupplyNumbers().length)return;
       }else if(this.runners.length!==this.config.runners||this.runners.length<6||this.runners.length>8)
         throw Error('Runner count invariant failed');
       const listed=this.suppliesList();
@@ -1029,14 +1031,17 @@
       const I=window.SnackDashIllustrated,now=this.sceneTime*1000;
       if(!I.canAdmitEntry(this.lastEntryAt,now,entrySchedule.intervalMs,emergency))return null;
       const others=this.runners.filter(r=>this.onScreen(r)).map(r=>({y:r.y,x:runnerXAt(r,r.y,r.lane),lane:r.laneIndex,targetLane:r.targetLaneIndex}));
+      const bubbleCheck=presentation?.entryBubbleCheck?.(this)??(()=>({safe:true,cost:0}));
+      const guard=!!motionScene?.bib?.callout?.entryGuard;
       let best=null;
       for(const y of entryY)for(let lane=0;lane<LANES.length;lane++){
         const x=runnerXAt(null,y,LANES[lane]);
         const candidate={y,lane,x},spacing=I.entrySpacing(candidate,others,entrySchedule);
-        if(!spacing.safe&&!emergency)continue;
-        // Prefer a clear same-lane gap, then an uncluttered nearby region.
-        const score=spacing.cost+y*.025+(lane===2?.04:0);
-        if(!best||score<best.score)best={...candidate,score,safe:spacing.safe};
+        if(!spacing.safe&&(!emergency||guard))continue;
+        const bubble=bubbleCheck(candidate);if(!bubble.safe)continue;
+        // Prefer a clear same-lane gap and a free speech-bubble corridor.
+        const score=spacing.cost+bubble.cost+y*.025+(lane===2?.04:0);
+        if(!best||score<best.score)best={...candidate,score,safe:spacing.safe,bubbleSafe:bubble.safe};
       }
       if(!best)return null;
       const pending=this.entryQueue[0],old=pending.old,active=this.runners.map(r=>r.number);
@@ -1056,7 +1061,7 @@
       runner.entryFade=.24;runner.enteredAt=now;
       this.entryQueue.shift();this.runners.push(runner);
       this.lastEntryAt=now;
-      this.entryLog.push({id:runner.id,at:now,y:best.y,lane:best.lane,emergency,safe:best.safe,waitMs:now-pending.queuedAt});
+      this.entryLog.push({id:runner.id,at:now,y:best.y,lane:best.lane,emergency,safe:best.safe,bubbleSafe:best.bubbleSafe,waitMs:now-pending.queuedAt});
       this.traffic.plan();
       return runner;
     }
@@ -1152,6 +1157,12 @@
         if(this.lastCheck>2&&!this.throwing){this.assertReady();this.lastCheck=0;}
       }
       presentation?.update(this,dt);
+      if(this.supplierQueued&&this.phase==='playing'&&!this.throwing&&!presentation?.staffBusy(this)){
+        const q=this.supplierQueued;this.supplierQueued=null;
+        // No stale supply consumption or retargeting: the selected runner and
+        // held supply must still be exactly the ones requested.
+        if(this.supplies.held?.id===q.supplyId)this.throwSupply(q.runnerId);
+      }
       this.syncHUD();
     }
     // A runner stays in the active population, and remains tappable, for as
@@ -1549,6 +1560,7 @@
     // Semantic commands are independent of a particular scene or sprite.
     swapSupply(i){
       if(this.qaFixture||this.phase!=='playing'||this.throwing||!Number.isInteger(i)||i<0||i>=backupCount||!this.supplies.queue[i])return false;
+      this.supplierQueued=null;
       const previousHand=this.supplies.held.number;
       [this.supplies.held,this.supplies.queue[i]]=[this.supplies.queue[i],this.supplies.held];
       this.learning.recordSwap(previousHand);
@@ -1583,6 +1595,10 @@
       if(this.qaFixture||this.phase!=='playing'||this.throwing||this.pendingSupply)return false;
       const nearest=this.runners.find(r=>r.id===id&&this.onScreen(r));
       if(!nearest)return false;
+      if(presentation?.staffBusy(this)){
+        this.supplierQueued={runnerId:nearest.id,supplyId:this.supplies.held.id};return true;
+      }
+      this.supplierQueued=null;
       this.swapCue=null; // A throw cancels the cue; the new supply is already active.
       this.throwing={runnerId:nearest.id,supply:this.supplies.held,elapsed:0,hit:false,reloaded:false,feverAtRelease:this.fever};
       this.visualEvent('throw.start',{runnerId:nearest.id,item:{...this.supplies.held}});
@@ -1592,6 +1608,7 @@
     finish(){
       // A throw already in flight still counts if it reaches the runner before
       // the clock expires; otherwise the timer ends the round immediately.
+      this.supplierQueued=null;
       const won=this.score>=GOAL;
       if(won){
         if(!this.nonPersistent&&!debugMode){

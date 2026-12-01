@@ -1,0 +1,477 @@
+{
+  "nodes": [
+    {
+      "id": "street",
+      "role": "street",
+      "rect": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "z": 0,
+      "images": {
+        "normal": "bg/normal",
+        "fever": "bg/fever",
+        "inferno": "bg/inferno"
+      },
+      "cache": true
+    },
+    {
+      "id": "painted-rail",
+      "rect": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "z": 12,
+      "images": {
+        "normal": "demo/rail/normal",
+        "fever": "demo/rail/fever",
+        "inferno": "demo/rail/inferno"
+      }
+    },
+    {
+      "id": "atmosphere",
+      "rect": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "z": 15,
+      "images": {
+        "normal": {
+          "normal": "ambient/normal/normal",
+          "reduced": "ambient/normal/reduced"
+        },
+        "fever": {
+          "normal": "ambient/fever/normal",
+          "reduced": "ambient/fever/reduced"
+        },
+        "inferno": {
+          "normal": "ambient/normal/normal",
+          "reduced": "ambient/normal/reduced"
+        }
+      }
+    },
+    {
+      "id": "table-body",
+      "role": "station",
+      "rect": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "z": 50,
+      "images": {
+        "normal": "staff/r15/wood_station",
+        "fever": "staff/r15/wood_station",
+        "inferno": "staff/r15/wood_station"
+      }
+    },
+    {
+      "id": "bottle1",
+      "role": "decorative",
+      "rect": [
+        62.65720538461538,
+        467.86039,
+        23.98076923076923,
+        58
+      ],
+      "z": 53,
+      "attachedZ": 61,
+      "images": {
+        "normal": "demo/supply/water",
+        "fever": "demo/supply/water",
+        "inferno": "demo/supply/water"
+      },
+      "state": {
+        "position": [
+          74.64759,
+          496.86039
+        ],
+        "rotation": 0,
+        "visible": true,
+        "atHome": true,
+        "attach": null,
+        "scale": 1
+      },
+      "modeState": {
+        "inferno": {
+          "position": [
+            432,
+            786
+          ],
+          "rotation": 600,
+          "visible": false,
+          "atHome": false,
+          "attach": null,
+          "scale": 0.65
+        }
+      }
+    },
+    {
+      "id": "bottle2",
+      "role": "decorative",
+      "rect": [
+        88.82238538461539,
+        460.58634,
+        23.98076923076923,
+        58
+      ],
+      "z": 53,
+      "attachedZ": 61,
+      "images": {
+        "normal": "demo/supply/water",
+        "fever": "demo/supply/water",
+        "inferno": "demo/supply/water"
+      },
+      "state": {
+        "position": [
+          100.81277,
+          489.58634
+        ],
+        "rotation": 0,
+        "visible": true,
+        "atHome": true,
+        "attach": null,
+        "scale": 1
+      },
+      "modeState": {
+        "inferno": {
+          "position": [
+            510,
+            850
+          ],
+          "rotation": -660,
+          "visible": false,
+          "atHome": false,
+          "attach": null,
+          "scale": 0.65
+        }
+      }
+    },
+    {
+      "id": "bottle3",
+      "role": "decorative",
+      "rect": [
+        114.19136538461538,
+        454.67523,
+        23.98076923076923,
+        58
+      ],
+      "z": 53,
+      "attachedZ": 61,
+      "images": {
+        "normal": "demo/supply/water",
+        "fever": "demo/supply/water",
+        "inferno": "demo/supply/water"
+      },
+      "state": {
+        "position": [
+          126.18175,
+          483.67523
+        ],
+        "rotation": 0,
+        "visible": true,
+        "atHome": true,
+        "attach": null,
+        "scale": 1
+      },
+      "modeState": {
+        "inferno": {
+          "position": [
+            582,
+            914
+          ],
+          "rotation": 720,
+          "visible": false,
+          "atHome": false,
+          "attach": null,
+          "scale": 0.65
+        }
+      }
+    },
+    {
+      "id": "animated-petals-0",
+      "rect": [
+        340,
+        120,
+        300,
+        140
+      ],
+      "z": 18,
+      "clips": {
+        "normal": {
+          "normal": "demo/ambient/petals/normal",
+          "reduced": "demo/ambient/petals/normal/reduced"
+        },
+        "fever": {
+          "normal": "demo/ambient/petals/fever",
+          "reduced": "demo/ambient/petals/fever/reduced"
+        },
+        "inferno": {
+          "normal": "demo/ambient/petals/inferno",
+          "reduced": "demo/ambient/petals/inferno/reduced"
+        }
+      },
+      "phaseMs": 0
+    },
+    {
+      "id": "animated-petals-1",
+      "rect": [
+        650,
+        150,
+        300,
+        140
+      ],
+      "z": 18,
+      "clips": {
+        "normal": {
+          "normal": "demo/ambient/petals/normal",
+          "reduced": "demo/ambient/petals/normal/reduced"
+        },
+        "fever": {
+          "normal": "demo/ambient/petals/fever",
+          "reduced": "demo/ambient/petals/fever/reduced"
+        },
+        "inferno": {
+          "normal": "demo/ambient/petals/inferno",
+          "reduced": "demo/ambient/petals/inferno/reduced"
+        }
+      },
+      "phaseMs": 670
+    },
+    {
+      "id": "animated-petals-2",
+      "rect": [
+        900,
+        220,
+        300,
+        140
+      ],
+      "z": 18,
+      "clips": {
+        "normal": {
+          "normal": "demo/ambient/petals/normal",
+          "reduced": "demo/ambient/petals/normal/reduced"
+        },
+        "fever": {
+          "normal": "demo/ambient/petals/fever",
+          "reduced": "demo/ambient/petals/fever/reduced"
+        },
+        "inferno": {
+          "normal": "demo/ambient/petals/inferno",
+          "reduced": "demo/ambient/petals/inferno/reduced"
+        }
+      },
+      "phaseMs": 1340
+    },
+    {
+      "id": "banner-clean-0",
+      "rect": [
+        240,
+        333,
+        75,
+        62
+      ],
+      "z": 13,
+      "images": {
+        "normal": "demo/banner/0/normal",
+        "fever": "demo/banner/0/fever",
+        "inferno": "demo/banner/0/inferno"
+      }
+    },
+    {
+      "id": "banner-clean-1",
+      "rect": [
+        364,
+        292,
+        62,
+        54
+      ],
+      "z": 13,
+      "images": {
+        "normal": "demo/banner/1/normal",
+        "fever": "demo/banner/1/fever",
+        "inferno": "demo/banner/1/inferno"
+      }
+    },
+    {
+      "id": "banner-clean-2",
+      "rect": [
+        473,
+        254,
+        56,
+        49
+      ],
+      "z": 13,
+      "images": {
+        "normal": "demo/banner/2/normal",
+        "fever": "demo/banner/2/fever",
+        "inferno": "demo/banner/2/inferno"
+      }
+    },
+    {
+      "id": "banner-clean-3",
+      "rect": [
+        563,
+        238,
+        47,
+        35
+      ],
+      "z": 13,
+      "images": {
+        "normal": "demo/banner/3/normal",
+        "fever": "demo/banner/3/fever",
+        "inferno": "demo/banner/3/inferno"
+      }
+    },
+    {
+      "id": "banner-clean-4",
+      "rect": [
+        642,
+        224,
+        37,
+        29
+      ],
+      "z": 13,
+      "images": {
+        "normal": "demo/banner/4/normal",
+        "fever": "demo/banner/4/fever",
+        "inferno": "demo/banner/4/inferno"
+      }
+    },
+    {
+      "id": "banner-clean-5",
+      "rect": [
+        699,
+        215,
+        31,
+        24
+      ],
+      "z": 13,
+      "images": {
+        "normal": "demo/banner/5/normal",
+        "fever": "demo/banner/5/fever",
+        "inferno": "demo/banner/5/inferno"
+      }
+    },
+    {
+      "id": "firework-0",
+      "rect": [
+        788,
+        0,
+        174,
+        174
+      ],
+      "z": 3.0,
+      "clips": {
+        "normal": "demo/firework/0/off-clip",
+        "fever": "demo/firework/0/off-clip",
+        "inferno": {
+          "normal": "demo/festival-r03/firework/0",
+          "reduced": "demo/festival-r03/firework/0/reduced"
+        }
+      },
+      "phaseMs": 0
+    },
+    {
+      "id": "firework-1",
+      "rect": [
+        940,
+        0,
+        170,
+        170
+      ],
+      "z": 3.01,
+      "clips": {
+        "normal": "demo/firework/1/off-clip",
+        "fever": "demo/firework/1/off-clip",
+        "inferno": {
+          "normal": "demo/festival-r03/firework/1",
+          "reduced": "demo/festival-r03/firework/1/reduced"
+        }
+      },
+      "phaseMs": 850
+    },
+    {
+      "id": "firework-2",
+      "rect": [
+        1131,
+        38,
+        137,
+        137
+      ],
+      "z": 3.02,
+      "clips": {
+        "normal": "demo/firework/2/off-clip",
+        "fever": "demo/firework/2/off-clip",
+        "inferno": {
+          "normal": "demo/festival-r03/firework/2",
+          "reduced": "demo/festival-r03/firework/2/reduced"
+        }
+      },
+      "phaseMs": 1450
+    },
+    {
+      "id": "firework-3",
+      "rect": [
+        378,
+        14,
+        92,
+        92
+      ],
+      "z": 3.03,
+      "clips": {
+        "normal": "demo/firework/3/off-clip",
+        "fever": "demo/firework/3/off-clip",
+        "inferno": {
+          "normal": "demo/festival-r03/firework/0",
+          "reduced": "demo/festival-r03/firework/0/reduced"
+        }
+      },
+      "phaseMs": 410
+    },
+    {
+      "id": "festival-drape",
+      "rect": [
+        0,
+        105,
+        260,
+        90
+      ],
+      "z": 8,
+      "images": {
+        "normal": "demo/drape/normal",
+        "fever": "demo/drape/fever",
+        "inferno": "demo/drape/off"
+      }
+    }
+  ],
+  "staffState": {
+    "costume": "normal",
+    "elevation": 0,
+    "offset": [
+      0,
+      0
+    ]
+  },
+  "staffModeState": {
+    "normal": {
+      "costume": "normal",
+      "elevation": 0
+    },
+    "fever": {
+      "costume": "fever",
+      "elevation": 0
+    },
+    "inferno": {
+      "costume": "inferno",
+      "elevation": 1
+    }
+  }
+}

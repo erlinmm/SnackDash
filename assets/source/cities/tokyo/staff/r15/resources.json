@@ -1,0 +1,2535 @@
+{
+  "staff/r15/male/N01": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_00.webp",
+    "rect": [
+      1,
+      1,
+      174,
+      427
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      124,
+      40
+    ]
+  },
+  "staff/r15/male/N01_mask": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_00.webp",
+    "rect": [
+      177,
+      1,
+      45,
+      25
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      251,
+      199
+    ]
+  },
+  "staff/r15/male/N02": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_00.webp",
+    "rect": [
+      224,
+      1,
+      170,
+      422
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      131,
+      45
+    ]
+  },
+  "staff/r15/male/N02_mask": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_00.webp",
+    "rect": [
+      396,
+      1,
+      42,
+      25
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      257,
+      207
+    ]
+  },
+  "staff/r15/male/N03": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_00.webp",
+    "rect": [
+      440,
+      1,
+      185,
+      419
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      137,
+      48
+    ]
+  },
+  "staff/r15/male/N03_mask": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_00.webp",
+    "rect": [
+      627,
+      1,
+      44,
+      26
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      278,
+      207
+    ]
+  },
+  "staff/r15/male/N04": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_00.webp",
+    "rect": [
+      673,
+      1,
+      219,
+      417
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      140,
+      50
+    ]
+  },
+  "staff/r15/male/N04_mask": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_00.webp",
+    "rect": [
+      894,
+      1,
+      36,
+      31
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      316,
+      198
+    ]
+  },
+  "staff/r15/male/N05": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_00.webp",
+    "rect": [
+      932,
+      1,
+      226,
+      418
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      140,
+      50
+    ]
+  },
+  "staff/r15/male/N06": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_01.webp",
+    "rect": [
+      1,
+      1,
+      193,
+      422
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      137,
+      46
+    ]
+  },
+  "staff/r15/male/N07": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_01.webp",
+    "rect": [
+      196,
+      1,
+      178,
+      427
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      130,
+      41
+    ]
+  },
+  "staff/r15/male/N08": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_01.webp",
+    "rect": [
+      376,
+      1,
+      171,
+      428
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      126,
+      40
+    ]
+  },
+  "staff/r15/male/T01": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_01.webp",
+    "rect": [
+      549,
+      1,
+      198,
+      432
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      124,
+      35
+    ]
+  },
+  "staff/r15/male/T02": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_01.webp",
+    "rect": [
+      749,
+      1,
+      198,
+      431
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      124,
+      35
+    ]
+  },
+  "staff/r15/male/T03": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_01.webp",
+    "rect": [
+      949,
+      1,
+      236,
+      429
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      60,
+      37
+    ]
+  },
+  "staff/r15/male/T04": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_01.webp",
+    "rect": [
+      1187,
+      1,
+      183,
+      429
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      126,
+      37
+    ]
+  },
+  "staff/r15/male/T05": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_01.webp",
+    "rect": [
+      1,
+      435,
+      193,
+      427
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      117,
+      39
+    ]
+  },
+  "staff/r15/male/T06": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_01.webp",
+    "rect": [
+      196,
+      435,
+      186,
+      427
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      126,
+      39
+    ]
+  },
+  "staff/r15/male/T07": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_02.webp",
+    "rect": [
+      1,
+      1,
+      195,
+      429
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      124,
+      38
+    ]
+  },
+  "staff/r15/male/T08": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_02.webp",
+    "rect": [
+      198,
+      1,
+      207,
+      430
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      122,
+      36
+    ]
+  },
+  "staff/r15/male/F01": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_02.webp",
+    "rect": [
+      407,
+      1,
+      209,
+      422
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      118,
+      44
+    ]
+  },
+  "staff/r15/male/F01_mask": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_02.webp",
+    "rect": [
+      618,
+      1,
+      29,
+      21
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      179,
+      217
+    ]
+  },
+  "staff/r15/male/F02": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_02.webp",
+    "rect": [
+      649,
+      1,
+      225,
+      420
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      103,
+      46
+    ]
+  },
+  "staff/r15/male/F02_mask": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_02.webp",
+    "rect": [
+      876,
+      1,
+      29,
+      21
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      107,
+      145
+    ]
+  },
+  "staff/r15/male/F03": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_02.webp",
+    "rect": [
+      907,
+      1,
+      207,
+      419
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      114,
+      46
+    ]
+  },
+  "staff/r15/male/F03_mask": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_02.webp",
+    "rect": [
+      1116,
+      1,
+      29,
+      21
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      219,
+      211
+    ]
+  },
+  "staff/r15/male/F04": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_02.webp",
+    "rect": [
+      1147,
+      1,
+      279,
+      416
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      119,
+      50
+    ]
+  },
+  "staff/r15/male/F04_mask": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_03.webp",
+    "rect": [
+      1,
+      1,
+      29,
+      21
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      367,
+      185
+    ]
+  },
+  "staff/r15/male/F05": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_03.webp",
+    "rect": [
+      32,
+      1,
+      303,
+      418
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      119,
+      48
+    ]
+  },
+  "staff/r15/male/F06": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_03.webp",
+    "rect": [
+      337,
+      1,
+      262,
+      420
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      116,
+      46
+    ]
+  },
+  "staff/r15/male/F07": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_03.webp",
+    "rect": [
+      601,
+      1,
+      203,
+      420
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      117,
+      46
+    ]
+  },
+  "staff/r15/male/F08": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_03.webp",
+    "rect": [
+      806,
+      1,
+      208,
+      422
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      120,
+      44
+    ]
+  },
+  "staff/r15/male/E01": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_03.webp",
+    "rect": [
+      1016,
+      1,
+      198,
+      427
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      122,
+      38
+    ]
+  },
+  "staff/r15/male/E02": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_03.webp",
+    "rect": [
+      1216,
+      1,
+      221,
+      427
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      116,
+      38
+    ]
+  },
+  "staff/r15/male/E03": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_03.webp",
+    "rect": [
+      1,
+      430,
+      237,
+      427
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      71,
+      38
+    ]
+  },
+  "staff/r15/male/E04": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_03.webp",
+    "rect": [
+      240,
+      430,
+      234,
+      427
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      121,
+      38
+    ]
+  },
+  "staff/r15/male/E05": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_04.webp",
+    "rect": [
+      1,
+      1,
+      212,
+      426
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      123,
+      39
+    ]
+  },
+  "staff/r15/male/E06": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_04.webp",
+    "rect": [
+      215,
+      1,
+      215,
+      426
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      122,
+      39
+    ]
+  },
+  "staff/r15/male/E07": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_04.webp",
+    "rect": [
+      432,
+      1,
+      185,
+      426
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      122,
+      39
+    ]
+  },
+  "staff/r15/male/E08": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_04.webp",
+    "rect": [
+      619,
+      1,
+      200,
+      426
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      122,
+      39
+    ]
+  },
+  "staff/r15/audit/male/C01": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_04.webp",
+    "rect": [
+      821,
+      1,
+      240,
+      425
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      92,
+      43
+    ]
+  },
+  "staff/r15/audit/male/C02": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_04.webp",
+    "rect": [
+      1063,
+      1,
+      307,
+      359
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      127,
+      107
+    ]
+  },
+  "staff/r15/audit/male/C03": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_04.webp",
+    "rect": [
+      1,
+      429,
+      279,
+      417
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      97,
+      49
+    ]
+  },
+  "staff/r15/audit/male/C04": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_04.webp",
+    "rect": [
+      282,
+      429,
+      306,
+      358
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      188,
+      109
+    ]
+  },
+  "staff/r15/audit/male/C05": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_04.webp",
+    "rect": [
+      590,
+      429,
+      257,
+      324
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      90,
+      143
+    ]
+  },
+  "staff/r15/audit/male/C06": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_05.webp",
+    "rect": [
+      1,
+      1,
+      391,
+      420
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      74,
+      46
+    ]
+  },
+  "staff/r15/audit/male/C07": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_05.webp",
+    "rect": [
+      394,
+      1,
+      241,
+      429
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      88,
+      37
+    ]
+  },
+  "staff/r15/audit/male/C08": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_05.webp",
+    "rect": [
+      637,
+      1,
+      316,
+      429
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      109,
+      37
+    ]
+  },
+  "staff/r15/audit/male/C09": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_05.webp",
+    "rect": [
+      955,
+      1,
+      303,
+      423
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      77,
+      42
+    ]
+  },
+  "staff/r15/audit/male/C10": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_05.webp",
+    "rect": [
+      1260,
+      1,
+      256,
+      427
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      82,
+      38
+    ]
+  },
+  "staff/r15/audit/male/C11": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_05.webp",
+    "rect": [
+      1,
+      432,
+      306,
+      428
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      71,
+      37
+    ]
+  },
+  "staff/r15/audit/male/C12": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_05.webp",
+    "rect": [
+      309,
+      432,
+      323,
+      428
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      70,
+      37
+    ]
+  },
+  "staff/r15/audit/male/I01": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_05.webp",
+    "rect": [
+      634,
+      432,
+      314,
+      426
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      71,
+      40
+    ]
+  },
+  "staff/r15/audit/male/I02": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_05.webp",
+    "rect": [
+      950,
+      432,
+      300,
+      426
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      69,
+      40
+    ]
+  },
+  "staff/r15/audit/male/I03": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_06.webp",
+    "rect": [
+      1,
+      1,
+      328,
+      414
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      54,
+      52
+    ]
+  },
+  "staff/r15/audit/male/I04": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_06.webp",
+    "rect": [
+      331,
+      1,
+      309,
+      409
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      49,
+      58
+    ]
+  },
+  "staff/r15/audit/male/I05": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_06.webp",
+    "rect": [
+      642,
+      1,
+      359,
+      414
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      50,
+      52
+    ]
+  },
+  "staff/r15/audit/male/I06": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_06.webp",
+    "rect": [
+      1003,
+      1,
+      352,
+      414
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      54,
+      52
+    ]
+  },
+  "staff/r15/audit/male/I07": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_06.webp",
+    "rect": [
+      1,
+      417,
+      313,
+      424
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      77,
+      42
+    ]
+  },
+  "staff/r15/audit/male/I08": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_06.webp",
+    "rect": [
+      316,
+      417,
+      314,
+      423
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      71,
+      43
+    ]
+  },
+  "staff/r15/audit/male/D01": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_06.webp",
+    "rect": [
+      632,
+      417,
+      328,
+      404
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      74,
+      63
+    ]
+  },
+  "staff/r15/audit/male/D02": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_06.webp",
+    "rect": [
+      962,
+      417,
+      277,
+      391
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      77,
+      76
+    ]
+  },
+  "staff/r15/audit/male/D03": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_06.webp",
+    "rect": [
+      1241,
+      417,
+      293,
+      357
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      69,
+      109
+    ]
+  },
+  "staff/r15/audit/male/D04": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_07.webp",
+    "rect": [
+      1,
+      1,
+      271,
+      311
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      76,
+      155
+    ]
+  },
+  "staff/r15/audit/male/D05": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_07.webp",
+    "rect": [
+      274,
+      1,
+      280,
+      433
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      73,
+      34
+    ]
+  },
+  "staff/r15/audit/male/D06": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_07.webp",
+    "rect": [
+      556,
+      1,
+      291,
+      433
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      106,
+      33
+    ]
+  },
+  "staff/r15/audit/male/D07": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_07.webp",
+    "rect": [
+      849,
+      1,
+      229,
+      432
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      108,
+      32
+    ]
+  },
+  "staff/r15/audit/male/D08": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_07.webp",
+    "rect": [
+      1080,
+      1,
+      220,
+      436
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      101,
+      30
+    ]
+  },
+  "staff/r15/audit/male/D09": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_07.webp",
+    "rect": [
+      1,
+      439,
+      243,
+      418
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      122,
+      47
+    ]
+  },
+  "staff/r15/audit/male/D10": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_07.webp",
+    "rect": [
+      246,
+      439,
+      237,
+      413
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      122,
+      53
+    ]
+  },
+  "staff/r15/audit/male/D11": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_07.webp",
+    "rect": [
+      485,
+      439,
+      216,
+      430
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      109,
+      36
+    ]
+  },
+  "staff/r15/audit/male/D12": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_07.webp",
+    "rect": [
+      703,
+      439,
+      244,
+      438
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      106,
+      27
+    ]
+  },
+  "staff/r15/female/N01": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_08.webp",
+    "rect": [
+      1,
+      1,
+      181,
+      422
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      120,
+      46
+    ]
+  },
+  "staff/r15/female/N01_mask": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_08.webp",
+    "rect": [
+      184,
+      1,
+      42,
+      25
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      253,
+      204
+    ]
+  },
+  "staff/r15/female/N02": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_08.webp",
+    "rect": [
+      228,
+      1,
+      184,
+      420
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      121,
+      48
+    ]
+  },
+  "staff/r15/female/N02_mask": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_08.webp",
+    "rect": [
+      414,
+      1,
+      42,
+      25
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      258,
+      213
+    ]
+  },
+  "staff/r15/female/N03": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_08.webp",
+    "rect": [
+      458,
+      1,
+      206,
+      417
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      124,
+      52
+    ]
+  },
+  "staff/r15/female/N03_mask": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_08.webp",
+    "rect": [
+      666,
+      1,
+      45,
+      26
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      285,
+      207
+    ]
+  },
+  "staff/r15/female/N04": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_08.webp",
+    "rect": [
+      713,
+      1,
+      232,
+      415
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      132,
+      54
+    ]
+  },
+  "staff/r15/female/N04_mask": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_08.webp",
+    "rect": [
+      947,
+      1,
+      49,
+      24
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      313,
+      198
+    ]
+  },
+  "staff/r15/female/N05": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_08.webp",
+    "rect": [
+      998,
+      1,
+      233,
+      414
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      135,
+      54
+    ]
+  },
+  "staff/r15/female/N06": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_09.webp",
+    "rect": [
+      1,
+      1,
+      205,
+      417
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      124,
+      51
+    ]
+  },
+  "staff/r15/female/N07": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_09.webp",
+    "rect": [
+      208,
+      1,
+      182,
+      421
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      118,
+      47
+    ]
+  },
+  "staff/r15/female/N08": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_09.webp",
+    "rect": [
+      392,
+      1,
+      187,
+      421
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      116,
+      47
+    ]
+  },
+  "staff/r15/female/T01": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_09.webp",
+    "rect": [
+      581,
+      1,
+      181,
+      422
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      120,
+      46
+    ]
+  },
+  "staff/r15/female/T02": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_09.webp",
+    "rect": [
+      764,
+      1,
+      201,
+      419
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      103,
+      47
+    ]
+  },
+  "staff/r15/female/T03": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_09.webp",
+    "rect": [
+      967,
+      1,
+      247,
+      401
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      88,
+      65
+    ]
+  },
+  "staff/r15/female/T04": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_09.webp",
+    "rect": [
+      1216,
+      1,
+      217,
+      409
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      113,
+      57
+    ]
+  },
+  "staff/r15/female/T05": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_09.webp",
+    "rect": [
+      1,
+      425,
+      216,
+      415
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      103,
+      51
+    ]
+  },
+  "staff/r15/female/T06": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_09.webp",
+    "rect": [
+      219,
+      425,
+      214,
+      413
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      100,
+      55
+    ]
+  },
+  "staff/r15/female/T07": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_10.webp",
+    "rect": [
+      1,
+      1,
+      204,
+      413
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      107,
+      55
+    ]
+  },
+  "staff/r15/female/T08": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_10.webp",
+    "rect": [
+      207,
+      1,
+      251,
+      407
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      93,
+      60
+    ]
+  },
+  "staff/r15/female/F01": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_10.webp",
+    "rect": [
+      460,
+      1,
+      226,
+      415
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      110,
+      46
+    ]
+  },
+  "staff/r15/female/F01_mask": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_10.webp",
+    "rect": [
+      688,
+      1,
+      26,
+      21
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      124,
+      165
+    ]
+  },
+  "staff/r15/female/F02": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_10.webp",
+    "rect": [
+      716,
+      1,
+      277,
+      404
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      58,
+      58
+    ]
+  },
+  "staff/r15/female/F02_mask": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_10.webp",
+    "rect": [
+      995,
+      1,
+      29,
+      21
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      62,
+      178
+    ]
+  },
+  "staff/r15/female/F03": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_10.webp",
+    "rect": [
+      1026,
+      1,
+      229,
+      415
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      110,
+      48
+    ]
+  },
+  "staff/r15/female/F03_mask": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_10.webp",
+    "rect": [
+      1257,
+      1,
+      29,
+      21
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      221,
+      180
+    ]
+  },
+  "staff/r15/female/F04": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_10.webp",
+    "rect": [
+      1,
+      418,
+      310,
+      416
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      108,
+      48
+    ]
+  },
+  "staff/r15/female/F04_mask": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_11.webp",
+    "rect": [
+      1,
+      1,
+      29,
+      21
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      383,
+      165
+    ]
+  },
+  "staff/r15/female/F05": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_11.webp",
+    "rect": [
+      32,
+      1,
+      315,
+      412
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      112,
+      51
+    ]
+  },
+  "staff/r15/female/F06": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_11.webp",
+    "rect": [
+      349,
+      1,
+      261,
+      410
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      111,
+      52
+    ]
+  },
+  "staff/r15/female/F07": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_11.webp",
+    "rect": [
+      612,
+      1,
+      229,
+      412
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      113,
+      50
+    ]
+  },
+  "staff/r15/female/F08": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_11.webp",
+    "rect": [
+      843,
+      1,
+      229,
+      414
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      110,
+      49
+    ]
+  },
+  "staff/r15/audit/female/E01": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_11.webp",
+    "rect": [
+      1074,
+      1,
+      209,
+      419
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      106,
+      48
+    ]
+  },
+  "staff/r15/audit/female/E02": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_11.webp",
+    "rect": [
+      1285,
+      1,
+      217,
+      419
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      107,
+      48
+    ]
+  },
+  "staff/r15/audit/female/E03": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_11.webp",
+    "rect": [
+      1,
+      422,
+      255,
+      417
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      89,
+      50
+    ]
+  },
+  "staff/r15/audit/female/E04": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_11.webp",
+    "rect": [
+      258,
+      422,
+      229,
+      417
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      112,
+      50
+    ]
+  },
+  "staff/r15/audit/female/E05": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_12.webp",
+    "rect": [
+      1,
+      1,
+      216,
+      419
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      110,
+      47
+    ]
+  },
+  "staff/r15/audit/female/E06": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_12.webp",
+    "rect": [
+      219,
+      1,
+      218,
+      419
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      110,
+      47
+    ]
+  },
+  "staff/r15/audit/female/E07": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_12.webp",
+    "rect": [
+      439,
+      1,
+      207,
+      406
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      133,
+      60
+    ]
+  },
+  "staff/r15/audit/female/E08": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_12.webp",
+    "rect": [
+      648,
+      1,
+      189,
+      420
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      107,
+      46
+    ]
+  },
+  "staff/r15/audit/female/E09": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_12.webp",
+    "rect": [
+      839,
+      1,
+      228,
+      410
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      106,
+      56
+    ]
+  },
+  "staff/r15/audit/female/E10": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_12.webp",
+    "rect": [
+      1069,
+      1,
+      189,
+      348
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      110,
+      118
+    ]
+  },
+  "staff/r15/audit/female/E11": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_12.webp",
+    "rect": [
+      1260,
+      1,
+      208,
+      425
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      104,
+      43
+    ]
+  },
+  "staff/r15/audit/female/E12": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_12.webp",
+    "rect": [
+      1,
+      428,
+      214,
+      425
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      109,
+      41
+    ]
+  },
+  "staff/r15/audit/female/C01": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_12.webp",
+    "rect": [
+      217,
+      428,
+      240,
+      424
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      102,
+      42
+    ]
+  },
+  "staff/r15/audit/female/C02": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_13.webp",
+    "rect": [
+      1,
+      1,
+      288,
+      403
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      114,
+      63
+    ]
+  },
+  "staff/r15/audit/female/C03": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_13.webp",
+    "rect": [
+      291,
+      1,
+      309,
+      419
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      182,
+      47
+    ]
+  },
+  "staff/r15/audit/female/C04": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_13.webp",
+    "rect": [
+      602,
+      1,
+      329,
+      427
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      183,
+      40
+    ]
+  },
+  "staff/r15/audit/female/C05": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_13.webp",
+    "rect": [
+      933,
+      1,
+      285,
+      380
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      79,
+      85
+    ]
+  },
+  "staff/r15/audit/female/C06": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_13.webp",
+    "rect": [
+      1,
+      430,
+      336,
+      419
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      176,
+      47
+    ]
+  },
+  "staff/r15/audit/female/C07": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_13.webp",
+    "rect": [
+      339,
+      430,
+      258,
+      429
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      89,
+      38
+    ]
+  },
+  "staff/r15/audit/female/C08": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_13.webp",
+    "rect": [
+      599,
+      430,
+      303,
+      428
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      58,
+      39
+    ]
+  },
+  "staff/r15/audit/female/C09": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_13.webp",
+    "rect": [
+      904,
+      430,
+      314,
+      427
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      82,
+      40
+    ]
+  },
+  "staff/r15/audit/female/C10": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_13.webp",
+    "rect": [
+      1220,
+      430,
+      264,
+      431
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      80,
+      36
+    ]
+  },
+  "staff/r15/audit/female/C11": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_14.webp",
+    "rect": [
+      1,
+      1,
+      346,
+      426
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      62,
+      41
+    ]
+  },
+  "staff/r15/audit/female/C12": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_14.webp",
+    "rect": [
+      349,
+      1,
+      292,
+      431
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      92,
+      36
+    ]
+  },
+  "staff/r15/audit/female/I01": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_14.webp",
+    "rect": [
+      643,
+      1,
+      266,
+      427
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      103,
+      38
+    ]
+  },
+  "staff/r15/audit/female/I02": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_14.webp",
+    "rect": [
+      911,
+      1,
+      303,
+      427
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      76,
+      38
+    ]
+  },
+  "staff/r15/audit/female/I03": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_14.webp",
+    "rect": [
+      1,
+      434,
+      328,
+      426
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      32,
+      39
+    ]
+  },
+  "staff/r15/audit/female/I04": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_14.webp",
+    "rect": [
+      331,
+      434,
+      317,
+      425
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      43,
+      40
+    ]
+  },
+  "staff/r15/audit/female/I05": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_14.webp",
+    "rect": [
+      650,
+      434,
+      350,
+      416
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      38,
+      49
+    ]
+  },
+  "staff/r15/audit/female/I06": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_14.webp",
+    "rect": [
+      1002,
+      434,
+      330,
+      418
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      51,
+      48
+    ]
+  },
+  "staff/r15/audit/female/I07": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_14.webp",
+    "rect": [
+      1,
+      862,
+      321,
+      423
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      49,
+      43
+    ]
+  },
+  "staff/r15/audit/female/I08": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_15.webp",
+    "rect": [
+      1,
+      1,
+      266,
+      428
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      104,
+      38
+    ]
+  },
+  "staff/r15/audit/female/D01": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_15.webp",
+    "rect": [
+      269,
+      1,
+      299,
+      407
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      76,
+      58
+    ]
+  },
+  "staff/r15/audit/female/D02": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_15.webp",
+    "rect": [
+      570,
+      1,
+      281,
+      396
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      66,
+      70
+    ]
+  },
+  "staff/r15/audit/female/D03": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_15.webp",
+    "rect": [
+      853,
+      1,
+      308,
+      374
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      71,
+      91
+    ]
+  },
+  "staff/r15/audit/female/D04": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_15.webp",
+    "rect": [
+      1163,
+      1,
+      314,
+      332
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      91,
+      133
+    ]
+  },
+  "staff/r15/audit/female/D05": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_15.webp",
+    "rect": [
+      1,
+      431,
+      271,
+      415
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      90,
+      52
+    ]
+  },
+  "staff/r15/audit/female/D06": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_15.webp",
+    "rect": [
+      274,
+      431,
+      243,
+      412
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      102,
+      53
+    ]
+  },
+  "staff/r15/audit/female/D07": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_15.webp",
+    "rect": [
+      519,
+      431,
+      212,
+      414
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      122,
+      52
+    ]
+  },
+  "staff/r15/audit/female/D08": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_15.webp",
+    "rect": [
+      733,
+      431,
+      220,
+      426
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      112,
+      40
+    ]
+  },
+  "staff/r15/audit/female/D09": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_16.webp",
+    "rect": [
+      1,
+      1,
+      241,
+      430
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      115,
+      36
+    ]
+  },
+  "staff/r15/audit/female/D10": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_16.webp",
+    "rect": [
+      244,
+      1,
+      242,
+      418
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      121,
+      48
+    ]
+  },
+  "staff/r15/audit/female/D11": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_16.webp",
+    "rect": [
+      488,
+      1,
+      221,
+      431
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      120,
+      35
+    ]
+  },
+  "staff/r15/audit/female/D12": {
+    "path": "assets/source/cities/tokyo/staff/r15/cels_16.webp",
+    "rect": [
+      711,
+      1,
+      251,
+      442
+    ],
+    "sourceSize": [
+      512,
+      512
+    ],
+    "trimOffset": [
+      107,
+      24
+    ]
+  },
+  "staff/r15/wood_station": {
+    "path": "assets/source/cities/tokyo/staff/r15/wood_station.webp",
+    "rect": [
+      0,
+      490,
+      221,
+      230
+    ],
+    "sourceSize": [
+      1280,
+      720
+    ],
+    "trimOffset": [
+      0,
+      490
+    ]
+  }
+}

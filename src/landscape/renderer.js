@@ -13,6 +13,7 @@
     const I=root.SnackDashIllustrated,illustrated=manifest.illustratedEngine==='full-cel-v1';
     if(illustrated&&(!I||pilotEnabled||actors.runners.some(a=>a.engine!=='full-cel-v1')))throw Error('Mixed or missing full-cel runner engine');
     const mode=g=>g.inferno?'inferno':g.fever?'fever':'normal';
+    const supplierR15=scene.staff.animationRevision==='r15';
     const motion=()=>reducedMotion()?'reduced':'normal';
     // Reduced motion continues to control decorative presentation, never
     // the core full-cel athlete gait, lane, receive or celebration animation.
@@ -178,11 +179,37 @@
       const natural=Boolean(scene.bib.callout),font=Math.min(scene.bib.maxFont,h*.8);
       fitLabel(n,x,y,font,Math.max(1,w-(natural?Math.min(4,w*.12):5)),scene.uiText.ink,natural?Math.max(3,Math.min(font,6)):scene.bib.minFont);
     }
+    // R20: the actual head envelope is registered from the authored cel.
+    // Move on its local perimeter, never search a remote ring.
+    function calloutHeadBox(pose,head){
+      const b=pose.frame.calloutHeadBounds;
+      if(b)return {x:pose.x+b[0]*pose.s,y:pose.y+b[1]*pose.s,w:(b[2]-b[0])*pose.s,h:(b[3]-b[1])*pose.s};
+      return {x:head.x-pose.w*.23,y:head.y-pose.h*.15,w:pose.w*.46,h:Math.max(18,pose.h*.27)};
+    }
+    function nearHeadOffset(head,box,w,h,angle,gap){
+      const a=clamp(angle,0,180)*Math.PI/180,ux=Math.cos(a),uy=-Math.sin(a);
+      const side=ux>=0?box.x+box.w-head.x:head.x-box.x,up=head.y-box.y;
+      const rx=Math.abs(ux)>1e-8?(side+w/2+gap)/Math.abs(ux):Infinity;
+      const ry=-uy>1e-8?(up+h/2+gap)/(-uy):Infinity;
+      const r=Math.min(rx,ry);
+      return {dx:Math.abs(ux)<1e-8?0:r*ux,dy:Math.abs(uy)<1e-8?0:r*uy,angle,gap};
+    }
+    function nearHeadCandidates(head,box,w,h,c,preferred=90){
+      const [lo,hi]=c.aboveCone??[0,180],angles=[];
+      for(let a=lo;a<hi;a+=c.angleStep||5)angles.push(a);angles.push(hi);
+      angles.sort((a,b)=>Math.abs(a-preferred)-Math.abs(b-preferred)||Math.abs(a-90)-Math.abs(b-90)||a-b);
+      const gap=Math.min(c.headGap??4,(c.maxHeadGap??8)/Math.SQRT2);
+      const gaps=[gap,Math.min(gap+1.5,(c.maxHeadGap??8)/Math.SQRT2)];
+      return angles.flatMap(a=>gaps.map(g=>nearHeadOffset(head,box,w,h,a,g)));
+    }
+    function headEdgeDistance(a,b){
+      return Math.hypot(Math.max(0,a.x-b.x-b.w,b.x-a.x-a.w),Math.max(0,a.y-b.y-b.h,b.y-a.y-a.h));
+    }
     function calloutLayout(g,poses){
       const c=scene.bib.callout;
       if(!c)return [];
       const sx=Math.max(.1,ports.canvas.getBoundingClientRect().width/W);
-      const result=[];
+      const result=[],reserved=[];
       const overlap=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
       const active=poses.filter(({r})=>g.runners.includes(r)&&visible(g,r));
       // The runner queue is sorted by depth, with stable insertion order
@@ -194,9 +221,8 @@
         const hd=anchor(pose,'head');
         // Protect the face and number. Use a head-relative face box rather
         // than the top of a raised-arm cel, which would make bubbles jump.
-        const headTop=c.aboveCone?hd.y-pose.h*.15:pose.y;
-        return [{id:r.id,x:x-w/2-3,y:y-h/2-3,w:w+6,h:h+6},
-          {id:r.id,x:hd.x-pose.w*.23,y:headTop,w:pose.w*.46,h:Math.max(18,hd.y-headTop+pose.h*.12)}];
+        const hb=calloutHeadBox(pose,hd);
+        return [{id:r.id,x:x-w/2-3,y:y-h/2-3,w:w+6,h:h+6},{id:r.id,...hb}];
       });
       const b=scene.staff.bubble;
       obstructions.push({id:-1,x:b.xRange[0]-6,y:b.yRange[0]-6,w:b.xRange[1]-b.xRange[0]+b.size[0]+12,h:b.yRange[1]-b.yRange[0]+b.size[1]+12});
@@ -229,27 +255,29 @@
         const compact=pose.illustrated&&c.marginScale&&bubbleGlyph?I.compactCallout(inkWidth,bubbleGlyph,oldWidth,oldHeight,c.marginScale):{w:oldWidth,h:oldHeight};
         const {w,h}=compact,top=pose.y-5,right=head.x+pose.w*.24+6,left=head.x-pose.w*.24-6-w;
         if(c.aboveCone&&pose.illustrated){
-          const positionStore=state(g).bubblePositions,old=positionStore.get(r);
+          const positionStore=state(g).bubblePositions,old=positionStore.get(r),hb=calloutHeadBox(pose,head);
           const boxAt=offset=>({id:r.id,x:head.x+offset.dx-w/2,y:head.y+offset.dy-h/2,w,h,font,n,head,alpha,bubbleGlyph,inkWidth,covered,occlusion,oldWidth,oldHeight,
             tapW:Math.max(oldWidth,(c.minTapCssPx??0)/sx),tapH:Math.max(oldHeight,(c.minTapCssPx??0)/sx),
-            offset:[offset.dx,offset.dy],angle:Math.atan2(-offset.dy,offset.dx)*180/Math.PI});
+            offset:[offset.dx,offset.dy],angle:offset.angle,headBox:hb,headGap:offset.gap});
           const tapGap=(c.tapGapCssPx??0)/sx;
-          const fits=b=>b.x>=3&&b.x+b.w<=W-3&&b.y>=c.topClearance&&b.y+b.h<=H-3&&!obstructions.some(o=>overlap(b,o))&&
-            !result.some(o=>tapGap?I.touchClearance(b,o)<tapGap-1e-7:overlap(b,o));
-          const rise=pose.h*.15+h/2+(c.headGap??4)+1;
-          // First search vertically, with enough overhead range to stagger
-          // touch targets. Side offsets stay inside the existing cone.
-          const maxRise=Math.min(head.y-c.topClearance-h/2,rise+Math.max(c.tapGapCssPx?120:40,pose.h*.22));
-          const offsets=I.aboveHeadCandidates(rise,3+w/2-head.x,W-3-w/2-head.x,maxRise,c);
-          const target=offsets.find(o=>fits(boxAt(o)));
+          const fits=b=>b.x>=3&&b.x+b.w<=W-3&&b.y>=c.topClearance&&b.y+b.h<=H-3&&headEdgeDistance(b,hb)<=(c.maxHeadGap??8)+1e-6&&!obstructions.some(o=>overlap(b,o))&&
+            ![...result,...reserved].some(o=>tapGap?I.touchClearance(b,o)<tapGap-1e-7:overlap(b,o));
+          const previous=old?.goal?nearHeadOffset(head,hb,w,h,old.goal.angle,old.goal.gap):null;
+          const target=previous&&fits(boxAt(previous))?previous:nearHeadCandidates(head,hb,w,h,c,old?.angle??90).find(o=>fits(boxAt(o)));
+          const dt=Math.max(0,now(g)-(old?.at??now(g))),k=1-Math.exp(-dt/Math.max(1,(c.slideMs??240)/3));
           if(target){
-            const next=I.bubbleOffset(old,target,now(g),c.slideMs);
-            positionStore.set(r,next);
-            const box=boxAt(next);
-            // Never snap to another slot. A moving label may briefly be
-            // hidden while its interpolated position overlaps a protected
-            // number/face. It resumes at the same continuous trajectory.
+            // Angle is smoothed; radius is recomputed for the *current* head
+            // and bubble geometry every draw. Thus resizing or lane motion
+            // never leaves the number behind, nor sends it through the face.
+            const angle=old?mix(old.angle,target.angle,k):target.angle,gap=old?mix(old.gap,target.gap,k):target.gap;
+            const next=nearHeadOffset(head,hb,w,h,angle,gap);
+            positionStore.set(r,{...next,at:now(g),goal:target});
+            const box=boxAt(next);box.distanceToHead=headEdgeDistance(box,hb);
             if(fits(box))result.push(box);
+            reserved.push(boxAt(target));
+          }else if(old){
+            const next=nearHeadOffset(head,hb,w,h,old.angle,old.gap);
+            positionStore.set(r,{...next,at:now(g),goal:null});
           }
           continue;
         }
@@ -277,6 +305,46 @@
       }
       return result;
     }
+    function entryBubbleCheck(g){
+      const c=scene.bib.callout;if(!illustrated||!c?.entryGuard)return ()=>({safe:true,cost:0});
+      const sx=Math.max(.1,ports.canvas.getBoundingClientRect().width/W),gap=(c.tapGapCssPx??0)/sx,buf=c.entryBufferPx??8;
+      const frame=state(g).hitFrame,bubbles=[],obstacles=[];
+      const overlap=(a,b,pad=0)=>a.x<b.x+b.w+pad&&a.x+a.w+pad>b.x&&a.y<b.y+b.h+pad&&a.y+a.h+pad>b.y;
+      const faceBib=(q,head)=>{const [x,y,w,h]=q.bib;return [{x:x-w/2-3,y:y-h/2-3,w:w+6,h:h+6},calloutHeadBox(q,head)]};
+      for(const r of g.runners){
+        if(!visible(g,r))continue;
+        const q=runnerPose(g,r),head=anchor(q,'head');obstacles.push(...faceBib(q,head));
+        const last=frame?.callouts.find(b=>b.id===r.id),pos=state(g).bubblePositions.get(r),opacity=state(g).bubbles.get(r)?.alpha??0;
+        if(last){
+          // Offset is relative to the current head, not a stale screen position.
+          const hb=calloutHeadBox(q,head),o=nearHeadOffset(head,hb,last.w,last.h,pos?.angle??last.angle??90,pos?.gap??c.headGap??4);
+          bubbles.push({...last,x:head.x+o.dx-last.w/2,y:head.y+o.dy-last.h/2,lane:r.laneIndex,targetLane:r.targetLaneIndex});
+          if(pos?.goal){const goal=nearHeadOffset(head,hb,last.w,last.h,pos.goal.angle,pos.goal.gap);if(Math.hypot(goal.dx-o.dx,goal.dy-o.dy)>3)bubbles.push({...last,x:head.x+goal.dx-last.w/2,y:head.y+goal.dy-last.h/2,lane:r.laneIndex,targetLane:r.targetLaneIndex});}
+        }else if(pos?.goal&&opacity>=.2){
+          // Reserve a temporarily occluded but still-live label too.
+          const font=Math.min(c.maxFont,Math.max(c.minFont,c.minGlyphPx/sx+1)),n=String(r.number),glyph=Math.max(c.minGlyphPx/sx,font*inkMetrics(n).mh/100),ink=glyph*inkBoxWidth(n)/38;
+          const ow=Math.max(c.minWidth,ink+20),oh=Math.max(font*1.43,glyph+10),sz=I.compactCallout(ink,glyph,ow,oh,c.marginScale);
+          const o=nearHeadOffset(head,calloutHeadBox(q,head),sz.w,sz.h,pos.goal.angle,pos.goal.gap);
+          bubbles.push({x:head.x+o.dx-sz.w/2,y:head.y+o.dy-sz.h/2,...sz,tapW:Math.max(ow,c.minTapCssPx/sx),tapH:Math.max(oh,c.minTapCssPx/sx),lane:r.laneIndex,targetLane:r.targetLaneIndex});
+        }
+      }
+      const f=lib[actors.runners[0].illustrated.actions.run].frames[0],n='9'.repeat(String(g.config.runnerMax).length),font=Math.min(c.maxFont,Math.max(c.minFont,c.minGlyphPx/sx+1)),glyph=Math.max(c.minGlyphPx/sx,font*inkMetrics(n).mh/100),ink=glyph*inkBoxWidth(n)/38;
+      const ow=Math.max(c.minWidth,ink+20),oh=Math.max(font*1.43,glyph+10),sz=I.compactCallout(ink,glyph,ow,oh,c.marginScale),tapW=Math.max(ow,c.minTapCssPx/sx),tapH=Math.max(oh,c.minTapCssPx/sx);
+      const sb=scene.staff.bubble;obstacles.push({x:sb.xRange[0]-6,y:sb.yRange[0]-6,w:sb.xRange[1]-sb.xRange[0]+sb.size[0]+12,h:sb.yRange[1]-sb.yRange[0]+sb.size[1]+12});
+      for(const s of scene.slots)obstacles.push({x:s.rect[0],y:s.rect[1],w:s.rect[2],h:s.rect[3]});
+      return candidate=>{
+        const h=bodyHeight(candidate.y)*p.lookRange[1],sc=h/f.sourceSize[1],q={frame:f,x:candidate.x-f.pivot[0]*sc,y:candidate.y-f.pivot[1]*sc,w:f.sourceSize[0]*sc,h,s:sc};q.bib=[q.x+f.anchors.bib[0]*sc,q.y+f.anchors.bib[1]*sc,f.anchors.bib[2]*sc,f.anchors.bib[3]*sc];
+        const head=anchor(q,'head'),own=faceBib(q,head),body={x:candidate.x-h*p.trafficBox[0],y:candidate.y-h*p.trafficBox[1],w:h*p.trafficBox[0]*2,h:h*(p.trafficBox[1]+p.trafficBox[2])};
+        if(bubbles.some(b=>overlap(body,b,buf)))return {safe:false,cost:Infinity};
+        const hb=calloutHeadBox(q,head),offsets=nearHeadCandidates(head,hb,sz.w,sz.h,c);
+        const target=offsets.find(o=>{const b={x:head.x+o.dx-sz.w/2,y:head.y+o.dy-sz.h/2,...sz,tapW,tapH};return b.x>=3&&b.x+b.w<=W-3&&b.y>=c.topClearance&&b.y+b.h<=H-3&&headEdgeDistance(b,hb)<=(c.maxHeadGap??8)+1e-6&&![...own,...obstacles].some(a=>overlap(b,a,2))&&!bubbles.some(a=>I.touchClearance(b,a)<gap+buf);});
+        if(!target)return {safe:false,cost:Infinity};
+        // Prefer lanes that have no nearby active speech bubbles, even when
+        // multiple candidates fit. More space is better than a later shift.
+        const cost=bubbles.reduce((v,b)=>v+((b.lane===candidate.lane||b.targetLane===candidate.lane)?1:0)*Math.max(0,1-Math.abs(b.y+b.h/2-head.y)/140)*2,0);
+        return {safe:true,cost};
+      };
+    }
     function drawCallout(b){
       const {x,y,w,h,font,n,head}=b;
       const c=scene.bib.callout;
@@ -287,7 +355,7 @@
         // Point from the nearest bubble edge toward the owning runner, not
         // straight down when the compact bubble sits beside the head.
         const cx=x+w/2,cy=y+h/2,dx=head.x-cx,dy=head.y-cy,vertical=Math.abs(dy)/Math.max(1,h)>Math.abs(dx)/Math.max(1,w);
-        const half=Math.min(4,w*.16,h*.2),tip=7;
+        const half=Math.min(4,w*.16,h*.2),tip=b.distanceToHead==null?7:Math.min(7,Math.max(3,b.distanceToHead+.75));
         if(vertical){
           const sign=dy>=0?1:-1,edge=cy+sign*h/2,tx=clamp(head.x,x+half+1,x+w-half-1);
           ctx.moveTo(tx-half,edge-sign);ctx.lineTo(tx+clamp(dx,-tip,tip),edge+sign*tip);ctx.lineTo(tx+half,edge-sign);
@@ -492,9 +560,10 @@
       return {x:mix(a[0],b[0],t)+o[0],y:mix(a[1],b[1],t)+o[1]};
     }
     function staffPoseFrom(g,selected){
-      const f=selected.frame,contact=staffContact(g),[sw,sh]=f.sourceSize,s=scene.staff.height/sh,[px,py]=f.pivot;
+      const f=selected.frame,contact=staffContact(g),[sw,sh]=f.sourceSize,base=scene.staff.height/sh,[px,py]=f.pivot;
+      const [z,dx,dy]=f.renderTransform||[1,0,0],s=base*z;
       const pose={frame:f,clip:selected.id,action:selected.action,animationMode:selected.mode,index:selected.index??0,
-        x:contact.x-px*s,y:contact.y-py*s,w:sw*s,h:sh*s,s,contact};
+        x:contact.x+(dx-px)*base,y:contact.y+(dy-py)*base,w:sw*s,h:sh*s,s,contact};
       pose.hand=anchor(pose,'hand');return pose;
     }
     function throwVisual(g,t){
@@ -522,19 +591,43 @@
       return staffPoseFrom(g,selected);
     }
     function handPoint(g){return g?staffPose(g).hand:{x:scene.staff.ground[0],y:scene.staff.ground[1]}}
+    function staffBusy(g){
+      if(!supplierR15||!g)return false;const s=state(g);return Boolean(s.transition&&!s.transition.done||s.desired!==s.settled);
+    }
     function holding(g){
       return g.supplies.held&&(!g.throwing||g.throwing.hit||g.throwing.elapsed<throwVisual(g,g.throwing).releaseAt);
     }
+    function staffItemDimension(modeName){
+      return scene.staff.heldItemSizeByMode?.[modeName]??scene.staff.itemSize;
+    }
+    function staffItemPose(pose,item,modeName){
+      const dim=staffItemDimension(modeName),key=manifest.supplies[item.type]?.hand;
+      const [sw,sh]=pack.sprites[key].sourceSize,w=dim*sw/Math.max(sw,sh),h=dim*sh/Math.max(sw,sh);
+      const padding=scene.staff.heldItemEdgePadding??0;
+      // Only move the prop as much as necessary. Do not shift or scale the character,
+      // nor change its authored anchor. Keep the entire item inside the logical canvas.
+      const x=clamp(pose.hand.x,w/2+padding,W-w/2-padding),y=clamp(pose.hand.y,h/2+padding,H-h/2-padding);
+      return {x,y,dim,w,h,anchor:{...pose.hand},edgeAdjusted:Math.abs(x-pose.hand.x)>.01||Math.abs(y-pose.hand.y)>.01};
+    }
     function drawStaff(g,pose){
-      if(holding(g))supply(g.supplies.held,pose.hand.x,pose.hand.y,scene.staff.itemSize,0,'hand');
+      if(!supplierR15){if(holding(g))supply(g.supplies.held,pose.hand.x,pose.hand.y,scene.staff.itemSize,0,'hand');drawAsset(ctx,pose.frame.image,pose.x,pose.y,pose.w,pose.h);return;}
       drawAsset(ctx,pose.frame.image,pose.x,pose.y,pose.w,pose.h);
+      if(holding(g)&&(!staffBusy(g)||g.throwing)){
+        const itemPose=staffItemPose(pose,g.supplies.held,state(g).view.staff.costume);
+        supply(g.supplies.held,itemPose.x,itemPose.y,itemPose.dim,0,'hand');
+        if(tracing)tracing.heldSupply={...itemPose,item:{...g.supplies.held}};
+        if(pose.frame.handMask)drawAsset(ctx,pose.frame.handMask,pose.x,pose.y,pose.w,pose.h);
+      }
     }
     function drawNumberBubble(g,pose){
       if(!holding(g))return;
-      const hand=pose.hand,b=scene.staff.bubble,[w,h]=b.size;
+      // During physical wardrobe / climbing gestures keep the number readable,
+      // but don't attach a gameplay item to an occupied hand.
+      const hand=staffBusy(g)&&!g.throwing?{x:210,y:380}:pose.hand,b=scene.staff.bubble,[w,h]=b.size;
       const x=clamp(hand.x+b.offset[0]-w/2,...b.xRange),y=clamp(hand.y+b.offset[1],...b.yRange);
       drawAsset(ctx,manifest.ui.bubble,x,y,w,h);
       fitLabel(String(g.supplies.held.number),x+w*b.text[0],y+h*b.text[1],b.fontSize,w*.65,scene.uiText.ink,25);
+      if(supplierR15&&g.supplierQueued){ctx.save();ctx.fillStyle='#d8b64e';ctx.beginPath();ctx.arc(x+w*.82,y+h*.21,5,0,TAU);ctx.fill();ctx.restore()}
     }
     function crowdPose(g,c){
       return state(g).crowds.get(c.id).pose(mode(g),now(g),{motion:motion(),freeze:g.qaFixture||reducedMotion(),phase:A.hash(c.id)%500,rate:c.rateByMode?.[mode(g)]??1});
@@ -576,7 +669,8 @@
         x=a.x+(v.attach.offset?.[0]||0);y=a.y+(v.attach.offset?.[1]||0);
       }
       const w=node.rect[2]*v.scale,h=node.rect[3]*v.scale;
-      return {key:image,x,y,w,h,z:(v.attach?node.attachedZ??order.staffTable+.5:node.z),state:v,clip:selected?.id,index:selected?.index};
+      const z=v.attach||supplierR15&&node.role==='decorative'&&!v.atHome?node.attachedZ??order.staffTable+.5:node.z;
+      return {key:image,x,y,w,h,z,state:v,clip:selected?.id,index:selected?.index};
     }
     function drawNode(node,pose){
       const v=pose.state;
@@ -588,17 +682,25 @@
       drawAsset(ctx,pose.key,-pose.w/2,-pose.h/2,pose.w,pose.h);ctx.restore();
       if(tracing)tracing.nodes.push({id:node.id,key:pose.key,position:[pose.x,pose.y],clip:pose.clip,index:pose.index,rotation:v.rotation,reveal:v.reveal});
     }
+    function releaseFrame(v){
+      const t=A.markerTime(v.clip,'release');
+      // R15 Normal/Fever launch from the last held cel; Inferno from the
+      // open-hand release cel. These are the accepted QA launch conventions.
+      return A.sample(v.clip,supplierR15&&v.mode!=='inferno'?Math.max(0,t-.001):t,false);
+    }
     function projectile(g){
       const t=g.throwing;
       if(!t||t.hit)return null;
       const v=throwVisual(g,t);
       if(t.elapsed<v.releaseAt)return null;
       const r=g.runners.find(a=>a.id===t.runnerId);if(!r)return null;
-      const f=A.sample(v.clip,v.releaseAt*1000/v.scale,false).frame;
-      const start=v.origin||staffPoseFrom(g,{...v,frame:f}).hand;
+      const f=releaseFrame(v).frame;
+      const launchPose=staffPoseFrom(g,{...v,frame:f});
+      const launchItem=supplierR15?staffItemPose(launchPose,t.supply,v.mode):null;
+      const start=v.origin||(launchItem?{x:launchItem.x,y:launchItem.y}:launchPose.hand);
       const q=clamp((t.elapsed-v.releaseAt)/(throwTiming.hit-v.releaseAt),0,1);
       const path=scene.projectile[v.logicalMode],full=illustratedPlayer(g,r),pilot=pilotPlayer(g,r);
-      const endSize=full&&scene.perspective.projectile?runnerSupplySize(r,path.size):path.size,startSize=full&&scene.perspective.projectile?scene.staff.itemSize:path.size;
+      const endSize=full&&scene.perspective.projectile?runnerSupplySize(r,path.size):path.size,startSize=supplierR15?staffItemDimension(v.mode):full&&scene.perspective.projectile?scene.staff.itemSize:path.size;
       const end=full?illustratedContact(g,r,v.correct,v.logicalMode,t.supply,endSize).center:pilot?anchor(runnerPose(g,r),v.correct?'hand':'forehead'):anchor(runnerPose(g,r,'receive_supply',v.logicalMode),'hand');
       return {x:mix(start.x,end.x,q),y:mix(start.y,end.y,q)-Math.sin(Math.PI*q)*path.arc,
         size:full?I.projectileSize(startSize,endSize,q):path.size,startSize,endSize,progress:q,rotation:full?-(1-q)*TAU*path.turns:q*TAU*path.turns,item:t.supply};
@@ -671,8 +773,10 @@
       const v=throwVisual(g,t);
       if(v.released)return;
       v.released=true;
-      const selected={...v,...A.sample(v.clip,A.markerTime(v.clip,'release'),false)};
-      v.origin=staffPoseFrom(g,selected).hand;
+      const selected={...v,...releaseFrame(v)};
+      const releasePose=staffPoseFrom(g,selected);
+      if(supplierR15){const item=staffItemPose(releasePose,t.supply,v.mode);v.origin={x:item.x,y:item.y};}
+      else v.origin=releasePose.hand;
       publishVisual(g,{type:'throw.release',runnerId:t.runnerId,item:{...t.supply},modeBefore:v.logicalMode,modeAfter:v.logicalMode,origin:v.origin});
     }
     function route(from,to){
@@ -716,6 +820,9 @@
     }
     function requestTransition(g,event){
       const s=state(g);s.desired=event.to;
+      // R15 transitions are physical actions, not interruptible costume morphs.
+      // Finish an in-flight throw or the current transition, then follow the latest requested mode.
+      if(supplierR15&&(g.throwing||s.staff.active||s.transition&&!s.transition.done))return;
       if(s.transition&&!s.transition.done){
         // Coalesce rapid changes. Entry transitions can declare an explicit
         // recovery route; recovery starts from the actual current transforms.
@@ -753,7 +860,7 @@
       for(const r of g.runners)if(e.runnerId===r.id||e.type==='mode.change'){
         if(!illustrated&&!pilotPlayer(g,r))runnerPlayer(g,r).trigger(manifest.bindings.runner,e,now(g),s.view.staff.costume,motion());
       }
-      s.staff.trigger(manifest.bindings.staff,e,now(g),s.view.staff.costume,motion());
+      if(!supplierR15||!staffBusy(g))s.staff.trigger(manifest.bindings.staff,e,now(g),s.view.staff.costume,motion());
       for(const c of actors.crowds)s.crowds.get(c.id).trigger(manifest.bindings.crowd,e,now(g),s.view.staff.costume,motion());
       if(e.type==='mode.change')requestTransition(g,e);
       if(e.type==='runner.reaction'){
@@ -784,8 +891,29 @@
           if(next)beginTransition(g,next);
         }
       }
+      if(supplierR15&&(!s.transition||s.transition.done)&&!g.throwing&&!s.staff.active&&s.settled!==s.desired){const next=route(s.settled,s.desired);if(next)beginTransition(g,next)}
       s.effects=s.effects.filter(x=>now(g)-x.start<x.length);
       s.reactions=s.reactions.filter(x=>now(g)-x.start<scene.reaction.durationMs);
+    }
+    function bottleKickAccent(g,staff){
+      const s=state(g),t=s.transition;
+      if(scene.staff.bottleHandlingRevision!=='r18'||s.transitionId!=='fever>inferno'||!t||t.done||reducedMotion())return;
+      const kick=t.schedule.records.get('kick');if(!kick)return;
+      const elapsed=t.time-kick.start;if(elapsed<0||elapsed>190)return;
+      ctx.save();ctx.lineCap='round';
+      for(const n of manifest.world.nodes){
+        if(n.role!=='decorative')continue;
+        const v=s.view[n.id];if(!v.visible||v.atHome)continue;
+        const [x,y]=v.position,[hx,hy]=n.state.position;
+        const dx=x-hx,dy=y-hy,len=Math.hypot(dx,dy);if(len<8)continue;
+        const ux=dx/len,uy=dy/len,L=clamp(14+len*.12,18,48);
+        ctx.globalAlpha=.68*Math.max(0,1-elapsed/205);ctx.strokeStyle='#fff5d5';ctx.lineWidth=2.8;
+        for(const off of [-6,4]){ctx.beginPath();ctx.moveTo(x-ux*12-uy*off,y-uy*12+ux*off);ctx.lineTo(x-ux*(12+L)-uy*off,y-uy*(12+L)+ux*off);ctx.stroke();}
+      }
+      // Brief localized impact at the original group; no sustained flash or scene-wide movement.
+      if(elapsed<80){const q=elapsed/80;ctx.globalAlpha=(1-q)*.76;ctx.strokeStyle='#ffe5a6';ctx.lineWidth=2.5;
+        for(let a=0;a<3;a++){const x=126+a*8,y=492-a*8;ctx.beginPath();ctx.moveTo(x+8*q,y-5*q);ctx.lineTo(x+17+21*q,y-12-13*q);ctx.stroke();}}
+      ctx.restore();
     }
     function draw(g){
       if(!ready)return;
@@ -820,7 +948,16 @@
         });
         add(order.bib+r.y/H,()=>drawBib(r,pose));
       }
-      add(s.view.staff.elevation>scene.staff.layerThreshold?order.staffTable:order.staffGround,()=>drawStaff(g,staff));
+      const staffAbove=s.view.staff.elevation>scene.staff.layerThreshold;
+      if(supplierR15){
+        // A local contact shadow belongs to the support surface. No perspective
+        // scaling with vertical elevation; airborne movement only fades contact.
+        const e=s.view.staff.elevation,contact=staff.contact;
+        add(staffAbove?order.staffTable-.2:order.staffGround-.2,()=>{ctx.save();if(staffAbove&&scene.staff.tableTop){ctx.beginPath();scene.staff.tableTop.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.clip()}
+          ctx.globalAlpha=.15*(1-.7*Math.sin(Math.PI*clamp(e,0,1)));ctx.fillStyle='#312334';ctx.beginPath();ctx.ellipse(contact.x,contact.y,38,7,0,0,TAU);ctx.fill();ctx.restore()});
+      }
+      add(staffAbove?order.staffTable:order.staffGround,()=>drawStaff(g,staff));
+      if(scene.staff.bottleHandlingRevision==='r18')add(order.staffTable+.5,()=>bottleKickAccent(g,staff));
       if(shot)add(order.projectile??100,()=>supply(shot.item,shot.x,shot.y,shot.size,shot.rotation,'flight',illustrated));
       for(const d of s.deflections)add(order.projectile??100,()=>{const q=clamp((now(g)-d.start)/310,0,1);ctx.save();ctx.globalAlpha=1-q;if(d.direction===-1)supply(d.item,d.x-130*q*d.scale,d.y-105*q*d.scale+178*q*q*d.scale,d.size,-q*5.2,'flight',true);else supply(d.item,d.x+q*90,d.y-45*Math.sin(Math.PI*q)+q*24,35,q*5,'flight');ctx.restore()});
       for(const e of s.effects)if(!g.pilotHideFeedback)add(e.spec.z,()=>drawEffect(g,e,staff,shot));
@@ -929,7 +1066,7 @@
       try{draw(g);return tracing}
       finally{tracing=null}
     }
-    return {loaded,ready:()=>ready,mode,imageURL,drawAsset,draw,update,event,reset,populate,roadCenter,roadHalfWidth,runnerScale,trafficFootprint,visible,pickSlot,pickRunner,handPoint,staffContact,trace,
+    return {loaded,ready:()=>ready,mode,imageURL,drawAsset,draw,update,event,reset,populate,roadCenter,roadHalfWidth,runnerScale,trafficFootprint,visible,pickSlot,pickRunner,handPoint,staffContact,staffBusy,entryBubbleCheck,trace,
       runnerReviewSequences,drawRunnerReview,lastFrame:()=>lastFrame,targetPoints:g=>{const f=state(g).hitFrame;return f?f.runners.map(r=>({id:r.id,point:targetPoint(f,r.id)})).filter(r=>r.point):[]},pilotExport:()=>pilotArt?.exportCels(),slotRects:()=>scene.slots.map(({rect:[x,y,w,h]})=>({x,y,w,h}))};
   };
 })(window);

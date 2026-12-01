@@ -137,7 +137,7 @@
     "sameLanePass": {
       "horizonSeconds": 1.25,
       "overlapWeight": 0.08,
-      "laneChangeCost": 1.35,
+      "laneChangeCost": 2.4,
       "minRelativeTravel": 20
     },
     "entrySchedule": {
@@ -151,35 +151,36 @@
       ]
     },
     "lanePolicy": {
-      "minImprovement": 1.05,
-      "twoStepImprovement": 2.1,
-      "middleCostAllowance": 0.25,
-      "runCycles": 1,
-      "settleMs": 750
+      "minImprovement": 1.8,
+      "twoStepImprovement": 3.8,
+      "middleCostAllowance": 0,
+      "runCycles": 2,
+      "settleMs": 1700,
+      "keepLane": true
     }
   },
   "table": {
     "left": 0,
-    "right": 270,
-    "top": 485,
-    "contact": 525,
-    "front": 557,
+    "right": 220,
+    "top": 490,
+    "contact": 540,
+    "front": 558,
     "bottom": 720
   },
   "staff": {
     "ground": [
-      143,
-      672
+      160,
+      612
     ],
     "table": [
-      143,
-      525
+      108,
+      540
     ],
-    "height": 430,
+    "height": 460.8,
     "enterMs": 550,
     "exitMs": 420,
     "layerThreshold": 0.55,
-    "itemSize": 64,
+    "itemSize": 34,
     "bubble": {
       "size": [
         112,
@@ -203,7 +204,34 @@
       ],
       "fontSize": 53
     },
-    "idleElevation": 0
+    "idleElevation": 0,
+    "animationRevision": "r15",
+    "tableTop": [
+      [
+        0,
+        558
+      ],
+      [
+        177,
+        558
+      ],
+      [
+        220,
+        490
+      ],
+      [
+        70,
+        490
+      ]
+    ],
+    "heldItemSizeByMode": {
+      "normal": 34,
+      "fever": 32,
+      "inferno": 26
+    },
+    "heldItemEdgePadding": 4,
+    "bottleHandlingRevision": "r18",
+    "choreographyRevision": "r19"
   },
   "slots": [
     {
@@ -281,7 +309,7 @@
       "topClearance": 146,
       "background": "#fffefa",
       "ink": "#12377d",
-      "fadeOutMs": 250,
+      "fadeOutMs": 600,
       "fadeInMs": 120,
       "fadeRatio": 1,
       "restoreRatio": 0.93,
@@ -291,13 +319,19 @@
       "occlusionThreshold": 0.12,
       "occlusionRestoreThreshold": 0.06,
       "aboveCone": [
-        60,
-        120
+        0,
+        180
       ],
-      "slideMs": 180,
+      "slideMs": 240,
       "angleStep": 5,
       "headGap": 4,
-      "tapGapCssPx": 8
+      "tapGapCssPx": 8,
+      "readableHoldMs": 1500,
+      "entryGuard": true,
+      "entryBufferPx": 8,
+      "entryLookaheadMs": 220,
+      "maxHeadGap": 8,
+      "nearHeadOnly": true
     }
   },
   "timing": {
@@ -393,17 +427,17 @@
   "projectile": {
     "normal": {
       "arc": 62,
-      "size": 46,
+      "size": 40,
       "turns": 0.85
     },
     "fever": {
       "arc": 88,
-      "size": 53,
+      "size": 43,
       "turns": 0.85
     },
     "inferno": {
       "arc": 105,
-      "size": 61,
+      "size": 46,
       "turns": 0.85
     }
   },

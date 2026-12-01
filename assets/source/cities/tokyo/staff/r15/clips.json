@@ -1,0 +1,6703 @@
+{
+  "staff/r15/male/N": {
+    "frames": [
+      {
+        "image": "staff/r15/male/N01",
+        "celId": "N01",
+        "durationMs": 35,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "hand": [
+            275,
+            183.5
+          ],
+          "palm_near": [
+            268,
+            210
+          ],
+          "palm_far": [
+            282,
+            203
+          ],
+          "head": [
+            225,
+            134
+          ],
+          "l": [
+            178,
+            466
+          ],
+          "r": [
+            265,
+            457
+          ],
+          "prop": [
+            275,
+            183.5
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": [],
+        "handMask": "staff/r15/male/N01_mask"
+      },
+      {
+        "image": "staff/r15/male/N02",
+        "celId": "N02",
+        "durationMs": 35,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "hand": [
+            279.5,
+            191.5
+          ],
+          "palm_near": [
+            274,
+            218
+          ],
+          "palm_far": [
+            285,
+            211
+          ],
+          "head": [
+            231,
+            143
+          ],
+          "l": [
+            179,
+            466
+          ],
+          "r": [
+            265,
+            457
+          ],
+          "prop": [
+            279.5,
+            191.5
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": [],
+        "handMask": "staff/r15/male/N02_mask"
+      },
+      {
+        "image": "staff/r15/male/N03",
+        "celId": "N03",
+        "durationMs": 20,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "hand": [
+            301.5,
+            192
+          ],
+          "palm_near": [
+            295,
+            219
+          ],
+          "palm_far": [
+            308,
+            211
+          ],
+          "head": [
+            243,
+            152
+          ],
+          "l": [
+            179.5,
+            466
+          ],
+          "r": [
+            265,
+            457
+          ],
+          "prop": [
+            301.5,
+            192
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": [],
+        "handMask": "staff/r15/male/N03_mask"
+      },
+      {
+        "image": "staff/r15/male/N04",
+        "celId": "N04",
+        "durationMs": 20,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "hand": [
+            340.5,
+            185.5
+          ],
+          "palm_near": [
+            333,
+            215
+          ],
+          "palm_far": [
+            348,
+            202
+          ],
+          "head": [
+            264,
+            154
+          ],
+          "l": [
+            178,
+            466
+          ],
+          "r": [
+            265,
+            457
+          ],
+          "prop": [
+            340.5,
+            185.5
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": [],
+        "handMask": "staff/r15/male/N04_mask"
+      },
+      {
+        "image": "staff/r15/male/N05",
+        "celId": "N05",
+        "durationMs": 55,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "hand": [
+            326,
+            192.5
+          ],
+          "palm_near": [
+            306,
+            217
+          ],
+          "palm_far": [
+            346,
+            214
+          ],
+          "head": [
+            265,
+            157
+          ],
+          "l": [
+            178,
+            466
+          ],
+          "r": [
+            265,
+            458
+          ],
+          "prop": [
+            326,
+            192.5
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": [
+          "release"
+        ]
+      },
+      {
+        "image": "staff/r15/male/N06",
+        "celId": "N06",
+        "durationMs": 75,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "hand": [
+            309,
+            193
+          ],
+          "palm_near": [
+            296,
+            220
+          ],
+          "palm_far": [
+            322,
+            212
+          ],
+          "head": [
+            243,
+            148
+          ],
+          "l": [
+            179,
+            466
+          ],
+          "r": [
+            265,
+            458
+          ],
+          "prop": [
+            309,
+            193
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": []
+      },
+      {
+        "image": "staff/r15/male/N07",
+        "celId": "N07",
+        "durationMs": 75,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "hand": [
+            284,
+            191
+          ],
+          "palm_near": [
+            269,
+            214
+          ],
+          "palm_far": [
+            299,
+            214
+          ],
+          "head": [
+            230,
+            137
+          ],
+          "l": [
+            179.5,
+            466
+          ],
+          "r": [
+            265,
+            458
+          ],
+          "prop": [
+            284,
+            191
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": []
+      },
+      {
+        "image": "staff/r15/male/N08",
+        "celId": "N08",
+        "durationMs": 80,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "hand": [
+            279.5,
+            183.5
+          ],
+          "palm_near": [
+            274,
+            210
+          ],
+          "palm_far": [
+            285,
+            203
+          ],
+          "head": [
+            229,
+            136
+          ],
+          "l": [
+            178,
+            466
+          ],
+          "r": [
+            266,
+            458
+          ],
+          "prop": [
+            279.5,
+            183.5
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": []
+      }
+    ],
+    "playback": "once"
+  },
+  "staff/r15/male/normal/idle": {
+    "frames": [
+      {
+        "image": "staff/r15/male/N01",
+        "celId": "N01",
+        "durationMs": 600,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "hand": [
+            275,
+            183.5
+          ],
+          "palm_near": [
+            268,
+            210
+          ],
+          "palm_far": [
+            282,
+            203
+          ],
+          "head": [
+            225,
+            134
+          ],
+          "l": [
+            178,
+            466
+          ],
+          "r": [
+            265,
+            457
+          ],
+          "prop": [
+            275,
+            183.5
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": [],
+        "handMask": "staff/r15/male/N01_mask"
+      }
+    ],
+    "playback": "loop"
+  },
+  "staff/r15/male/normal/swap": {
+    "frames": [
+      {
+        "image": "staff/r15/male/N01",
+        "celId": "N01",
+        "durationMs": 180,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "hand": [
+            275,
+            183.5
+          ],
+          "palm_near": [
+            268,
+            210
+          ],
+          "palm_far": [
+            282,
+            203
+          ],
+          "head": [
+            225,
+            134
+          ],
+          "l": [
+            178,
+            466
+          ],
+          "r": [
+            265,
+            457
+          ],
+          "prop": [
+            275,
+            183.5
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": [],
+        "handMask": "staff/r15/male/N01_mask"
+      },
+      {
+        "image": "staff/r15/male/N08",
+        "celId": "N08",
+        "durationMs": 120,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "hand": [
+            279.5,
+            183.5
+          ],
+          "palm_near": [
+            274,
+            210
+          ],
+          "palm_far": [
+            285,
+            203
+          ],
+          "head": [
+            229,
+            136
+          ],
+          "l": [
+            178,
+            466
+          ],
+          "r": [
+            266,
+            458
+          ],
+          "prop": [
+            279.5,
+            183.5
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": []
+      }
+    ],
+    "playback": "once"
+  },
+  "staff/r15/male/F": {
+    "frames": [
+      {
+        "image": "staff/r15/male/F01",
+        "celId": "F01",
+        "durationMs": 35,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "hand": [
+            193,
+            213
+          ],
+          "palm_near": [
+            193,
+            224
+          ],
+          "palm_far": [
+            308,
+            215
+          ],
+          "head": [
+            245,
+            144
+          ],
+          "l": [
+            153,
+            466
+          ],
+          "r": [
+            290,
+            458
+          ],
+          "prop": [
+            193,
+            213
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": [],
+        "handMask": "staff/r15/male/F01_mask"
+      },
+      {
+        "image": "staff/r15/male/F02",
+        "celId": "F02",
+        "durationMs": 35,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "hand": [
+            121,
+            141
+          ],
+          "palm_near": [
+            121,
+            152
+          ],
+          "palm_far": [
+            307,
+            208
+          ],
+          "head": [
+            245,
+            144
+          ],
+          "l": [
+            153,
+            466
+          ],
+          "r": [
+            292,
+            458
+          ],
+          "prop": [
+            121,
+            141
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": [],
+        "handMask": "staff/r15/male/F02_mask"
+      },
+      {
+        "image": "staff/r15/male/F03",
+        "celId": "F03",
+        "durationMs": 15,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "hand": [
+            233,
+            207
+          ],
+          "palm_near": [
+            233,
+            218
+          ],
+          "palm_far": [
+            295,
+            221
+          ],
+          "head": [
+            252,
+            146
+          ],
+          "l": [
+            154,
+            465
+          ],
+          "r": [
+            289,
+            458
+          ],
+          "prop": [
+            233,
+            207
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": [],
+        "handMask": "staff/r15/male/F03_mask"
+      },
+      {
+        "image": "staff/r15/male/F04",
+        "celId": "F04",
+        "durationMs": 15,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "hand": [
+            381,
+            181
+          ],
+          "palm_near": [
+            381,
+            192
+          ],
+          "palm_far": [
+            168,
+            239
+          ],
+          "head": [
+            269,
+            147
+          ],
+          "l": [
+            154,
+            466
+          ],
+          "r": [
+            291,
+            458
+          ],
+          "prop": [
+            381,
+            181
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": [],
+        "handMask": "staff/r15/male/F04_mask"
+      },
+      {
+        "image": "staff/r15/male/F05",
+        "celId": "F05",
+        "durationMs": 80,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "hand": [
+            389,
+            166
+          ],
+          "palm_near": [
+            389,
+            177
+          ],
+          "palm_far": [
+            173,
+            239
+          ],
+          "head": [
+            262,
+            146
+          ],
+          "l": [
+            153,
+            466
+          ],
+          "r": [
+            291,
+            458
+          ],
+          "prop": [
+            389,
+            166
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": [
+          "release"
+        ]
+      },
+      {
+        "image": "staff/r15/male/F06",
+        "celId": "F06",
+        "durationMs": 80,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "hand": [
+            363,
+            288
+          ],
+          "palm_near": [
+            363,
+            299
+          ],
+          "palm_far": [
+            174,
+            239
+          ],
+          "head": [
+            259,
+            147
+          ],
+          "l": [
+            151,
+            466
+          ],
+          "r": [
+            293,
+            458
+          ],
+          "prop": [
+            363,
+            288
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": []
+      },
+      {
+        "image": "staff/r15/male/F07",
+        "celId": "F07",
+        "durationMs": 65,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "hand": [
+            189,
+            204
+          ],
+          "palm_near": [
+            189,
+            215
+          ],
+          "palm_far": [
+            296,
+            215
+          ],
+          "head": [
+            253,
+            146
+          ],
+          "l": [
+            153,
+            466
+          ],
+          "r": [
+            292,
+            458
+          ],
+          "prop": [
+            189,
+            204
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": []
+      },
+      {
+        "image": "staff/r15/male/F08",
+        "celId": "F08",
+        "durationMs": 65,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "hand": [
+            149,
+            182
+          ],
+          "palm_near": [
+            149,
+            193
+          ],
+          "palm_far": [
+            307,
+            215
+          ],
+          "head": [
+            251,
+            146
+          ],
+          "l": [
+            152,
+            466
+          ],
+          "r": [
+            292,
+            458
+          ],
+          "prop": [
+            149,
+            182
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": []
+      }
+    ],
+    "playback": "once"
+  },
+  "staff/r15/male/fever/idle": {
+    "frames": [
+      {
+        "image": "staff/r15/male/F01",
+        "celId": "F01",
+        "durationMs": 600,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "hand": [
+            193,
+            213
+          ],
+          "palm_near": [
+            193,
+            224
+          ],
+          "palm_far": [
+            308,
+            215
+          ],
+          "head": [
+            245,
+            144
+          ],
+          "l": [
+            153,
+            466
+          ],
+          "r": [
+            290,
+            458
+          ],
+          "prop": [
+            193,
+            213
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": [],
+        "handMask": "staff/r15/male/F01_mask"
+      }
+    ],
+    "playback": "loop"
+  },
+  "staff/r15/male/fever/swap": {
+    "frames": [
+      {
+        "image": "staff/r15/male/F01",
+        "celId": "F01",
+        "durationMs": 180,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "hand": [
+            193,
+            213
+          ],
+          "palm_near": [
+            193,
+            224
+          ],
+          "palm_far": [
+            308,
+            215
+          ],
+          "head": [
+            245,
+            144
+          ],
+          "l": [
+            153,
+            466
+          ],
+          "r": [
+            290,
+            458
+          ],
+          "prop": [
+            193,
+            213
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": [],
+        "handMask": "staff/r15/male/F01_mask"
+      },
+      {
+        "image": "staff/r15/male/F08",
+        "celId": "F08",
+        "durationMs": 120,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "hand": [
+            149,
+            182
+          ],
+          "palm_near": [
+            149,
+            193
+          ],
+          "palm_far": [
+            307,
+            215
+          ],
+          "head": [
+            251,
+            146
+          ],
+          "l": [
+            152,
+            466
+          ],
+          "r": [
+            292,
+            458
+          ],
+          "prop": [
+            149,
+            182
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": []
+      }
+    ],
+    "playback": "once"
+  },
+  "staff/r15/male/I": {
+    "frames": [
+      {
+        "image": "staff/r15/audit/male/I01",
+        "celId": "I01",
+        "durationMs": 35,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "hand": [
+            172,
+            220
+          ],
+          "head": [
+            244,
+            142
+          ],
+          "prop": [
+            172,
+            220
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": []
+      },
+      {
+        "image": "staff/r15/audit/male/I02",
+        "celId": "I02",
+        "durationMs": 30,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "hand": [
+            138,
+            184
+          ],
+          "head": [
+            244,
+            144
+          ],
+          "prop": [
+            138,
+            184
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": []
+      },
+      {
+        "image": "staff/r15/audit/male/I03",
+        "celId": "I03",
+        "durationMs": 25,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "hand": [
+            138,
+            188
+          ],
+          "head": [
+            250,
+            148
+          ],
+          "prop": [
+            138,
+            188
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": []
+      },
+      {
+        "image": "staff/r15/audit/male/I04",
+        "celId": "I04",
+        "durationMs": 20,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "hand": [
+            334,
+            252
+          ],
+          "head": [
+            256,
+            148
+          ],
+          "prop": [
+            334,
+            252
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": []
+      },
+      {
+        "image": "staff/r15/audit/male/I05",
+        "celId": "I05",
+        "durationMs": 85,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "hand": [
+            386,
+            194
+          ],
+          "head": [
+            250,
+            144
+          ],
+          "prop": [
+            386,
+            194
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": [
+          "release"
+        ]
+      },
+      {
+        "image": "staff/r15/audit/male/I06",
+        "celId": "I06",
+        "durationMs": 80,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "hand": [
+            394,
+            202
+          ],
+          "head": [
+            250,
+            146
+          ],
+          "prop": [
+            394,
+            202
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": []
+      },
+      {
+        "image": "staff/r15/audit/male/I07",
+        "celId": "I07",
+        "durationMs": 65,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "hand": [
+            116,
+            226
+          ],
+          "head": [
+            244,
+            142
+          ],
+          "prop": [
+            116,
+            226
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": []
+      },
+      {
+        "image": "staff/r15/audit/male/I08",
+        "celId": "I08",
+        "durationMs": 70,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "hand": [
+            182,
+            222
+          ],
+          "head": [
+            244,
+            142
+          ],
+          "prop": [
+            182,
+            222
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": []
+      }
+    ],
+    "playback": "once"
+  },
+  "staff/r15/male/inferno/idle": {
+    "frames": [
+      {
+        "image": "staff/r15/audit/male/I01",
+        "celId": "I01",
+        "durationMs": 600,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "hand": [
+            172,
+            220
+          ],
+          "head": [
+            244,
+            142
+          ],
+          "prop": [
+            172,
+            220
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": []
+      }
+    ],
+    "playback": "loop"
+  },
+  "staff/r15/male/inferno/swap": {
+    "frames": [
+      {
+        "image": "staff/r15/audit/male/I01",
+        "celId": "I01",
+        "durationMs": 180,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "hand": [
+            172,
+            220
+          ],
+          "head": [
+            244,
+            142
+          ],
+          "prop": [
+            172,
+            220
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": []
+      },
+      {
+        "image": "staff/r15/audit/male/I08",
+        "celId": "I08",
+        "durationMs": 120,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "hand": [
+            182,
+            222
+          ],
+          "head": [
+            244,
+            142
+          ],
+          "prop": [
+            182,
+            222
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": []
+      }
+    ],
+    "playback": "once"
+  },
+  "staff/r15/male/T": {
+    "frames": [
+      {
+        "image": "staff/r15/male/T01",
+        "celId": "T01",
+        "durationMs": 70,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "head": [
+            235,
+            134
+          ],
+          "l": [
+            176,
+            465
+          ],
+          "r": [
+            268,
+            460
+          ],
+          "hand": [
+            257,
+            198
+          ],
+          "prop": [
+            257,
+            198
+          ]
+        },
+        "renderTransform": [
+          0.992,
+          1.776,
+          3.696
+        ],
+        "marks": []
+      },
+      {
+        "image": "staff/r15/male/T02",
+        "celId": "T02",
+        "durationMs": 130,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "head": [
+            234,
+            134
+          ],
+          "l": [
+            176,
+            464
+          ],
+          "r": [
+            268,
+            460
+          ],
+          "hand": [
+            198,
+            214
+          ],
+          "prop": [
+            198,
+            214
+          ]
+        },
+        "renderTransform": [
+          0.992,
+          1.776,
+          3.696
+        ],
+        "marks": []
+      },
+      {
+        "image": "staff/r15/male/T03",
+        "celId": "T03",
+        "durationMs": 150,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "head": [
+            234,
+            135
+          ],
+          "l": [
+            175,
+            464
+          ],
+          "r": [
+            268,
+            460
+          ],
+          "hand": [
+            173,
+            162
+          ],
+          "prop": [
+            173,
+            162
+          ]
+        },
+        "renderTransform": [
+          0.992,
+          1.776,
+          3.696
+        ],
+        "marks": []
+      },
+      {
+        "image": "staff/r15/male/T04",
+        "celId": "T04",
+        "durationMs": 160,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "head": [
+            233,
+            134
+          ],
+          "l": [
+            176,
+            464
+          ],
+          "r": [
+            268,
+            460
+          ],
+          "hand": [
+            240,
+            237
+          ],
+          "prop": [
+            240,
+            237
+          ]
+        },
+        "renderTransform": [
+          0.992,
+          1.776,
+          3.696
+        ],
+        "marks": []
+      },
+      {
+        "image": "staff/r15/male/T05",
+        "celId": "T05",
+        "durationMs": 170,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "head": [
+            230,
+            141
+          ],
+          "l": [
+            175,
+            464
+          ],
+          "r": [
+            268.5,
+            460
+          ],
+          "hand": [
+            205,
+            260
+          ],
+          "prop": [
+            205,
+            260
+          ]
+        },
+        "renderTransform": [
+          0.992,
+          1.776,
+          3.696
+        ],
+        "marks": []
+      },
+      {
+        "image": "staff/r15/male/T06",
+        "celId": "T06",
+        "durationMs": 160,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "head": [
+            233,
+            136
+          ],
+          "l": [
+            175,
+            464
+          ],
+          "r": [
+            268,
+            459
+          ],
+          "hand": [
+            201,
+            244
+          ],
+          "prop": [
+            201,
+            244
+          ]
+        },
+        "renderTransform": [
+          0.992,
+          1.776,
+          3.696
+        ],
+        "marks": [
+          "costume.changed"
+        ]
+      },
+      {
+        "image": "staff/r15/male/T07",
+        "celId": "T07",
+        "durationMs": 100,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "head": [
+            234,
+            136
+          ],
+          "l": [
+            176,
+            464
+          ],
+          "r": [
+            268,
+            460
+          ],
+          "hand": [
+            202,
+            195
+          ],
+          "prop": [
+            202,
+            195
+          ]
+        },
+        "renderTransform": [
+          0.992,
+          1.776,
+          3.696
+        ],
+        "marks": []
+      },
+      {
+        "image": "staff/r15/male/T08",
+        "celId": "T08",
+        "durationMs": 100,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "head": [
+            233,
+            136
+          ],
+          "l": [
+            176,
+            464
+          ],
+          "r": [
+            268,
+            459
+          ],
+          "hand": [
+            260,
+            196
+          ],
+          "prop": [
+            260,
+            196
+          ]
+        },
+        "renderTransform": [
+          0.992,
+          1.776,
+          3.696
+        ],
+        "marks": []
+      }
+    ],
+    "playback": "once"
+  },
+  "staff/r15/male/E": {
+    "frames": [
+      {
+        "image": "staff/r15/male/E01",
+        "celId": "E01",
+        "durationMs": 55,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "head": [
+            234.83,
+            137.05
+          ],
+          "neck": [
+            227.89,
+            174.71
+          ],
+          "waist": [
+            226.9,
+            270.84
+          ],
+          "l": [
+            171.41,
+            464.08
+          ],
+          "r": [
+            273.48,
+            460.12
+          ],
+          "hand": [
+            218.97,
+            266.87
+          ],
+          "prop": [
+            218.97,
+            266.87
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": []
+      },
+      {
+        "image": "staff/r15/male/E02",
+        "celId": "E02",
+        "durationMs": 65,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "head": [
+            234.82,
+            137.05
+          ],
+          "neck": [
+            227.89,
+            174.71
+          ],
+          "waist": [
+            226.9,
+            274.8
+          ],
+          "l": [
+            171.4,
+            464.08
+          ],
+          "r": [
+            273.47,
+            460.12
+          ],
+          "hand": [
+            189.24,
+            280.75
+          ],
+          "prop": [
+            189.24,
+            280.75
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": []
+      },
+      {
+        "image": "staff/r15/male/E03",
+        "celId": "E03",
+        "durationMs": 80,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "head": [
+            234.82,
+            137.05
+          ],
+          "neck": [
+            227.89,
+            174.71
+          ],
+          "waist": [
+            227.89,
+            272.82
+          ],
+          "l": [
+            170.41,
+            464.08
+          ],
+          "r": [
+            273.47,
+            460.12
+          ],
+          "hand": [
+            174.37,
+            177.68
+          ],
+          "prop": [
+            174.37,
+            177.68
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": []
+      },
+      {
+        "image": "staff/r15/male/E04",
+        "celId": "E04",
+        "durationMs": 75,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "head": [
+            233.83,
+            137.05
+          ],
+          "neck": [
+            226.89,
+            174.71
+          ],
+          "waist": [
+            226.89,
+            272.82
+          ],
+          "l": [
+            170.41,
+            464.08
+          ],
+          "r": [
+            273.47,
+            460.12
+          ],
+          "hand": [
+            268.51,
+            248.05
+          ],
+          "prop": [
+            268.51,
+            248.05
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": []
+      },
+      {
+        "image": "staff/r15/male/E05",
+        "celId": "E05",
+        "durationMs": 55,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "head": [
+            235.83,
+            137.05
+          ],
+          "neck": [
+            228.89,
+            174.71
+          ],
+          "waist": [
+            228.89,
+            272.81
+          ],
+          "l": [
+            171.41,
+            464.07
+          ],
+          "r": [
+            273.49,
+            460.11
+          ],
+          "hand": [
+            262.59,
+            247.05
+          ],
+          "prop": [
+            262.59,
+            247.05
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": []
+      },
+      {
+        "image": "staff/r15/male/E06",
+        "celId": "E06",
+        "durationMs": 60,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "head": [
+            235.82,
+            137.05
+          ],
+          "neck": [
+            228.89,
+            174.71
+          ],
+          "waist": [
+            228.89,
+            272.81
+          ],
+          "l": [
+            171.41,
+            464.07
+          ],
+          "r": [
+            272.49,
+            460.11
+          ],
+          "hand": [
+            279.43,
+            254.98
+          ],
+          "prop": [
+            279.43,
+            254.98
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": []
+      },
+      {
+        "image": "staff/r15/male/E07",
+        "celId": "E07",
+        "durationMs": 85,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "head": [
+            234.82,
+            137.05
+          ],
+          "neck": [
+            227.89,
+            174.71
+          ],
+          "waist": [
+            227.89,
+            272.81
+          ],
+          "l": [
+            171.4,
+            464.07
+          ],
+          "r": [
+            272.48,
+            460.11
+          ],
+          "hand": [
+            214.01,
+            211.37
+          ],
+          "prop": [
+            214.01,
+            211.37
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": [
+          "costume.changed"
+        ]
+      },
+      {
+        "image": "staff/r15/male/E08",
+        "celId": "E08",
+        "durationMs": 115,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "head": [
+            234.83,
+            137.05
+          ],
+          "neck": [
+            227.89,
+            174.71
+          ],
+          "waist": [
+            227.89,
+            272.81
+          ],
+          "l": [
+            171.41,
+            464.07
+          ],
+          "r": [
+            273.48,
+            460.11
+          ],
+          "hand": [
+            296.27,
+            227.23
+          ],
+          "prop": [
+            296.27,
+            227.23
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": [
+          "bottle.sweep"
+        ]
+      }
+    ],
+    "playback": "once"
+  },
+  "staff/r15/male/C/climb": {
+    "frames": [
+      {
+        "image": "staff/r15/audit/male/C01",
+        "celId": "C01",
+        "durationMs": 80,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "head": [
+            238,
+            140
+          ],
+          "hand": [
+            222,
+            245
+          ],
+          "prop": [
+            222,
+            245
+          ]
+        },
+        "renderTransform": [
+          0.982,
+          3.996,
+          8.316
+        ],
+        "marks": [],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      },
+      {
+        "image": "staff/r15/audit/male/C02",
+        "celId": "C02",
+        "durationMs": 185,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "head": [
+            238,
+            140
+          ],
+          "hand": [
+            222,
+            245
+          ],
+          "prop": [
+            222,
+            245
+          ]
+        },
+        "renderTransform": [
+          0.982,
+          3.996,
+          8.316
+        ],
+        "marks": [],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      },
+      {
+        "image": "staff/r15/audit/male/C03",
+        "celId": "C03",
+        "durationMs": 50,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "head": [
+            238,
+            140
+          ],
+          "hand": [
+            222,
+            245
+          ],
+          "prop": [
+            222,
+            245
+          ]
+        },
+        "renderTransform": [
+          0.982,
+          3.996,
+          8.316
+        ],
+        "marks": [],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      },
+      {
+        "image": "staff/r15/audit/male/C04",
+        "celId": "C04",
+        "durationMs": 45,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "head": [
+            238,
+            140
+          ],
+          "hand": [
+            222,
+            245
+          ],
+          "prop": [
+            222,
+            245
+          ]
+        },
+        "renderTransform": [
+          0.982,
+          3.996,
+          8.316
+        ],
+        "marks": [],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      },
+      {
+        "image": "staff/r15/audit/male/C05",
+        "celId": "C05",
+        "durationMs": 200,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "head": [
+            238,
+            140
+          ],
+          "hand": [
+            222,
+            245
+          ],
+          "prop": [
+            222,
+            245
+          ]
+        },
+        "renderTransform": [
+          0.982,
+          3.996,
+          8.316
+        ],
+        "marks": [
+          "table.contact"
+        ],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      }
+    ],
+    "playback": "once"
+  },
+  "staff/r15/male/C/kick": {
+    "frames": [
+      {
+        "image": "staff/r15/audit/male/C06",
+        "celId": "C06",
+        "durationMs": 62,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "head": [
+            238,
+            140
+          ],
+          "hand": [
+            222,
+            245
+          ],
+          "prop": [
+            222,
+            245
+          ]
+        },
+        "renderTransform": [
+          0.982,
+          3.996,
+          8.316
+        ],
+        "marks": [
+          "bottle.kick"
+        ],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      },
+      {
+        "image": "staff/r15/audit/male/C07",
+        "celId": "C07",
+        "durationMs": 78,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "head": [
+            238,
+            140
+          ],
+          "hand": [
+            222,
+            245
+          ],
+          "prop": [
+            222,
+            245
+          ]
+        },
+        "renderTransform": [
+          0.982,
+          3.996,
+          8.316
+        ],
+        "marks": [],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      }
+    ],
+    "playback": "once"
+  },
+  "staff/r15/male/C/dress": {
+    "frames": [
+      {
+        "image": "staff/r15/audit/male/C08",
+        "celId": "C08",
+        "durationMs": 165,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "head": [
+            238,
+            140
+          ],
+          "hand": [
+            222,
+            245
+          ],
+          "prop": [
+            222,
+            245
+          ]
+        },
+        "renderTransform": [
+          0.982,
+          3.996,
+          8.316
+        ],
+        "marks": [],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      },
+      {
+        "image": "staff/r15/audit/male/C09",
+        "celId": "C09",
+        "durationMs": 180,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "head": [
+            238,
+            140
+          ],
+          "hand": [
+            222,
+            245
+          ],
+          "prop": [
+            222,
+            245
+          ]
+        },
+        "renderTransform": [
+          0.982,
+          3.996,
+          8.316
+        ],
+        "marks": [],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      },
+      {
+        "image": "staff/r15/audit/male/C10",
+        "celId": "C10",
+        "durationMs": 185,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "head": [
+            238,
+            140
+          ],
+          "hand": [
+            222,
+            245
+          ],
+          "prop": [
+            222,
+            245
+          ]
+        },
+        "renderTransform": [
+          0.982,
+          3.996,
+          8.316
+        ],
+        "marks": [
+          "costume.changed"
+        ],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      },
+      {
+        "image": "staff/r15/audit/male/C11",
+        "celId": "C11",
+        "durationMs": 145,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "head": [
+            238,
+            140
+          ],
+          "hand": [
+            222,
+            245
+          ],
+          "prop": [
+            222,
+            245
+          ]
+        },
+        "renderTransform": [
+          0.982,
+          3.996,
+          8.316
+        ],
+        "marks": [],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      },
+      {
+        "image": "staff/r15/audit/male/C12",
+        "celId": "C12",
+        "durationMs": 175,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "head": [
+            238,
+            140
+          ],
+          "hand": [
+            222,
+            245
+          ],
+          "prop": [
+            222,
+            245
+          ]
+        },
+        "renderTransform": [
+          0.982,
+          3.996,
+          8.316
+        ],
+        "marks": [],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      }
+    ],
+    "playback": "once"
+  },
+  "staff/r15/male/D/descend": {
+    "frames": [
+      {
+        "image": "staff/r15/audit/male/D01",
+        "celId": "D01",
+        "durationMs": 90,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "head": [
+            238,
+            140
+          ],
+          "hand": [
+            222,
+            245
+          ],
+          "prop": [
+            222,
+            245
+          ]
+        },
+        "renderTransform": [
+          0.986,
+          3.108,
+          6.468
+        ],
+        "marks": [],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      },
+      {
+        "image": "staff/r15/audit/male/D02",
+        "celId": "D02",
+        "durationMs": 185,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "head": [
+            238,
+            140
+          ],
+          "hand": [
+            222,
+            245
+          ],
+          "prop": [
+            222,
+            245
+          ]
+        },
+        "renderTransform": [
+          0.986,
+          3.108,
+          6.468
+        ],
+        "marks": [],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      },
+      {
+        "image": "staff/r15/audit/male/D03",
+        "celId": "D03",
+        "durationMs": 55,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "head": [
+            238,
+            140
+          ],
+          "hand": [
+            222,
+            245
+          ],
+          "prop": [
+            222,
+            245
+          ]
+        },
+        "renderTransform": [
+          0.986,
+          3.108,
+          6.468
+        ],
+        "marks": [],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      },
+      {
+        "image": "staff/r15/audit/male/D04",
+        "celId": "D04",
+        "durationMs": 55,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "head": [
+            238,
+            140
+          ],
+          "hand": [
+            222,
+            245
+          ],
+          "prop": [
+            222,
+            245
+          ]
+        },
+        "renderTransform": [
+          0.986,
+          3.108,
+          6.468
+        ],
+        "marks": [],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      },
+      {
+        "image": "staff/r15/audit/male/D05",
+        "celId": "D05",
+        "durationMs": 140,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "head": [
+            238,
+            140
+          ],
+          "hand": [
+            222,
+            245
+          ],
+          "prop": [
+            222,
+            245
+          ]
+        },
+        "renderTransform": [
+          0.986,
+          3.108,
+          6.468
+        ],
+        "marks": [
+          "ground.contact"
+        ],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      }
+    ],
+    "playback": "once"
+  },
+  "staff/r15/male/D/undress": {
+    "frames": [
+      {
+        "image": "staff/r15/audit/male/D06",
+        "celId": "D06",
+        "durationMs": 85,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "head": [
+            238,
+            140
+          ],
+          "hand": [
+            222,
+            245
+          ],
+          "prop": [
+            222,
+            245
+          ]
+        },
+        "renderTransform": [
+          0.986,
+          3.108,
+          6.468
+        ],
+        "marks": [],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      },
+      {
+        "image": "staff/r15/audit/male/D07",
+        "celId": "D07",
+        "durationMs": 75,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "head": [
+            238,
+            140
+          ],
+          "hand": [
+            222,
+            245
+          ],
+          "prop": [
+            222,
+            245
+          ]
+        },
+        "renderTransform": [
+          0.986,
+          3.108,
+          6.468
+        ],
+        "marks": [],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      }
+    ],
+    "playback": "once"
+  },
+  "staff/r15/male/D/uniform": {
+    "frames": [
+      {
+        "image": "staff/r15/audit/male/D08",
+        "celId": "D08",
+        "durationMs": 100,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "head": [
+            238,
+            140
+          ],
+          "hand": [
+            222,
+            245
+          ],
+          "prop": [
+            222,
+            245
+          ]
+        },
+        "renderTransform": [
+          0.986,
+          3.108,
+          6.468
+        ],
+        "marks": [],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      }
+    ],
+    "playback": "once"
+  },
+  "staff/r15/male/D/pickup": {
+    "frames": [
+      {
+        "image": "staff/r15/audit/male/D09",
+        "celId": "D09.1",
+        "durationMs": 80,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "hand": [
+            276,
+            306
+          ],
+          "prop": [
+            309,
+            306
+          ],
+          "head": [
+            238,
+            140
+          ]
+        },
+        "renderTransform": [
+          0.986,
+          3.108,
+          6.468
+        ],
+        "marks": [],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      },
+      {
+        "image": "staff/r15/audit/male/D10",
+        "celId": "D10.1",
+        "durationMs": 90,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "hand": [
+            272,
+            326
+          ],
+          "prop": [
+            315,
+            321
+          ],
+          "head": [
+            238,
+            140
+          ]
+        },
+        "renderTransform": [
+          0.986,
+          3.108,
+          6.468
+        ],
+        "marks": [
+          "bottle.grab"
+        ],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      },
+      {
+        "image": "staff/r15/audit/male/D11",
+        "celId": "D11.1",
+        "durationMs": 65,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "hand": [
+            230,
+            260
+          ],
+          "prop": [
+            293,
+            258
+          ],
+          "head": [
+            238,
+            140
+          ]
+        },
+        "renderTransform": [
+          0.986,
+          3.108,
+          6.468
+        ],
+        "marks": [],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      },
+      {
+        "image": "staff/r15/audit/male/D11",
+        "celId": "D11.place",
+        "durationMs": 100,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "hand": [
+            230,
+            260
+          ],
+          "prop": [
+            293,
+            258
+          ],
+          "head": [
+            238,
+            140
+          ]
+        },
+        "renderTransform": [
+          0.986,
+          3.108,
+          6.468
+        ],
+        "marks": [
+          "bottle.lower"
+        ],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      },
+      {
+        "image": "staff/r15/audit/male/D12",
+        "celId": "D12",
+        "durationMs": 75,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "head": [
+            238,
+            140
+          ],
+          "hand": [
+            222,
+            245
+          ],
+          "prop": [
+            222,
+            245
+          ]
+        },
+        "renderTransform": [
+          0.986,
+          3.108,
+          6.468
+        ],
+        "marks": [
+          "bottle.place"
+        ],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      }
+    ],
+    "playback": "once"
+  },
+  "staff/r15/male/D/ready": {
+    "frames": [
+      {
+        "image": "staff/r15/audit/male/D12",
+        "celId": "D12",
+        "durationMs": 100,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "head": [
+            238,
+            140
+          ],
+          "hand": [
+            222,
+            245
+          ],
+          "prop": [
+            222,
+            245
+          ]
+        },
+        "renderTransform": [
+          0.986,
+          3.108,
+          6.468
+        ],
+        "marks": [],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      }
+    ],
+    "playback": "once"
+  },
+  "staff/r15/female/N": {
+    "frames": [
+      {
+        "image": "staff/r15/female/N01",
+        "celId": "N01",
+        "durationMs": 35,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "hand": [
+            275.5,
+            188.5
+          ],
+          "palm_near": [
+            270,
+            215
+          ],
+          "palm_far": [
+            281,
+            208
+          ],
+          "head": [
+            235,
+            133
+          ],
+          "l": [
+            173,
+            467
+          ],
+          "r": [
+            270,
+            458
+          ],
+          "prop": [
+            275.5,
+            188.5
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": [],
+        "handMask": "staff/r15/female/N01_mask"
+      },
+      {
+        "image": "staff/r15/female/N02",
+        "celId": "N02",
+        "durationMs": 35,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "hand": [
+            280.5,
+            197.5
+          ],
+          "palm_near": [
+            275,
+            224
+          ],
+          "palm_far": [
+            286,
+            217
+          ],
+          "head": [
+            239,
+            139
+          ],
+          "l": [
+            174,
+            467
+          ],
+          "r": [
+            270,
+            458
+          ],
+          "prop": [
+            280.5,
+            197.5
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": [],
+        "handMask": "staff/r15/female/N02_mask"
+      },
+      {
+        "image": "staff/r15/female/N03",
+        "celId": "N03",
+        "durationMs": 20,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "hand": [
+            309,
+            192
+          ],
+          "palm_near": [
+            302,
+            219
+          ],
+          "palm_far": [
+            316,
+            211
+          ],
+          "head": [
+            249,
+            143
+          ],
+          "l": [
+            174,
+            467
+          ],
+          "r": [
+            270,
+            458
+          ],
+          "prop": [
+            309,
+            192
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": [],
+        "handMask": "staff/r15/female/N03_mask"
+      },
+      {
+        "image": "staff/r15/female/N04",
+        "celId": "N04",
+        "durationMs": 20,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "hand": [
+            339.5,
+            182
+          ],
+          "palm_near": [
+            330,
+            208
+          ],
+          "palm_far": [
+            349,
+            202
+          ],
+          "head": [
+            264,
+            144
+          ],
+          "l": [
+            173,
+            467
+          ],
+          "r": [
+            270,
+            458
+          ],
+          "prop": [
+            339.5,
+            182
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": [],
+        "handMask": "staff/r15/female/N04_mask"
+      },
+      {
+        "image": "staff/r15/female/N05",
+        "celId": "N05",
+        "durationMs": 55,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "hand": [
+            336,
+            182.5
+          ],
+          "palm_near": [
+            324,
+            210
+          ],
+          "palm_far": [
+            348,
+            201
+          ],
+          "head": [
+            267,
+            146
+          ],
+          "l": [
+            174,
+            466
+          ],
+          "r": [
+            270,
+            457
+          ],
+          "prop": [
+            336,
+            182.5
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": [
+          "release"
+        ]
+      },
+      {
+        "image": "staff/r15/female/N06",
+        "celId": "N06",
+        "durationMs": 75,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "hand": [
+            305.5,
+            191.5
+          ],
+          "palm_near": [
+            296,
+            219
+          ],
+          "palm_far": [
+            315,
+            210
+          ],
+          "head": [
+            246,
+            140
+          ],
+          "l": [
+            173,
+            466
+          ],
+          "r": [
+            270,
+            458
+          ],
+          "prop": [
+            305.5,
+            191.5
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": []
+      },
+      {
+        "image": "staff/r15/female/N07",
+        "celId": "N07",
+        "durationMs": 75,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "hand": [
+            277,
+            189
+          ],
+          "palm_near": [
+            271,
+            216
+          ],
+          "palm_far": [
+            283,
+            208
+          ],
+          "head": [
+            235,
+            133
+          ],
+          "l": [
+            173,
+            466
+          ],
+          "r": [
+            270,
+            457
+          ],
+          "prop": [
+            277,
+            189
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": []
+      },
+      {
+        "image": "staff/r15/female/N08",
+        "celId": "N08",
+        "durationMs": 80,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "hand": [
+            275.5,
+            191
+          ],
+          "palm_near": [
+            270,
+            218
+          ],
+          "palm_far": [
+            281,
+            210
+          ],
+          "head": [
+            235,
+            133
+          ],
+          "l": [
+            174,
+            466
+          ],
+          "r": [
+            271,
+            458
+          ],
+          "prop": [
+            275.5,
+            191
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": []
+      }
+    ],
+    "playback": "once"
+  },
+  "staff/r15/female/normal/idle": {
+    "frames": [
+      {
+        "image": "staff/r15/female/N01",
+        "celId": "N01",
+        "durationMs": 600,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "hand": [
+            275.5,
+            188.5
+          ],
+          "palm_near": [
+            270,
+            215
+          ],
+          "palm_far": [
+            281,
+            208
+          ],
+          "head": [
+            235,
+            133
+          ],
+          "l": [
+            173,
+            467
+          ],
+          "r": [
+            270,
+            458
+          ],
+          "prop": [
+            275.5,
+            188.5
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": [],
+        "handMask": "staff/r15/female/N01_mask"
+      }
+    ],
+    "playback": "loop"
+  },
+  "staff/r15/female/normal/swap": {
+    "frames": [
+      {
+        "image": "staff/r15/female/N01",
+        "celId": "N01",
+        "durationMs": 180,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "hand": [
+            275.5,
+            188.5
+          ],
+          "palm_near": [
+            270,
+            215
+          ],
+          "palm_far": [
+            281,
+            208
+          ],
+          "head": [
+            235,
+            133
+          ],
+          "l": [
+            173,
+            467
+          ],
+          "r": [
+            270,
+            458
+          ],
+          "prop": [
+            275.5,
+            188.5
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": [],
+        "handMask": "staff/r15/female/N01_mask"
+      },
+      {
+        "image": "staff/r15/female/N08",
+        "celId": "N08",
+        "durationMs": 120,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "hand": [
+            275.5,
+            191
+          ],
+          "palm_near": [
+            270,
+            218
+          ],
+          "palm_far": [
+            281,
+            210
+          ],
+          "head": [
+            235,
+            133
+          ],
+          "l": [
+            174,
+            466
+          ],
+          "r": [
+            271,
+            458
+          ],
+          "prop": [
+            275.5,
+            191
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": []
+      }
+    ],
+    "playback": "once"
+  },
+  "staff/r15/female/F": {
+    "frames": [
+      {
+        "image": "staff/r15/female/F01",
+        "celId": "F01",
+        "durationMs": 35,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "hand": [
+            138,
+            161
+          ],
+          "palm_near": [
+            138,
+            172
+          ],
+          "palm_far": [
+            319,
+            192
+          ],
+          "head": [
+            245,
+            132
+          ],
+          "l": [
+            128,
+            463
+          ],
+          "r": [
+            316,
+            460
+          ],
+          "prop": [
+            138,
+            161
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": [],
+        "handMask": "staff/r15/female/F01_mask"
+      },
+      {
+        "image": "staff/r15/female/F02",
+        "celId": "F02",
+        "durationMs": 35,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "hand": [
+            76,
+            174
+          ],
+          "palm_near": [
+            76,
+            185
+          ],
+          "palm_far": [
+            308,
+            194
+          ],
+          "head": [
+            203,
+            142
+          ],
+          "l": [
+            128,
+            465
+          ],
+          "r": [
+            316,
+            459
+          ],
+          "prop": [
+            76,
+            174
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": [],
+        "handMask": "staff/r15/female/F02_mask"
+      },
+      {
+        "image": "staff/r15/female/F03",
+        "celId": "F03",
+        "durationMs": 15,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "hand": [
+            235,
+            176
+          ],
+          "palm_near": [
+            235,
+            187
+          ],
+          "palm_far": [
+            291,
+            205
+          ],
+          "head": [
+            244,
+            134
+          ],
+          "l": [
+            127,
+            466
+          ],
+          "r": [
+            317,
+            459
+          ],
+          "prop": [
+            235,
+            176
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": [],
+        "handMask": "staff/r15/female/F03_mask"
+      },
+      {
+        "image": "staff/r15/female/F04",
+        "celId": "F04",
+        "durationMs": 15,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "hand": [
+            397,
+            161
+          ],
+          "palm_near": [
+            397,
+            172
+          ],
+          "palm_far": [
+            164,
+            228
+          ],
+          "head": [
+            265,
+            135
+          ],
+          "l": [
+            129,
+            465
+          ],
+          "r": [
+            314,
+            459
+          ],
+          "prop": [
+            397,
+            161
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": [],
+        "handMask": "staff/r15/female/F04_mask"
+      },
+      {
+        "image": "staff/r15/female/F05",
+        "celId": "F05",
+        "durationMs": 80,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "hand": [
+            404,
+            145
+          ],
+          "palm_near": [
+            404,
+            156
+          ],
+          "palm_far": [
+            167,
+            228
+          ],
+          "head": [
+            262,
+            137
+          ],
+          "l": [
+            131,
+            464
+          ],
+          "r": [
+            313,
+            460
+          ],
+          "prop": [
+            404,
+            145
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": [
+          "release"
+        ]
+      },
+      {
+        "image": "staff/r15/female/F06",
+        "celId": "F06",
+        "durationMs": 80,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "hand": [
+            356,
+            273
+          ],
+          "palm_near": [
+            356,
+            284
+          ],
+          "palm_far": [
+            165,
+            227
+          ],
+          "head": [
+            264,
+            138
+          ],
+          "l": [
+            131,
+            464
+          ],
+          "r": [
+            314,
+            459
+          ],
+          "prop": [
+            356,
+            273
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": []
+      },
+      {
+        "image": "staff/r15/female/F07",
+        "celId": "F07",
+        "durationMs": 65,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "hand": [
+            207,
+            176
+          ],
+          "palm_near": [
+            207,
+            187
+          ],
+          "palm_far": [
+            291,
+            208
+          ],
+          "head": [
+            249,
+            137
+          ],
+          "l": [
+            133,
+            464
+          ],
+          "r": [
+            312,
+            459
+          ],
+          "prop": [
+            207,
+            176
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": []
+      },
+      {
+        "image": "staff/r15/female/F08",
+        "celId": "F08",
+        "durationMs": 65,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "hand": [
+            141,
+            154
+          ],
+          "palm_near": [
+            141,
+            165
+          ],
+          "palm_far": [
+            318,
+            186
+          ],
+          "head": [
+            246,
+            135
+          ],
+          "l": [
+            131,
+            464
+          ],
+          "r": [
+            313,
+            460
+          ],
+          "prop": [
+            141,
+            154
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": []
+      }
+    ],
+    "playback": "once"
+  },
+  "staff/r15/female/fever/idle": {
+    "frames": [
+      {
+        "image": "staff/r15/female/F01",
+        "celId": "F01",
+        "durationMs": 600,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "hand": [
+            138,
+            161
+          ],
+          "palm_near": [
+            138,
+            172
+          ],
+          "palm_far": [
+            319,
+            192
+          ],
+          "head": [
+            245,
+            132
+          ],
+          "l": [
+            128,
+            463
+          ],
+          "r": [
+            316,
+            460
+          ],
+          "prop": [
+            138,
+            161
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": [],
+        "handMask": "staff/r15/female/F01_mask"
+      }
+    ],
+    "playback": "loop"
+  },
+  "staff/r15/female/fever/swap": {
+    "frames": [
+      {
+        "image": "staff/r15/female/F01",
+        "celId": "F01",
+        "durationMs": 180,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "hand": [
+            138,
+            161
+          ],
+          "palm_near": [
+            138,
+            172
+          ],
+          "palm_far": [
+            319,
+            192
+          ],
+          "head": [
+            245,
+            132
+          ],
+          "l": [
+            128,
+            463
+          ],
+          "r": [
+            316,
+            460
+          ],
+          "prop": [
+            138,
+            161
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": [],
+        "handMask": "staff/r15/female/F01_mask"
+      },
+      {
+        "image": "staff/r15/female/F08",
+        "celId": "F08",
+        "durationMs": 120,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "hand": [
+            141,
+            154
+          ],
+          "palm_near": [
+            141,
+            165
+          ],
+          "palm_far": [
+            318,
+            186
+          ],
+          "head": [
+            246,
+            135
+          ],
+          "l": [
+            131,
+            464
+          ],
+          "r": [
+            313,
+            460
+          ],
+          "prop": [
+            141,
+            154
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": []
+      }
+    ],
+    "playback": "once"
+  },
+  "staff/r15/female/I": {
+    "frames": [
+      {
+        "image": "staff/r15/audit/female/I01",
+        "celId": "I01",
+        "durationMs": 35,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "hand": [
+            138,
+            218
+          ],
+          "head": [
+            236,
+            140
+          ],
+          "prop": [
+            138,
+            218
+          ]
+        },
+        "renderTransform": [
+          0.87,
+          28.86,
+          60.06
+        ],
+        "marks": []
+      },
+      {
+        "image": "staff/r15/audit/female/I02",
+        "celId": "I02",
+        "durationMs": 30,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "hand": [
+            106,
+            174
+          ],
+          "head": [
+            246,
+            138
+          ],
+          "prop": [
+            106,
+            174
+          ]
+        },
+        "renderTransform": [
+          0.87,
+          28.86,
+          60.06
+        ],
+        "marks": []
+      },
+      {
+        "image": "staff/r15/audit/female/I03",
+        "celId": "I03",
+        "durationMs": 25,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "hand": [
+            72,
+            170
+          ],
+          "head": [
+            236,
+            140
+          ],
+          "prop": [
+            72,
+            170
+          ]
+        },
+        "renderTransform": [
+          0.87,
+          28.86,
+          60.06
+        ],
+        "marks": []
+      },
+      {
+        "image": "staff/r15/audit/female/I04",
+        "celId": "I04",
+        "durationMs": 20,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "hand": [
+            114,
+            174
+          ],
+          "head": [
+            246,
+            146
+          ],
+          "prop": [
+            114,
+            174
+          ]
+        },
+        "renderTransform": [
+          0.87,
+          28.86,
+          60.06
+        ],
+        "marks": []
+      },
+      {
+        "image": "staff/r15/audit/female/I05",
+        "celId": "I05",
+        "durationMs": 85,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "hand": [
+            366,
+            166
+          ],
+          "head": [
+            246,
+            144
+          ],
+          "prop": [
+            366,
+            166
+          ]
+        },
+        "renderTransform": [
+          0.87,
+          28.86,
+          60.06
+        ],
+        "marks": [
+          "release"
+        ]
+      },
+      {
+        "image": "staff/r15/audit/female/I06",
+        "celId": "I06",
+        "durationMs": 80,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "hand": [
+            362,
+            176
+          ],
+          "head": [
+            246,
+            146
+          ],
+          "prop": [
+            362,
+            176
+          ]
+        },
+        "renderTransform": [
+          0.87,
+          28.86,
+          60.06
+        ],
+        "marks": []
+      },
+      {
+        "image": "staff/r15/audit/female/I07",
+        "celId": "I07",
+        "durationMs": 65,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "hand": [
+            122,
+            206
+          ],
+          "head": [
+            232,
+            144
+          ],
+          "prop": [
+            122,
+            206
+          ]
+        },
+        "renderTransform": [
+          0.87,
+          28.86,
+          60.06
+        ],
+        "marks": []
+      },
+      {
+        "image": "staff/r15/audit/female/I08",
+        "celId": "I08",
+        "durationMs": 70,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "hand": [
+            136,
+            220
+          ],
+          "head": [
+            238,
+            144
+          ],
+          "prop": [
+            136,
+            220
+          ]
+        },
+        "renderTransform": [
+          0.87,
+          28.86,
+          60.06
+        ],
+        "marks": []
+      }
+    ],
+    "playback": "once"
+  },
+  "staff/r15/female/inferno/idle": {
+    "frames": [
+      {
+        "image": "staff/r15/audit/female/I01",
+        "celId": "I01",
+        "durationMs": 600,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "hand": [
+            138,
+            218
+          ],
+          "head": [
+            236,
+            140
+          ],
+          "prop": [
+            138,
+            218
+          ]
+        },
+        "renderTransform": [
+          0.87,
+          28.86,
+          60.06
+        ],
+        "marks": []
+      }
+    ],
+    "playback": "loop"
+  },
+  "staff/r15/female/inferno/swap": {
+    "frames": [
+      {
+        "image": "staff/r15/audit/female/I01",
+        "celId": "I01",
+        "durationMs": 180,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "hand": [
+            138,
+            218
+          ],
+          "head": [
+            236,
+            140
+          ],
+          "prop": [
+            138,
+            218
+          ]
+        },
+        "renderTransform": [
+          0.87,
+          28.86,
+          60.06
+        ],
+        "marks": []
+      },
+      {
+        "image": "staff/r15/audit/female/I08",
+        "celId": "I08",
+        "durationMs": 120,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "hand": [
+            136,
+            220
+          ],
+          "head": [
+            238,
+            144
+          ],
+          "prop": [
+            136,
+            220
+          ]
+        },
+        "renderTransform": [
+          0.87,
+          28.86,
+          60.06
+        ],
+        "marks": []
+      }
+    ],
+    "playback": "once"
+  },
+  "staff/r15/female/T": {
+    "frames": [
+      {
+        "image": "staff/r15/female/T01",
+        "celId": "T01",
+        "durationMs": 70,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "l": [
+            173,
+            467
+          ],
+          "r": [
+            270,
+            458
+          ],
+          "head": [
+            245.0,
+            127.5
+          ],
+          "neck": [
+            227,
+            175
+          ],
+          "waist": [
+            230,
+            254
+          ],
+          "hand": [
+            222,
+            245
+          ],
+          "prop": [
+            222,
+            245
+          ]
+        },
+        "renderTransform": [
+          0.99,
+          2.22,
+          4.62
+        ],
+        "marks": [],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      },
+      {
+        "image": "staff/r15/female/T02",
+        "celId": "T02",
+        "durationMs": 130,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "l": [
+            168.0,
+            464.5
+          ],
+          "r": [
+            276.0,
+            459.5
+          ],
+          "head": [
+            235.0,
+            135.5
+          ],
+          "neck": [
+            228.0,
+            174.5
+          ],
+          "waist": [
+            228.0,
+            251.5
+          ],
+          "hand": [
+            222,
+            245
+          ],
+          "prop": [
+            222,
+            245
+          ]
+        },
+        "renderTransform": [
+          0.99,
+          2.22,
+          4.12
+        ],
+        "marks": [],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      },
+      {
+        "image": "staff/r15/female/T03",
+        "celId": "T03",
+        "durationMs": 150,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "l": [
+            168.0,
+            464.5
+          ],
+          "r": [
+            276.0,
+            459.5
+          ],
+          "head": [
+            232.88,
+            138.78
+          ],
+          "neck": [
+            231.0,
+            174.5
+          ],
+          "waist": [
+            228.0,
+            250.5
+          ],
+          "hand": [
+            222,
+            245
+          ],
+          "prop": [
+            222,
+            245
+          ]
+        },
+        "renderTransform": [
+          0.99,
+          2.22,
+          4.12
+        ],
+        "marks": [],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      },
+      {
+        "image": "staff/r15/female/T04",
+        "celId": "T04",
+        "durationMs": 160,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "l": [
+            168.685,
+            464.491
+          ],
+          "r": [
+            275.315,
+            459.509
+          ],
+          "head": [
+            238.164,
+            138.356
+          ],
+          "neck": [
+            234.457,
+            174.5
+          ],
+          "waist": [
+            231.467,
+            253.226
+          ],
+          "hand": [
+            222,
+            245
+          ],
+          "prop": [
+            222,
+            245
+          ]
+        },
+        "renderTransform": [
+          0.986569,
+          3.4801,
+          5.7071
+        ],
+        "marks": [],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      },
+      {
+        "image": "staff/r15/female/T05",
+        "celId": "T05",
+        "durationMs": 170,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "head": [
+            234.96,
+            139.96
+          ],
+          "neck": [
+            223,
+            174
+          ],
+          "waist": [
+            225,
+            253
+          ],
+          "l": [
+            167,
+            464
+          ],
+          "r": [
+            278,
+            460
+          ],
+          "hand": [
+            222,
+            245
+          ],
+          "prop": [
+            222,
+            245
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": [],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      },
+      {
+        "image": "staff/r15/female/T06",
+        "celId": "T06",
+        "durationMs": 160,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "head": [
+            235.92,
+            143.97
+          ],
+          "neck": [
+            225,
+            174
+          ],
+          "waist": [
+            228,
+            243
+          ],
+          "l": [
+            172,
+            466
+          ],
+          "r": [
+            273,
+            457
+          ],
+          "hand": [
+            222,
+            245
+          ],
+          "prop": [
+            222,
+            245
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": [
+          "costume.changed"
+        ],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      },
+      {
+        "image": "staff/r15/female/T07",
+        "celId": "T07",
+        "durationMs": 100,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "head": [
+            235.92,
+            142.15
+          ],
+          "neck": [
+            225,
+            174
+          ],
+          "waist": [
+            228,
+            242
+          ],
+          "l": [
+            173,
+            466
+          ],
+          "r": [
+            272,
+            457
+          ],
+          "hand": [
+            222,
+            245
+          ],
+          "prop": [
+            222,
+            245
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": [],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      },
+      {
+        "image": "staff/r15/female/T08",
+        "celId": "T08",
+        "durationMs": 100,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "l": [
+            172.153,
+            465.525
+          ],
+          "r": [
+            271.847,
+            458.475
+          ],
+          "head": [
+            230.5,
+            138.53
+          ],
+          "neck": [
+            229.553,
+            174.5
+          ],
+          "waist": [
+            228.546,
+            241.969
+          ],
+          "hand": [
+            222,
+            245
+          ],
+          "prop": [
+            222,
+            245
+          ]
+        },
+        "renderTransform": [
+          0.996935,
+          1.1839,
+          0.9125
+        ],
+        "marks": [],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      }
+    ],
+    "playback": "once"
+  },
+  "staff/r15/female/E": {
+    "frames": [
+      {
+        "image": "staff/r15/audit/female/E01",
+        "celId": "E01",
+        "durationMs": 55,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "head": [
+            223.23,
+            138.49
+          ],
+          "hand": [
+            230.61,
+            249.12
+          ],
+          "l": [
+            188.81,
+            463.02
+          ],
+          "r": [
+            261.34,
+            460.56
+          ],
+          "prop": [
+            230.61,
+            249.12
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": []
+      },
+      {
+        "image": "staff/r15/audit/female/E02",
+        "celId": "E02",
+        "durationMs": 70,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "head": [
+            223.23,
+            138.49
+          ],
+          "hand": [
+            233.07,
+            250.35
+          ],
+          "l": [
+            188.81,
+            463.02
+          ],
+          "r": [
+            261.34,
+            460.56
+          ],
+          "prop": [
+            233.07,
+            250.35
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": []
+      },
+      {
+        "image": "staff/r15/audit/female/E03",
+        "celId": "E03",
+        "durationMs": 80,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "head": [
+            225.69,
+            138.49
+          ],
+          "hand": [
+            203.56,
+            222.08
+          ],
+          "l": [
+            188.81,
+            463.02
+          ],
+          "r": [
+            262.57,
+            461.79
+          ],
+          "prop": [
+            203.56,
+            222.08
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": []
+      },
+      {
+        "image": "staff/r15/audit/female/E04",
+        "celId": "E04",
+        "durationMs": 75,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "head": [
+            226.46,
+            138.49
+          ],
+          "hand": [
+            244.9,
+            255.27
+          ],
+          "l": [
+            189.58,
+            463.02
+          ],
+          "r": [
+            264.57,
+            461.79
+          ],
+          "prop": [
+            244.9,
+            255.27
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": []
+      },
+      {
+        "image": "staff/r15/audit/female/E06",
+        "celId": "E06",
+        "durationMs": 60,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "head": [
+            224.46,
+            135.03
+          ],
+          "hand": [
+            233.07,
+            271.48
+          ],
+          "l": [
+            187.58,
+            462.02
+          ],
+          "r": [
+            263.8,
+            460.79
+          ],
+          "prop": [
+            233.07,
+            271.48
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": []
+      },
+      {
+        "image": "staff/r15/audit/female/E08",
+        "celId": "E08",
+        "durationMs": 80,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "head": [
+            226.46,
+            137.49
+          ],
+          "hand": [
+            131.81,
+            123.97
+          ],
+          "l": [
+            189.58,
+            463.25
+          ],
+          "r": [
+            263.34,
+            460.79
+          ],
+          "prop": [
+            131.81,
+            123.97
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": []
+      },
+      {
+        "image": "staff/r15/audit/female/E09",
+        "celId": "E09",
+        "durationMs": 65,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "head": [
+            226.46,
+            143.64
+          ],
+          "hand": [
+            238.75,
+            248.12
+          ],
+          "l": [
+            189.58,
+            462.02
+          ],
+          "r": [
+            264.57,
+            460.79
+          ],
+          "prop": [
+            238.75,
+            248.12
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": []
+      },
+      {
+        "image": "staff/r15/audit/female/E11",
+        "celId": "E11",
+        "durationMs": 100,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "head": [
+            227.0,
+            137.72
+          ],
+          "hand": [
+            284.78,
+            98.38
+          ],
+          "l": [
+            192.58,
+            464.71
+          ],
+          "r": [
+            261.42,
+            459.79
+          ],
+          "prop": [
+            284.78,
+            98.38
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": [
+          "costume.changed"
+        ]
+      },
+      {
+        "image": "staff/r15/audit/female/E12",
+        "celId": "E12",
+        "durationMs": 115,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "head": [
+            234.38,
+            135.72
+          ],
+          "hand": [
+            282.32,
+            238.98
+          ],
+          "l": [
+            192.58,
+            462.71
+          ],
+          "r": [
+            261.42,
+            457.79
+          ],
+          "prop": [
+            282.32,
+            238.98
+          ]
+        },
+        "renderTransform": [
+          1,
+          0,
+          0
+        ],
+        "marks": [
+          "bottle.sweep"
+        ]
+      }
+    ],
+    "playback": "once"
+  },
+  "staff/r15/female/C/climb": {
+    "frames": [
+      {
+        "image": "staff/r15/audit/female/C01",
+        "celId": "C01",
+        "durationMs": 80,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "head": [
+            238,
+            140
+          ],
+          "hand": [
+            222,
+            245
+          ],
+          "prop": [
+            222,
+            245
+          ]
+        },
+        "renderTransform": [
+          0.89,
+          24.41998,
+          50.81998
+        ],
+        "marks": [],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      },
+      {
+        "image": "staff/r15/audit/female/C02",
+        "celId": "C02",
+        "durationMs": 185,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "head": [
+            238,
+            140
+          ],
+          "hand": [
+            222,
+            245
+          ],
+          "prop": [
+            222,
+            245
+          ]
+        },
+        "renderTransform": [
+          0.87,
+          28.85996,
+          60.06004
+        ],
+        "marks": [],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      },
+      {
+        "image": "staff/r15/audit/female/C03",
+        "celId": "C03",
+        "durationMs": 50,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "head": [
+            238,
+            140
+          ],
+          "hand": [
+            222,
+            245
+          ],
+          "prop": [
+            222,
+            245
+          ]
+        },
+        "renderTransform": [
+          0.89,
+          24.41998,
+          50.82
+        ],
+        "marks": [],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      },
+      {
+        "image": "staff/r15/audit/female/C04",
+        "celId": "C04",
+        "durationMs": 45,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "head": [
+            238,
+            140
+          ],
+          "hand": [
+            222,
+            245
+          ],
+          "prop": [
+            222,
+            245
+          ]
+        },
+        "renderTransform": [
+          0.84,
+          35.51996,
+          73.91996
+        ],
+        "marks": [],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      },
+      {
+        "image": "staff/r15/audit/female/C05",
+        "celId": "C05",
+        "durationMs": 200,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "head": [
+            238,
+            140
+          ],
+          "hand": [
+            222,
+            245
+          ],
+          "prop": [
+            222,
+            245
+          ]
+        },
+        "renderTransform": [
+          0.88,
+          26.63996,
+          55.43996
+        ],
+        "marks": [
+          "table.contact"
+        ],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      }
+    ],
+    "playback": "once"
+  },
+  "staff/r15/female/C/kick": {
+    "frames": [
+      {
+        "image": "staff/r15/audit/female/C06",
+        "celId": "C06",
+        "durationMs": 62,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "head": [
+            238,
+            140
+          ],
+          "hand": [
+            222,
+            245
+          ],
+          "prop": [
+            222,
+            245
+          ]
+        },
+        "renderTransform": [
+          0.86,
+          31.07998,
+          64.68
+        ],
+        "marks": [
+          "bottle.kick"
+        ],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      },
+      {
+        "image": "staff/r15/audit/female/C07",
+        "celId": "C07",
+        "durationMs": 78,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "head": [
+            238,
+            140
+          ],
+          "hand": [
+            222,
+            245
+          ],
+          "prop": [
+            222,
+            245
+          ]
+        },
+        "renderTransform": [
+          0.86,
+          31.07996,
+          64.68004
+        ],
+        "marks": [],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      }
+    ],
+    "playback": "once"
+  },
+  "staff/r15/female/C/dress": {
+    "frames": [
+      {
+        "image": "staff/r15/audit/female/C08",
+        "celId": "C08",
+        "durationMs": 165,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "head": [
+            238,
+            140
+          ],
+          "hand": [
+            222,
+            245
+          ],
+          "prop": [
+            222,
+            245
+          ]
+        },
+        "renderTransform": [
+          0.89,
+          24.42,
+          50.82002
+        ],
+        "marks": [],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      },
+      {
+        "image": "staff/r15/audit/female/C09",
+        "celId": "C09",
+        "durationMs": 180,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "head": [
+            238,
+            140
+          ],
+          "hand": [
+            222,
+            245
+          ],
+          "prop": [
+            222,
+            245
+          ]
+        },
+        "renderTransform": [
+          0.87,
+          28.86,
+          60.06
+        ],
+        "marks": [],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      },
+      {
+        "image": "staff/r15/audit/female/C10",
+        "celId": "C10",
+        "durationMs": 185,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "head": [
+            238,
+            140
+          ],
+          "hand": [
+            222,
+            245
+          ],
+          "prop": [
+            222,
+            245
+          ]
+        },
+        "renderTransform": [
+          0.84,
+          35.52,
+          73.92
+        ],
+        "marks": [
+          "costume.changed"
+        ],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      },
+      {
+        "image": "staff/r15/audit/female/C11",
+        "celId": "C11",
+        "durationMs": 145,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "head": [
+            238,
+            140
+          ],
+          "hand": [
+            222,
+            245
+          ],
+          "prop": [
+            222,
+            245
+          ]
+        },
+        "renderTransform": [
+          0.88,
+          26.64,
+          55.44
+        ],
+        "marks": [],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      },
+      {
+        "image": "staff/r15/audit/female/C12",
+        "celId": "C12",
+        "durationMs": 175,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "head": [
+            238,
+            140
+          ],
+          "hand": [
+            222,
+            245
+          ],
+          "prop": [
+            222,
+            245
+          ]
+        },
+        "renderTransform": [
+          0.86,
+          31.08,
+          64.68
+        ],
+        "marks": [],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      }
+    ],
+    "playback": "once"
+  },
+  "staff/r15/female/D/descend": {
+    "frames": [
+      {
+        "image": "staff/r15/audit/female/D01",
+        "celId": "D01",
+        "durationMs": 90,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "head": [
+            238,
+            140
+          ],
+          "hand": [
+            222,
+            245
+          ],
+          "prop": [
+            222,
+            245
+          ]
+        },
+        "renderTransform": [
+          0.94,
+          13.32,
+          27.72
+        ],
+        "marks": [],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      },
+      {
+        "image": "staff/r15/audit/female/D02",
+        "celId": "D02",
+        "durationMs": 185,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "head": [
+            238,
+            140
+          ],
+          "hand": [
+            222,
+            245
+          ],
+          "prop": [
+            222,
+            245
+          ]
+        },
+        "renderTransform": [
+          0.9,
+          22.2,
+          46.2
+        ],
+        "marks": [],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      },
+      {
+        "image": "staff/r15/audit/female/D03",
+        "celId": "D03",
+        "durationMs": 55,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "head": [
+            238,
+            140
+          ],
+          "hand": [
+            222,
+            245
+          ],
+          "prop": [
+            222,
+            245
+          ]
+        },
+        "renderTransform": [
+          0.93,
+          15.54,
+          32.34
+        ],
+        "marks": [],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      },
+      {
+        "image": "staff/r15/audit/female/D04",
+        "celId": "D04",
+        "durationMs": 55,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "head": [
+            238,
+            140
+          ],
+          "hand": [
+            222,
+            245
+          ],
+          "prop": [
+            222,
+            245
+          ]
+        },
+        "renderTransform": [
+          0.91,
+          19.98,
+          41.58
+        ],
+        "marks": [],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      },
+      {
+        "image": "staff/r15/audit/female/D05",
+        "celId": "D05",
+        "durationMs": 140,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "head": [
+            238,
+            140
+          ],
+          "hand": [
+            222,
+            245
+          ],
+          "prop": [
+            222,
+            245
+          ]
+        },
+        "renderTransform": [
+          0.91,
+          19.98,
+          41.58
+        ],
+        "marks": [
+          "ground.contact"
+        ],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      }
+    ],
+    "playback": "once"
+  },
+  "staff/r15/female/D/undress": {
+    "frames": [
+      {
+        "image": "staff/r15/audit/female/D06",
+        "celId": "D06",
+        "durationMs": 85,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "head": [
+            238,
+            140
+          ],
+          "hand": [
+            222,
+            245
+          ],
+          "prop": [
+            222,
+            245
+          ]
+        },
+        "renderTransform": [
+          0.89,
+          24.42,
+          50.82
+        ],
+        "marks": [],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      },
+      {
+        "image": "staff/r15/audit/female/D07",
+        "celId": "D07",
+        "durationMs": 75,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "head": [
+            238,
+            140
+          ],
+          "hand": [
+            222,
+            245
+          ],
+          "prop": [
+            222,
+            245
+          ]
+        },
+        "renderTransform": [
+          0.89,
+          24.42,
+          50.82
+        ],
+        "marks": [],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      }
+    ],
+    "playback": "once"
+  },
+  "staff/r15/female/D/uniform": {
+    "frames": [
+      {
+        "image": "staff/r15/audit/female/D08",
+        "celId": "D08",
+        "durationMs": 100,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "head": [
+            238,
+            140
+          ],
+          "hand": [
+            222,
+            245
+          ],
+          "prop": [
+            222,
+            245
+          ]
+        },
+        "renderTransform": [
+          0.89,
+          24.42,
+          50.82
+        ],
+        "marks": [],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      }
+    ],
+    "playback": "once"
+  },
+  "staff/r15/female/D/pickup": {
+    "frames": [
+      {
+        "image": "staff/r15/audit/female/D09",
+        "celId": "D09.1",
+        "durationMs": 80,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "hand": [
+            278,
+            310
+          ],
+          "prop": [
+            298,
+            320
+          ],
+          "head": [
+            238,
+            140
+          ]
+        },
+        "renderTransform": [
+          0.87,
+          28.86,
+          60.06
+        ],
+        "marks": [],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      },
+      {
+        "image": "staff/r15/audit/female/D10",
+        "celId": "D10.1",
+        "durationMs": 90,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "hand": [
+            288,
+            320
+          ],
+          "prop": [
+            319,
+            330
+          ],
+          "head": [
+            238,
+            140
+          ]
+        },
+        "renderTransform": [
+          0.84,
+          35.52,
+          73.92
+        ],
+        "marks": [
+          "bottle.grab"
+        ],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      },
+      {
+        "image": "staff/r15/audit/female/D11",
+        "celId": "D11.1",
+        "durationMs": 65,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "hand": [
+            276,
+            268
+          ],
+          "prop": [
+            297,
+            281
+          ],
+          "head": [
+            238,
+            140
+          ]
+        },
+        "renderTransform": [
+          0.85,
+          33.3,
+          69.3
+        ],
+        "marks": [],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      },
+      {
+        "image": "staff/r15/audit/female/D11",
+        "celId": "D11.place",
+        "durationMs": 100,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "hand": [
+            276,
+            268
+          ],
+          "prop": [
+            297,
+            281
+          ],
+          "head": [
+            238,
+            140
+          ]
+        },
+        "renderTransform": [
+          0.85,
+          33.3,
+          69.3
+        ],
+        "marks": [
+          "bottle.lower"
+        ],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      },
+      {
+        "image": "staff/r15/audit/female/D12",
+        "celId": "D12",
+        "durationMs": 75,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "head": [
+            238,
+            140
+          ],
+          "hand": [
+            222,
+            245
+          ],
+          "prop": [
+            222,
+            245
+          ]
+        },
+        "renderTransform": [
+          0.85,
+          33.3,
+          69.3
+        ],
+        "marks": [
+          "bottle.place"
+        ],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      }
+    ],
+    "playback": "once"
+  },
+  "staff/r15/female/D/ready": {
+    "frames": [
+      {
+        "image": "staff/r15/audit/female/D12",
+        "celId": "D12",
+        "durationMs": 100,
+        "sourceSize": [
+          512,
+          512
+        ],
+        "pivot": [
+          222,
+          462
+        ],
+        "anchors": {
+          "support": [
+            222,
+            462
+          ],
+          "head": [
+            238,
+            140
+          ],
+          "hand": [
+            222,
+            245
+          ],
+          "prop": [
+            222,
+            245
+          ]
+        },
+        "renderTransform": [
+          0.85,
+          33.3,
+          69.3
+        ],
+        "marks": [],
+        "registrationNote": "Non-serving gesture; fallback head/hand reference, not an anatomical measurement."
+      }
+    ],
+    "playback": "once"
+  }
+}

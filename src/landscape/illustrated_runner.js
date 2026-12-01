@@ -48,6 +48,19 @@
   // Offsets are from the head center, with positive rise measured upward.
   // The two vectors and every interpolated point stay in the convex cone.
   function aboveHeadCandidates(rise,minX,maxX,maxRise,c,allowSide=true){
+    if(c.aboveCone?.[0]===0&&c.aboveCone?.[1]===180){
+      if(maxRise<0)return [];
+      const result=[],maxRadius=rise+120;
+      const radii=[rise];for(let r=rise+12;r<maxRadius;r+=12)radii.push(r);radii.push(maxRadius);
+      // Prefer the shortest near-head placement, then widen the angular search.
+      for(let a=0;a<=90;a+=c.angleStep||5){
+        for(const r of radii)for(const angle of a?[90-a,90+a]:[90]){
+          const dx=r*Math.cos(angle*Math.PI/180),dy=-r*Math.sin(angle*Math.PI/180);
+          if(dx>=minX&&dx<=maxX&&-dy<=maxRise+.0001)result.push({dx:Math.abs(dx)<1e-8?0:dx,dy:Math.abs(dy)<1e-8?0:dy});
+        }
+      }
+      return result;
+    }
     if(rise>maxRise)return [];
     const result=[],step=Math.max(6,(maxRise-rise)/5),rises=[rise];
     for(let y=rise+step;y<maxRise-.001;y+=step)rises.push(y);
@@ -66,12 +79,14 @@
   }
   function calloutOpacity(previous,time,bibGlyph,bubbleGlyph,coverage,c,staticFixture=false,forceShow=false){
     const ratio=c.fadeRatio??1,restore=previous?.target===0?(c.restoreRatio??.93):1;
-    const target=forceShow||coverage<(c.minPrintCoverage??.62)||bibGlyph<bubbleGlyph*ratio*restore?1:0;
+    const needed=forceShow||coverage<(c.minPrintCoverage??.62)||bibGlyph<bubbleGlyph*ratio*restore;
+    const holdUntil=needed?time+(c.readableHoldMs??0):(previous?.holdUntil??-Infinity);
+    const target=needed||(!staticFixture&&time<holdUntil)?1:0;
     const value=q=>mix(q.from,q.target,clamp((time-q.start)/(q.target?(c.fadeInMs??120):(c.fadeOutMs??250)),0,1));
-    if(!previous||staticFixture)return {from:target,target,start:time,alpha:target};
+    if(!previous||staticFixture)return {from:target,target,start:time,alpha:target,holdUntil};
     const alpha=value(previous);
-    if(target!==previous.target)return {from:alpha,target,start:time,alpha};
-    return {...previous,alpha};
+    if(target!==previous.target)return {from:alpha,target,start:time,alpha,holdUntil};
+    return {...previous,alpha,holdUntil};
   }
   function compactCallout(inkWidth,inkHeight,oldWidth,oldHeight,marginScale=1){
     return {w:inkWidth+(Math.max(inkWidth,oldWidth)-inkWidth)*marginScale,h:inkHeight+(Math.max(inkHeight,oldHeight)-inkHeight)*marginScale};
