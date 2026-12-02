@@ -55,7 +55,14 @@ def verify_asset_payload(pack, source):
         sprite = pack["sprites"][key]
         page = sprite["page"]
         provenance = pack["manifest"]["sourceFiles"][key]
-        if provenance != {"path": spec["path"], "sha256": digest}:
+        expected_provenance = {"path": spec["path"], "sha256": digest}
+        if spec.get("palette"):
+            # Reconstruct the declared color variant before comparing pixels.
+            # Its original file hash and palette identity must both match.
+            from illustrated_athletes import recolor_kit
+            image = recolor_kit(image, spec["palette"])
+            expected_provenance["palette"] = spec["palette"]["id"]
+        if provenance != expected_provenance:
             raise ValueError("Source provenance mismatch: " + key)
         if spec.get("standalone"):
             if page != "single/" + key:
@@ -78,6 +85,8 @@ def verify_asset_payload(pack, source):
         if actual.tobytes() != expected.tobytes():
             raise ValueError("Compiled sprite pixels differ from source: " + key)
         if page.startswith("source/"):
+            if spec.get("palette"):
+                raise ValueError("Recolored sprite cannot use an unmodified direct atlas: " + key)
             direct_count += 1
             sx, sy = spec["rect"][:2]
             if page_hashes[page] != digest or (x, y) != (sx+left, sy+top):
