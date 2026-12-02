@@ -7,6 +7,10 @@
     const staffKey=root.SnackDashRuntime.storage.staff;
     let staff='female';
     try{if(localStorage.getItem(staffKey)==='male')staff='male'}catch(_){}
+    const impactConfig=scene.impactVfx||{},impactKey=staffKey+'/ImpactIntensityV2';
+    let impactIntensity=root.SnackDashVfx.intensityName(undefined,impactConfig);
+    try{impactIntensity=root.SnackDashVfx.intensityName(localStorage.getItem(impactKey),impactConfig)}catch(_){}
+    ports.impactIntensity=()=>impactIntensity;
     const render=root.SnackDashCreateRenderer(ports,pack,()=>staff);
     const sound=root.SnackDashCreateAudio(ports,pack);
     let messageText='',messageUntil=0,hintText='',lastHudSignature=null;
@@ -29,6 +33,7 @@
       'en-GB':{'tokyo.kicker':'SNACKDASH V2 · TECHNICAL REVIEW','tokyo.subtitle':'Marathon aid station · Ten races · Three modes',
         'tokyo.staff':'Choose staff','tokyo.female':'Female','tokyo.male':'Male','tokyo.qa':'QA · non-persistent scenes','tokyo.qaActive':'QA · VIEW ONLY',
         'tokyo.debugOn':'DEBUG ON · 2/4 combo · normal speed','tokyo.debugOff':'Enable playable debug mode','tokyo.dense':'8 runners / 4-digit bibs','tokyo.rotate':'Rotate your device to landscape.','tokyo.isolated':'Preview scores, preferences and practice history are separate from the regular game.',
+        'impact.intensity':'Impact intensity','impact.standard':'Standard','impact.heavy':'Heavy','impact.extreme':'Extreme','impact.reduced':'System reduced motion is on: camera shake and hitstop are disabled.',
         'tokyo.progress':'{{count}} / 10 served','tokyo.paused':'Paused','tokyo.go':'GO!','tokyo.race':'Race {{race}}',
         'debug.runners.title':'Runner selection','debug.runners.help':'Choose the appearances used in debug races, including new arrivals.',
         'debug.runners.mode':'DEBUG','debug.runners.all':'Select all','debug.runners.none':'Deselect all','debug.runners.upgraded':'Upgraded animations only',
@@ -37,6 +42,7 @@
       'zh-Hans':{'tokyo.kicker':'SNACKDASH V2 · 技术评审','tokyo.subtitle':'马拉松补给站 · 十场比赛 · 三种模式',
         'tokyo.staff':'选择补给员','tokyo.female':'女补给员','tokyo.male':'男补给员','tokyo.qa':'测试 · 不保存进度','tokyo.qaActive':'测试 · 仅供查看',
         'tokyo.debugOn':'DEBUG 已开启 · 2/4 连击 · 不加速','tokyo.debugOff':'开启可玩调试模式','tokyo.dense':'8 名运动员 / 四位数号码','tokyo.rotate':'请将设备旋转为横屏。','tokyo.isolated':'试玩版的成绩、设置和练习记录与正式版完全独立。',
+        'impact.intensity':'打击强度','impact.standard':'标准','impact.heavy':'重击','impact.extreme':'极限','impact.reduced':'系统已启用减少动态效果：震动与卡肉已关闭。',
         'tokyo.progress':'已完成 {{count}} / 10 场','tokyo.paused':'已暂停','tokyo.go':'开始！','tokyo.race':'第 {{race}} 场',
         'debug.runners.title':'选择运动员','debug.runners.help':'选择调试比赛中出现的运动员，包括后续入场的运动员。',
         'debug.runners.mode':'调试','debug.runners.all':'全选','debug.runners.none':'取消全选','debug.runners.upgraded':'仅选择已升级动画',
@@ -55,6 +61,15 @@
       const option=document.createElement('option');option.value=locale.code;option.textContent=locale.label;select.append(option);
     }
     I18n.init();
+    const impactSelect=$('impactIntensity'),impactRow=$('impactSettings'),impactNotice=$('impactReducedNotice');
+    if(impactSelect&&impactRow&&impactNotice){
+      impactRow.classList.toggle('hidden',!impactConfig.enabled);impactSelect.value=impactIntensity;
+      const updateImpactNotice=()=>impactNotice.classList.toggle('hidden',!impactConfig.enabled||!ports.reducedMotion());
+      impactSelect.addEventListener('change',()=>{impactIntensity=root.SnackDashVfx.intensityName(impactSelect.value,impactConfig);try{localStorage.setItem(impactKey,impactIntensity)}catch(_){}});
+      const media=root.matchMedia('(prefers-reduced-motion: reduce)');
+      if(media.addEventListener)media.addEventListener('change',updateImpactNotice);else if(media.addListener)media.addListener(updateImpactNotice);
+      updateImpactNotice();
+    }
     function staffUI(){
       $('tokyoFemale').setAttribute('aria-pressed',String(staff==='female'));
       $('tokyoMale').setAttribute('aria-pressed',String(staff==='male'));
@@ -283,7 +298,7 @@
         pages:Object.keys(pack.images).length,sprites:Object.keys(pack.sprites).length}}});
     root.SnackDashLandscapeQA=qa;
     root.SnackDashTokyoQA=qa; // retained test API name, not a city dependency
-    return {ready:render.ready,renderMenu,resize,syncHUD,syncSound,draw,update:render.update,event,reset,menu,message,hint,debugRunnerIds,openRunnerPicker,
+    return {ready:render.ready,renderMenu,resize,syncHUD,syncSound,draw,update:render.update,advanceFrozenThrow:render.advanceFrozenThrow,event,reset,menu,message,hint,debugRunnerIds,openRunnerPicker,
       roadCenter:render.roadCenter,roadHalfWidth:render.roadHalfWidth,runnerScale:render.runnerScale,trafficFootprint:render.trafficFootprint,
       populate:render.populate,visible:render.visible,pickSlot:render.pickSlot,pickRunner:render.pickRunner,handPoint:render.handPoint,staffBusy:render.staffBusy,entryBubbleCheck:render.entryBubbleCheck,
       suspended:()=>syncOrientation(),pauseHit:()=>false,

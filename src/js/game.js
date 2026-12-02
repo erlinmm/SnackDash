@@ -1114,9 +1114,12 @@
         const hold=Math.min(dt,this.hitstopRemaining);
         this.hitstopRemaining-=hold;
         this.remaining=Math.max(0,this.remaining-hold);
-        // Finish the already-resolved throw on real time, even when the
-        // world is frozen. Never advance or resolve a new throw in hitstop.
-        if(window.SnackDashAssetPack?.manifest.scene.impactVfx?.enabled&&this.throwing?.hit)this.tickThrow(hold);
+        // Freeze locomotion and pose clocks, not input, the throw recovery,
+        // or the next projectile flight. A new throw can start as soon as
+        // the ordinary recovery completes, even during a heavy impact hold.
+        if(window.SnackDashAssetPack?.manifest.scene.impactVfx?.enabled&&this.throwing){
+          this.tickThrow(hold);presentation?.advanceFrozenThrow(this);
+        }
         dt-=hold;
         if(dt<=0||this.remaining<=0){
           if(this.remaining<=0)this.finish();
@@ -1479,7 +1482,7 @@
               runner.joyJumpTimer=.84;
               runner.joyJumpHeight=Math.min(this.inferno?52:34,24+(outcome.delta-20)*.66);
             }
-            if(outcome.delta>HEAVY_REWARD_IMPACT && this.inferno && !outcome.infernoActivated){
+            if(outcome.delta>HEAVY_REWARD_IMPACT && this.inferno && !outcome.infernoActivated && !window.SnackDashAssetPack?.manifest.scene.impactVfx?.enabled){
               this.hitstopRemaining=reducedMotion()||runtime.disableImpactPause?0:.04;
               this.shakeRemaining=reducedMotion()||runtime.disableImpactPause?0:.12;
               this.shakePower=2.7;this.impactFlash=0;

@@ -38,7 +38,7 @@
       if(game!==current)return;
       const impact=pack.manifest.scene.impactVfx;
       const useImpact=impact?.enabled&&e.type==='hit'&&!game.pilotHideFeedback;
-      if(useImpact){const p=root.SnackDashVfx.profile(e.modeAfter,e.combo,e.successes,ports.reducedMotion(),impact);
+      if(useImpact){const p=root.SnackDashVfx.profile(e.modeAfter,e.combo,e.successes,ports.reducedMotion(),impact,ports.impactIntensity?.());
         cues.push({event:e.type,mode:e.modeAfter,synth:'impactVfx',tier:p.tier,at:e.at});if(cues.length>256)cues.shift();
         if(synth.enabled)root.SnackDashVfx.audio(synth.audio,p);
       }

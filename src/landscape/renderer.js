@@ -17,6 +17,8 @@
     const motion=()=>reducedMotion()?'reduced':'normal';
     const impactConfig=scene.impactVfx?.enabled?scene.impactVfx:null;
     const impactNow=g=>g.impactClock*1000;
+    const impactCssScale=()=>Math.max(.05,ports.canvas.getBoundingClientRect().width/W);
+    const impactIntensity=()=>ports.impactIntensity?.()||'heavy';
     // Reduced motion continues to control decorative presentation, never
     // the core full-cel athlete gait, lane, receive or celebration animation.
     const staticAthleteFixture=g=>g.qaFixture===true;
@@ -424,14 +426,17 @@
     }
     function targetPoint(frame,id){
       const b=frame.callouts.find(b=>b.id===id);
-      if(b)return [b.x+b.w/2,b.y+b.h/2];
+      const shake=frame.shake||{x:0,y:0};
+      const within=(x,y)=>x+shake.x>=1&&x+shake.x<W-1&&y+shake.y>=1&&y+shake.y<H-1;
+      if(b){const x=clamp(b.x+b.w/2,1-shake.x,W-2-shake.x),y=clamp(b.y+b.h/2,1-shake.y,H-2-shake.y);
+        if(within(x,y)&&pickDisplayed(frame,x,y)===id)return [x,y];}
       const r=frame.runners.find(r=>r.id===id);if(!r)return null;
       const {pose,left,top,width,height}=r;
       const head=anchor(pose,'head'),points=[pose.bib.slice(0,2),[head.x,head.y]];
       // Probe real opaque body regions, never count a transparent margin
       // as a playable target. Check front-to-back using the actual picker.
       for(let j=1;j<=6;j++)for(let i=1;i<=4;i++)points.push([left+width*i/5,top+height*j/7]);
-      return points.find(([x,y])=>x>=0&&x<W&&y>=0&&y<H&&I.silhouetteContains(pose,x,y)&&pickDisplayed(frame,x,y)===id)||null;
+      return points.find(([x,y])=>within(x,y)&&I.silhouetteContains(pose,x,y)&&pickDisplayed(frame,x,y)===id)||null;
     }
     function pickRunner(g,x,y){
       if(scene.bib.callout?.tapGapCssPx&&illustrated){
@@ -874,8 +879,8 @@
         const p=full?illustratedContact(g,target,true,e.modeBefore,e.item,runnerSupplySize(target,dim)):null;
         const pose=runnerPose(g,target),a=p?.center||anchor(pose,'hand');
         const origin=g.throwing?throwVisual(g,g.throwing).origin:null;
-        const profile=s.vfx.trigger({mode:m,combo:e.combo,successes:e.successes,x:a.x,y:a.y,scale:clamp((p?.scale||pose.s)*1.25,.48,1.65),angle:origin?Math.atan2(a.y-origin.y,a.x-origin.x):0,entry:e.modeBefore!==m,width:W,height:H},impactNow(g),reducedMotion());
-        if(profile){g.hitstopRemaining=Math.max(g.hitstopRemaining,profile.stopMs/1000);if(profile.tier>=3&&m!=='normal'&&!reducedMotion())s.vfxTrails.set(target.id,{mode:m,until:impactNow(g)+780,last:-1e6});}
+        const profile=s.vfx.trigger({mode:m,combo:e.combo,successes:e.successes,x:a.x,y:a.y,scale:clamp(pose.h/210,.78,1.42),cssScale:impactCssScale(),intensity:impactIntensity(),angle:origin?Math.atan2(a.y-origin.y,a.x-origin.x):0,entry:e.modeBefore!==m,width:W,height:H},impactNow(g),reducedMotion());
+        if(profile){g.hitstopRemaining=Math.max(g.hitstopRemaining,profile.stopMs/1000);if(profile.tier>=3&&m!=='normal'&&!reducedMotion())s.vfxTrails.set(target.id,{mode:m,until:impactNow(g)+1050,last:-1e6});}
       }
       if(full&&(e.type==='hit'||e.type==='miss')){
         const correct=e.type==='hit',m=correct?e.modeAfter:e.modeBefore,dim=scene.projectile[e.modeBefore].size;
@@ -907,9 +912,10 @@
       enqueueEffects(g,e);
       ports.visualEvent?.(g,e);
     }
+    function advanceFrozenThrow(g){const t=g.throwing;if(t&&t.elapsed>=throwVisual(g,t).releaseAt)release(g,t);}
     function update(g,dt){
       const s=state(g),t=g.throwing;
-      if(t&&t.elapsed>=throwVisual(g,t).releaseAt)release(g,t);
+      advanceFrozenThrow(g);
       const emitFor=target=>e=>publishVisual(g,{type:'marker',target,marker:e.name,clip:e.clip,frame:e.index,modeBefore:e.mode,modeAfter:e.mode});
       s.staff.update(now(g),emitFor('staff'));
       for(const r of [...g.runners,...g.departing]){const full=illustratedPlayer(g,r);if(full){full.advance(now(g),r,staticAthleteFixture(g));continue}const player=pilotPlayer(g,r);if(player)player.advance(now(g),r.speed,r.baseSpeed,reducedMotion());else runnerPlayer(g,r).update(now(g),emitFor('runner/'+r.id));}
@@ -931,7 +937,7 @@
       if(supplierR15&&(!s.transition||s.transition.done)&&!g.throwing&&!s.staff.active&&s.settled!==s.desired){const next=route(s.settled,s.desired);if(next)beginTransition(g,next)}
       if(s.vfx){const t=impactNow(g);for(const [id,trail] of s.vfxTrails){
         const r=g.runners.find(r=>r.id===id);if(!r||t>=trail.until||reducedMotion()){s.vfxTrails.delete(id);continue}
-        if(t-trail.last>=45){trail.last=t;const pose=runnerPose(g,r);s.vfx.trail(pose.bib[0],pose.ground?.[1]??pose.bib[1],t,trail.mode,pose.s,Math.floor(t)+id);}
+        if(t-trail.last>=45){trail.last=t;const pose=runnerPose(g,r);s.vfx.trail(pose.bib[0],pose.ground?.[1]??pose.bib[1],t,trail.mode,pose.h/210,Math.floor(t)+id);}
       }}
       s.effects=s.effects.filter(x=>now(g)-x.start<x.length);
       s.reactions=s.reactions.filter(x=>now(g)-x.start<scene.reaction.durationMs);
@@ -961,12 +967,25 @@
       const started=performance.now(),drawn=[],ratio=ports.getPixelRatio();
       ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,W,H);
       const s=state(g),staff=staffPose(g),shot=projectile(g),queue=[],vfxTime=impactNow(g);
-      const shake=s.vfx&&!reducedMotion()&&!g.pilotHideFeedback?s.vfx.camera(vfxTime):{x:0,y:0};
+      const cssScale=impactCssScale();
+      let shake=s.vfx&&!reducedMotion()&&!g.pilotHideFeedback?s.vfx.camera(vfxTime,cssScale):{x:0,y:0};
+      let appliedCameraCss={x:0,y:0};
       const add=(z,fn,fixed=false)=>queue.push({z,fn,fixed});
       const runnerPoses=[...g.runners,...g.departing].map(r=>({r,pose:runnerPose(g,r)}));
       let callouts=calloutLayout(g,runnerPoses),hitFrame=null;
       if(illustrated&&scene.bib.callout?.tapGapCssPx){
         hitFrame=displayedTargets(g,runnerPoses,callouts);
+        hitFrame.shake=shake;
+        // Do not let a cosmetic camera kick alone force a supply replacement.
+        // Attenuate only if it would hide the last otherwise playable target.
+        if(!g.qaFixture&&g.phase==='playing'&&!g.throwing&&g.supplies.held&&(shake.x||shake.y)){
+          const matches=g.runners.filter(r=>root.GameMath.matches(g.supplies.held.number,r.number));
+          if(!matches.some(r=>targetPoint(hitFrame,r.id))){
+            hitFrame.shake={x:0,y:0};
+            if(matches.some(r=>targetPoint(hitFrame,r.id)))shake={x:0,y:0};
+            hitFrame.shake=shake;
+          }
+        }
         if(!g.qaFixture&&g.phase==='playing'&&!g.throwing&&g.supplies.held){
           const matching=g.runners.filter(r=>root.GameMath.matches(g.supplies.held.number,r.number));
           if(!matching.some(r=>targetPoint(hitFrame,r.id))){
@@ -985,7 +1004,11 @@
           add(pose.z,()=>drawNode(n,pose));
         }
       }
-      if(s.vfx&&!g.pilotHideFeedback){add(order.runner-.05,()=>s.vfx.draw(ctx,vfxTime,'back'));add(order.bib-1.1,()=>s.vfx.draw(ctx,vfxTime,'front'));}
+      if(s.vfx&&!g.pilotHideFeedback){
+        add(order.runner-.05,()=>s.vfx.draw(ctx,vfxTime,'back'));
+        add(order.bib-1.1,()=>s.vfx.draw(ctx,vfxTime,'front'));
+        if(!reducedMotion())add(order.bib-1.05,()=>s.vfx.draw(ctx,vfxTime,'screen'),true);
+      }
       for(const {c,pose} of crowdPoses)add(c.z,()=>drawCrowd(g,c,pose));
       if(s.light){const light=s.light.select(mode(g),now(g));const streetZ=manifest.world.nodes.find(n=>n.role==='street')?.z??0;add(streetZ+.1,()=>{ctx.save();L.clipRoad(ctx,scene.camera);for(const {r,pose} of runnerPoses)drawRunnerShadow(g,r,pose,light);ctx.restore()})}
       for(const {r,pose} of runnerPoses){
@@ -1012,11 +1035,13 @@
       for(const b of callouts)add(order.bubble-.5,()=>drawCallout(b));
       add(order.slots,()=>drawSlots(g),true);add(order.bubble,()=>drawNumberBubble(g,staff),true);
       queue.sort((a,b)=>a.z-b.z);
-      for(const q of queue){if(!q.fixed&&(shake.x||shake.y)){ctx.save();ctx.translate(shake.x,shake.y);q.fn();ctx.restore()}else q.fn()}
+      for(const q of queue){if(!q.fixed&&(shake.x||shake.y)){ctx.save();ctx.translate(shake.x,shake.y);
+        const matrix=ctx.getTransform();appliedCameraCss={x:matrix.e/ratio*cssScale,y:matrix.f/ratio*cssScale};
+        q.fn();ctx.restore()}else q.fn()}
       if(hitFrame){hitFrame.shake=shake;s.hitFrame=hitFrame;}
       if(illustrated)lastFrame={serial:++frameSerial,gameTime:g.sceneTime,drawMs:performance.now()-started,backing:[ports.canvas.width,ports.canvas.height],runners:drawn,callouts:callouts.map(({head,...b})=>b),entryQueue:g.entryQueue?.length??0,shadowCache:shadows.stats(),printCache:printed.size};
       if(tracing){
-        tracing.impact=s.vfx?.stats(vfxTime)||null;tracing.staff=staff;tracing.projectile=shot;tracing.deflections=s.deflections.map(d=>({...d}));
+        tracing.impact=s.vfx?{...s.vfx.stats(vfxTime,cssScale),appliedCameraCss,cssScale,hitstopMs:g.hitstopRemaining*1000,reducedMotion:reducedMotion(),intensity:impactIntensity()}:null;tracing.staff=staff;tracing.projectile=shot;tracing.deflections=s.deflections.map(d=>({...d}));
         tracing.callouts=callouts.map(({head,...b})=>b);
         tracing.runners=runnerPoses.filter(x=>g.runners.includes(x.r)).map(({r,pose})=>({id:r.id,...pose}));
         tracing.crowds=crowdPoses.map(({c,pose})=>({id:c.id,clip:pose.id,action:pose.action,mode:pose.mode,index:pose.index,frame:pose.frame}));
@@ -1113,7 +1138,7 @@
       try{draw(g);return tracing}
       finally{tracing=null}
     }
-    return {loaded,ready:()=>ready,mode,imageURL,drawAsset,draw,update,event,reset,populate,roadCenter,roadHalfWidth,runnerScale,trafficFootprint,visible,pickSlot,pickRunner,handPoint,staffContact,staffBusy,entryBubbleCheck,trace,
+    return {loaded,ready:()=>ready,mode,imageURL,drawAsset,draw,update,advanceFrozenThrow,event,reset,populate,roadCenter,roadHalfWidth,runnerScale,trafficFootprint,visible,pickSlot,pickRunner,handPoint,staffContact,staffBusy,entryBubbleCheck,trace,
       runnerReviewSequences,drawRunnerReview,lastFrame:()=>lastFrame,targetPoints:g=>{const f=state(g).hitFrame;return f?f.runners.map(r=>({id:r.id,point:(()=>{const p=targetPoint(f,r.id);return p?[p[0]+(f.shake?.x||0),p[1]+(f.shake?.y||0)]:null})()})).filter(r=>r.point):[]},pilotExport:()=>pilotArt?.exportCels(),slotRects:()=>scene.slots.map(({rect:[x,y,w,h]})=>({x,y,w,h}))};
   };
 })(window);

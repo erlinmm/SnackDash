@@ -50,6 +50,8 @@
             <button type="button" id="tokyoMale" aria-pressed="false"><span class="staff-mark male">祭</span><span data-i18n="tokyo.male">Male</span></button>
           </div>
           <div class="settings-row"><label for="languageSelect" data-i18n="ui.language">Language</label><select id="languageSelect"></select></div>
+          <div id="impactSettings" class="settings-row"><label for="impactIntensity" data-i18n="impact.intensity">Impact intensity</label><select id="impactIntensity"><option value="standard" data-i18n="impact.standard">Standard</option><option value="heavy" selected data-i18n="impact.heavy">Heavy</option><option value="extreme" data-i18n="impact.extreme">Extreme</option></select></div>
+          <p id="impactReducedNotice" class="hidden" style="font-size:12px;margin:4px 0" data-i18n="impact.reduced">System reduced motion is on: camera shake and hitstop are disabled.</p>
           <button class="btn" id="howToPlayBtn" type="button" data-i18n="intro.howToPlay">How to play</button>
           <div class="mode-key"><span data-i18n="tokyo.normal">Normal</span><span data-i18n="tokyo.fever">花見 · Sakura Fever</span><span data-i18n="tokyo.inferno">花火 · Fireworks Inferno</span></div>
           <button class="btn btn-outline" id="playtestDebugBtn" type="button" aria-pressed="false" hidden>Enable playable debug mode</button>

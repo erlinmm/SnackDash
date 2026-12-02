@@ -1,4 +1,4 @@
-name: Impact VFX V1
+name: Impact VFX V2 Heavy
 on:
   push:
     branches: [feature/impact-vfx]
@@ -43,7 +43,7 @@ jobs:
           python tests/supplier_queue_smoke.py dist/Snack_Dash.html
       - uses: actions/upload-artifact@v4
         with:
-          name: SnackDash-Impact-VFX-V1-Mobile
+          name: SnackDash-Impact-VFX-V2-Heavy
           path: |
             dist/Snack_Dash_HTML.zip
             dist/SnackDash_Impact_Lab.html
