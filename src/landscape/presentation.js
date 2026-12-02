@@ -143,10 +143,20 @@
     $('debugRunnerUpgraded').addEventListener('click',()=>chooseRunners([...upgradedIds]));
     $('debugRunnerDone').addEventListener('click',()=>runnerDialog.close());
     runnerDialog.addEventListener('close',()=>runnerReview.close());
+    // The loader runs after the payload is registered, so this callback is
+    // installed before any page is decoded. Portraits do not wait for the
+    // much larger runner and supplier atlases.
+    function applyPortrait(sex){
+      const node=$('tokyo'+sex[0].toUpperCase()+sex.slice(1)).querySelector('.staff-mark');
+      node.style.backgroundImage='url("'+render.imageURL(manifest.ui['avatar/'+sex])+'")';
+      node.classList.add('has-portrait');
+    }
+    ports.assetPageReady=key=>{
+      for(const sex of ['female','male'])if(pack.sprites[manifest.ui['avatar/'+sex]]?.page===key)applyPortrait(sex);
+    };
     const controls=[$('startBtn'),...document.querySelectorAll('[data-scene]')];
     controls.forEach(b=>b.disabled=true);
     render.loaded.then(()=>{
-      document.documentElement.dataset.tokyoAssets='ready';
       controls.forEach(b=>b.disabled=false);
       if(manifest.illustratedEngine||(manifest.id==='tokyo-demo'&&root.SnackDashRunnerPilot)){
         const review=document.createElement('button');review.type='button';review.id='runnerPilotBtn';review.textContent=manifest.illustratedEngine?'Blue Integration Review · '+runnerIds.length+' full-cel athletes':'Runner animation pilot · Blue + Sakura Visor only';review.className=$('startBtn').className;
@@ -154,11 +164,13 @@
       }
       buildRunnerPicker();
       if(ports.getDebug())openRunnerPicker();
-      for(const sex of ['female','male']){
-        const node=$('tokyo'+sex[0].toUpperCase()+sex.slice(1)).querySelector('.staff-mark');
-        node.style.backgroundImage='url("'+render.imageURL(manifest.ui['avatar/'+sex])+'")';node.classList.add('has-portrait');
-      }
-    }).catch(e=>{document.documentElement.dataset.tokyoAssets='error';console.error(e);$('startBtn').textContent='Artwork failed to load'});
+      for(const sex of ['female','male'])applyPortrait(sex);
+      if(root.SnackDashStartup)root.SnackDashStartup.ready();
+      else document.documentElement.dataset.tokyoAssets='ready';
+    }).catch(e=>{
+      document.documentElement.dataset.tokyoAssets='error';controls.forEach(b=>b.disabled=true);
+      root.SnackDashStartup?.fail(e);console.error(e);$('startBtn').textContent='Artwork failed to load';
+    });
     $('playtestDebugBtn').addEventListener('click',()=>ports.setDebug(!ports.getDebug()));
     function renderMenu(){
       const grid=$('levelGrid'),first=previewCity*10+1;

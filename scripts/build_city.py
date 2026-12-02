@@ -4,10 +4,12 @@ from pathlib import Path
 import argparse
 import zipfile
 import time
-from scene_assets import ROOT,compile_city,embedded_js,local
+from scene_assets import ROOT,compile_city,runtime_settings,local
+from offline_payload import metadata_js,payload_html
 
 FILES={
  "CSS":("src/landscape/app.css","style"),
+ "STARTUP":("src/landscape/startup.js","script"),
  "I18N":("src/js/i18n.js","script"),
  "LOCALES":("src/js/locales.js","script"),
  "MATH":("src/js/math.js","script"),
@@ -38,12 +40,15 @@ def build(destination,city="tokyo",release=False,compiled=None):
     if module:
         pilot=local(module).read_text(encoding="utf-8")
         sources["RENDERER"]=(pilot+"\n"+sources["RENDERER"][0],"script")
-    sources["PACK"]=(embedded_js(compiled),"script")
+    sources["PACK"]=(metadata_js(compiled,runtime_settings(compiled["manifest"])),"script")
     for name,(content,tag) in sources.items():
         marker=f"<!-- BUILD:{name} -->"
         if page.count(marker)!=1:raise RuntimeError("Invalid template marker "+marker)
         if tag=="script" and "</script" in content.lower():raise RuntimeError("Unsafe inline source "+name)
         page=page.replace(marker,f"<{tag}>\n{content}\n</{tag}>")
+    marker="<!-- BUILD:PAYLOAD -->"
+    if page.count(marker)!=1:raise RuntimeError("Invalid payload marker")
+    page=page.replace(marker,payload_html(compiled))
     if "<!-- BUILD:" in page:raise RuntimeError("Unfilled template")
     destination=Path(destination)
     destination.parent.mkdir(parents=True,exist_ok=True)

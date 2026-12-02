@@ -12,6 +12,7 @@ import scene_assets
 
 from build import DEFAULT_CITY, ROOT
 from scene_assets import load_pack, runtime_settings
+from offline_payload import read_embedded_pack
 
 MARKER = '<meta name="snackdash-renderer" content="landscape-v2">'
 PACK_START = '\nwindow.SnackDashAssetPack='
@@ -129,9 +130,7 @@ def verify(directory, city=DEFAULT_CITY):
                    'SnackDashCreateHUD', 'SnackDashCreateAudio', 'SnackDashAnimation'):
         if module not in text:
             raise ValueError('Primary build lacks ' + module)
-    decoder = json.JSONDecoder()
-    pack, _ = decoder.raw_decode(text[text.index(PACK_START) + len(PACK_START):])
-    runtime, _ = decoder.raw_decode(text[text.index(RUNTIME_START) + len(RUNTIME_START):])
+    pack, runtime = read_embedded_pack(text)
     manifest = pack['manifest']
     source = load_pack(city)
     for field in ('id', 'schemaVersion', 'raceCityId', 'sourceCommit', 'artRevision', 'reviewStatus'):

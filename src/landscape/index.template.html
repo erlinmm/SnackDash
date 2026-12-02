@@ -35,7 +35,13 @@
           <div class="section-head"><h2 data-i18n="intro.pickRace">Choose your race</h2><span id="tokyoProgress"></span></div>
           <div id="levelGrid" class="level-grid"></div>
           <div class="selection-copy"><strong id="selectedTitle"></strong><small id="selectedMeta"></small></div>
-          <button class="btn primary" id="startBtn" type="button" data-i18n="intro.start">Let's serve!</button>
+          <button class="btn primary" id="startBtn" type="button" disabled data-i18n="intro.start">Let's serve!</button>
+          <div class="startup-panel" style="margin-top:10px;font-size:13px;line-height:1.45;color:inherit" aria-live="polite">
+            <span id="startupStatus" role="status">Reading offline game…</span>
+            <progress id="startupProgress" aria-label="Artwork loading progress" style="display:block;width:100%;height:8px;margin-top:6px"></progress>
+            <button class="btn" id="startupRetry" type="button" hidden>Retry loading</button>
+          </div>
+          <noscript>This game needs JavaScript. Open the extracted HTML in a browser with JavaScript enabled.</noscript>
         </section>
         <section class="selection-card settings-card">
           <h2 data-i18n="tokyo.staff">Choose staff</h2>
@@ -173,6 +179,7 @@
     </section>
     <div id="tokyoRotate" data-i18n="tokyo.rotate" role="status">Rotate your device to landscape.</div>
   </main>
+  <!-- BUILD:STARTUP -->
   <!-- BUILD:PACK -->
   <!-- BUILD:I18N -->
   <!-- BUILD:LOCALES -->
@@ -188,5 +195,6 @@
   <!-- BUILD:RUNNER_REVIEW -->
   <!-- BUILD:PRESENTATION -->
   <!-- BUILD:GAME -->
+  <!-- BUILD:PAYLOAD -->
 </body>
 </html>

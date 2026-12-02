@@ -29,7 +29,29 @@
         image.src=uri;
       });
     }
-    const loaded=Promise.all(Object.entries(pack.images).map(([key,uri])=>loadPage(key,uri))).then(()=>{if(pilotEnabled)pilotArt=Pilot.create(pack,drawAsset);ready=true});
+    // Give small menu portraits and Normal gameplay assets first priority.
+    // Every declared page still has to be decoded before play, including the
+    // modes that may be reached within seconds. Never draw missing sprites.
+    function orderedPages(){
+      const priority=new Set(),visited=new Set();
+      function visit(value){
+        if(typeof value==='string'){
+          const sprite=pack.sprites[value];if(sprite){priority.add(sprite.page);return}
+          if(lib[value]&&!visited.has(value)){visited.add(value);visit(lib[value].frames)}
+        }else if(Array.isArray(value))value.forEach(visit);
+        else if(value&&typeof value==='object')Object.values(value).forEach(visit);
+      }
+      visit(manifest.ui);visit(manifest.supplies);
+      for(const n of manifest.world.nodes){visit(n.images?.normal);visit(n.clips?.normal)}
+      for(const a of [...actors.runners,...Object.values(actors.staff),...actors.crowds])visit(a.modes?.normal);
+      for(const a of actors.runners){visit(a.illustrated?.actions?.run);visit(a.illustrated?.actions?.catch)}
+      visit(manifest.hud);
+      return [...priority,...Object.keys(pack.images).filter(k=>!priority.has(k))];
+    }
+    const loadArtwork=root.SnackDashStartup
+      ?root.SnackDashStartup.loadPages(orderedPages(),key=>pack.images[key],(key,img)=>{pages.set(key,img);ports.assetPageReady?.(key,img)})
+      :Promise.all(Object.entries(pack.images).map(([key,uri])=>loadPage(key,uri)));
+    const loaded=loadArtwork.then(()=>{if(pilotEnabled)pilotArt=Pilot.create(pack,drawAsset);ready=true});
     function imageURL(key){
       const s=pack.sprites[key];
       if(!s||!s.page.startsWith('single/'))throw Error('Standalone image required: '+key);

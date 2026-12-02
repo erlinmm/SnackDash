@@ -3,14 +3,11 @@
 import argparse
 import json
 from pathlib import Path
+from offline_payload import read_embedded_pack
 
 def extract(path):
     text = Path(path).read_text(encoding="utf-8")
-    mark = "window.SnackDashAssetPack="
-    runtime = "window.SnackDashRuntime="
-    decoder = json.JSONDecoder()
-    return (decoder.raw_decode(text[text.index(mark)+len(mark):])[0],
-            decoder.raw_decode(text[text.index(runtime)+len(runtime):])[0])
+    return read_embedded_pack(text)
 
 def compare(before, after):
     (a, ar), (b, br) = extract(before), extract(after)

@@ -2796,6 +2796,7 @@
   }
   reconcileCityUnlocks();
   renderLevelGrid();updateSoundIcon();requestPortraitOrientation();sizeScene();requestAnimationFrame(frame);
+  window.SnackDashStartup?.menuReady();
   showPendingCityInvitation();
 
   // Debug mode is hidden in the race-tile sequence and never persists progress.
