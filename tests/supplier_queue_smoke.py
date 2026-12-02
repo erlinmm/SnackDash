@@ -1,9 +1,10 @@
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from startup_test_helpers import wait_for_startup
 import json,os,sys
 p=Path(sys.argv[1]).resolve()
 with sync_playwright() as pw:
- b=pw.chromium.launch(headless=True,**({'executable_path':os.environ['CHROMIUM']} if os.environ.get('CHROMIUM') else {}),args=['--no-sandbox','--disable-dev-shm-usage']);page=b.new_page(viewport={'width':1280,'height':720});errs=[];page.on('pageerror',lambda e:errs.append(str(e)));page.evaluate('window.requestAnimationFrame=()=>0');page.set_content(p.read_text(),wait_until='load',timeout=60000);page.wait_for_function("document.documentElement.dataset.tokyoAssets==='ready'",timeout=60000);page.locator('#runnerPilotBtn').click()
+ b=pw.chromium.launch(headless=True,**({'executable_path':os.environ['CHROMIUM']} if os.environ.get('CHROMIUM') else {}),args=['--no-sandbox','--disable-dev-shm-usage']);page=b.new_page(viewport={'width':1280,'height':720});errs=[];page.on('pageerror',lambda e:errs.append(str(e)));page.evaluate('window.requestAnimationFrame=()=>0');page.set_content(p.read_text(),wait_until='load',timeout=60000);wait_for_startup(page,timeout=60000);page.locator('#runnerPilotBtn').click()
  result=page.evaluate('''()=>{const g=SnackDashDebug.getGame(),Q=SnackDashLandscapeQA,M=GameMath;for(let i=0;i<100&&g.phase==='countdown';i++)g.update(.05);const target=()=>g.runners.filter(r=>g.onScreen(r)&&M.matches(g.supplies.held.number,r.number)).sort((a,b)=>a.y-b.y)[0];
  function hit(){let r=target();if(!r)throw Error('no target');if(!g.throwSupply(r.id)||!g.throwing)throw Error('throw');for(let j=0;j<40&&g.throwing;j++)g.update(.015)}
  for(let j=0;j<5;j++)hit();if(!Q.geometry().staffBusy||g.throwing)throw Error('transition not started');let r=target(),score=g.score,time=g.remaining;if(!r)throw Error('no queued target');if(!g.throwSupply(r.id)||g.throwing||g.supplierQueued?.runnerId!==r.id)throw Error('queue not stored');let supply=g.supplies.held.id;for(let j=0;j<120&&!g.throwing&&g.supplierQueued;j++)g.update(.015);if(!g.throwing||g.throwing.runnerId!==r.id||g.throwing.supply.id!==supply||g.score!==score||g.remaining>=time)throw Error('queued throw did not start safely');for(let j=0;j<100&&g.throwing;j++)g.update(.015);if(g.combo!==6)throw Error('queued transaction');

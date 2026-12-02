@@ -1,5 +1,6 @@
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from startup_test_helpers import wait_for_startup
 import json,sys,os
 game,lab=map(lambda p:Path(p).resolve(),sys.argv[1:3])
 out=game.parent/'impact-evidence';out.mkdir(exist_ok=True)
@@ -8,7 +9,8 @@ with sync_playwright() as pw:
     page=b.new_page(viewport={'width':1440,'height':900},reduced_motion='no-preference');errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
     page.goto(lab.as_uri(),wait_until='load',timeout=90000)
-    page.wait_for_function('window.SnackDashVfxQA?.ready===true',timeout=90000)
+    wait_for_startup(page)
+    assert page.evaluate('window.SnackDashVfxQA?.ready===true'),errors
     results=[]
     for mode in ['normal','fever','inferno']:
         page.locator('#mode').select_option(mode)
@@ -37,7 +39,7 @@ with sync_playwright() as pw:
     page.on('pageerror',lambda e:errors.append(str(e)))
     page.evaluate('window.requestAnimationFrame=()=>0')
     page.set_content(game.read_text(),wait_until='load',timeout=90000)
-    page.wait_for_function("document.documentElement.dataset.tokyoAssets==='ready'",timeout=90000)
+    wait_for_startup(page)
     page.locator('#runnerPilotBtn').click()
     game_results=page.evaluate('''()=>{
       const g=SnackDashDebug.getGame(),Q=SnackDashLandscapeQA,M=GameMath;

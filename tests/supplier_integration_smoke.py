@@ -1,9 +1,10 @@
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from startup_test_helpers import wait_for_startup
 import json,sys,os
 path=Path(sys.argv[1]).resolve();out=path.parent/'supplier-evidence';out.mkdir(exist_ok=True);errs=[]
 with sync_playwright() as p:
- b=p.chromium.launch(headless=True,**({'executable_path':os.environ['CHROMIUM']} if os.environ.get('CHROMIUM') else {}),args=['--no-sandbox','--disable-dev-shm-usage']);page=b.new_page(viewport={'width':1280,'height':720});page.on('pageerror',lambda e:errs.append(str(e)));page.evaluate('window.requestAnimationFrame=()=>0');page.set_content(path.read_text(),wait_until='load',timeout=60000);page.wait_for_function("document.documentElement.dataset.tokyoAssets==='ready'",timeout=60000)
+ b=p.chromium.launch(headless=True,**({'executable_path':os.environ['CHROMIUM']} if os.environ.get('CHROMIUM') else {}),args=['--no-sandbox','--disable-dev-shm-usage']);page=b.new_page(viewport={'width':1280,'height':720});page.on('pageerror',lambda e:errs.append(str(e)));page.evaluate('window.requestAnimationFrame=()=>0');page.set_content(path.read_text(),wait_until='load',timeout=60000);wait_for_startup(page,timeout=60000)
  print('READY',page.evaluate('SnackDashLandscapeQA.geometry()'),flush=True)
  for sex in ['female','male']:
   page.locator('#tokyo'+sex.title()).click()
