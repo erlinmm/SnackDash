@@ -17,7 +17,9 @@
     const motion=()=>reducedMotion()?'reduced':'normal';
     const impactConfig=scene.impactVfx?.enabled?scene.impactVfx:null;
     const impactNow=g=>g.impactClock*1000;
-    const impactCssScale=()=>Math.max(.05,ports.canvas.getBoundingClientRect().width/W);
+    const stableSceneBounds=()=>ports.sceneBounds?.()||ports.canvas.getBoundingClientRect();
+    const impactCssScale=()=>Math.max(.05,stableSceneBounds().width/W);
+    const domCamera=impactConfig?.compositor==='dom'&&typeof ports.applyImpactCamera==='function';
     const impactIntensity=()=>ports.impactIntensity?.()||'heavy';
     const impactReduced=()=>ports.impactReducedMotion?.()??reducedMotion();
     // Reduced motion continues to control decorative presentation, never
@@ -174,9 +176,17 @@
     function runnerPose(g,r,forced=null,forcedMode=mode(g)){
       const full=illustratedPlayer(g,r);if(full){
         const t=g.throwing,v=t&&!t.hit&&t.runnerId===r.id?throwVisual(g,t):null;
-        const powered=v?.correct&&v.receiveMode!=='normal'&&full.get(v.receiveMode).illustrated.catchAtApex;
+        const retime=impactConfig?.version>=4;
+        const powered=v?.correct&&(retime||v.receiveMode!=='normal'&&full.get(v.receiveMode).illustrated.catchAtApex);
         const windup=(t?.windupMs||0)/1000;
-        const flight=powered?{mode:v.receiveMode,progress:clamp((t.elapsed-windup)/((t.hitAt??throwTiming.hit)-windup),0,1),initialLift:v.initialLift||0}:null;
+        let flight=null;
+        if(powered){
+          // Look/reach during windup; use the fast actual flight for the leap.
+          // An Inferno leap begins just after release and reaches its apex
+          // exactly when the projectile transaction resolves.
+          const progress=retime?(t.elapsed<v.releaseAt?.2*t.elapsed/Math.max(.001,v.releaseAt):.2+.8*clamp((t.elapsed-v.releaseAt)/((t.hitAt??throwTiming.hit)-v.releaseAt),0,1)):clamp((t.elapsed-windup)/((t.hitAt??throwTiming.hit)-windup),0,1);
+          flight={mode:v.receiveMode==='normal'?'catch':v.receiveMode,progress,initialLift:v.initialLift||0,retime};
+        }
         return illustratedPose(g,r,full.pose(now(g),r,mode(g),staticAthleteFixture(g),flight));
       }
       const pilot=pilotPlayer(g,r);if(pilot)return pilotPose(g,r,pilot);
@@ -242,7 +252,7 @@
     function calloutLayout(g,poses){
       const c=scene.bib.callout;
       if(!c)return [];
-      const sx=Math.max(.1,ports.canvas.getBoundingClientRect().width/W);
+      const sx=Math.max(.1,stableSceneBounds().width/W);
       const result=[],reserved=[];
       const overlap=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
       const active=poses.filter(({r})=>g.runners.includes(r)&&visible(g,r));
@@ -286,12 +296,12 @@
           if(alpha<=.001)continue;
         }else if(glyph*sx>=c.minGlyphPx)continue;
         const oldWidth=Math.max(c.minWidth??46,(inkWidth??(n.length*font*.68))+20),oldHeight=Math.max(font*1.43,(bubbleGlyph??0)+10);
-        const compact=pose.illustrated&&c.marginScale&&bubbleGlyph?I.compactCallout(inkWidth,bubbleGlyph,oldWidth,oldHeight,c.marginScale):{w:oldWidth,h:oldHeight};
+        const compact=pose.illustrated&&c.marginScale&&bubbleGlyph?calloutBox(inkWidth,bubbleGlyph,oldWidth,oldHeight,sx,c):{w:oldWidth,h:oldHeight};
         const {w,h}=compact,top=pose.y-5,right=head.x+pose.w*.24+6,left=head.x-pose.w*.24-6-w;
         if(c.aboveCone&&pose.illustrated){
           const positionStore=state(g).bubblePositions,old=positionStore.get(r),hb=calloutHeadBox(pose,head);
           const boxAt=offset=>({id:r.id,x:head.x+offset.dx-w/2,y:head.y+offset.dy-h/2,w,h,font,n,head,alpha,bubbleGlyph,inkWidth,covered,occlusion,oldWidth,oldHeight,
-            tapW:Math.max(oldWidth,(c.minTapCssPx??0)/sx),tapH:Math.max(oldHeight,(c.minTapCssPx??0)/sx),
+            tapW:Math.max(w,oldWidth,(c.minTapCssPx??0)/sx),tapH:Math.max(h,oldHeight,(c.minTapCssPx??0)/sx),
             offset:[offset.dx,offset.dy],angle:offset.angle,headBox:hb,headGap:offset.gap});
           const tapGap=(c.tapGapCssPx??0)/sx;
           const fits=b=>b.x>=3&&b.x+b.w<=W-3&&b.y>=c.topClearance&&b.y+b.h<=H-3&&headEdgeDistance(b,hb)<=(c.maxHeadGap??8)+1e-6&&!obstructions.some(o=>overlap(b,o))&&
@@ -329,7 +339,7 @@
         let chosen=null;
         for(const [x,y] of raw){
           const box={id:r.id,x:clamp(x,4,W-w-4),y:clamp(y,c.topClearance??142,H-h-6),w,h,font,n,head,alpha,bubbleGlyph,inkWidth,covered,occlusion,oldWidth,oldHeight,
-            tapW:Math.max(oldWidth,(c.minTapCssPx??0)/sx),tapH:Math.max(oldHeight,(c.minTapCssPx??0)/sx)};
+            tapW:Math.max(w,oldWidth,(c.minTapCssPx??0)/sx),tapH:Math.max(h,oldHeight,(c.minTapCssPx??0)/sx)};
           if(obstructions.some(o=>overlap(box,o))||result.some(o=>overlap(box,o)))continue;
           chosen=box;break;
         }
@@ -341,7 +351,7 @@
     }
     function entryBubbleCheck(g){
       const c=scene.bib.callout;if(!illustrated||!c?.entryGuard)return ()=>({safe:true,cost:0});
-      const sx=Math.max(.1,ports.canvas.getBoundingClientRect().width/W),gap=(c.tapGapCssPx??0)/sx,buf=c.entryBufferPx??8;
+      const sx=Math.max(.1,stableSceneBounds().width/W),gap=(c.tapGapCssPx??0)/sx,buf=c.entryBufferPx??8;
       const frame=state(g).hitFrame,bubbles=[],obstacles=[];
       const overlap=(a,b,pad=0)=>a.x<b.x+b.w+pad&&a.x+a.w+pad>b.x&&a.y<b.y+b.h+pad&&a.y+a.h+pad>b.y;
       const faceBib=(q,head)=>{const [x,y,w,h]=q.bib;return [{x:x-w/2-3,y:y-h/2-3,w:w+6,h:h+6},calloutHeadBox(q,head)]};
@@ -357,13 +367,13 @@
         }else if(pos?.goal&&opacity>=.2){
           // Reserve a temporarily occluded but still-live label too.
           const font=Math.min(c.maxFont,Math.max(c.minFont,c.minGlyphPx/sx+1)),n=String(r.number),{h:glyph,w:ink}=calloutInk(n,font,sx,c);
-          const ow=Math.max(c.minWidth,ink+20),oh=Math.max(font*1.43,glyph+10),sz=I.compactCallout(ink,glyph,ow,oh,c.marginScale);
+          const ow=Math.max(c.minWidth,ink+20),oh=Math.max(font*1.43,glyph+10),sz=calloutBox(ink,glyph,ow,oh,sx,c);
           const o=nearHeadOffset(head,calloutHeadBox(q,head),sz.w,sz.h,pos.goal.angle,pos.goal.gap);
-          bubbles.push({x:head.x+o.dx-sz.w/2,y:head.y+o.dy-sz.h/2,...sz,tapW:Math.max(ow,c.minTapCssPx/sx),tapH:Math.max(oh,c.minTapCssPx/sx),lane:r.laneIndex,targetLane:r.targetLaneIndex});
+          bubbles.push({x:head.x+o.dx-sz.w/2,y:head.y+o.dy-sz.h/2,...sz,tapW:Math.max(sz.w,ow,c.minTapCssPx/sx),tapH:Math.max(sz.h,oh,c.minTapCssPx/sx),lane:r.laneIndex,targetLane:r.targetLaneIndex});
         }
       }
       const f=lib[actors.runners[0].illustrated.actions.run].frames[0],n='8'.repeat(String(g.config.runnerMax).length),font=Math.min(c.maxFont,Math.max(c.minFont,c.minGlyphPx/sx+1)),{h:glyph,w:ink}=calloutInk(n,font,sx,c);
-      const ow=Math.max(c.minWidth,ink+20),oh=Math.max(font*1.43,glyph+10),sz=I.compactCallout(ink,glyph,ow,oh,c.marginScale),tapW=Math.max(ow,c.minTapCssPx/sx),tapH=Math.max(oh,c.minTapCssPx/sx);
+      const ow=Math.max(c.minWidth,ink+20),oh=Math.max(font*1.43,glyph+10),sz=calloutBox(ink,glyph,ow,oh,sx,c),tapW=Math.max(sz.w,ow,c.minTapCssPx/sx),tapH=Math.max(sz.h,oh,c.minTapCssPx/sx);
       const sb=scene.staff.bubble;obstacles.push({x:sb.xRange[0]-6,y:sb.yRange[0]-6,w:sb.xRange[1]-sb.xRange[0]+sb.size[0]+12,h:sb.yRange[1]-sb.yRange[0]+sb.size[1]+12});
       for(const s of scene.slots)obstacles.push({x:s.rect[0],y:s.rect[1],w:s.rect[2],h:s.rect[3]});
       return candidate=>{
@@ -477,7 +487,9 @@
       expanded.sort((a,b)=>Math.hypot(x-a.x-a.w/2,y-a.y-a.h/2)-Math.hypot(x-b.x-b.w/2,y-b.y-b.h/2));
       return candidates[0]?.id??expanded[0]?.id??null;
     }
-    function pickSlot(x,y){
+    function pickSlot(x,y,g){
+      // The entire canvas, including reserve slots, is translated in V4.
+      if(domCamera&&g){const shake=state(g).hitFrame?.shake||{x:0,y:0};x-=shake.x;y-=shake.y;}
       const i=scene.slots.findIndex(({rect:[l,t,w,h]})=>x>=l&&x<=l+w&&y>=t&&y<=t+h);
       return i<0?null:i;
     }
@@ -506,10 +518,16 @@
       // preserve the natural typeface proportions for every number of digits.
       return {h:height,w:c.equalGlyphWidth?height*m.mw/m.mh:height*inkBoxWidth(n)/38};
     }
+    function calloutBox(inkWidth,inkHeight,oldWidth,oldHeight,sx,c){
+      const compact=I.compactCallout(inkWidth,inkHeight,oldWidth,oldHeight,c.marginScale);
+      // Margins are measured in displayed CSS pixels, not shrinking
+      // source-art pixels. Include the two-pixel outline in this allowance.
+      return {w:Math.max(compact.w,inkWidth+2*(c.minPaddingXCss??0)/sx+2),h:Math.max(compact.h,inkHeight+2*(c.minPaddingYCss??0)/sx+2)};
+    }
     function calloutTypography(n){
       const c=scene.bib.callout,sx=impactCssScale(),font=Math.min(c.maxFont,Math.max(c.minFont,c.minGlyphPx/sx+1));
-      const ink=calloutInk(String(n),font,sx,c),m=inkMetrics(String(n));
-      return {number:String(n),glyphCss:ink.h*sx,inkWidthCss:ink.w*sx,scaleX:ink.w/m.mw,scaleY:ink.h/m.mh};
+      const ink=calloutInk(String(n),font,sx,c),m=inkMetrics(String(n)),box=calloutBox(ink.w,ink.h,Math.max(c.minWidth,ink.w+20),Math.max(font*1.43,ink.h+10),sx,c);
+      return {number:String(n),glyphCss:ink.h*sx,inkWidthCss:ink.w*sx,scaleX:ink.w/m.mw,scaleY:ink.h/m.mh,padXCss:(box.w-ink.w-2)*sx/2,padYCss:(box.h-ink.h-2)*sx/2};
     }
     function drawNumberInk(g,n,x,y,angle,w,h,color){
       const m=inkMetrics(n);g.save();g.translate(x,y);g.rotate(angle*Math.PI/180);g.scale(w/m.mw,h/m.mh);
@@ -620,14 +638,21 @@
       let v=s.throws.get(t);
       if(!v){
         const chosen=s.staff.select(s.view.staff.costume,'throw','throw/'+t.runnerId+'/'+now(g),motion());
-        const length=A.duration(chosen.clip),scale=throwTiming.recovery*1000/length;
+        const length=A.duration(chosen.clip),scale=throwTiming.recovery*1000/length,marker=A.markerTime(chosen.clip,'release');
         const chargeMs=t.windupMs||0,chargeAt=chosen.clip.frames.slice(0,2).reduce((sum,f)=>sum+f.durationMs,0)*scale;
-        const releaseAt=(A.markerTime(chosen.clip,'release')*scale+chargeMs)/1000;
-        if(releaseAt>=(t.hitAt??throwTiming.hit))throw Error('Release marker follows gameplay hit');
-        const target=g.runners.find(r=>r.id===t.runnerId),logicalMode=mode(g),correct=target?root.GameMath.matches(t.supply.number,target.number):false;
+        const releaseAt=(marker*scale+chargeMs)/1000,logicalMode=mode(g),path=scene.projectile[logicalMode];
+        // Retime only the post-release section of the supplier clip. All
+        // authored hand poses and release markers retain their registration.
+        if(impactConfig?.version>=4&&path.flightMs){
+          t.hitAt=releaseAt+path.flightMs/1000;
+          t.recoveryAt=t.hitAt+(path.recoveryMs??70)/1000;
+        }
+        const postScale=(t.recoveryAt-releaseAt)*1000/(length-marker);
+        if(releaseAt>=(t.hitAt??throwTiming.hit)||!(postScale>0))throw Error('Invalid throw timeline');
+        const target=g.runners.find(r=>r.id===t.runnerId),correct=target?root.GameMath.matches(t.supply.number,target.number):false;
         const outcome=correct&&root.GameMath.resolveHit(g.combo,g.fever,target.successes,true,g.debugRules);
         const receiveMode=impactConfig?.version>=3&&correct?(outcome.inferno?'inferno':outcome.fever?'fever':'normal'):logicalMode;
-        v={...chosen,scale,releaseAt,chargeMs,chargeAt,origin:null,released:false,logicalMode,receiveMode,correct,initialLift:0};
+        v={...chosen,scale,marker,postScale,releaseAt,chargeMs,chargeAt,origin:null,released:false,logicalMode,receiveMode,correct,initialLift:0};
         s.throws.set(t,v);
       }
       return v;
@@ -638,7 +663,7 @@
         const v=throwVisual(g,g.throwing),real=g.throwing.elapsed*1000;
         // Reuse the authored I03 backswing cel as a deliberate charge hold.
         // Keep the original hand registration and release marker unchanged.
-        const held=clamp(real-v.chargeAt,0,v.chargeMs),elapsed=(real-held)/v.scale;
+        const held=clamp(real-v.chargeAt,0,v.chargeMs),elapsed=real>=v.releaseAt*1000?v.marker+(real-v.releaseAt*1000)/v.postScale:(real-held)/v.scale;
         const pose=staffPoseFrom(g,{...v,...A.sample(v.clip,elapsed,false)});
         pose.charge=v.chargeMs&&real>=v.chargeAt&&real<v.chargeAt+v.chargeMs?clamp((real-v.chargeAt)/v.chargeMs,0,1):null;
         return pose;
@@ -1011,8 +1036,10 @@
       ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,W,H);
       const s=state(g),staff=staffPose(g),shot=projectile(g),queue=[],vfxTime=impactNow(g);
       const cssScale=impactCssScale();
-      let shake=s.vfx&&!impactReduced()&&!g.pilotHideFeedback?s.vfx.camera(vfxTime,cssScale):{x:0,y:0};
-      let appliedCameraCss={x:0,y:0};
+      const activeImpact=(g.phase==='playing'||g.phase==='celebrate')&&!g.pilotHideFeedback;
+      let shake=s.vfx&&activeImpact&&!impactReduced()?s.vfx.camera(vfxTime,cssScale):{x:0,y:0};
+      const flashAlpha=s.vfx&&activeImpact&&(ports.impactFlashEnabled?.()??!impactReduced())?s.vfx.flashAlpha(vfxTime):0;
+      let appliedCameraCss={x:0,y:0},appliedFlashAlpha=0;
       const add=(z,fn,fixed=false)=>queue.push({z,fn,fixed});
       const runnerPoses=[...g.runners,...g.departing].map(r=>({r,pose:runnerPose(g,r)}));
       let callouts=calloutLayout(g,runnerPoses),hitFrame=null;
@@ -1048,14 +1075,14 @@
       for(const n of manifest.world.nodes){
         const pose=nodePose(g,n,staff);if(pose){
           // A stationary street under the displaced world avoids empty edges.
-          if(n.role==='street'&&(shake.x||shake.y))drawNode(n,pose);
+          if(!domCamera&&n.role==='street'&&(shake.x||shake.y))drawNode(n,pose);
           add(pose.z,()=>drawNode(n,pose));
         }
       }
       if(s.vfx&&!g.pilotHideFeedback){
         add(order.runner-.05,()=>s.vfx.draw(ctx,vfxTime,'back'));
         add(order.bib-1.1,()=>s.vfx.draw(ctx,vfxTime,'front'));
-        if(!impactReduced())add(order.bib-1.05,()=>s.vfx.draw(ctx,vfxTime,'screen',{flash:ports.impactFlashEnabled?.()??true}),true);
+        if(!impactReduced())add(order.bib-1.05,()=>s.vfx.draw(ctx,vfxTime,'screen',{flash:!domCamera&&(ports.impactFlashEnabled?.()??true)}),true);
       }
       for(const {c,pose} of crowdPoses)add(c.z,()=>drawCrowd(g,c,pose));
       if(s.light){const light=s.light.select(mode(g),now(g));const streetZ=manifest.world.nodes.find(n=>n.role==='street')?.z??0;add(streetZ+.1,()=>{ctx.save();L.clipRoad(ctx,scene.camera);for(const {r,pose} of runnerPoses)drawRunnerShadow(g,r,pose,light);ctx.restore()})}
@@ -1084,13 +1111,21 @@
       for(const b of callouts)add(order.bubble-.5,()=>drawCallout(b));
       add(order.slots,()=>drawSlots(g),true);add(order.bubble,()=>drawNumberBubble(g,staff),true);
       queue.sort((a,b)=>a.z-b.z);
-      for(const q of queue){if(!q.fixed&&(shake.x||shake.y)){ctx.save();ctx.translate(shake.x,shake.y);
+      for(const q of queue){if(!domCamera&&!q.fixed&&(shake.x||shake.y)){ctx.save();ctx.translate(shake.x,shake.y);
         const matrix=ctx.getTransform();appliedCameraCss={x:matrix.e/ratio*cssScale,y:matrix.f/ratio*cssScale};
         q.fn();ctx.restore()}else q.fn()}
+      if(domCamera){
+        // One composited translation of the complete finished scene, no
+        // per-sprite transforms. Flash is a separate topmost DOM surface.
+        const applied=ports.applyImpactCamera(shake.x*cssScale,shake.y*cssScale,flashAlpha);
+        appliedCameraCss={x:applied.x,y:applied.y};appliedFlashAlpha=applied.flash;
+        shake={x:applied.x/cssScale,y:applied.y/cssScale};
+      }
       if(hitFrame){hitFrame.shake=shake;s.hitFrame=hitFrame;}
-      if(illustrated)lastFrame={serial:++frameSerial,gameTime:g.sceneTime,drawMs:performance.now()-started,backing:[ports.canvas.width,ports.canvas.height],runners:drawn,callouts:callouts.map(({head,...b})=>b),entryQueue:g.entryQueue?.length??0,shadowCache:shadows.stats(),printCache:printed.size};
+      const cameraFrame={appliedCameraCss,appliedFlashAlpha,compositor:domCamera?'dom':'canvas',cssScale,clock:vfxTime};
+      if(illustrated)lastFrame={serial:++frameSerial,gameTime:g.sceneTime,drawMs:performance.now()-started,backing:[ports.canvas.width,ports.canvas.height],runners:drawn,callouts:callouts.map(({head,...b})=>b),camera:cameraFrame,entryQueue:g.entryQueue?.length??0,shadowCache:shadows.stats(),printCache:printed.size};
       if(tracing){
-        tracing.impact=s.vfx?{...s.vfx.stats(vfxTime,cssScale),appliedCameraCss,cssScale,hitstopMs:g.hitstopRemaining*1000,reducedMotion:impactReduced(),systemReducedMotion:reducedMotion(),intensity:impactIntensity()}:null;tracing.staff=staff;tracing.projectile=shot;tracing.deflections=s.deflections.map(d=>({...d}));
+        tracing.impact=s.vfx?{...s.vfx.stats(vfxTime,cssScale),...cameraFrame,hitstopMs:g.hitstopRemaining*1000,reducedMotion:impactReduced(),systemReducedMotion:reducedMotion(),intensity:impactIntensity()}:null;tracing.staff=staff;tracing.projectile=shot;tracing.deflections=s.deflections.map(d=>({...d}));
         tracing.callouts=callouts.map(({head,...b})=>b);
         tracing.runners=runnerPoses.filter(x=>g.runners.includes(x.r)).map(({r,pose})=>({id:r.id,...pose}));
         tracing.crowds=crowdPoses.map(({c,pose})=>({id:c.id,clip:pose.id,action:pose.action,mode:pose.mode,index:pose.index,frame:pose.frame}));

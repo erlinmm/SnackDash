@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "approval": "R06/R11/R12 art accepted; V3 powered catches at jump apex, timing review",
+  "approval": "R06/R11/R12 art retained; V4 faster distinct powered catch timing review",
   "groundY": 324,
   "normalPeriodMs": 700,
   "fastPeriodMs": 540,
@@ -85,24 +85,23 @@
         70,
         155,
         300,
-        540,
-        625,
-        720,
-        845,
-        975
+        430,
+        475,
+        520,
+        580,
+        660
       ],
       "contactMs": 410,
       "entryPhase": 0,
       "exitPhase": 2,
       "held": true,
-      "impactHoldMs": 130,
+      "impactHoldMs": 20,
       "jump": {
-        "start": 145,
-        "apex": 410,
-        "end": 930,
+        "start": 430,
+        "apex": 530,
+        "end": 645,
         "height": 40
-      },
-      "catchAtApex": true
+      }
     },
     "inferno": {
       "source": "r12-powered/manifest.json",
@@ -112,23 +111,23 @@
         70,
         155,
         300,
-        560,
-        675,
-        850,
-        995,
-        1170
+        432,
+        472,
+        522,
+        580,
+        670
       ],
       "contactMs": 410,
       "entryPhase": 0,
       "exitPhase": 2,
       "held": true,
       "jump": {
-        "start": 105,
+        "start": 90,
         "apex": 410,
-        "end": 1120,
+        "end": 650,
         "height": 80
       },
-      "impactHoldMs": 150,
+      "impactHoldMs": 22,
       "catchAtApex": true
     }
   }

@@ -1,4 +1,4 @@
-/* SnackDash Impact VFX V3. A bounded, analytic, layered particle system.
+/* SnackDash Impact VFX V4. A bounded, analytic, layered particle system.
  * Presentation-only clocks and RNG. Camera strength is in CSS screen pixels.
  * The same profiles, emitter and compositor run in the game and Impact Lab.
  */
@@ -85,8 +85,9 @@
       pulse(t,p,angle);
       // Single, brief, warm full-canvas accent on repeated Inferno catches.
       // No strobe; throttle independent of the hit rate or particle effects.
-      if(config.fullScreenFlash&&!reduced&&e.flash!==false&&p.mode==='inferno'&&p.tier>=2&&t-lastFlashAt>=550){
-        lastFlashAt=t;const life=125,peak=p.tier===4?.48:p.tier===3?.39:.30;
+      const allowFlash=config.version>=4?(e.flash??!reduced):!reduced&&e.flash!==false;
+      if(config.fullScreenFlash&&allowFlash&&p.mode==='inferno'&&p.tier>=2&&t-lastFlashAt>=(config.flashIntervalMs??550)){
+        lastFlashAt=t;const life=config.flashMs??125,peak=config.flashPeaks?.[p.tier-2]??(p.tier===4?.48:p.tier===3?.39:.30);
         flashes.push({start:t,end:t+life,life,peak,width:e.width||1280,height});
       }
       if(!reduced&&p.mode!=='normal'){
@@ -128,8 +129,9 @@
         const a=t-s.start;if(a<0||a>=s.duration)continue;
         // Broad alternating kicks survive 30/60 fps sampling. A slower
         // damped directional oscillator is much more legible than jitter.
-        const q=a/s.duration,d=(1-q)**1.25*s.amplitude;
-        const u=Math.cos(a*.047)*d,v=Math.sin(a*.063)*d*.34;
+        const held=config.version>=4?Math.min(28,s.duration*.12):0,age=Math.max(0,a-held);
+        const q=age/Math.max(1,s.duration-held),d=(1-q)**1.25*s.amplitude;
+        const u=Math.cos(age*(config.version>=4?.062:.047))*d,v=Math.sin(age*.063)*d*.34;
         x+=u*Math.cos(s.angle)-v*Math.sin(s.angle);y+=u*Math.sin(s.angle)+v*Math.cos(s.angle);
       }
       const length=Math.hypot(x,y),limit=clamp(config.maxShakeCss??22,1,24);
@@ -231,7 +233,7 @@
       if(textures.size>=64)textures.delete(textures.keys().next().value);textures.set(key,c);return c;
     }
     function flashAlpha(t){
-      return flashes.reduce((a,f)=>{const age=t-f.start;return age>=0&&age<f.life?Math.max(a,f.peak*(1-age/f.life)**1.5):a},0);
+      return flashes.reduce((a,f)=>{const age=t-f.start,held=config.version>=4?Math.min(40,f.life*.25):0;return age>=0&&age<f.life?Math.max(a,f.peak*(1-Math.max(0,age-held)/Math.max(1,f.life-held))**1.5):a},0);
     }
     function draw(ctx,t,layer='front',options={}){
       prune(t);ctx.save();
@@ -263,7 +265,7 @@
       }
       ctx.restore();
     }
-    return {trigger,trail,camera,cameraCss,draw,profile:(mode,combo,hits,reduced=false,intensity)=>profile(mode,combo,hits,reduced,config,intensity),
+    return {trigger,trail,camera,cameraCss,flashAlpha,draw,profile:(mode,combo,hits,reduced=false,intensity)=>profile(mode,combo,hits,reduced,config,intensity),
       clear(){bursts.length=particles.length=shakes.length=trails.length=accents.length=flashes.length=0;last=null;serial=0;lastFlashAt=-Infinity},
       stats(t,cssScale=1){prune(t);return {particles:particles.filter(p=>t>=p.start).length,scheduled:particles.length,trails:trails.length,bursts:bursts.length,cap,last:last&&{...last},camera:camera(t,cssScale),cameraCss:cameraCss(t),flashAlpha:flashAlpha(t)}}};
   }

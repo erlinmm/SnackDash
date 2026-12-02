@@ -273,6 +273,8 @@ def validate(pack):
             number(bubble[key],"Callout "+key,lo,hi)
         require(bubble["occlusionRestoreThreshold"]<bubble["occlusionThreshold"],"Invalid occlusion hysteresis")
     if "tapGapCssPx" in bubble:number(bubble["tapGapCssPx"],"Touch area separation",4,20)
+    for k in ("minPaddingXCss","minPaddingYCss"):
+        if k in bubble:number(bubble[k],"Callout "+k,0,10)
     if "aboveCone" in bubble:
         cone=bubble["aboveCone"];point(cone,2,"Callout upper cone")
         require(0<=cone[0]<cone[1]<=180 and cone[0]<=90<=cone[1],"Callout must remain above the head")
@@ -303,6 +305,8 @@ def validate(pack):
     for m in MODES:
         proj=scene["projectile"][m]
         for k in ("arc","size","turns"):number(proj[k],f"projectile/{m}/{k}")
+        for k,lo,hi in (("flightMs",100,500),("recoveryMs",30,300),("windupMs",0,500)):
+            if k in proj:number(proj[k],f"projectile/{m}/{k}",lo,hi)
     for k,v in scene["order"].items():number(v,"layer "+k)
     for cid,clip in library.items():
         require(clip.get("playback") in ("once","loop","hold"),f"{cid}: invalid playback")

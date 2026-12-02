@@ -19,15 +19,28 @@
       impactFlash=localStorage.getItem(flashKey)!=='off';
     }catch(_){}
     ports.impactReducedMotion=()=>impactMotion==='off'||(impactMotion==='system'&&ports.reducedMotion());
-    // Full-screen light remains disabled under OS reduced motion even when
-    // camera shake is explicitly enabled, and has its own user switch.
-    ports.impactFlashEnabled=()=>impactFlash&&!ports.reducedMotion()&&!ports.impactReducedMotion();
+    // Follow the OS by default. Explicit camera override plus checked flash
+    // is a user opt-in. Camera off does not disable an independent flash.
+    ports.impactFlashEnabled=()=>impactFlash&&(impactMotion==='on'||!ports.reducedMotion());
+    const flashLayer=$('impactScreenFlash'),domCamera=impactConfig.compositor==='dom'&&!!flashLayer;
+    let lastTransform='',lastOpacity=-1;
+    ports.sceneBounds=()=>stage.getBoundingClientRect();
+    ports.applyImpactCamera=domCamera?(x,y,alpha)=>{
+      const transform=(x||y)?'translate3d('+x.toFixed(3)+'px,'+y.toFixed(3)+'px,0)':'none';
+      if(transform!==lastTransform){canvas.style.transform=transform;lastTransform=transform;}
+      const opacity=Math.max(0,Math.min(.56,Number(alpha)||0));
+      if(opacity!==lastOpacity){flashLayer.style.opacity=String(opacity);lastOpacity=opacity;}
+      // Actual post-composition geometry; not a Canvas transform estimate.
+      const a=canvas.getBoundingClientRect(),b=stage.getBoundingClientRect();
+      return {x:a.left-b.left,y:a.top-b.top,flash:opacity};
+    }:null;
+    const clearCamera=()=>ports.applyImpactCamera?.(0,0,0);
     const render=root.SnackDashCreateRenderer(ports,pack,()=>staff);
     const sound=root.SnackDashCreateAudio(ports,pack);
     let messageText='',messageUntil=0,hintText='',lastHudSignature=null;
     const hud=root.SnackDashCreateHUD($('landscapeHud'),manifest.hud,manifest.clips,{
       W,H,tr,formatNumber:(v,options)=>I18n.formatNumber(v,options),reducedMotion:ports.reducedMotion,
-      drawAsset:render.drawAsset,ready:render.ready,sceneBounds:()=>canvas.getBoundingClientRect(),
+      drawAsset:render.drawAsset,ready:render.ready,sceneBounds:ports.sceneBounds,
       command:name=>{if(name==='fullscreen')toggleFullscreen();else ports.command(name)}
     });
     ports.hudAnchor=hud.anchor;
@@ -38,13 +51,13 @@
     }
     function reset(g){
       messageText='';messageUntil=0;hintText=tr('hud.tapRunner');lastHudSignature=null;
-      hud.reset();render.reset(g);sound.reset(g);
+      clearCamera();hud.reset();render.reset(g);sound.reset(g);
     }
     const common={
       'en-GB':{'tokyo.kicker':'SNACKDASH V2 · TECHNICAL REVIEW','tokyo.subtitle':'Marathon aid station · Ten races · Three modes',
         'tokyo.staff':'Choose staff','tokyo.female':'Female','tokyo.male':'Male','tokyo.qa':'QA · non-persistent scenes','tokyo.qaActive':'QA · VIEW ONLY',
         'tokyo.debugOn':'DEBUG ON · 2/4 combo · normal speed','tokyo.debugOff':'Enable playable debug mode','tokyo.dense':'8 runners / 4-digit bibs','tokyo.rotate':'Rotate your device to landscape.','tokyo.isolated':'Preview scores, preferences and practice history are separate from the regular game.',
-        'impact.intensity':'Impact intensity','impact.standard':'Standard','impact.heavy':'Heavy','impact.extreme':'Extreme','impact.reduced':'System reduced motion is on: camera shake and hitstop are disabled.', 'impact.motion':'Camera effects','impact.system':'Follow system','impact.on':'On (override system)','impact.off':'Off','impact.flash':'Inferno flash','impact.test':'Test camera shake','impact.enabled':'Camera shake and hitstop enabled.','impact.disabled':'Camera shake and hitstop disabled.','impact.override':'Camera effects enabled by your explicit choice.','impact.flashOff':'Full-screen flash off.',
+        'impact.intensity':'Impact intensity','impact.standard':'Standard','impact.heavy':'Heavy','impact.extreme':'Extreme','impact.reduced':'System reduced motion is on: camera shake and hitstop are disabled.', 'impact.motion':'Camera effects','impact.system':'Follow system','impact.on':'On (override system)','impact.off':'Off','impact.flash':'Inferno flash','impact.test':'Test camera shake','impact.enabled':'Camera shake and hitstop enabled.','impact.disabled':'Camera shake and hitstop disabled.','impact.override':'Camera effects enabled by your explicit choice, including checked flash.','impact.flashOff':'Full-screen flash off.',
         'tokyo.progress':'{{count}} / 10 served','tokyo.paused':'Paused','tokyo.go':'GO!','tokyo.race':'Race {{race}}',
         'debug.runners.title':'Runner selection','debug.runners.help':'Choose the appearances used in debug races, including new arrivals.',
         'debug.runners.mode':'DEBUG','debug.runners.all':'Select all','debug.runners.none':'Deselect all','debug.runners.upgraded':'Upgraded animations only',
@@ -53,7 +66,7 @@
       'zh-Hans':{'tokyo.kicker':'SNACKDASH V2 · 技术评审','tokyo.subtitle':'马拉松补给站 · 十场比赛 · 三种模式',
         'tokyo.staff':'选择补给员','tokyo.female':'女补给员','tokyo.male':'男补给员','tokyo.qa':'测试 · 不保存进度','tokyo.qaActive':'测试 · 仅供查看',
         'tokyo.debugOn':'DEBUG 已开启 · 2/4 连击 · 不加速','tokyo.debugOff':'开启可玩调试模式','tokyo.dense':'8 名运动员 / 四位数号码','tokyo.rotate':'请将设备旋转为横屏。','tokyo.isolated':'试玩版的成绩、设置和练习记录与正式版完全独立。',
-        'impact.intensity':'打击强度','impact.standard':'标准','impact.heavy':'重击','impact.extreme':'极限','impact.reduced':'系统已启用减少动态效果：震动与卡肉已关闭。', 'impact.motion':'镜头特效','impact.system':'跟随系统','impact.on':'开启（覆盖系统）','impact.off':'关闭','impact.flash':'Inferno 全屏闪光','impact.test':'测试屏幕震动','impact.enabled':'震动及卡肉已开启。','impact.disabled':'震动及卡肉已关闭。','impact.override':'已按你的选择开启镜头特效。','impact.flashOff':'全屏闪光已关闭。',
+        'impact.intensity':'打击强度','impact.standard':'标准','impact.heavy':'重击','impact.extreme':'极限','impact.reduced':'系统已启用减少动态效果：震动与卡肉已关闭。', 'impact.motion':'镜头特效','impact.system':'跟随系统','impact.on':'开启（覆盖系统）','impact.off':'关闭','impact.flash':'Inferno 全屏闪光','impact.test':'测试屏幕震动','impact.enabled':'震动及卡肉已开启。','impact.disabled':'震动及卡肉已关闭。','impact.override':'已按你的选择开启镜头特效及已勾选的闪光。','impact.flashOff':'全屏闪光已关闭。',
         'tokyo.progress':'已完成 {{count}} / 10 场','tokyo.paused':'已暂停','tokyo.go':'开始！','tokyo.race':'第 {{race}} 场',
         'debug.runners.title':'选择运动员','debug.runners.help':'选择调试比赛中出现的运动员，包括后续入场的运动员。',
         'debug.runners.mode':'调试','debug.runners.all':'全选','debug.runners.none':'取消全选','debug.runners.upgraded':'仅选择已升级动画',
@@ -294,7 +307,7 @@
       resize();
     }
     function event(g,e){render.event(g,e)}
-    function menu(){sound.reset(null);hud.reset();messageText='';messageUntil=0}
+    function menu(){clearCamera();sound.reset(null);hud.reset();messageText='';messageUntil=0}
     function message(text,duration){messageText=text;messageUntil=performance.now()+duration}
     function hint(text){hintText=text}
     function inspect(m){

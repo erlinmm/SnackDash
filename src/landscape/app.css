@@ -104,3 +104,8 @@ dialog{max-width:min(560px,95vw);max-height:90dvh;border:2px solid #d54b75;borde
 .runner-review-note{font-size:11px;color:#536979;margin:0}
 @media(max-width:630px) and (orientation:portrait){.runner-review-layout{grid-template-columns:1fr}#runnerReviewCanvas{max-height:44dvh}}
 @media(max-height:480px) and (orientation:landscape){#runnerReviewDialog{padding:9px;gap:6px;max-height:calc(100dvh - 12px)}.runner-review-layout{gap:8px}.runner-review-controls{gap:4px}.runner-picker-card{grid-template-columns:20px minmax(0,1fr)}.runner-picker-review{grid-template-columns:36px minmax(0,1fr);gap:5px}#runnerReviewCanvas{max-height:calc(100dvh - 96px)}}
+
+/* V4: compositor camera. Keep the input coordinate origin and HUD stable. */
+.scene-shell{background:#1a2638}
+#scene{transform-origin:0 0;will-change:transform;backface-visibility:hidden}
+#impactScreenFlash{position:fixed;inset:0;z-index:1000;background:#fff2d4;opacity:0;pointer-events:none;will-change:opacity;transition:none!important}

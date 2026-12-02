@@ -267,11 +267,11 @@
       // a previous impact freezes the locomotion clock. No early ownership.
       if(flight){
         const c=this.get(flight.mode),m=c.illustrated;
-        if(m.catchAtApex){
+        if(m.catchAtApex||flight.retime){
           const progress=clamp(flight.progress,0,1),local=Math.min(m.contactMs-.000001,m.contactMs*progress);
           const q=makePose(c,local,phase,staticFixture,this.speedRatio,this.airborne);
           if(!staticFixture)q.lift=Math.max(q.lift,(flight.initialLift||0)*(1-progress)**2);
-          return {...q,name:flight.mode,mode:flight.mode,held:false,item:null,dim:null,phase,period:this.period};
+          return {...q,name:flight.mode,mode:flight.mode==='catch'?'normal':flight.mode,held:false,item:null,dim:null,phase,period:this.period};
         }
       }
       if(a){

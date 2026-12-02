@@ -1554,7 +1554,7 @@
     runnerX(r){return roadCenter(r.y)+r.lane*roadHalfWidth(r.y)*.89+Math.sin(this.sceneTime*1.7+r.seed)*r.sway;}
     trySwap(x,y){
       if(this.qaFixture)return true;
-      if(presentation){const index=presentation.pickSlot(x,y);return index===null?false:(this.swapSupply(index),true);}
+      if(presentation){const index=presentation.pickSlot(x,y,this);return index===null?false:(this.swapSupply(index),true);}
       if(this.phase!=='playing'||this.throwing)return false;
       // Three tray hit areas. A tap exchanges the selected supply with the
       // one in the volunteer's hand, without consuming either item.
@@ -2758,9 +2758,11 @@
     const label=tr(prefs.sound?'game.soundOff':'game.soundOn');$('soundBtn').title=label;$('soundBtn').setAttribute('aria-label',label);
     presentation?.syncSound();
   }
-  canvas.addEventListener('pointerdown',ev=>{
+  (presentation?stage:canvas).addEventListener('pointerdown',ev=>{
     if(!game)return;
-    ev.preventDefault();const bounds=canvas.getBoundingClientRect();
+    // Input is measured in the stationary viewport; the renderer inverts
+    // the exact camera offset once for both bibs and the supply slots.
+    ev.preventDefault();const bounds=(presentation?stage:canvas).getBoundingClientRect();
     const x=(ev.clientX-bounds.left)/bounds.width*W,y=(ev.clientY-bounds.top)/bounds.height*H;
     if(game.phase==='paused'){
       if(presentation?presentation.pauseHit(x,y):(x>=48&&x<=W-48&&y>=255&&y<=419))game.pause();

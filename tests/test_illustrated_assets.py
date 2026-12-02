@@ -39,28 +39,35 @@ class IllustratedAssetTests(unittest.TestCase):
         self.assertEqual(p["scene"]["perspective"]["laneSpeed"]["middle"],.5)
         self.assertEqual(p["scene"]["bib"]["callout"]["aboveCone"],[0,180])
         bubble=p["scene"]["bib"]["callout"]
-        self.assertEqual((bubble["headGap"],bubble["maxHeadGap"],bubble["readableHoldMs"]),(4,8,1500))
+        self.assertEqual((bubble["headGap"],bubble["maxHeadGap"],bubble["readableHoldMs"]),(4,8,0))
         self.assertTrue(bubble["nearHeadOnly"] and bubble["entryGuard"])
         self.assertEqual((bubble["entryBufferPx"],bubble["entryLookaheadMs"]),(8,220))
         self.assertGreater(p["scene"]["animation"]["airborne"]["fastFraction"],p["scene"]["animation"]["airborne"]["normalFraction"])
         self.assertAlmostEqual(p["scene"]["bib"]["callout"]["marginScale"],1/3)
-        self.assertEqual(p["scene"]["bib"]["callout"]["fadeOutMs"],600)
+        self.assertEqual(bubble["fadeOutMs"],150)
+        self.assertEqual(bubble["fadeRatio"],.95)
+        self.assertEqual((bubble["minPaddingXCss"],bubble["minPaddingYCss"]),(4,3))
+        self.assertEqual(p["scene"]["impactVfx"]["compositor"],"dom")
         for a in p["actors"]["runners"]:
             clips=p["clips"];actions=a["illustrated"]["actions"];miss=clips[actions["miss"]]
             self.assertEqual(miss["illustrated"]["impactHoldMs"],175)
             self.assertEqual(miss["frames"][2]["durationMs"],175)
             self.assertEqual(clips[actions["inferno"]]["illustrated"]["jump"]["height"],80)
             self.assertEqual(clips[actions["fever"]]["illustrated"]["jump"]["height"],40)
-            for powered in ("fever","inferno"):
-                m=clips[actions[powered]]["illustrated"]
-                self.assertTrue(m["catchAtApex"])
-                self.assertLess(m["jump"]["start"],m["contactMs"])
-                self.assertEqual(m["jump"]["apex"],m["contactMs"])
-                self.assertGreater(m["jump"]["end"],m["contactMs"]+m["impactHoldMs"])
+            fever=clips[actions["fever"]]["illustrated"]
+            inferno=clips[actions["inferno"]]["illustrated"]
+            self.assertFalse(fever.get("catchAtApex",False))
+            self.assertEqual(fever["jump"]["start"],fever["contactMs"]+fever["impactHoldMs"])
+            self.assertEqual(fever["jump"]["apex"]-fever["jump"]["start"],100)
+            self.assertTrue(inferno["catchAtApex"])
+            self.assertLess(inferno["jump"]["start"],inferno["contactMs"])
+            self.assertEqual(inferno["jump"]["apex"],inferno["contactMs"])
+            self.assertGreater(inferno["jump"]["end"],inferno["contactMs"]+inferno["impactHoldMs"])
             self.assertTrue(p["scene"]["bib"]["callout"]["equalGlyphWidth"])
-            self.assertEqual(p["scene"]["projectile"]["inferno"]["windupMs"],180)
+            self.assertEqual(p["scene"]["projectile"]["inferno"]["windupMs"],150)
+            self.assertEqual([p["scene"]["projectile"][m]["flightMs"] for m in ("normal","fever","inferno")],[180,165,150])
             self.assertEqual(p["scene"]["projectile"]["inferno"]["arc"],180)
-            for name,hold in (("catch",100),("fever",130),("inferno",150)):
+            for name,hold in (("catch",100),("fever",20),("inferno",22)):
                 clip=clips[actions[name]];self.assertEqual(clip["illustrated"]["impactHoldMs"],hold)
                 self.assertEqual(sum(f["durationMs"] for f in clip["frames"][:4])-410,hold)
                 self.assertEqual(clip["frames"][3]["celId"],"C04")

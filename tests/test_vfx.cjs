@@ -54,3 +54,13 @@ test('V3 repeat-hit Inferno flash is single, bounded, optional and throttled',()
  v.trigger({...event,successes:4},2000,true);assert.equal(v.stats(2000).flashAlpha,0);
  v.clear();v.trigger({...event,successes:1},0);assert.equal(v.stats(0).flashAlpha,0);
 });
+
+test('V4 compositor flash is independent of camera choice and throttled',()=>{
+ const config={version:4,fullScreenFlash:true,flashMs:160,flashPeaks:[.36,.46,.56],flashIntervalMs:650};
+ const v=V.create(config),event={mode:'inferno',combo:20,x:640,y:360,successes:4,flash:true};
+ v.trigger(event,0,true);assert.equal(v.flashAlpha(0),.56);assert.equal(v.flashAlpha(40),.56);
+ assert.equal(v.cameraCss(0).x,0);assert.equal(v.flashAlpha(161),0);
+ v.trigger(event,500,true);assert.equal(v.flashAlpha(500),0);
+ v.trigger({...event,flash:false},700);assert.equal(v.flashAlpha(700),0);
+ v.trigger(event,800);assert.equal(v.flashAlpha(800),.56);
+});

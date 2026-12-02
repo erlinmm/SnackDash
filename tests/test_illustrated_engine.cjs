@@ -248,3 +248,33 @@ test('V3 powered flight reaches the catch apex before ownership and holds there 
   assert.ok(p.pose(hold+100,r,name).jump<height);
  }
 });
+
+test('V4 Fever is a grounded catch followed by fast celebration, Inferno catches at apex',()=>{
+ const specs=require('../assets/source/global/athletes/blue/illustrated/r13-actions.json').actions;
+ for(const name of ['fever','inferno']){
+  const {cues,...meta}=specs[name],c={...lib[name],illustrated:meta,frames:cues.slice(1).map((end,i)=>({celId:'C0'+(i+1),durationMs:end-cues[i]}))};
+  const p=new I.Player(actor,{...lib,[name]:c}),r=runner();
+  const before=p.pose(0,r,name,false,{mode:name,progress:.9,retime:true});
+  const top=p.contact(true,name);
+  assert.equal(before.held,false);
+  p.impact(true,name,0,{number:8},40);
+  const hit=p.pose(0,r,name);
+  assert.ok(hit.held&&hit.impactHold);
+  if(name==='fever'){
+   assert.equal(before.jump,0);assert.equal(hit.jump,0);assert.equal(hit.lift,0);
+   assert.equal(p.pose(120,r,name).jump,40);
+  }else{
+   assert.ok(before.jump>60&&before.jump<80);assert.equal(hit.jump,80);assert.equal(hit.lift,80);
+   assert.equal(top.lift,80);assert.equal(p.pose(62,r,name).frame.celId,'C06');
+   assert.ok(p.pose(100,r,name).jump<80);
+  }
+ }
+});
+test('V4 equal-sized bib fades promptly, occluded bib can restore',()=>{
+ const c={fadeRatio:.95,restoreRatio:.93,minPrintCoverage:.62,readableHoldMs:0,fadeInMs:120,fadeOutMs:150};
+ let q=I.calloutOpacity(null,0,9,12,1,c);assert.equal(q.alpha,1);
+ q=I.calloutOpacity(q,10,11.4,12,1,c);assert.equal(q.target,0);
+ q=I.calloutOpacity(q,160,12,12,1,c);assert.equal(q.alpha,0);
+ q=I.calloutOpacity(q,180,12,12,1,c,false,true);assert.equal(q.target,1);
+ q=I.calloutOpacity(q,300,12,12,1,c,false,true);assert.equal(q.alpha,1);
+});

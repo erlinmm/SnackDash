@@ -309,9 +309,9 @@
       "topClearance": 146,
       "background": "#fffefa",
       "ink": "#12377d",
-      "fadeOutMs": 600,
+      "fadeOutMs": 150,
       "fadeInMs": 120,
-      "fadeRatio": 1,
+      "fadeRatio": 0.95,
       "restoreRatio": 0.93,
       "minPrintCoverage": 0.62,
       "marginScale": 0.3333333333333333,
@@ -326,13 +326,15 @@
       "angleStep": 5,
       "headGap": 4,
       "tapGapCssPx": 8,
-      "readableHoldMs": 1500,
+      "readableHoldMs": 0,
       "entryGuard": true,
       "entryBufferPx": 8,
       "entryLookaheadMs": 220,
       "maxHeadGap": 8,
       "nearHeadOnly": true,
-      "equalGlyphWidth": true
+      "equalGlyphWidth": true,
+      "minPaddingXCss": 4,
+      "minPaddingYCss": 3
     }
   },
   "timing": {
@@ -429,18 +431,24 @@
     "normal": {
       "arc": 62,
       "size": 40,
-      "turns": 0.85
+      "turns": 0.85,
+      "flightMs": 180,
+      "recoveryMs": 70
     },
     "fever": {
       "arc": 88,
       "size": 43,
-      "turns": 0.85
+      "turns": 0.85,
+      "flightMs": 165,
+      "recoveryMs": 70
     },
     "inferno": {
       "arc": 180,
       "size": 46,
       "turns": 1.25,
-      "windupMs": 180
+      "windupMs": 150,
+      "flightMs": 150,
+      "recoveryMs": 65
     }
   },
   "reaction": {
@@ -481,11 +489,57 @@
   },
   "impactVfx": {
     "enabled": true,
-    "version": 3,
+    "version": 4,
     "city": "tokyo",
     "defaultIntensity": "heavy",
     "maxParticles": 560,
-    "maxShakeCss": 22,
-    "fullScreenFlash": true
+    "maxShakeCss": 24,
+    "fullScreenFlash": true,
+    "compositor": "dom",
+    "normal": {
+      "stop": [
+        8,
+        22
+      ],
+      "shake": [
+        1.5,
+        3
+      ]
+    },
+    "fever": {
+      "stop": [
+        65,
+        95
+      ],
+      "shake": [
+        7,
+        12
+      ],
+      "shakeMs": [
+        250,
+        340
+      ]
+    },
+    "inferno": {
+      "stop": [
+        85,
+        135
+      ],
+      "shake": [
+        12,
+        20
+      ],
+      "shakeMs": [
+        390,
+        490
+      ]
+    },
+    "flashMs": 160,
+    "flashPeaks": [
+      0.36,
+      0.46,
+      0.56
+    ],
+    "flashIntervalMs": 650
   }
 }

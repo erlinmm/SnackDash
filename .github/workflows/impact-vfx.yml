@@ -1,4 +1,4 @@
-name: Impact VFX V3 Apex Catch
+name: Impact VFX V4 Compositor
 on:
   push:
     branches: [feature/impact-vfx]
@@ -35,6 +35,8 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Verify impact lab and live gameplay
         run: python tests/impact_vfx_smoke.py dist/Snack_Dash.html dist/SnackDash_Impact_Lab.html
+      - name: Real-time composited camera and flash
+        run: python tests/impact_realtime_smoke.py dist/Snack_Dash.html
       - name: Mobile offline startup and failed decode
         run: python tests/mobile_startup_smoke.py dist/Snack_Dash.html dist/SnackDash_Impact_Lab.html
       - name: Preserve supplier and queue contracts
@@ -43,7 +45,7 @@ jobs:
           python tests/supplier_queue_smoke.py dist/Snack_Dash.html
       - uses: actions/upload-artifact@v4
         with:
-          name: SnackDash-Impact-VFX-V3-Apex
+          name: SnackDash-Impact-VFX-V4-Compositor
           path: |
             dist/Snack_Dash_HTML.zip
             dist/SnackDash_Impact_Lab.html
