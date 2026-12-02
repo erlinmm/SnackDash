@@ -43,3 +43,14 @@ test('tiers add independent bursts and secondary camera impulses',()=>{
  v.trigger({...event,successes:4,entry:true},0);assert.equal(v.stats(0).bursts,6);assert.ok(v.stats(0).scheduled>220);
  assert.notDeepEqual(v.cameraCss(330),one);
 });
+
+test('V3 repeat-hit Inferno flash is single, bounded, optional and throttled',()=>{
+ const config={fullScreenFlash:true},v=V.create(config),event={mode:'inferno',combo:20,x:640,y:360,successes:2};
+ v.trigger(event,0);assert.equal(v.stats(0).flashAlpha,.30);assert.ok(v.stats(60).flashAlpha>0&&v.stats(60).flashAlpha<.30);
+ assert.equal(v.stats(126).flashAlpha,0);
+ v.trigger({...event,successes:3},400);assert.equal(v.stats(400).flashAlpha,0);
+ v.trigger({...event,successes:4},660);assert.equal(v.stats(660).flashAlpha,.48);
+ v.trigger({...event,successes:4,flash:false},1320);assert.equal(v.stats(1320).flashAlpha,0);
+ v.trigger({...event,successes:4},2000,true);assert.equal(v.stats(2000).flashAlpha,0);
+ v.clear();v.trigger({...event,successes:1},0);assert.equal(v.stats(0).flashAlpha,0);
+});

@@ -51,7 +51,15 @@ class IllustratedAssetTests(unittest.TestCase):
             self.assertEqual(miss["frames"][2]["durationMs"],175)
             self.assertEqual(clips[actions["inferno"]]["illustrated"]["jump"]["height"],80)
             self.assertEqual(clips[actions["fever"]]["illustrated"]["jump"]["height"],40)
-            self.assertGreater(clips[actions["fever"]]["illustrated"]["jump"]["start"],540)
+            for powered in ("fever","inferno"):
+                m=clips[actions[powered]]["illustrated"]
+                self.assertTrue(m["catchAtApex"])
+                self.assertLess(m["jump"]["start"],m["contactMs"])
+                self.assertEqual(m["jump"]["apex"],m["contactMs"])
+                self.assertGreater(m["jump"]["end"],m["contactMs"]+m["impactHoldMs"])
+            self.assertTrue(p["scene"]["bib"]["callout"]["equalGlyphWidth"])
+            self.assertEqual(p["scene"]["projectile"]["inferno"]["windupMs"],180)
+            self.assertEqual(p["scene"]["projectile"]["inferno"]["arc"],180)
             for name,hold in (("catch",100),("fever",130),("inferno",150)):
                 clip=clips[actions[name]];self.assertEqual(clip["illustrated"]["impactHoldMs"],hold)
                 self.assertEqual(sum(f["durationMs"] for f in clip["frames"][:4])-410,hold)

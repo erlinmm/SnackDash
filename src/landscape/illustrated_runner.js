@@ -206,7 +206,13 @@
     return u>start?height*Math.sin(Math.PI*(u-start)/(4-start))**2:0;
   }
   function laneLift(c,t){const u=clamp(t/duration(c)*8,0,8),f=(a,b)=>u>a&&u<b?Math.sin(Math.PI*(u-a)/(b-a))**2:0;return 1.7*(5.5*f(2.7,4.15)+3.5*f(5.7,7.2))}
-  function jumpLift(c,t){const j=c.illustrated.jump;if(!j||t<=j.start||t>=j.end)return 0;const q=t<=j.apex?(t-j.start)/(j.apex-j.start):(j.end-t)/(j.end-j.apex);return j.height*Math.sin(Math.PI*q/2)**2}
+  function jumpLift(c,t){
+    const m=c.illustrated,j=m.jump;if(!j||t<=j.start||t>=j.end)return 0;
+    const release=j.apex+(m.catchAtApex?(m.impactHoldMs||0):0);
+    if(t>=j.apex&&t<=release)return j.height;
+    const q=t<j.apex?(t-j.start)/(j.apex-j.start):(j.end-t)/(j.end-release);
+    return j.height*Math.sin(Math.PI*clamp(q,0,1)/2)**2;
+  }
   // Static fixtures intentionally do not move. OS reduced-motion preferences
   // are not a clock/pose input to this gameplay animation engine.
   function makePose(c,t,phase,staticFixture=false,speedRatio=1,airborne=null){
@@ -214,8 +220,9 @@
     const impactHold=!!m.impactHoldMs&&q.local>=m.contactMs&&q.local<m.contactMs+m.impactHoldMs;
     // Keep the struck silhouette and its ground projection still while the
     // runner's forward position and the independent rebound continue moving.
-    const lift=staticFixture||impactHold?0:Math.max(m.direction?laneLift(c,q.local):gaitLift(phase,speedRatio,airborne),jumpLift(c,q.local));
-    return {...q,lift,impactHold,jump:staticFixture?0:jumpLift(c,q.local),held:!!m.held&&q.local>=m.contactMs,heldAlpha:m.held?clamp((duration(c)-q.local)/120,0,1):0};
+    const jump=staticFixture?0:jumpLift(c,q.local);
+    const lift=staticFixture?0:impactHold?(m.catchAtApex?jump:0):Math.max(m.direction?laneLift(c,q.local):gaitLift(phase,speedRatio,airborne),jump);
+    return {...q,lift,impactHold,jump,held:!!m.held&&q.local>=m.contactMs,heldAlpha:m.held?clamp((duration(c)-q.local)/120,0,1):0};
   }
   class Player{
     constructor(actor,lib,seed=0,airborne=null){this.actor=actor;this.lib=lib;this.phase=mod(seed*1.273,8);this.period=actor.illustrated.normalPeriodMs;this.clock=null;this.action=null;this.pendingReach=null;this.laneRef=null;this.airborne=airborne;this.speedRatio=1}
@@ -254,8 +261,19 @@
     }
     impact(correct,mode,now,item,dim){const name=correct?(mode==='normal'?'catch':mode):'miss',c=this.get(name);this.pendingReach=null;this.action={name,start:now-c.illustrated.contactMs,mode,committed:true,item:correct?item:null,dim};}
     contact(correct,mode,staticFixture=false){const name=correct?(mode==='normal'?'catch':mode):'miss',c=this.get(name);return {...makePose(c,c.illustrated.contactMs,this.phase,staticFixture,this.speedRatio,this.airborne),name,mode,held:false};}
-    pose(now,r,mode,staticFixture=false){
+    pose(now,r,mode,staticFixture=false,flight=null){
       const phase=this.advance(now,r,staticFixture),a=this.action;
+      // A powered receiver follows the actual projectile clock, even while
+      // a previous impact freezes the locomotion clock. No early ownership.
+      if(flight){
+        const c=this.get(flight.mode),m=c.illustrated;
+        if(m.catchAtApex){
+          const progress=clamp(flight.progress,0,1),local=Math.min(m.contactMs-.000001,m.contactMs*progress);
+          const q=makePose(c,local,phase,staticFixture,this.speedRatio,this.airborne);
+          if(!staticFixture)q.lift=Math.max(q.lift,(flight.initialLift||0)*(1-progress)**2);
+          return {...q,name:flight.mode,mode:flight.mode,held:false,item:null,dim:null,phase,period:this.period};
+        }
+      }
       if(a){
         const c=this.get(a.name),t=clamp(now-a.start,0,a.committed?duration(c)-.000001:c.illustrated.contactMs-.000001);
         // A miss does not freeze the gait during the long incoming flight.

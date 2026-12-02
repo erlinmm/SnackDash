@@ -1450,7 +1450,7 @@
       if(!this.throwing)return;
       const t=this.throwing;
       t.elapsed+=dt;
-      if(!t.hit && t.elapsed>=throwTiming.hit){
+      if(!t.hit && t.elapsed>=(t.hitAt??throwTiming.hit)){
         t.hit=true;
         const runner=this.runners.find(r=>r.id===t.runnerId);
         if(!runner)throw Error('Throw target disappeared during flight');
@@ -1545,7 +1545,7 @@
         t.reloaded=true;
         this.assertReady();this.syncHUD();
       }
-      if(t.elapsed>=throwTiming.recovery){
+      if(t.elapsed>=(t.recoveryAt??throwTiming.recovery)){
         this.throwing=null;
         if(entrySchedule)this.reconcileSuppliesAfterRosterChange();
         this.assertReady();this.syncHUD();audio.grab();
@@ -1606,7 +1606,9 @@
       }
       this.supplierQueued=null;
       this.swapCue=null; // A throw cancels the cue; the new supply is already active.
-      this.throwing={runnerId:nearest.id,supply:this.supplies.held,elapsed:0,hit:false,reloaded:false,feverAtRelease:this.fever};
+      const windupMs=this.inferno?(window.SnackDashAssetPack?.manifest.scene.projectile.inferno.windupMs??0):0;
+      this.throwing={runnerId:nearest.id,supply:this.supplies.held,elapsed:0,hit:false,reloaded:false,feverAtRelease:this.fever,
+        windupMs,hitAt:throwTiming.hit+windupMs/1000,recoveryAt:throwTiming.recovery+windupMs/1000};
       this.visualEvent('throw.start',{runnerId:nearest.id,item:{...this.supplies.held}});
       audio.throw();return true;
     }

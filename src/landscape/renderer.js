@@ -19,6 +19,7 @@
     const impactNow=g=>g.impactClock*1000;
     const impactCssScale=()=>Math.max(.05,ports.canvas.getBoundingClientRect().width/W);
     const impactIntensity=()=>ports.impactIntensity?.()||'heavy';
+    const impactReduced=()=>ports.impactReducedMotion?.()??reducedMotion();
     // Reduced motion continues to control decorative presentation, never
     // the core full-cel athlete gait, lane, receive or celebration animation.
     const staticAthleteFixture=g=>g.qaFixture===true;
@@ -171,7 +172,13 @@
         x,y,w:sw*sc,h,s:sc,bib:[x+bx*sc,y+by*sc,bw*sc,bh*sc]};
     }
     function runnerPose(g,r,forced=null,forcedMode=mode(g)){
-      const full=illustratedPlayer(g,r);if(full)return illustratedPose(g,r,full.pose(now(g),r,mode(g),staticAthleteFixture(g)));
+      const full=illustratedPlayer(g,r);if(full){
+        const t=g.throwing,v=t&&!t.hit&&t.runnerId===r.id?throwVisual(g,t):null;
+        const powered=v?.correct&&v.receiveMode!=='normal'&&full.get(v.receiveMode).illustrated.catchAtApex;
+        const windup=(t?.windupMs||0)/1000;
+        const flight=powered?{mode:v.receiveMode,progress:clamp((t.elapsed-windup)/((t.hitAt??throwTiming.hit)-windup),0,1),initialLift:v.initialLift||0}:null;
+        return illustratedPose(g,r,full.pose(now(g),r,mode(g),staticAthleteFixture(g),flight));
+      }
       const pilot=pilotPlayer(g,r);if(pilot)return pilotPose(g,r,pilot);
       const player=runnerPlayer(g,r);
       const selected=forced?player.select(forcedMode,forced,'target',motion()):player.pose(mode(g),now(g),{
@@ -270,8 +277,8 @@
         if(pose.illustrated&&c.fadeOutMs){
           // Same actual ink height used for the shirt and bubble, in CSS
           // pixels. The build-time print mask coverage detects occlusion.
-          bubbleGlyph=Math.max(c.minGlyphPx/sx,font*inkMetrics(n).mh/100);
-          inkWidth=bubbleGlyph*inkBoxWidth(n)/38;
+          const dimensions=calloutInk(n,font,sx,c);
+          bubbleGlyph=dimensions.h;inkWidth=dimensions.w;
           const coverage=pose.frame.printCoverage?.[Math.min(3,n.length-1)]??1;
           const store=state(g).bubbles,fade=I.calloutOpacity(store.get(r),now(g),glyph*sx,bubbleGlyph*sx,coverage,c,staticAthleteFixture(g),covered);
           store.set(r,{...fade,covered});alpha=fade.alpha;
@@ -349,13 +356,13 @@
           if(pos?.goal){const goal=nearHeadOffset(head,hb,last.w,last.h,pos.goal.angle,pos.goal.gap);if(Math.hypot(goal.dx-o.dx,goal.dy-o.dy)>3)bubbles.push({...last,x:head.x+goal.dx-last.w/2,y:head.y+goal.dy-last.h/2,lane:r.laneIndex,targetLane:r.targetLaneIndex});}
         }else if(pos?.goal&&opacity>=.2){
           // Reserve a temporarily occluded but still-live label too.
-          const font=Math.min(c.maxFont,Math.max(c.minFont,c.minGlyphPx/sx+1)),n=String(r.number),glyph=Math.max(c.minGlyphPx/sx,font*inkMetrics(n).mh/100),ink=glyph*inkBoxWidth(n)/38;
+          const font=Math.min(c.maxFont,Math.max(c.minFont,c.minGlyphPx/sx+1)),n=String(r.number),{h:glyph,w:ink}=calloutInk(n,font,sx,c);
           const ow=Math.max(c.minWidth,ink+20),oh=Math.max(font*1.43,glyph+10),sz=I.compactCallout(ink,glyph,ow,oh,c.marginScale);
           const o=nearHeadOffset(head,calloutHeadBox(q,head),sz.w,sz.h,pos.goal.angle,pos.goal.gap);
           bubbles.push({x:head.x+o.dx-sz.w/2,y:head.y+o.dy-sz.h/2,...sz,tapW:Math.max(ow,c.minTapCssPx/sx),tapH:Math.max(oh,c.minTapCssPx/sx),lane:r.laneIndex,targetLane:r.targetLaneIndex});
         }
       }
-      const f=lib[actors.runners[0].illustrated.actions.run].frames[0],n='9'.repeat(String(g.config.runnerMax).length),font=Math.min(c.maxFont,Math.max(c.minFont,c.minGlyphPx/sx+1)),glyph=Math.max(c.minGlyphPx/sx,font*inkMetrics(n).mh/100),ink=glyph*inkBoxWidth(n)/38;
+      const f=lib[actors.runners[0].illustrated.actions.run].frames[0],n='8'.repeat(String(g.config.runnerMax).length),font=Math.min(c.maxFont,Math.max(c.minFont,c.minGlyphPx/sx+1)),{h:glyph,w:ink}=calloutInk(n,font,sx,c);
       const ow=Math.max(c.minWidth,ink+20),oh=Math.max(font*1.43,glyph+10),sz=I.compactCallout(ink,glyph,ow,oh,c.marginScale),tapW=Math.max(ow,c.minTapCssPx/sx),tapH=Math.max(oh,c.minTapCssPx/sx);
       const sb=scene.staff.bubble;obstacles.push({x:sb.xRange[0]-6,y:sb.yRange[0]-6,w:sb.xRange[1]-sb.xRange[0]+sb.size[0]+12,h:sb.yRange[1]-sb.yRange[0]+sb.size[1]+12});
       for(const s of scene.slots)obstacles.push({x:s.rect[0],y:s.rect[1],w:s.rect[2],h:s.rect[3]});
@@ -493,6 +500,17 @@
         x:(m.actualBoundingBoxLeft-m.actualBoundingBoxRight)/2,y:(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2};
       if(glyphMetrics.size>=256)glyphMetrics.delete(glyphMetrics.keys().next().value);glyphMetrics.set(n,q);return q;
     }
+    function calloutInk(n,font,sx,c){
+      const m=inkMetrics(n),height=Math.max(c.minGlyphPx/sx,font*inkMetrics(c.equalGlyphWidth?'8':n).mh/100);
+      // Shirt numbers retain the authored narrow mask; speech bubbles instead
+      // preserve the natural typeface proportions for every number of digits.
+      return {h:height,w:c.equalGlyphWidth?height*m.mw/m.mh:height*inkBoxWidth(n)/38};
+    }
+    function calloutTypography(n){
+      const c=scene.bib.callout,sx=impactCssScale(),font=Math.min(c.maxFont,Math.max(c.minFont,c.minGlyphPx/sx+1));
+      const ink=calloutInk(String(n),font,sx,c),m=inkMetrics(String(n));
+      return {number:String(n),glyphCss:ink.h*sx,inkWidthCss:ink.w*sx,scaleX:ink.w/m.mw,scaleY:ink.h/m.mh};
+    }
     function drawNumberInk(g,n,x,y,angle,w,h,color){
       const m=inkMetrics(n);g.save();g.translate(x,y);g.rotate(angle*Math.PI/180);g.scale(w/m.mw,h/m.mh);
       g.font=inkFont;g.textAlign='left';g.textBaseline='alphabetic';g.fillStyle=color;g.strokeStyle=color;g.lineJoin='round';g.lineWidth=inkStroke;
@@ -603,10 +621,13 @@
       if(!v){
         const chosen=s.staff.select(s.view.staff.costume,'throw','throw/'+t.runnerId+'/'+now(g),motion());
         const length=A.duration(chosen.clip),scale=throwTiming.recovery*1000/length;
-        const releaseAt=A.markerTime(chosen.clip,'release')*scale/1000;
-        if(releaseAt>=throwTiming.hit)throw Error('Release marker follows gameplay hit');
-        const target=g.runners.find(r=>r.id===t.runnerId);
-        v={...chosen,scale,releaseAt,origin:null,released:false,logicalMode:mode(g),correct:target?root.GameMath.matches(t.supply.number,target.number):false};
+        const chargeMs=t.windupMs||0,chargeAt=chosen.clip.frames.slice(0,2).reduce((sum,f)=>sum+f.durationMs,0)*scale;
+        const releaseAt=(A.markerTime(chosen.clip,'release')*scale+chargeMs)/1000;
+        if(releaseAt>=(t.hitAt??throwTiming.hit))throw Error('Release marker follows gameplay hit');
+        const target=g.runners.find(r=>r.id===t.runnerId),logicalMode=mode(g),correct=target?root.GameMath.matches(t.supply.number,target.number):false;
+        const outcome=correct&&root.GameMath.resolveHit(g.combo,g.fever,target.successes,true,g.debugRules);
+        const receiveMode=impactConfig?.version>=3&&correct?(outcome.inferno?'inferno':outcome.fever?'fever':'normal'):logicalMode;
+        v={...chosen,scale,releaseAt,chargeMs,chargeAt,origin:null,released:false,logicalMode,receiveMode,correct,initialLift:0};
         s.throws.set(t,v);
       }
       return v;
@@ -614,12 +635,27 @@
     function staffPose(g){
       const s=state(g),m=s.view.staff.costume;
       if(g.throwing){
-        const v=throwVisual(g,g.throwing),elapsed=g.throwing.elapsed*1000/v.scale;
-        return staffPoseFrom(g,{...v,...A.sample(v.clip,elapsed,false)});
+        const v=throwVisual(g,g.throwing),real=g.throwing.elapsed*1000;
+        // Reuse the authored I03 backswing cel as a deliberate charge hold.
+        // Keep the original hand registration and release marker unchanged.
+        const held=clamp(real-v.chargeAt,0,v.chargeMs),elapsed=(real-held)/v.scale;
+        const pose=staffPoseFrom(g,{...v,...A.sample(v.clip,elapsed,false)});
+        pose.charge=v.chargeMs&&real>=v.chargeAt&&real<v.chargeAt+v.chargeMs?clamp((real-v.chargeAt)/v.chargeMs,0,1):null;
+        return pose;
       }
       const selected=s.staff.active?s.staff.pose(m,now(g),{motion:motion()}):
         s.transition?.pose('staff')||s.staff.pose(m,now(g),{motion:motion(),freeze:g.qaFixture||reducedMotion()});
       return staffPoseFrom(g,selected);
+    }
+    function drawCharge(g,staff){
+      if(staff.charge==null||impactReduced()||g.pilotHideFeedback)return;
+      const q=staff.charge,x=staff.hand.x,y=staff.hand.y,r=18+39*q;
+      ctx.save();ctx.globalCompositeOperation='lighter';
+      const glow=ctx.createRadialGradient(x,y,1,x,y,r*1.7);glow.addColorStop(0,'rgba(255,249,192,.9)');glow.addColorStop(.27,'rgba(255,147,47,.65)');glow.addColorStop(1,'rgba(255,56,30,0)');
+      ctx.fillStyle=glow;ctx.fillRect(x-r*1.7,y-r*1.7,r*3.4,r*3.4);
+      ctx.lineCap='round';ctx.lineWidth=2.2;ctx.strokeStyle='#ffd784';ctx.globalAlpha=.65+.25*q;
+      for(let i=0;i<12;i++){const a=i*TAU/12+q*2.7,d=(1-q)*28+12;ctx.beginPath();ctx.moveTo(x+Math.cos(a)*(r+d),y+Math.sin(a)*(r+d));ctx.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r);ctx.stroke()}
+      ctx.restore();
     }
     function handPoint(g){return g?staffPose(g).hand:{x:scene.staff.ground[0],y:scene.staff.ground[1]}}
     function staffBusy(g){
@@ -729,11 +765,14 @@
       const launchPose=staffPoseFrom(g,{...v,frame:f});
       const launchItem=supplierR15?staffItemPose(launchPose,t.supply,v.mode):null;
       const start=v.origin||(launchItem?{x:launchItem.x,y:launchItem.y}:launchPose.hand);
-      const q=clamp((t.elapsed-v.releaseAt)/(throwTiming.hit-v.releaseAt),0,1);
+      const hitAt=t.hitAt??throwTiming.hit,q=clamp((t.elapsed-v.releaseAt)/(hitAt-v.releaseAt),0,1);
       const path=scene.projectile[v.logicalMode],full=illustratedPlayer(g,r),pilot=pilotPlayer(g,r);
       const endSize=full&&scene.perspective.projectile?runnerSupplySize(r,path.size):path.size,startSize=supplierR15?staffItemDimension(v.mode):full&&scene.perspective.projectile?scene.staff.itemSize:path.size;
-      const end=full?illustratedContact(g,r,v.correct,v.logicalMode,t.supply,endSize).center:pilot?anchor(runnerPose(g,r),v.correct?'hand':'forehead'):anchor(runnerPose(g,r,'receive_supply',v.logicalMode),'hand');
-      return {x:mix(start.x,end.x,q),y:mix(start.y,end.y,q)-Math.sin(Math.PI*q)*path.arc,
+      const end=full?illustratedContact(g,r,v.correct,v.receiveMode,t.supply,endSize).center:pilot?anchor(runnerPose(g,r),v.correct?'hand':'forehead'):anchor(runnerPose(g,r,'receive_supply',v.logicalMode),'hand');
+      const dramatic=impactConfig?.version>=3&&v.logicalMode==='inferno';
+      // Keep the high parabola on the visible canvas even for distant catches.
+      const arc=dramatic?Math.min(path.arc,(Math.sqrt(Math.max(0,start.y-24))+Math.sqrt(Math.max(0,end.y-24)))**2/4):path.arc;
+      return {x:mix(start.x,end.x,q),y:mix(start.y,end.y,q)-(dramatic?4*q*(1-q):Math.sin(Math.PI*q))*arc,arc,releaseAt:v.releaseAt,hitAt,receiveMode:v.receiveMode,
         size:full?I.projectileSize(startSize,endSize,q):path.size,startSize,endSize,progress:q,rotation:full?-(1-q)*TAU*path.turns:q*TAU*path.turns,item:t.supply};
     }
     function effectAnchor(g,e,staff,projectilePose){
@@ -873,14 +912,18 @@
     function event(g,e){
       const s=state(g);
       const target=g.runners.find(r=>r.id===e.runnerId),full=target&&illustratedPlayer(g,target),pilot=target&&pilotPlayer(g,target);
-      if(e.type==='throw.start'&&g.throwing){const v=throwVisual(g,g.throwing);if(full)full.reach(v.correct,now(g),v.logicalMode);else if(pilot)pilot.reach(v.correct,now(g));}
+      if(e.type==='throw.start'&&g.throwing){
+        const v=throwVisual(g,g.throwing);
+        if(full){v.initialLift=full.pose(now(g),target,mode(g),staticAthleteFixture(g)).lift;full.reach(v.correct,now(g),v.receiveMode);}
+        else if(pilot)pilot.reach(v.correct,now(g));
+      }
       if(s.vfx&&target&&e.type==='hit'&&!g.pilotHideFeedback){
         const m=e.modeAfter,dim=scene.projectile[e.modeBefore].size;
-        const p=full?illustratedContact(g,target,true,e.modeBefore,e.item,runnerSupplySize(target,dim)):null;
+        const p=full?illustratedContact(g,target,true,m,e.item,runnerSupplySize(target,dim)):null;
         const pose=runnerPose(g,target),a=p?.center||anchor(pose,'hand');
         const origin=g.throwing?throwVisual(g,g.throwing).origin:null;
-        const profile=s.vfx.trigger({mode:m,combo:e.combo,successes:e.successes,x:a.x,y:a.y,scale:clamp(pose.h/210,.78,1.42),cssScale:impactCssScale(),intensity:impactIntensity(),angle:origin?Math.atan2(a.y-origin.y,a.x-origin.x):0,entry:e.modeBefore!==m,width:W,height:H},impactNow(g),reducedMotion());
-        if(profile){g.hitstopRemaining=Math.max(g.hitstopRemaining,profile.stopMs/1000);if(profile.tier>=3&&m!=='normal'&&!reducedMotion())s.vfxTrails.set(target.id,{mode:m,until:impactNow(g)+1050,last:-1e6});}
+        const profile=s.vfx.trigger({mode:m,combo:e.combo,successes:e.successes,x:a.x,y:a.y,scale:clamp(pose.h/210,.78,1.42),cssScale:impactCssScale(),intensity:impactIntensity(),angle:origin?Math.atan2(a.y-origin.y,a.x-origin.x):0,entry:e.modeBefore!==m,width:W,height:H,flash:ports.impactFlashEnabled?.()??true},impactNow(g),impactReduced());
+        if(profile){g.hitstopRemaining=Math.max(g.hitstopRemaining,profile.stopMs/1000);if(profile.tier>=3&&m!=='normal'&&!impactReduced())s.vfxTrails.set(target.id,{mode:m,until:impactNow(g)+1050,last:-1e6});}
       }
       if(full&&(e.type==='hit'||e.type==='miss')){
         const correct=e.type==='hit',m=correct?e.modeAfter:e.modeBefore,dim=scene.projectile[e.modeBefore].size;
@@ -936,7 +979,7 @@
       }
       if(supplierR15&&(!s.transition||s.transition.done)&&!g.throwing&&!s.staff.active&&s.settled!==s.desired){const next=route(s.settled,s.desired);if(next)beginTransition(g,next)}
       if(s.vfx){const t=impactNow(g);for(const [id,trail] of s.vfxTrails){
-        const r=g.runners.find(r=>r.id===id);if(!r||t>=trail.until||reducedMotion()){s.vfxTrails.delete(id);continue}
+        const r=g.runners.find(r=>r.id===id);if(!r||t>=trail.until||impactReduced()){s.vfxTrails.delete(id);continue}
         if(t-trail.last>=45){trail.last=t;const pose=runnerPose(g,r);s.vfx.trail(pose.bib[0],pose.ground?.[1]??pose.bib[1],t,trail.mode,pose.h/210,Math.floor(t)+id);}
       }}
       s.effects=s.effects.filter(x=>now(g)-x.start<x.length);
@@ -968,7 +1011,7 @@
       ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,W,H);
       const s=state(g),staff=staffPose(g),shot=projectile(g),queue=[],vfxTime=impactNow(g);
       const cssScale=impactCssScale();
-      let shake=s.vfx&&!reducedMotion()&&!g.pilotHideFeedback?s.vfx.camera(vfxTime,cssScale):{x:0,y:0};
+      let shake=s.vfx&&!impactReduced()&&!g.pilotHideFeedback?s.vfx.camera(vfxTime,cssScale):{x:0,y:0};
       let appliedCameraCss={x:0,y:0};
       const add=(z,fn,fixed=false)=>queue.push({z,fn,fixed});
       const runnerPoses=[...g.runners,...g.departing].map(r=>({r,pose:runnerPose(g,r)}));
@@ -981,8 +1024,13 @@
         if(!g.qaFixture&&g.phase==='playing'&&!g.throwing&&g.supplies.held&&(shake.x||shake.y)){
           const matches=g.runners.filter(r=>root.GameMath.matches(g.supplies.held.number,r.number));
           if(!matches.some(r=>targetPoint(hitFrame,r.id))){
-            hitFrame.shake={x:0,y:0};
-            if(matches.some(r=>targetPoint(hitFrame,r.id)))shake={x:0,y:0};
+            const original=shake;
+            // Preserve the largest safe impulse rather than abruptly cancel
+            // the entire shake when a matching runner approaches an edge.
+            for(const q of [.75,.5,.25,0]){
+              hitFrame.shake={x:original.x*q,y:original.y*q};
+              if(matches.some(r=>targetPoint(hitFrame,r.id))){shake=hitFrame.shake;break;}
+            }
             hitFrame.shake=shake;
           }
         }
@@ -1007,7 +1055,7 @@
       if(s.vfx&&!g.pilotHideFeedback){
         add(order.runner-.05,()=>s.vfx.draw(ctx,vfxTime,'back'));
         add(order.bib-1.1,()=>s.vfx.draw(ctx,vfxTime,'front'));
-        if(!reducedMotion())add(order.bib-1.05,()=>s.vfx.draw(ctx,vfxTime,'screen'),true);
+        if(!impactReduced())add(order.bib-1.05,()=>s.vfx.draw(ctx,vfxTime,'screen',{flash:ports.impactFlashEnabled?.()??true}),true);
       }
       for(const {c,pose} of crowdPoses)add(c.z,()=>drawCrowd(g,c,pose));
       if(s.light){const light=s.light.select(mode(g),now(g));const streetZ=manifest.world.nodes.find(n=>n.role==='street')?.z??0;add(streetZ+.1,()=>{ctx.save();L.clipRoad(ctx,scene.camera);for(const {r,pose} of runnerPoses)drawRunnerShadow(g,r,pose,light);ctx.restore()})}
@@ -1027,6 +1075,7 @@
           ctx.globalAlpha=.15*(1-.7*Math.sin(Math.PI*clamp(e,0,1)));ctx.fillStyle='#312334';ctx.beginPath();ctx.ellipse(contact.x,contact.y,38,7,0,0,TAU);ctx.fill();ctx.restore()});
       }
       add(staffAbove?order.staffTable:order.staffGround,()=>drawStaff(g,staff));
+      if(staff.charge!=null)add(order.staffTable+.6,()=>drawCharge(g,staff));
       if(scene.staff.bottleHandlingRevision==='r18')add(order.staffTable+.5,()=>bottleKickAccent(g,staff));
       if(shot)add(order.projectile??100,()=>supply(shot.item,shot.x,shot.y,shot.size,shot.rotation,'flight',illustrated));
       for(const d of s.deflections)add(order.projectile??100,()=>{const q=clamp((now(g)-d.start)/310,0,1);ctx.save();ctx.globalAlpha=1-q;if(d.direction===-1)supply(d.item,d.x-130*q*d.scale,d.y-105*q*d.scale+178*q*q*d.scale,d.size,-q*5.2,'flight',true);else supply(d.item,d.x+q*90,d.y-45*Math.sin(Math.PI*q)+q*24,35,q*5,'flight');ctx.restore()});
@@ -1041,7 +1090,7 @@
       if(hitFrame){hitFrame.shake=shake;s.hitFrame=hitFrame;}
       if(illustrated)lastFrame={serial:++frameSerial,gameTime:g.sceneTime,drawMs:performance.now()-started,backing:[ports.canvas.width,ports.canvas.height],runners:drawn,callouts:callouts.map(({head,...b})=>b),entryQueue:g.entryQueue?.length??0,shadowCache:shadows.stats(),printCache:printed.size};
       if(tracing){
-        tracing.impact=s.vfx?{...s.vfx.stats(vfxTime,cssScale),appliedCameraCss,cssScale,hitstopMs:g.hitstopRemaining*1000,reducedMotion:reducedMotion(),intensity:impactIntensity()}:null;tracing.staff=staff;tracing.projectile=shot;tracing.deflections=s.deflections.map(d=>({...d}));
+        tracing.impact=s.vfx?{...s.vfx.stats(vfxTime,cssScale),appliedCameraCss,cssScale,hitstopMs:g.hitstopRemaining*1000,reducedMotion:impactReduced(),systemReducedMotion:reducedMotion(),intensity:impactIntensity()}:null;tracing.staff=staff;tracing.projectile=shot;tracing.deflections=s.deflections.map(d=>({...d}));
         tracing.callouts=callouts.map(({head,...b})=>b);
         tracing.runners=runnerPoses.filter(x=>g.runners.includes(x.r)).map(({r,pose})=>({id:r.id,...pose}));
         tracing.crowds=crowdPoses.map(({c,pose})=>({id:c.id,clip:pose.id,action:pose.action,mode:pose.mode,index:pose.index,frame:pose.frame}));
@@ -1133,12 +1182,21 @@
       g.restore();return {index,stage,time:q.globalTime??q.time,segment:seq.id,lighting:lightMode,background:bgKey};
     }
 
+    // User-visible diagnostic uses this exact game compositor, never a
+    // separate fake shake or simulated CSS transform. No score is changed.
+    function previewImpact(g){
+      if(!g.qaFixture||!state(g).vfx)return;
+      const r=g.runners.find(r=>visible(g,r));if(!r)return;
+      const pose=runnerPose(g,r),a=anchor(pose,'hand');
+      g.impactClock=0;state(g).vfx.clear();
+      state(g).vfx.trigger({mode:'inferno',combo:25,successes:4,x:a.x,y:a.y,scale:1,cssScale:impactCssScale(),intensity:impactIntensity(),angle:0,width:W,height:H,flash:ports.impactFlashEnabled?.()??true},0,impactReduced());
+    }
     function trace(g){
       tracing={mode:mode(g),assets:[],effects:[],nodes:[],shadows:[],bubbleStates:[]};
       try{draw(g);return tracing}
       finally{tracing=null}
     }
     return {loaded,ready:()=>ready,mode,imageURL,drawAsset,draw,update,advanceFrozenThrow,event,reset,populate,roadCenter,roadHalfWidth,runnerScale,trafficFootprint,visible,pickSlot,pickRunner,handPoint,staffContact,staffBusy,entryBubbleCheck,trace,
-      runnerReviewSequences,drawRunnerReview,lastFrame:()=>lastFrame,targetPoints:g=>{const f=state(g).hitFrame;return f?f.runners.map(r=>({id:r.id,point:(()=>{const p=targetPoint(f,r.id);return p?[p[0]+(f.shake?.x||0),p[1]+(f.shake?.y||0)]:null})()})).filter(r=>r.point):[]},pilotExport:()=>pilotArt?.exportCels(),slotRects:()=>scene.slots.map(({rect:[x,y,w,h]})=>({x,y,w,h}))};
+      runnerReviewSequences,drawRunnerReview,previewImpact,calloutTypography,lastFrame:()=>lastFrame,targetPoints:g=>{const f=state(g).hitFrame;return f?f.runners.map(r=>({id:r.id,point:(()=>{const p=targetPoint(f,r.id);return p?[p[0]+(f.shake?.x||0),p[1]+(f.shake?.y||0)]:null})()})).filter(r=>r.point):[]},pilotExport:()=>pilotArt?.exportCels(),slotRects:()=>scene.slots.map(({rect:[x,y,w,h]})=>({x,y,w,h}))};
   };
 })(window);

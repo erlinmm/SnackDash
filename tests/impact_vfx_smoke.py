@@ -78,9 +78,23 @@ with sync_playwright() as pw:
         if(n===10)r.successes=3;
         const score=g.score,expected=M.resolveHit(g.combo,g.fever,r.successes,true,g.debugRules);
         if(!g.throwSupply(r.id)||!g.throwing)throw Error('throw start');
-        for(let j=0;j<50&&g.throwing&&!g.throwing.hit;j++)g.update(.01);
+        const throwInfo={hitAt:g.throwing.hitAt,windup:g.throwing.windupMs};
+        let ascent=null,charge=null,flight=null;
+        for(let j=0;j<90&&g.throwing&&!g.throwing.hit;j++){
+          g.update(.01);
+          const t=g.throwing;if(!t||t.hit)break;
+          if(t.windupMs&&t.elapsed>.13&&t.elapsed<.23&&!charge){const q=Q.trace();charge={frame:q.staff.frame.celId,value:q.staff.charge};}
+          if(t.elapsed>t.hitAt*.85&&!ascent){const q=Q.trace();ascent=q.runners.find(x=>x.id===r.id);flight=q.projectile;}
+        }
         if(g.score!==score+expected.delta||g.combo!==expected.combo)throw Error('score transaction');
-        const s=Q.trace().impact,mode=g.inferno?'inferno':g.fever?'fever':'normal';
+        const trace=Q.trace(),s=trace.impact,mode=g.inferno?'inferno':g.fever?'fever':'normal';
+        if(mode!=='normal'){
+          const at=trace.runners.find(x=>x.id===r.id);
+          if(!ascent||!at||ascent.action!==mode||ascent.jump<=0||ascent.attachItem||at.jump<=0||at.attachItem!=='hand'||!at.impactHold)throw Error('catch apex/ownership '+JSON.stringify({ascent:ascent&&{action:ascent.action,jump:ascent.jump,attach:ascent.attachItem},at:at&&{jump:at.jump,action:at.action,attach:at.attachItem,hold:at.impactHold}}));
+          const a=at.frame.anchors.hand;
+          if(Math.hypot(at.x+a[0]*at.s-s.last.x,at.y+a[1]*at.s-s.last.y)>1)throw Error('burst not registered to apex hand');
+          if(n===10&&(!charge||charge.frame!=='I03'||charge.value==null||!flight||flight.arc<=105||throwInfo.windup!==180||s.flashAlpha<=0))throw Error('missing charged throw / flash '+JSON.stringify({charge,flight,throwInfo,flash:s.flashAlpha}));
+        }
         if(!s||s.last.mode!==mode||s.last.tier!==Math.min(4,r.successes)||s.scheduled>s.cap)throw Error('missing impact '+n);
         if(mode!=='normal'){
           const minStop=mode==='inferno'?125:85,minShake=mode==='inferno'?9:5;
@@ -101,7 +115,7 @@ with sync_playwright() as pw:
           for(const p of Q.targetPoints())if(Q.pickAt(...p.point)!==p.id)throw Error('shake target mismatch');
         }
         if(n===10&&(s.last.tier!==4||s.last.stopMs<170||s.bursts<4))throw Error('missing fourth-hit escalation');
-        records.push({n,combo:g.combo,mode,stop:s.last.stopMs,count:s.scheduled,tier:s.last.tier,shakeCss:Math.hypot(s.appliedCameraCss.x,s.appliedCameraCss.y),radiusCss:s.last.radiusCss});
+        records.push({n,combo:g.combo,mode,stop:s.last.stopMs,count:s.scheduled,tier:s.last.tier,shakeCss:Math.hypot(s.appliedCameraCss.x,s.appliedCameraCss.y),radiusCss:s.last.radiusCss,windup:throwInfo.windup,apexJump:trace.runners.find(x=>x.id===r.id)?.jump??0,flashAlpha:s.flashAlpha});
         for(let j=0;j<100&&g.throwing;j++)g.update(.015);
         if(g.throwing)throw Error('throw recovery');
         if(n===10){
@@ -127,5 +141,25 @@ with sync_playwright() as pw:
     page.locator('#levelsBtn').click()
     page.emulate_media(reduced_motion='reduce')
     page.locator('#impactReducedNotice').wait_for(state='visible',timeout=5000)
+    assert page.evaluate("SnackDashLandscapeQA.cameraSettings().reduced")
+    page.locator('#impactMotion').select_option('on')
+    assert page.evaluate("!SnackDashLandscapeQA.cameraSettings().reduced && !SnackDashLandscapeQA.cameraSettings().flash")
+    page.locator('#impactTestBtn').click()
+    camera=page.evaluate("""()=>{
+      const g=SnackDashDebug.getGame(),Q=SnackDashLandscapeQA;
+      g.cameraPreviewAt=null;g.impactClock=0;
+      const a=Q.trace().impact;g.impactClock=.065;const b=Q.trace().impact;
+      return {a,b,typography:[8,88,888,8888].map(Q.calloutTypography)};
+    }""")
+    assert math.hypot(*camera['a']['appliedCameraCss'].values())>=14,camera
+    assert math.hypot(camera['b']['appliedCameraCss']['x']-camera['a']['appliedCameraCss']['x'],camera['b']['appliedCameraCss']['y']-camera['a']['appliedCameraCss']['y'])>=14
+    sizes=camera['typography']
+    assert all(abs(t['glyphCss']-sizes[0]['glyphCss'])<.01 and abs(t['scaleX']-t['scaleY'])<1e-6 for t in sizes),sizes
+    assert sizes[2]['inkWidthCss']>2.6*sizes[0]['inkWidthCss'],sizes
+    (out/'camera-diagnostic.json').write_text(json.dumps(camera,indent=2))
+    page.locator('#levelsBtn').click()
+    page.locator('#impactMotion').select_option('off')
+    page.locator('#impactTestBtn').click()
+    assert page.evaluate("Math.hypot(...Object.values(SnackDashLandscapeQA.trace().impact.appliedCameraCss))===0")
     assert not errors,errors
     b.close()

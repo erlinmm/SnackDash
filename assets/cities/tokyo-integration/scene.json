@@ -331,7 +331,8 @@
       "entryBufferPx": 8,
       "entryLookaheadMs": 220,
       "maxHeadGap": 8,
-      "nearHeadOnly": true
+      "nearHeadOnly": true,
+      "equalGlyphWidth": true
     }
   },
   "timing": {
@@ -436,9 +437,10 @@
       "turns": 0.85
     },
     "inferno": {
-      "arc": 105,
+      "arc": 180,
       "size": 46,
-      "turns": 0.85
+      "turns": 1.25,
+      "windupMs": 180
     }
   },
   "reaction": {
@@ -479,10 +481,11 @@
   },
   "impactVfx": {
     "enabled": true,
-    "version": 2,
+    "version": 3,
     "city": "tokyo",
     "defaultIntensity": "heavy",
     "maxParticles": 560,
-    "maxShakeCss": 22
+    "maxShakeCss": 22,
+    "fullScreenFlash": true
   }
 }

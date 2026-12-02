@@ -230,3 +230,21 @@ test('R17 touch separation uses expanded targets, not just the visible bubble',(
  assert.equal(I.touchClearance(a,{...b,x:48}),8);
  assert.equal(I.touchClearance(a,{...b,x:10,y:48}),8);
 });
+
+test('V3 powered flight reaches the catch apex before ownership and holds there through contact',()=>{
+ for(const [name,height,hold] of [['fever',40,130],['inferno',80,150]]){
+  const original=lib[name],cues=[0,70,155,300,410+hold,510+hold,625+hold,745+hold,855+hold];
+  const c={...original,illustrated:{...original.illustrated,contactMs:410,impactHoldMs:hold,catchAtApex:true,held:true,jump:{start:105,apex:410,end:855+hold,height}},frames:cues.slice(1).map((end,i)=>({celId:'C0'+(i+1),durationMs:end-cues[i]}))};
+  const p=new I.Player(actor,{...lib,[name]:c}),r=runner();
+  p.reach(true,0,name);
+  // The incoming projectile can progress independently of a frozen world clock.
+  const ascent=p.pose(0,r,name,false,{mode:name,progress:.7});
+  const top=p.pose(0,r,name,false,{mode:name,progress:1});
+  assert.ok(ascent.jump>0&&ascent.jump<height);assert.ok(Math.abs(top.jump-height)<1e-5);assert.equal(top.held,false);
+  const endpoint=p.contact(true,name);assert.equal(endpoint.lift,height);assert.equal(endpoint.held,false);
+  p.impact(true,name,0,{number:8,type:'water'},40);
+  const impact=p.pose(0,r,name);assert.equal(impact.lift,height);assert.ok(impact.held&&impact.impactHold);
+  assert.equal(p.pose(hold-1,r,name).lift,height);
+  assert.ok(p.pose(hold+100,r,name).jump<height);
+ }
+});

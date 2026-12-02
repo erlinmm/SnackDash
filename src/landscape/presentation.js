@@ -11,6 +11,17 @@
     let impactIntensity=root.SnackDashVfx.intensityName(undefined,impactConfig);
     try{impactIntensity=root.SnackDashVfx.intensityName(localStorage.getItem(impactKey),impactConfig)}catch(_){}
     ports.impactIntensity=()=>impactIntensity;
+    const motionKey=staffKey+'/ImpactMotionV3',flashKey=staffKey+'/ImpactFlashV3';
+    let impactMotion='system',impactFlash=true;
+    try{
+      const saved=localStorage.getItem(motionKey);
+      if(['system','on','off'].includes(saved))impactMotion=saved;
+      impactFlash=localStorage.getItem(flashKey)!=='off';
+    }catch(_){}
+    ports.impactReducedMotion=()=>impactMotion==='off'||(impactMotion==='system'&&ports.reducedMotion());
+    // Full-screen light remains disabled under OS reduced motion even when
+    // camera shake is explicitly enabled, and has its own user switch.
+    ports.impactFlashEnabled=()=>impactFlash&&!ports.reducedMotion()&&!ports.impactReducedMotion();
     const render=root.SnackDashCreateRenderer(ports,pack,()=>staff);
     const sound=root.SnackDashCreateAudio(ports,pack);
     let messageText='',messageUntil=0,hintText='',lastHudSignature=null;
@@ -33,7 +44,7 @@
       'en-GB':{'tokyo.kicker':'SNACKDASH V2 · TECHNICAL REVIEW','tokyo.subtitle':'Marathon aid station · Ten races · Three modes',
         'tokyo.staff':'Choose staff','tokyo.female':'Female','tokyo.male':'Male','tokyo.qa':'QA · non-persistent scenes','tokyo.qaActive':'QA · VIEW ONLY',
         'tokyo.debugOn':'DEBUG ON · 2/4 combo · normal speed','tokyo.debugOff':'Enable playable debug mode','tokyo.dense':'8 runners / 4-digit bibs','tokyo.rotate':'Rotate your device to landscape.','tokyo.isolated':'Preview scores, preferences and practice history are separate from the regular game.',
-        'impact.intensity':'Impact intensity','impact.standard':'Standard','impact.heavy':'Heavy','impact.extreme':'Extreme','impact.reduced':'System reduced motion is on: camera shake and hitstop are disabled.',
+        'impact.intensity':'Impact intensity','impact.standard':'Standard','impact.heavy':'Heavy','impact.extreme':'Extreme','impact.reduced':'System reduced motion is on: camera shake and hitstop are disabled.', 'impact.motion':'Camera effects','impact.system':'Follow system','impact.on':'On (override system)','impact.off':'Off','impact.flash':'Inferno flash','impact.test':'Test camera shake','impact.enabled':'Camera shake and hitstop enabled.','impact.disabled':'Camera shake and hitstop disabled.','impact.override':'Camera effects enabled by your explicit choice.','impact.flashOff':'Full-screen flash off.',
         'tokyo.progress':'{{count}} / 10 served','tokyo.paused':'Paused','tokyo.go':'GO!','tokyo.race':'Race {{race}}',
         'debug.runners.title':'Runner selection','debug.runners.help':'Choose the appearances used in debug races, including new arrivals.',
         'debug.runners.mode':'DEBUG','debug.runners.all':'Select all','debug.runners.none':'Deselect all','debug.runners.upgraded':'Upgraded animations only',
@@ -42,7 +53,7 @@
       'zh-Hans':{'tokyo.kicker':'SNACKDASH V2 · 技术评审','tokyo.subtitle':'马拉松补给站 · 十场比赛 · 三种模式',
         'tokyo.staff':'选择补给员','tokyo.female':'女补给员','tokyo.male':'男补给员','tokyo.qa':'测试 · 不保存进度','tokyo.qaActive':'测试 · 仅供查看',
         'tokyo.debugOn':'DEBUG 已开启 · 2/4 连击 · 不加速','tokyo.debugOff':'开启可玩调试模式','tokyo.dense':'8 名运动员 / 四位数号码','tokyo.rotate':'请将设备旋转为横屏。','tokyo.isolated':'试玩版的成绩、设置和练习记录与正式版完全独立。',
-        'impact.intensity':'打击强度','impact.standard':'标准','impact.heavy':'重击','impact.extreme':'极限','impact.reduced':'系统已启用减少动态效果：震动与卡肉已关闭。',
+        'impact.intensity':'打击强度','impact.standard':'标准','impact.heavy':'重击','impact.extreme':'极限','impact.reduced':'系统已启用减少动态效果：震动与卡肉已关闭。', 'impact.motion':'镜头特效','impact.system':'跟随系统','impact.on':'开启（覆盖系统）','impact.off':'关闭','impact.flash':'Inferno 全屏闪光','impact.test':'测试屏幕震动','impact.enabled':'震动及卡肉已开启。','impact.disabled':'震动及卡肉已关闭。','impact.override':'已按你的选择开启镜头特效。','impact.flashOff':'全屏闪光已关闭。',
         'tokyo.progress':'已完成 {{count}} / 10 场','tokyo.paused':'已暂停','tokyo.go':'开始！','tokyo.race':'第 {{race}} 场',
         'debug.runners.title':'选择运动员','debug.runners.help':'选择调试比赛中出现的运动员，包括后续入场的运动员。',
         'debug.runners.mode':'调试','debug.runners.all':'全选','debug.runners.none':'取消全选','debug.runners.upgraded':'仅选择已升级动画',
@@ -64,7 +75,17 @@
     const impactSelect=$('impactIntensity'),impactRow=$('impactSettings'),impactNotice=$('impactReducedNotice');
     if(impactSelect&&impactRow&&impactNotice){
       impactRow.classList.toggle('hidden',!impactConfig.enabled);impactSelect.value=impactIntensity;
-      const updateImpactNotice=()=>impactNotice.classList.toggle('hidden',!impactConfig.enabled||!ports.reducedMotion());
+      const motionSelect=$('impactMotion'),flashCheck=$('impactFlash'),cameraStatus=$('impactCameraStatus'),motionRow=$('impactMotionSettings'),flashRow=$('impactFlashSettings');
+      motionRow.classList.toggle('hidden',!impactConfig.enabled);flashRow.classList.toggle('hidden',!impactConfig.enabled);
+      motionSelect.value=impactMotion;flashCheck.checked=impactFlash;
+      const updateImpactNotice=()=>{
+        impactNotice.classList.toggle('hidden',!impactConfig.enabled||!ports.reducedMotion()||impactMotion!=='system');
+        cameraStatus.classList.toggle('hidden',!impactConfig.enabled);
+        cameraStatus.textContent=tr(ports.impactReducedMotion()?'impact.disabled':impactMotion==='on'?'impact.override':'impact.enabled')+(ports.impactFlashEnabled()?'':' '+tr('impact.flashOff'));
+      };
+      motionSelect.addEventListener('change',()=>{impactMotion=motionSelect.value;try{localStorage.setItem(motionKey,impactMotion)}catch(_){}updateImpactNotice()});
+      flashCheck.addEventListener('change',()=>{impactFlash=flashCheck.checked;try{localStorage.setItem(flashKey,impactFlash?'on':'off')}catch(_){}updateImpactNotice()});
+      I18n.subscribe(updateImpactNotice);
       impactSelect.addEventListener('change',()=>{impactIntensity=root.SnackDashVfx.intensityName(impactSelect.value,impactConfig);try{localStorage.setItem(impactKey,impactIntensity)}catch(_){}});
       const media=root.matchMedia('(prefers-reduced-motion: reduce)');
       if(media.addEventListener)media.addEventListener('change',updateImpactNotice);else if(media.addListener)media.addListener(updateImpactNotice);
@@ -251,7 +272,11 @@
       hud.render(data,g.sceneTime*1000);sound.sync(g,m);
     }
     function draw(g){
-      // Also refresh controls while paused, and expire message overlays.
+      // A static non-persistent camera diagnostic advances only VFX time.
+      if(g.qaFixture&&g.cameraPreviewAt!=null){
+        g.impactClock=Math.max(0,(performance.now()-g.cameraPreviewAt)/1000);
+        if(g.impactClock>=2)g.cameraPreviewAt=null;
+      }
       syncHUD(g);render.draw(g);
     }
     function syncSound(){
@@ -285,8 +310,14 @@
       reset(g);g.assertReady();g.syncHUD();resize();g.draw();
     }
     for(const b of document.querySelectorAll('[data-scene]'))b.addEventListener('click',()=>inspect(b.dataset.scene));
+    const testCamera=$('impactTestBtn');testCamera.hidden=!impactConfig.enabled;testCamera.disabled=true;
+    render.loaded.then(()=>{testCamera.disabled=false}).catch(()=>{});
+    testCamera.addEventListener('click',()=>{
+      inspect('inferno');const g=ports.getGame();if(!g?.qaFixture)return;
+      render.previewImpact(g);g.cameraPreviewAt=performance.now();g.draw();
+    });
     const qa=Object.freeze({
-      inspect,pilotExport:render.pilotExport,lastFrame:render.lastFrame,pickAt:(x,y)=>{const g=ports.getGame();return g?render.pickRunner(g,x,y):null},targetPoints:()=>{const g=ports.getGame();return g?render.targetPoints(g):[]},trace:()=>{const g=ports.getGame();return g?{...render.trace(g),hud:hud.trace(),audio:sound.trace()}:null},
+      inspect,calloutTypography:render.calloutTypography,cameraSettings:()=>({motion:impactMotion,reduced:ports.impactReducedMotion(),systemReduced:ports.reducedMotion(),flash:ports.impactFlashEnabled()}),pilotExport:render.pilotExport,lastFrame:render.lastFrame,pickAt:(x,y)=>{const g=ports.getGame();return g?render.pickRunner(g,x,y):null},targetPoints:()=>{const g=ports.getGame();return g?render.targetPoints(g):[]},trace:()=>{const g=ports.getGame();return g?{...render.trace(g),hud:hud.trace(),audio:sound.trace()}:null},
       geometry:()=>{const g=ports.getGame();return {width:W,height:H,lanes:ports.LANES.length,table:{...scene.table},slots:render.slotRects(),staff,
         hand:g?render.handPoint(g):null,staffFoot:g?render.staffContact(g).y:null,
         scaleAt:g?[render.runnerScale(g.runners[0],200),render.runnerScale(g.runners[0],400),render.runnerScale(g.runners[0],640)]:[],

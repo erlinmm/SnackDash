@@ -51,7 +51,11 @@
           </div>
           <div class="settings-row"><label for="languageSelect" data-i18n="ui.language">Language</label><select id="languageSelect"></select></div>
           <div id="impactSettings" class="settings-row"><label for="impactIntensity" data-i18n="impact.intensity">Impact intensity</label><select id="impactIntensity"><option value="standard" data-i18n="impact.standard">Standard</option><option value="heavy" selected data-i18n="impact.heavy">Heavy</option><option value="extreme" data-i18n="impact.extreme">Extreme</option></select></div>
+          <div id="impactMotionSettings" class="settings-row"><label for="impactMotion" data-i18n="impact.motion">Camera effects</label><select id="impactMotion"><option value="system" data-i18n="impact.system">Follow system</option><option value="on" data-i18n="impact.on">On (override system)</option><option value="off" data-i18n="impact.off">Off</option></select></div>
+          <div id="impactFlashSettings" class="settings-row"><label for="impactFlash" data-i18n="impact.flash">Inferno flash</label><input type="checkbox" id="impactFlash" checked></div>
+          <p id="impactCameraStatus" style="font-size:12px;margin:4px 0" role="status"></p>
           <p id="impactReducedNotice" class="hidden" style="font-size:12px;margin:4px 0" data-i18n="impact.reduced">System reduced motion is on: camera shake and hitstop are disabled.</p>
+          <button class="btn btn-outline" id="impactTestBtn" type="button" disabled data-i18n="impact.test">Test camera shake</button>
           <button class="btn" id="howToPlayBtn" type="button" data-i18n="intro.howToPlay">How to play</button>
           <div class="mode-key"><span data-i18n="tokyo.normal">Normal</span><span data-i18n="tokyo.fever">花見 · Sakura Fever</span><span data-i18n="tokyo.inferno">花火 · Fireworks Inferno</span></div>
           <button class="btn btn-outline" id="playtestDebugBtn" type="button" aria-pressed="false" hidden>Enable playable debug mode</button>

@@ -1,4 +1,4 @@
-/* SnackDash Impact VFX V2. A bounded, analytic, layered particle system.
+/* SnackDash Impact VFX V3. A bounded, analytic, layered particle system.
  * Presentation-only clocks and RNG. Camera strength is in CSS screen pixels.
  * The same profiles, emitter and compositor run in the game and Impact Lab.
  */
@@ -32,10 +32,10 @@
   function rng(seed){let s=seed>>>0;return()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296}}
   function viewScale(value){return Number.isFinite(value)&&value>0?Math.max(.05,value):1}
   function create(config={}){
-    const cap=clamp(Math.floor(config.maxParticles??560),32,800),bursts=[],particles=[],trails=[],shakes=[],accents=[];
-    let serial=0,last=null;const textures=new Map();
+    const cap=clamp(Math.floor(config.maxParticles??560),32,800),bursts=[],particles=[],trails=[],shakes=[],accents=[],flashes=[];
+    let serial=0,last=null,lastFlashAt=-Infinity;const textures=new Map();
     function prune(t){
-      for(const list of [bursts,particles,trails,shakes,accents])for(let i=list.length-1;i>=0;i--)if(t>=list[i].end)list.splice(i,1);
+      for(const list of [bursts,particles,trails,shakes,accents,flashes])for(let i=list.length-1;i>=0;i--)if(t>=list[i].end)list.splice(i,1);
     }
     function append(p){
       if(particles.length>=cap)particles.shift();
@@ -83,6 +83,12 @@
       last={...p,at:t,x:e.x,y:e.y,radiusLogical:radius,radiusCss:radius*css,cssScale:css};
       burst(e.x,e.y,scale,p,t,seed);
       pulse(t,p,angle);
+      // Single, brief, warm full-canvas accent on repeated Inferno catches.
+      // No strobe; throttle independent of the hit rate or particle effects.
+      if(config.fullScreenFlash&&!reduced&&e.flash!==false&&p.mode==='inferno'&&p.tier>=2&&t-lastFlashAt>=550){
+        lastFlashAt=t;const life=125,peak=p.tier===4?.48:p.tier===3?.39:.30;
+        flashes.push({start:t,end:t+life,life,peak,width:e.width||1280,height});
+      }
       if(!reduced&&p.mode!=='normal'){
         // Repeat hits are distinct choreography: off-axis follow-up blasts,
         // widening shock fronts and a second camera impulse, not just a resize.
@@ -224,12 +230,16 @@
       grad.addColorStop(0,color+'00');grad.addColorStop(.76,color+'0a');grad.addColorStop(1,color+'9c');g.fillStyle=grad;g.fillRect(-1,-1,2,2);g.restore();
       if(textures.size>=64)textures.delete(textures.keys().next().value);textures.set(key,c);return c;
     }
+    function flashAlpha(t){
+      return flashes.reduce((a,f)=>{const age=t-f.start;return age>=0&&age<f.life?Math.max(a,f.peak*(1-age/f.life)**1.5):a},0);
+    }
     function draw(ctx,t,layer='front',options={}){
       prune(t);ctx.save();
       if(layer==='screen'){
         if(options.glow!==false){
           ctx.globalCompositeOperation='source-over';
           for(const a of accents){const age=t-a.start;if(age<0||age>=a.life)continue;ctx.globalAlpha=.58*(1-age/a.life)**1.7;ctx.drawImage(edgeTexture(a.p.palette[2]),0,0,a.width,a.height)}
+          if(options.flash!==false){const alpha=flashAlpha(t),f=flashes.at(-1);if(f&&alpha>0){ctx.globalAlpha=alpha;ctx.fillStyle='#fff2d4';ctx.fillRect(0,0,f.width,f.height);}}
         }
       }else if(layer==='back'){
         ctx.globalCompositeOperation='source-over';
@@ -254,8 +264,8 @@
       ctx.restore();
     }
     return {trigger,trail,camera,cameraCss,draw,profile:(mode,combo,hits,reduced=false,intensity)=>profile(mode,combo,hits,reduced,config,intensity),
-      clear(){bursts.length=particles.length=shakes.length=trails.length=accents.length=0;last=null;serial=0},
-      stats(t,cssScale=1){prune(t);return {particles:particles.filter(p=>t>=p.start).length,scheduled:particles.length,trails:trails.length,bursts:bursts.length,cap,last:last&&{...last},camera:camera(t,cssScale),cameraCss:cameraCss(t)}}};
+      clear(){bursts.length=particles.length=shakes.length=trails.length=accents.length=flashes.length=0;last=null;serial=0;lastFlashAt=-Infinity},
+      stats(t,cssScale=1){prune(t);return {particles:particles.filter(p=>t>=p.start).length,scheduled:particles.length,trails:trails.length,bursts:bursts.length,cap,last:last&&{...last},camera:camera(t,cssScale),cameraCss:cameraCss(t),flashAlpha:flashAlpha(t)}}};
   }
   // Original synthesized audio. A bounded compressor keeps the stronger
   // attack and layered low/mid-frequency punch from clipping phone speakers.

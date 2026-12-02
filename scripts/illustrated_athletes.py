@@ -140,7 +140,12 @@ def load_catalog(catalog_path, result, root, read_json, part_path, require, merg
                 require(0<hold<=400 and isinstance(contact,(int,float)) and 0<=contact<cues[-1],"Invalid impact hold")
                 i=next(i for i in range(len(cues)-1) if cues[i]<=contact<cues[i+1])
                 require(cues[i+1]-contact>=hold,"Impact hold must fit the remaining contact cel")
-                if jump:require(jump["start"]>=contact+hold,"Jump may not start during the contact hold")
+                if jump:
+                    if action.get("catchAtApex"):
+                        require(jump["start"]<contact==jump["apex"] and contact+hold<jump["end"],"Powered catch must reach apex at contact and descend after hold")
+                    else:require(jump["start"]>=contact+hold,"Jump may not start during the contact hold")
+            if action.get("catchAtApex"):
+                require(name in ("fever","inferno") and jump and hold and action.get("held"),"Invalid apex catch contract")
             clips[cid]={"playback":"loop" if action.get("loop") else "once","frames":built,
                         "illustrated":{k:v for k,v in action.items() if k not in ("source","group","cues","durationMs")}}
             declared[name]=cid
