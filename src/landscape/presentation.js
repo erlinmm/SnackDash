@@ -29,7 +29,12 @@
       const transform=(x||y)?'translate3d('+x.toFixed(3)+'px,'+y.toFixed(3)+'px,0)':'none';
       if(transform!==lastTransform){canvas.style.transform=transform;lastTransform=transform;}
       const opacity=Math.max(0,Math.min(.56,Number(alpha)||0));
-      if(opacity!==lastOpacity){flashLayer.style.opacity=String(opacity);lastOpacity=opacity;}
+      if(opacity!==lastOpacity){
+        // Root-level paint: not a child of the overflow-clipped game app.
+        // Avoid a permanently promoted transparent overlay layer on mobile.
+        flashLayer.style.visibility=opacity>0?'visible':'hidden';
+        flashLayer.style.opacity=String(opacity);lastOpacity=opacity;
+      }
       // Actual post-composition geometry; not a Canvas transform estimate.
       const a=canvas.getBoundingClientRect(),b=stage.getBoundingClientRect();
       return {x:a.left-b.left,y:a.top-b.top,flash:opacity};

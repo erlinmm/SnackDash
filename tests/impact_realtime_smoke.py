@@ -1,6 +1,6 @@
 """Real RAF + pointer input + browser-composited frame capture, no manual clocks."""
 from pathlib import Path
-import base64, io, json, math, os, sys
+import base64, io, json, math, os, sys, time
 from PIL import Image, ImageStat
 from playwright.sync_api import sync_playwright
 from startup_test_helpers import wait_for_startup
@@ -69,18 +69,27 @@ with sync_playwright() as pw:
     # Capture final presented browser frames, not canvas.toDataURL() (which
     # excludes CSS transforms/overlays). Stable dark letterbox area verifies
     # the flash changes the *entire viewport*, including outside the canvas.
-    cdp=page.context.new_cdp_session(page);frames=[]
-    def capture(event):
-        try:
-            if len(frames)<180:frames.append(event["data"])
-        finally:
-            cdp.send("Page.screencastFrameAck",{"sessionId":event["sessionId"]})
-    cdp.on("Page.screencastFrame",capture)
-    cdp.send("Page.startScreencast",{"format":"png","maxWidth":844,"maxHeight":390,"everyNthFrame":1})
-    page.wait_for_timeout(150)
-    final=page.evaluate("v4Tap(true)")
-    page.wait_for_timeout(150)
-    cdp.send("Page.stopScreencast")
+    cdp=page.context.new_cdp_session(page)
+    frames=[]
+    def capture():
+        # Request the current full presented surface directly. This avoids
+        # asynchronous screencast ACK callbacks and stale queued frames.
+        return cdp.send("Page.captureScreenshot",{"format":"png","fromSurface":True,"captureBeyondViewport":False})["data"]
+    frames.append(capture())
+    page.evaluate("""()=>{window.v4Result=null;window.v4Error=null;
+      v4Tap(true).then(r=>window.v4Result=r).catch(e=>window.v4Error=String(e));}""")
+    deadline=time.monotonic()+25
+    final=None
+    while time.monotonic()<deadline:
+        frames.append(capture())
+        status=page.evaluate("()=>({done:!!window.v4Result,error:window.v4Error})")
+        if status["error"]:raise AssertionError(status["error"])
+        if status["done"]:
+            final=page.evaluate("window.v4Result")
+            break
+    assert final is not None,"real-time repeat hit timed out"
+    frames.append(capture())
+    cdp.detach()
     samples=final["samples"]
     active=[s for s in samples if s["combo"]==11]
     assert active and len({s["serial"] for s in active})>=3,active
@@ -98,9 +107,9 @@ with sync_playwright() as pw:
             brightness.append(ImageStat.Stat(region).mean[0])
     low=min(range(len(brightness)),key=brightness.__getitem__)
     high=max(range(len(brightness)),key=brightness.__getitem__)
-    assert brightness[high]-brightness[low]>=30,brightness
     (out/"realtime-before.png").write_bytes(base64.b64decode(frames[low]))
     (out/"realtime-fullscreen-flash.png").write_bytes(base64.b64decode(frames[high]))
+    assert brightness[high]-brightness[low]>=30,{"luma":brightness,"peakOpacity":max(s["flash"] for s in active),"frames":len(frames)}
     report={"earnedCombos":records,"repeatRunner":final["runner"],"repeatSuccesses":final["successes"],"framesCaptured":len(frames),"letterboxLumaBefore":brightness[low],"letterboxLumaFlash":brightness[high],"realFrames":active}
     (out/"realtime-compositor.json").write_text(json.dumps(report,indent=2))
     print("Real-time compositor",json.dumps({k:v for k,v in report.items() if k!="realFrames"}),flush=True)

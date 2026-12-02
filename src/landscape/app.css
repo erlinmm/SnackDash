@@ -108,4 +108,4 @@ dialog{max-width:min(560px,95vw);max-height:90dvh;border:2px solid #d54b75;borde
 /* V4: compositor camera. Keep the input coordinate origin and HUD stable. */
 .scene-shell{background:#1a2638}
 #scene{transform-origin:0 0;will-change:transform;backface-visibility:hidden}
-#impactScreenFlash{position:fixed;inset:0;z-index:1000;background:#fff2d4;opacity:0;pointer-events:none;will-change:opacity;transition:none!important}
+#impactScreenFlash{position:fixed;inset:0;z-index:2147483647;background:#fff2d4;opacity:0;visibility:hidden;pointer-events:none;transition:none!important}
