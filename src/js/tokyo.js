@@ -167,14 +167,14 @@ function createTokyoRenderer({
     const remaining = stationY - (r.y + 42 * scale);
     if (remaining <= 0 || r.laneIndex !== 0 || reducedMotion()) return 0;
     if (state.glanceStart == null) {
-      const lead = Math.min(64, Math.max(24, r.speed * .88));
+      const lead = Math.min(64, Math.max(20, r.speed * .72));
       if (remaining > lead || remaining < r.speed * .38) return 0;
       state.glanceStart = game.sceneTime;
-      state.glanceDuration = Math.min(.9, remaining / Math.max(1, r.speed));
+      state.glanceDuration = Math.min(.72, remaining / Math.max(1, r.speed));
     }
     const progress = (game.sceneTime - state.glanceStart) / state.glanceDuration;
     // Ease back a little more slowly. End even if traffic stops the runner.
-    const t = Math.max(0, Math.min(1, progress / .26, (1 - progress) / .38,
+    const t = Math.max(0, Math.min(1, progress / .36, (1 - progress) / .46,
       remaining / Math.max(5, r.speed * .23)));
     return t * t * (3 - 2 * t);
   }
@@ -190,10 +190,10 @@ function createTokyoRenderer({
     const amount = glance(game, r, scale);
     // Keep the same footfall through every head pose. The first three
     // strips are regular lane cycles, followed by three stages of the turn.
-    // Blue and Sakura use their own oblique and centre cycles.
+    // Blue and Sakura use their centre view only for the brief glance.
     let strip = r.laneIndex;
     if (strip === 0 && !reducedMotion()) {
-      if (original) strip = amount >= .5 ? 0 : 1;
+      if (original) strip = amount >= .62 ? 1 : 0;
       else if (amount > .12) strip = amount < .5 ? 3 : amount < .88 ? 4 : 5;
     }
     ctx.drawImage(sheet, cel.index * w, strip * h, w, h, dx, dy, 192 * z, 256 * z);

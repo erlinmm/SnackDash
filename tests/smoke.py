@@ -644,7 +644,7 @@ async def check_tokyo_camera(browser, preference):
       return rows.map(row => [...row].sort());
     }""")
     assert frames[1:3] == [list(range(8))] * 2, frames
-    # Only a brief glance now uses the oblique strip at normal motion.
+    # The left lane returns to its forward-facing cycle after the glance.
     assert frames[0] == list(range(8)) if preference == 'reduce' else len(frames[0]) >= 2, frames
     assert frames[3] == ([0, 4] if preference == 'reduce' else list(range(8))), frames
     await page.close()
@@ -696,7 +696,7 @@ async def check_tokyo_roster(browser):
       play(48);
       // A runner delayed at the station must still return to facing forward.
       reduced = false;
-      runners.forEach(r=>{r.y=183});
+      runners.forEach(r=>{r.y=189});
       play(100);
       const expected = '0,3,4,5,4,3,0';
       if (turns.size !== 11 || [...turns.values()].some(seq=>seq.join() !== expected))
