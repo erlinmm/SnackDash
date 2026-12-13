@@ -54,6 +54,16 @@ function createTokyoRenderer({
       }
       ctx.globalCompositeOperation = 'source-over';
     }
+    if (inferno || fever) {
+      // Keep the street lights behind the volunteer subdued.
+      const strength = inferno ? .63 : .32;
+      const shade = ctx.createRadialGradient(stationX, 202, 12, stationX, 202, 76);
+      shade.addColorStop(0, 'rgba(12,19,43,' + strength + ')');
+      shade.addColorStop(.5, 'rgba(14,22,48,' + strength * .8 + ')');
+      shade.addColorStop(1, 'rgba(14,22,48,0)');
+      ctx.fillStyle = shade;
+      ctx.fillRect(stationX - 76, 126, 152, 152);
+    }
     const count = inferno ? 80 : fever ? 54 : 19;
     for (let i = 0; i < count; i++) {
       const phase = i * 1.618 + time * 2;
@@ -246,7 +256,7 @@ function createTokyoRenderer({
   mask.width = 216;
   mask.height = 100;
   const shade = mask.getContext('2d');
-  function castShadow(x, ground, scale, airborne, paint) {
+  function castShadow(x, ground, scale, airborne, paint, opacity = airborne ? .21 : .32) {
     shade.clearRect(0, 0, mask.width, mask.height);
     shade.save();
     shade.translate(72, 24);
@@ -264,7 +274,7 @@ function createTokyoRenderer({
     ctx.save();
     ctx.translate(x, ground);
     ctx.scale(scale, scale);
-    ctx.globalAlpha *= airborne ? .21 : .32;
+    ctx.globalAlpha *= opacity;
     ctx.drawImage(mask, -57.6, -19.2, 172.8, 80);
     ctx.scale(1, .24);
     const contact = ctx.createRadialGradient(0, 0, 1, 0, 0, 22);
@@ -603,7 +613,10 @@ function createTokyoRenderer({
       }
       c.restore();
     }
-    castShadow(x, stationY, .92, y < stationY - 1, paintStaff);
+    // Keep the shadow on the pavement and soften it through the jump.
+    const jump = Math.min(1, (stationY - y) / 10);
+    const grounded = row >= 4 ? .55 : row >= 2 ? .49 : .41;
+    castShadow(x, stationY, .92, jump > .1, paintStaff, grounded + (.22 - grounded) * jump);
     paintStaff(ctx);
     table(game.supplies.queue);
     // Keep the value stable while the hand moves through the exchange.
