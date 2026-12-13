@@ -841,3 +841,19 @@ html:lang(zh-Hans) .city-name,html:lang(zh-Hans) .passport-title h3{letter-spaci
   #tokyoStaff button {width:38px;height:38px}
   #cityDetail.tokyo #citySymbol {display:none}
 }
+
+/* Keep the route browsable while only Tokyo accepts race entries. */
+.city-stop.upcoming:disabled{opacity:1;cursor:not-allowed;background:#f7f5f0;
+  color:#5d6472;border-color:#dedbd4;box-shadow:2px 3px 0 #e5ded4}
+.city-stop.upcoming .city-postcard{filter:saturate(.38);opacity:.78}
+.city-stop.upcoming .city-status{color:#415575;background:#e4eaf3;white-space:nowrap}
+@media (min-width:531px) and (max-width:1024px) and (orientation:portrait) {
+  .app:not(.in-game) .intro-card p, .app:not(.in-game) .intro-card .rules-chips,
+  .app:not(.in-game) .tour-map .city-country{display:none}
+  .app:not(.in-game) .tour-map .city-stop{gap:3px;padding:8px;transform:none}
+  .app:not(.in-game) .tour-map .city-name{margin-top:2px}
+  .app:not(.in-game) .tour-map .city-status{padding:3px 6px}
+}
+@media (max-width:530px) and (max-height:530px) {
+  .app:not(.in-game) .tour-map .upcoming .city-status{display:block;position:absolute;top:5px;right:5px}
+}

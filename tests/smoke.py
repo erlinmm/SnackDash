@@ -222,12 +222,55 @@ async def check_fullscreen_flow(browser):
     await page.close()
 
 
+def full_tour_fixture():
+    """Keep exercising future-city gameplay and invitations separately."""
+    source = HTML.read_text(encoding='utf-8')
+    assert source.count('const releasedCities = 1;') == 1
+    return source.replace('const releasedCities = 1;', 'const releasedCities = 10;')
+
+
+async def check_tokyo_release(browser):
+    page = await browser.new_page(viewport={'width':390,'height':844})
+    await page.goto(HTML.as_uri())
+    assert await page.locator('.city-stop:enabled').count()==1
+    assert await page.locator('.city-stop:disabled .city-status').all_text_contents()==['COMING SOON']*9
+    await page.locator('#languageSelect').select_option('zh-Hans')
+    assert await page.locator('.city-stop:disabled .city-status').all_text_contents()==['即将开放']*9
+    await page.evaluate("""() => {
+      const best = {11:42};
+      for (let n=1;n<=9;n++) best[n]=12;
+      localStorage.setItem('snackDashSaveV2', JSON.stringify({
+        selectedCity:4,unlockedCities:5,best,invitationsAcknowledged:[1]
+      }));
+    }""")
+    await page.reload()
+    assert await page.locator('#cityInvitationOverlay').is_hidden()
+    assert await page.evaluate('SnackDashDebug.getSelectedCity()') == 0
+    assert await page.locator('#progressBadge').inner_text()=='9 / 10'
+    await page.locator('.level-tile').nth(9).click()
+    await page.locator('#startBtn').click()
+    await page.evaluate("""() => {
+      const g=SnackDashDebug.getGame();
+      g.score=12;g.finish();g.showResults(true);
+    }""")
+    assert await page.locator('#resultPrimary').get_attribute('data-next')==''
+    await page.locator('#backBtn').click()
+    assert await page.locator('#cityInvitationOverlay').is_hidden()
+    assert await page.locator('#progressBadge').inner_text()=='10 / 10'
+    saved = await page.evaluate("JSON.parse(localStorage.getItem('snackDashSaveV2'))")
+    assert saved['best']['11']==42 and saved['unlockedCities']==5
+    assert saved['invitationsAcknowledged']==[1]
+    await page.evaluate('SnackDashDebug.setDebug(true)')
+    assert await page.locator('.city-stop:disabled').count()==9
+    await page.close()
+
+
 async def check_city_invitation(browser):
     # Give the otherwise self-contained HTML a stable localStorage origin
     # without hosting or making any network request.
     context=await browser.new_context(viewport={'width':390,'height':844},device_scale_factor=1)
     await context.route('https://snackdash.example/**',lambda route: route.fulfill(
-        status=200,content_type='text/html',body=HTML.read_text(encoding='utf-8')))
+        status=200,content_type='text/html',body=full_tour_fixture()))
     page=await context.new_page()
     errors=[]
     page.on('pageerror',lambda e: errors.append(str(e)))
@@ -309,7 +352,7 @@ async def check_city_mode_rendering(browser):
     page=await browser.new_page(viewport={'width':414,'height':896},device_scale_factor=1)
     errors=[]
     page.on('pageerror',lambda e: errors.append(str(e)))
-    await page.set_content(HTML.read_text(encoding='utf-8'),wait_until='load')
+    await page.set_content(full_tour_fixture(),wait_until='load')
     # The built-in debug code opens all city choices without changing saves.
     for race in [1,9,8,6]:
         await page.locator('.level-tile').nth(race-1).click()
@@ -317,6 +360,7 @@ async def check_city_mode_rendering(browser):
     paints=[]
     for city in range(10):
         await page.locator('.city-stop').nth(city).click()
+        assert await page.locator('#tokyoStaff').is_visible() == (city == 0)
         await page.locator('#startBtn').click()
         result=await page.evaluate("""(city) => {
           const g=window.SnackDashDebug.getGame();
@@ -591,12 +635,7 @@ async def check_tokyo_staff(browser):
     await staff.locator('[value="female"]').click()
     await page.reload()
     assert await active.get_attribute('value') == 'female'
-    for race in [1, 9, 8, 6]:
-        await page.locator('.level-tile').nth(race - 1).click()
-    await page.locator('.city-stop').nth(1).click()
-    assert not await staff.is_visible()
-    assert await page.locator('#cityStamp').is_visible()
-    await page.locator('.city-stop').first.click()
+    assert await page.locator('.city-stop').nth(1).is_disabled()
     assert await staff.is_visible()
     await page.evaluate("""() => {
       const buttons = [...document.querySelectorAll('#tokyoStaff button')];
@@ -1094,6 +1133,7 @@ async def main():
         print('Installed app passed: portrait lock, no fullscreen buttons, Restart/Pause width')
         await check_fullscreen_flow(browser)
         print('Fullscreen flow passed: auto Serve fullscreen, portrait lock, level return')
+        await check_tokyo_release(browser)
         await check_city_invitation(browser)
         print('City invitations passed: 8/10, 9/10, restart, and acknowledgment')
         await check_athlete_reactions(browser)

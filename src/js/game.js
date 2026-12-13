@@ -411,6 +411,8 @@
   const easeOut=t=>1-Math.pow(1-t,3);
   const rr=(r,a,b)=>a+r()*(b-a);
   const randSeed=()=>((Date.now() ^ (Math.random()*0xFFFFFFFF))>>>0);
+  // Release availability is independent of saved tour progress and debug mode.
+  const releasedCities = 1;
   const festivalModes = ['gentle', 'full', 'off'];
   let prefs=loadPrefs(), unlockedCities=prefs.unlockedCities, selectedCity=0, selected=1;
   let invitationOpenIndex=null;
@@ -428,17 +430,20 @@
     return false;
   }
   // The world's ten city chapters are unlocked as groups of ten races.
-  function isOpen(level){return level>=1&&level<=100&&(debugMode||Math.floor((level-1)/10)<unlockedCities);}
+  function availableCities(){
+    return Math.min(releasedCities, debugMode ? CITIES.length : unlockedCities);
+  }
+  function isOpen(level){return level>=1 && level<=availableCities()*10;}
   function isWon(level){return (prefs.best[level]??-Infinity)>=GOAL;}
   function nextPlayable(level){
-    if(debugMode)return level<100?level+1:null;
+    if(debugMode)return isOpen(level+1)?level+1:null;
     const city=Math.floor((level-1)/10);
     for(let i=city*10+1;i<=city*10+10;i++)if(!isWon(i))return i;
-    if(city<9&&unlockedCities>city+1)return city*10+11;
+    if(isOpen(city*10+11))return city*10+11;
     return null;
   }
 
-  selectedCity=clamp(prefs.selectedCity||0,0,unlockedCities-1);
+  selectedCity=clamp(prefs.selectedCity||0,0,availableCities()-1);
   selected=selectedCity*10+1;
   let game=null, prevFrame=0, lastHudText='';
   let toastTimeout=null;
@@ -2213,7 +2218,7 @@
   // invitations. If the app closes before acknowledgement, the dialog returns.
   function reconcileCityUnlocks(){
     if(debugMode)return;
-    const eligible=cityUnlockedCount(prefs.best);
+    const eligible=Math.min(releasedCities,cityUnlockedCount(prefs.best));
     if(eligible>unlockedCities){
       unlockedCities=eligible;
       savePrefs();
@@ -2221,7 +2226,7 @@
   }
   function nextPendingCityInvitation(){
     if(debugMode)return null;
-    for(let index=1;index<unlockedCities;index++){
+    for(let index=1;index<availableCities();index++){
       if(!prefs.invitationsAcknowledged.includes(index))return index;
     }
     return null;
@@ -2274,22 +2279,22 @@
   }
 
   function renderLevelGrid(){
-    selectedCity=clamp(selectedCity,0,debugMode?9:unlockedCities-1);
+    selectedCity=clamp(selectedCity,0,availableCities()-1);
     if(!isOpen(selected))selected=selectedCity*10+1;
-    const complete=LEVELS.filter(cfg=>isWon(cfg.level)).length;
-    $('progressBadge').textContent=tr('city.progress',{completed:complete});
-    $('progressBadge').setAttribute('aria-label',tr('city.progressAria',{completed:complete}));
+    const complete=LEVELS.filter(cfg=>cfg.cityIndex<releasedCities && isWon(cfg.level)).length;
+    $('progressBadge').textContent=tr('city.progress',{completed:complete,total:releasedCities*10});
+    $('progressBadge').setAttribute('aria-label',tr('city.progressAria',{completed:complete,total:releasedCities*10}));
     const map=$('cityMap'),previousScroll=map.scrollLeft;map.innerHTML='';
     map.setAttribute('data-tour-caption',tr('intro.tourFooter'));
     $('exitDebugBtn').classList.toggle('hidden',!debugMode);
     $('debugIndicator').classList.toggle('hidden',!debugMode);
     CITIES.forEach((city,idx)=>{
-      const open=debugMode||idx<unlockedCities,done=cityCleared(prefs.best,idx),active=idx===selectedCity;
+      const upcoming=idx>=releasedCities,open=idx<availableCities(),done=cityCleared(prefs.best,idx),active=idx===selectedCity;
       const b=document.createElement('button');b.type='button';b.disabled=!open;
-      b.className=`city-stop ${active?'chosen':''} ${open?'open':'locked'} ${done===10?'complete':''}`;
+      b.className=`city-stop ${active?'chosen':''} ${open?'open':upcoming?'upcoming':'locked'} ${!upcoming && done===10?'complete':''}`;
       b.style.setProperty('--city-color',city.color);
       b.style.setProperty('--city-sky',city.sky);
-      b.setAttribute('aria-label',tr('city.cardAria',{city:cityText(city,'name'),index:idx+1,done,state:tr(open?'city.state.available':'city.state.locked')}));
+      b.setAttribute('aria-label',upcoming ? cityText(city,'name') + ' · ' + tr('city.soon') : tr('city.cardAria',{city:cityText(city,'name'),index:idx+1,done,state:tr(open?'city.state.available':'city.state.locked')}));
       b.setAttribute('aria-pressed',String(active));
       const num=String(idx+1).padStart(2,'0');
       // Build the card structure once and assign localized text safely.
@@ -2298,11 +2303,11 @@
         <span class="city-skyline"></span></span>
         <span class="city-name"></span><span class="city-country"></span>
         <span class="city-status"></span>`;
-      b.querySelector('.city-emblem').textContent=open?city.icon:'🔒';
+      b.querySelector('.city-emblem').textContent=open||upcoming?city.icon:'🔒';
       b.querySelector('.city-skyline').textContent=cityText(city,'landmark');
       b.querySelector('.city-name').textContent=cityText(city,'name');
-      b.querySelector('.city-country').textContent=open?cityText(city,'subtitle'):tr('city.hint.locked');
-      b.querySelector('.city-status').textContent=debugMode?tr('city.status.debug')
+      b.querySelector('.city-country').textContent=open||upcoming?cityText(city,'subtitle'):tr('city.hint.locked');
+      b.querySelector('.city-status').textContent=upcoming?tr('city.soon'):debugMode?tr('city.status.debug')
         :!open?tr('city.status.locked')
         :done===10?tr('city.status.complete'):tr('city.status.stamps',{done});
       if(open)b.addEventListener('click',()=>{
@@ -2449,7 +2454,7 @@
     debugMode=Boolean(enabled);
     resetPasswordQueue();
     if(!debugMode){
-      selectedCity=clamp(selectedCity,0,unlockedCities-1);
+      selectedCity=clamp(selectedCity,0,availableCities()-1);
       selected=selectedCity*10+1;
       savePrefs();
     }
@@ -2536,7 +2541,7 @@
   showPendingCityInvitation();
 
   // Debug mode is hidden in the race-tile sequence and never persists progress.
-  window.SnackDashDebug={getGame:()=>game,getPrefs:()=>({...prefs}),getUnlockedCities:()=>unlockedCities,
+  window.SnackDashDebug={getGame:()=>game,getPrefs:()=>({...prefs}),getUnlockedCities:()=>Math.min(releasedCities,unlockedCities),
     getVolunteerScene:cityIndex=>({...volunteerScene(cityIndex),hand:volunteerHandPoint(cityIndex)}),
     getSelectedCity:()=>selectedCity,isDebug:()=>debugMode,setDebug:setDebugMode,
     getPendingInvitation:()=>invitationOpenIndex,
