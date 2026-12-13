@@ -647,8 +647,59 @@ async def check_tokyo_camera(browser, preference):
     await page.close()
 
 
+async def check_tokyo_roster(browser):
+    """Exercise every packed pose through the Tokyo renderer, including reduced motion."""
+    page = await browser.new_page(is_mobile=True, has_touch=True, reduced_motion='reduce')
+    await page.goto(HTML.as_uri())
+    counts = await page.evaluate("""async () => {
+      const ctx = document.createElement('canvas').getContext('2d');
+      const noop = () => {};
+      const renderer = createTokyoRenderer({ctx, roundedRect:noop, label:noop,
+        runnerScale:()=>1, runnerVisualOffset:()=>0, reducedMotion:()=>true});
+      while (!renderer.ready()) await new Promise(resolve=>setTimeout(resolve,20));
+      const runners = Array.from({length:13}, (_, id) => ({
+        id, seed:id / 4, look:{genderPresentation:id<7?0:1}, speed:32, baseSpeed:32,
+        laneIndex:0, y:200, number:24, successes:0
+      }));
+      const g = {runners, sceneTime:0, runnerX:()=>120, combo:0};
+      const pages = new Map();
+      ctx.drawImage = (image,x,y,w,h) => {
+        if (w !== 136 || h !== 136) return;
+        if (!pages.has(image)) pages.set(image, new Set());
+        pages.get(image).add(y / h * 8 + x / w);
+      };
+      function play(n) {
+        for (let i=0;i<n;i++) {
+          renderer.athletes(g, runners);
+          g.sceneTime += 1/60;
+        }
+      }
+      play(48);
+      runners.forEach(r=>{r.laneIndex=2; r.speed=160});
+      play(48);
+      for (const d of [-1,1,0]) {
+        runners.forEach(r=>r.lateralVelocity=d*5);
+        play(20);
+      }
+      for (const combo of [0,-1,4,9]) {
+        const correct = combo >= 0;
+        g.combo=Math.max(0,combo); g.fever=combo>=5; g.inferno=false; g.throwing={};
+        runners.forEach(r=>renderer.reach(g,r,correct));
+        play(25);
+        g.fever=combo>=4; g.inferno=combo===9;
+        runners.forEach(r=>renderer.impact(g,r,correct,{number:8,type:'water'}));
+        g.throwing=null;
+        play(50);
+      }
+      return Array.from(pages.values(), cells=>cells.size);
+    }""")
+    assert counts == [168]*4, counts
+    await page.close()
+
+
+
 async def check_tokyo_runner_actions(browser):
-    """Exercise the original V2 players through real portrait throw events."""
+    """Exercise Blue and Sakura through real portrait throw events."""
     page = await browser.new_page(viewport={'width': 390, 'height': 844})
     await page.add_init_script("""window.requestAnimationFrame=()=>0;
         Math.random=()=>.875; Date.now=()=>17290982012;""")
@@ -668,18 +719,13 @@ async def check_tokyo_runner_actions(browser):
       full.pose = function(...args) {
         const result = pose.apply(this, args);
         names.add(result.name);
+        if (this.actor.id === 'sakura-visor' && result.name === 'catch' && !seen.includes(result.held))
+          seen.push(result.held);
         if (result.impactHold && result.name === 'inferno' && result.jump !== 80)
           throw Error('Inferno did not catch at apex');
         if (result.impactHold && result.name === 'fever' && result.jump !== 0)
           throw Error('Fever caught off the ground');
         return result;
-      };
-      const proto = SnackDashRunnerPilot.Player.prototype;
-      const current = proto.current;
-      proto.current = function(now) {
-        const pose = current.call(this, now);
-        if (pose.action && seen.at(-1)!==pose.action) seen.push(pose.action);
-        return pose;
       };
       for (const [gender, combo, correct] of [[1,0,true],[1,0,false],[1,4,true],[1,9,true],[0,0,true]]) {
         document.querySelector('#startBtn').click();
@@ -707,7 +753,7 @@ async def check_tokyo_runner_actions(browser):
       }
       return {seen, names:[...names], cells:[...cells]};
     }""")
-    assert actions['seen'] == ['reach', 'catch'], actions
+    assert actions['seen'] == [False, True], actions
     assert set(actions['names']) == {'run','fast_run','lane_left','lane_right','catch','miss','fever','inferno'}, actions
     assert sorted(actions['cells']) == list(range(48)), actions
     await page.close()
@@ -730,6 +776,7 @@ async def main():
         for pref in ('reduce', 'no-preference'):
             await check_tokyo_camera(browser, pref)
         print('Tokyo Blue stride and volunteer camera frames passed')
+        await check_tokyo_roster(browser)
         await check_tokyo_runner_actions(browser)
         print('Tokyo runner reach, catch, miss, Fever and Inferno passed')
         await check_tokyo_staff(browser)
