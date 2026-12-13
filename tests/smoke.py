@@ -698,6 +698,65 @@ async def check_tokyo_staff(browser):
     await page.close()
 
 
+async def check_tokyo_bibs(browser):
+    """Phone-scale legibility and the original full-body tap target."""
+    for width,height in [(320,640),(390,844)]:
+        page = await browser.new_page(viewport={'width':width,'height':height},
+                                     is_mobile=True,has_touch=True,device_scale_factor=2)
+        await page.add_init_script("window.requestAnimationFrame=()=>0; Math.random=()=>.875;")
+        await page.goto(HTML.as_uri())
+        await page.evaluate("""() => {
+          document.querySelector('#startBtn').click();
+          const g = SnackDashDebug.getGame();
+          g.phase = 'playing';
+          g.goFlash = 0;
+          const ctx = document.querySelector('#scene').getContext('2d');
+          const k = ctx.canvas.width / 390;
+          const css = ctx.canvas.clientHeight / 700;
+          const draw = ctx.fillText.bind(ctx);
+          const seen = new Map();
+          const rect = ctx.roundRect.bind(ctx);
+          let box;
+          ctx.roundRect = (x,y,w,h,...args) => {
+            box = {x,y,w,h};
+            rect(x,y,w,h,...args);
+          };
+          ctx.fillText = (value,x,y,...args) => {
+            const m = ctx.getTransform();
+            if (ctx.textBaseline === 'alphabetic' && x===0 && m.a < k && /^[0-9]+$/.test(value)) {
+              const ink = ctx.measureText(value);
+              const font = parseFloat(ctx.font.split('px')[0].split(' ').pop());
+              if (font*css < 13.99 || ink.width*m.a/k > box.w - 2 ||
+                  y - ink.actualBoundingBoxAscent < box.y ||
+                  y + ink.actualBoundingBoxDescent > box.y + box.h)
+                throw Error('Clipped or small number ' + value);
+              seen.set(Number(value),{x:m.e/k,y:m.f/k});
+            }
+            draw(value,x,y,...args);
+          };
+          const values = [8,36,108,1000];
+          g.runners = g.runners.slice(0,4);
+          for (let frame=0; frame<24; frame++) {
+            g.inferno = frame>=16;
+            g.fever = frame>=8;
+            g.sceneTime = frame / 12;
+            g.runners.forEach((r,i)=>{
+              r.number=values[(i+frame)%4];
+              r.y=95+158*i;
+              r.laneIndex=r.targetLaneIndex=(i+frame)%3;
+              r.lane=(r.laneIndex-1)*.67;
+            });
+            seen.clear();
+            g.draw();
+            if (seen.size!==4) throw Error('Missing bib');
+          }
+          const target = g.runners[2], b = seen.get(target.number);
+          g.tryThrow(b.x,b.y);
+          if (g.throwing?.runnerId!==target.id) throw Error('Bib tap missed its runner');
+        }""")
+        await page.close()
+
+
 async def check_tokyo_festival(browser, preference):
     """Sample the rendered sky independently of running poses and petals."""
     page = await browser.new_page(viewport={'width': 390, 'height': 844},
@@ -1025,6 +1084,7 @@ async def main():
             await check_tokyo_camera(browser, pref)
             await check_tokyo_festival(browser, pref)
         print('Tokyo Blue stride and volunteer camera frames passed')
+        await check_tokyo_bibs(browser)
         await check_tokyo_roster(browser)
         await check_tokyo_runner_actions(browser)
         print('Tokyo runner reach, catch, miss, Fever and Inferno passed')

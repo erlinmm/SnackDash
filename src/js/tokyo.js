@@ -704,8 +704,9 @@ function createTokyoRenderer({
     ctx.restore();
   }
 
-  function drawAthlete(pose, scale, bibWidth) {
-    const {x, y, cel, anchor, lift, mirror} = pose;
+  function drawAthlete(pose, scale, badge) {
+    const {cel, anchor, mirror} = pose;
+    const {x, y, width: bibWidth} = badge;
     paintRunner(ctx, pose);
     ctx.save();
     if (cel.held && cel.item) {
@@ -719,7 +720,6 @@ function createTokyoRenderer({
       glint(hand.x, hand.y, size, (cel.local - clips[cel.name].illustrated.contactMs) / 280);
     }
     ctx.restore();
-    return lift;
   }
 
 
@@ -769,6 +769,42 @@ function createTokyoRenderer({
     ctx.restore();
   }
 
+  // Chest centres measured on the unnumbered vests, in world units
+  // at scale 1. The camera and action sheets have different origins.
+  const strideChest = [[2,-11],[0,-8],[-1,-11],[-4,-14],[-3,-11],[1,-7],[1,-11],[2,-13]];
+  const actionChest = [
+    [2,-3],[1,-4],[0,-4],[0,-4],[1,-4],[1,-5],[2,-4],[3,-5],
+    [2,-3],[-1,-4],[-1,-3],[-2,-3],[3,-5],[1,-4],[0,-4],[-1,-3],
+    [-2,-3],[0,-3],[2,-2],[6,-2],[12,-2],[5,-3],[0,-4],[-1,-3],
+    [3,-3],[2,-3],[-1,-3],[-1,-3],[1,-3],[3,-2],[2,-3],[3,-3],
+    [2,-5],[6,-6],[1,-10],[2,-10],[1,-9],[3,-3],[0,-5],[4,-4],
+    [1,-11],[2,-9],[1,-8],[1,-11],[1,-11],[2,-9],[-1,-8],[1,-9]
+  ];
+  function chest(pose, runner) {
+    if (pose.rear >= 0) return [0,-3];
+    if (pose.camera && runner.laneIndex === 2) return [1,-3];
+    if (pose.directional || pose.camera) return strideChest[pose.cel.index];
+    return actionChest[pose.cel.frame.cell] || [0,-4];
+  }
+
+  function drawBib(badge, cx, cy) {
+    const {width, height, font, text, boosted, squeeze, baseline} = badge;
+    ctx.save();
+    ctx.translate(cx,cy);
+    const left = -width/2, top = -height/2;
+    roundedRect(left,top+.8,width,height,1.7,'#10142d55');
+    roundedRect(left,top,width,height,1.7,boosted ? '#fff2bc' : '#fffef8','#222639b8',.8);
+    ctx.fillStyle = boosted ? '#d79b39' : '#c64c50';
+    ctx.fillRect(left+1,top+.5,width-2,1.15);
+    ctx.scale(squeeze,1);
+    ctx.font = '900 ' + font + 'px system-ui,-apple-system,sans-serif';
+    ctx.fillStyle = '#111931';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(text,0,baseline);
+    ctx.restore();
+  }
+
   function athletes(game, runners) {
     // A moving athlete always strides. Only optional effects use reduced motion.
     const cssScale = ctx.canvas.clientHeight / 700 || 1;
@@ -787,17 +823,28 @@ function createTokyoRenderer({
       return pose;
     });
     for (const [i, runner] of runners.entries()) {
-      const x = runnerPoses[i].x;
-      const y = runner.y + runnerVisualOffset(runner);
+      const pose = runnerPoses[i];
       const scale = runnerScale(runner);
+      const [dx,dy] = chest(pose,runner);
       const text = String(runner.number);
-      const base = text.length >= 4 ? 19 : text.length === 3 ? 22 : 26;
+      const base = text.length >= 4 ? 19 : text.length === 3 ? 22 : 24;
       const font = Math.max(14 / cssScale, base * scale);
-      ctx.font = '1000 ' + font + 'px system-ui,-apple-system,sans-serif';
-      const width = Math.max(36 * scale, ctx.measureText(text).width + 8, font * 1.55);
-      const height = Math.max(29 * scale, font + 5);
-      const lift = drawAthlete(runnerPoses[i], scale, width);
-      badges.push({x, y: y - lift, width, height, font, text, boosted: runner.successes > 0});
+      ctx.font = '900 ' + font + 'px system-ui,-apple-system,sans-serif';
+      ctx.textBaseline = 'alphabetic';
+      const metrics = ctx.measureText(text);
+      const squeeze = text.length === 1 ? .94 : text.length === 2 ? .84 : .81;
+      const pad = Math.max(2 / cssScale, 2.4 * scale);
+      const width = Math.max(23 * scale, 15.5 / cssScale, metrics.width * squeeze + 2 * pad);
+      const ascent = metrics.actualBoundingBoxAscent || font * .76;
+      const descent = metrics.actualBoundingBoxDescent || 0;
+      const height = ascent + descent + 2 * pad + 1;
+      const baseline = (ascent - descent) / 2 + .6;
+      // Lower the plate when the phone's minimum type size exceeds the vest.
+      const clearance = Math.max(0, height * .5 - 7.6 * scale);
+      const badge = {x:pose.x + dx * scale, y:pose.y + dy * scale + clearance,
+        width, height, font, text, squeeze, baseline, boosted:runner.successes > 0};
+      drawAthlete(pose, scale, badge);
+      badges.push(badge);
     }
     drawRebound(game);
     // The beam crosses the road and bodies, below every number plate.
@@ -807,7 +854,7 @@ function createTokyoRenderer({
     // Resolve crowded arrivals in screen space. A bib stays within its runner's tap area.
     const placed = [];
     for (const badge of badges.reverse()) {
-      const {x, y, width, height, font, text, boosted} = badge;
+      const {x, y, width, height} = badge;
       if (y < 0 || y > 700 + height / 2 || x < -width / 2 || x > 390 + width / 2) continue;
       const margin = width / 2 + 2;
       const inset = Math.max(margin, Math.min(390 - margin, x));
@@ -820,9 +867,7 @@ function createTokyoRenderer({
           Math.abs(b.cy - center) < (b.height + height) / 2 + 2));
       const pos = free ?? cy;
       placed.push({cx, cy: pos, width, height});
-      roundedRect(cx - width / 2, pos - height / 2, width, height, 5,
-        boosted ? '#fff3be' : '#fffef8', ink, 1.6);
-      label(text, cx, pos, font, ink);
+      drawBib(badge, cx, pos);
     }
     ctx.restore();
   }
