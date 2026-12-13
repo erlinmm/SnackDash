@@ -165,12 +165,13 @@ function createTokyoRenderer({
   function glance(game, r, scale) {
     const state = motion.get(r);
     const remaining = stationY - (r.y + 42 * scale);
-    if (remaining <= 0 || r.laneIndex !== 0 || reducedMotion()) return 0;
+    if (remaining <= 0 || reducedMotion()) return 0;
     if (state.glanceStart == null) {
-      const lead = Math.min(64, Math.max(20, r.speed * .72));
+      const duration = [.72, .64, .56][r.laneIndex];
+      const lead = Math.min(64, Math.max(17, r.speed * duration));
       if (remaining > lead || remaining < r.speed * .38) return 0;
       state.glanceStart = game.sceneTime;
-      state.glanceDuration = Math.min(.72, remaining / Math.max(1, r.speed));
+      state.glanceDuration = Math.min(duration, remaining / Math.max(1, r.speed));
     }
     const progress = (game.sceneTime - state.glanceStart) / state.glanceDuration;
     // Ease back a little more slowly. End even if traffic stops the runner.
@@ -181,21 +182,17 @@ function createTokyoRenderer({
 
   function drawStride(game, r, pose, scale) {
     const {camera, row, cel, x, y} = pose;
-    const original = camera || row === 12;
-    const sheet = camera ? images.camera : original ? images.sakura : images['run' + row];
+
+    const sheet = camera ? images.camera : row === 12 ? images.sakura : images['run' + row];
     const w = sheet.naturalWidth / 8, h = w * 4 / 3;
     const front = camera && r.laneIndex === 2;
     const z = scale * 112 / (front ? 194 : 236);
     const dx = x - 96 * z, dy = y - (front ? 141 : 159) * z;
     const amount = glance(game, r, scale);
-    // Keep the same footfall through every head pose. The first three
-    // strips are regular lane cycles, followed by three stages of the turn.
-    // Blue and Sakura use their centre view only for the brief glance.
-    let strip = r.laneIndex;
-    if (strip === 0 && !reducedMotion()) {
-      if (original) strip = amount >= .62 ? 1 : 0;
-      else if (amount > .12) strip = amount < .5 ? 3 : amount < .88 ? 4 : 5;
-    }
+    // Each group of three strips keeps the same lane, body and footfall.
+    // The farther lanes spend less time at the full turn.
+    const stage = amount < .16 ? 0 : amount < [.58, .71, .83][r.laneIndex] ? 1 : 2;
+    const strip = r.laneIndex + 3 * stage;
     ctx.drawImage(sheet, cel.index * w, strip * h, w, h, dx, dy, 192 * z, 256 * z);
   }
 
@@ -263,7 +260,7 @@ function createTokyoRenderer({
     return true;
   }
 
-  // Eight 192×256 cells per row. Left and centre are oblique, right is
+  // Eight 192×256 cells per row. Each gaze has three lane cycles including
   // the front-facing main2 cycle. The final row is the volunteer.
   function cameraCel(row, frame, x, y, scale) {
     ctx.drawImage(images.camera, frame * 192, row * 256, 192, 256,
@@ -463,7 +460,7 @@ function createTokyoRenderer({
     ctx.translate(x, y);
     ctx.rotate(tilt);
     ctx.scale(scale, scale * (1 - dip));
-    if (row === 0) cameraCel(3, frame, -foot, -base, 1);
+    if (row === 0) cameraCel(9, frame, -foot, -base, 1);
     else ctx.drawImage(images.station, frame * 210, row * 228, 210, 228, -foot, -109, 105, 114);
     ctx.restore();
     // Keep the value stable while the hand moves through the exchange.

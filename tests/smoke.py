@@ -611,10 +611,10 @@ async def check_tokyo_camera(browser, preference):
     frames = await page.evaluate("""() => {
       const ctx = document.querySelector('#scene').getContext('2d');
       const draw = ctx.drawImage.bind(ctx);
-      const rows = [new Set(), new Set(), new Set(), new Set()];
+      const rows = Array.from({length:10}, () => new Set());
       ctx.drawImage = (image, ...args) => {
         const [x, y, w, h] = args;
-        if (image.naturalWidth === 1536 && w === 192 && h === 256) {
+        if (image.naturalHeight === 2560 && w === 192 && h === 256) {
           rows[y / h].add(x / w);
         }
         draw(image, ...args);
@@ -646,7 +646,7 @@ async def check_tokyo_camera(browser, preference):
     assert frames[1:3] == [list(range(8))] * 2, frames
     # The left lane returns to its forward-facing cycle after the glance.
     assert frames[0] == list(range(8)) if preference == 'reduce' else len(frames[0]) >= 2, frames
-    assert frames[3] == ([0, 4] if preference == 'reduce' else list(range(8))), frames
+    assert frames[9] == ([0, 4] if preference == 'reduce' else list(range(8))), frames
     await page.close()
 
 
@@ -668,15 +668,13 @@ async def check_tokyo_roster(browser):
       const g = {runners, sceneTime:0, runnerX:()=>120, combo:0};
       const pages = new Map(), strides = new Map();
       ctx.drawImage = (image,x,y,w,h) => {
-        if ((image.naturalHeight === 768 && w === 192 && h === 256) ||
-            (image.naturalHeight === 1152 && w === 144 && h === 192)) {
+        if (([2304,2560].includes(image.naturalHeight) && w === 192 && h === 256) ||
+            (image.naturalHeight === 1728 && w === 144 && h === 192)) {
           if (!reduced) {
-            if (w === 144) {
-              const strip = y / h;
-              if (!turns.has(image)) turns.set(image, []);
-              const history = turns.get(image);
-              if (history.at(-1) !== strip) history.push(strip);
-            }
+            const strip = y / h;
+            if (!turns.has(image)) turns.set(image, []);
+            const history = turns.get(image);
+            if (history.at(-1) !== strip) history.push(strip);
             return;
           }
           if (!strides.has(image)) strides.set(image, new Set());
@@ -696,11 +694,19 @@ async def check_tokyo_roster(browser):
       play(48);
       // A runner delayed at the station must still return to facing forward.
       reduced = false;
-      runners.forEach(r=>{r.y=189});
-      play(100);
-      const expected = '0,3,4,5,4,3,0';
-      if (turns.size !== 11 || [...turns.values()].some(seq=>seq.join() !== expected))
-        throw Error('Unexpected glance sequence ' + JSON.stringify([...turns.values()]));
+      for (const lane of [0,1,2]) {
+        turns.clear();
+        const group = runners.map(r=>({...r, laneIndex:lane, y:194}));
+        g.runners = group;
+        for (let i=0;i<70;i++) {
+          renderer.athletes(g, group);
+          g.sceneTime += 1/60;
+        }
+        const expected = [0,3,6,3,0].map(n=>lane+n).join();
+        if (turns.size !== 13 || [...turns.values()].some(seq=>seq.join() !== expected))
+          throw Error('Unexpected glance sequence ' + JSON.stringify([...turns.values()]));
+      }
+      g.runners = runners;
       reduced = true;
 
       runners.forEach(r=>{r.laneIndex=1});
@@ -721,10 +727,10 @@ async def check_tokyo_roster(browser):
         g.throwing=null;
         play(50);
       }
-      // Twelve directional cycles and four pages of three actors x 40 action poses.
+      // Thirteen directional cycles and four pages of three actors x 40 action poses.
       return [...strides.values(), ...pages.values()].map(cells=>cells.size);
     }""")
-    assert counts == [24]*12 + [120]*4, counts
+    assert counts == [24]*13 + [120]*4, counts
     await page.close()
 
 
