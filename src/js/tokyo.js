@@ -145,19 +145,58 @@ function createTokyoRenderer({
     const scale = runnerScale(r), cx = game.runnerX(r);
     const running = cel.name === 'run' || cel.name === 'fast_run';
     const camera = running && state.row === 0 && mode === 'normal';
-    const sakura = running && state.row === 12;
+    const directional = running && state.row !== 0;
     const s = scale * 112 / 296;
     // V1 also lifts the whole target on high scores. Do not stack jumps.
-    // Sakura's three cycles already include compression and takeoff.
+    // The directional cycles already include compression and takeoff.
     // Keep the essential gait in reduced motion and never double the lift.
-    const lift = sakura || reducedMotion() ? 0 : Math.max(0, cel.lift * s + runnerVisualOffset(r));
+    const lift = directional || reducedMotion() ? 0 : Math.max(0, cel.lift * s + runnerVisualOffset(r));
     const y = r.y + runnerVisualOffset(r) - lift;
     // R13 source coordinates, registered to the centre of each 326×334 cel.
     function anchor(key) {
       const [u, v] = cel.frame[key] || [135, 95];
       return {x: cx + (u - 163) * s, y: y + (v - 200) * s};
     }
-    return {row: state.row, camera, sakura, x: cx, y, s, cel, anchor, lift};
+    return {row: state.row, camera, directional, x: cx, y, s, cel, anchor, lift};
+  }
+
+  // Match the volunteer's ground plane without following the throwing hand.
+  const stationY = 252;
+  function glance(game, r, scale) {
+    const state = motion.get(r);
+    const remaining = stationY - (r.y + 42 * scale);
+    if (remaining <= 0 || r.laneIndex !== 0 || reducedMotion()) return 0;
+    if (state.glanceStart == null) {
+      const lead = Math.min(64, Math.max(24, r.speed * .88));
+      if (remaining > lead || remaining < r.speed * .38) return 0;
+      state.glanceStart = game.sceneTime;
+      state.glanceDuration = Math.min(.9, remaining / Math.max(1, r.speed));
+    }
+    const progress = (game.sceneTime - state.glanceStart) / state.glanceDuration;
+    // Ease back a little more slowly. End even if traffic stops the runner.
+    const t = Math.max(0, Math.min(1, progress / .26, (1 - progress) / .38,
+      remaining / Math.max(5, r.speed * .23)));
+    return t * t * (3 - 2 * t);
+  }
+
+  function drawStride(game, r, pose, scale) {
+    const {camera, row, cel, x, y} = pose;
+    const original = camera || row === 12;
+    const sheet = camera ? images.camera : original ? images.sakura : images['run' + row];
+    const w = sheet.naturalWidth / 8, h = w * 4 / 3;
+    const front = camera && r.laneIndex === 2;
+    const z = scale * 112 / (front ? 194 : 236);
+    const dx = x - 96 * z, dy = y - (front ? 141 : 159) * z;
+    const amount = glance(game, r, scale);
+    // Keep the same footfall through every head pose. The first three
+    // strips are regular lane cycles, followed by three stages of the turn.
+    // Blue and Sakura use their own oblique and centre cycles.
+    let strip = r.laneIndex;
+    if (strip === 0 && !reducedMotion()) {
+      if (original) strip = amount >= .5 ? 0 : 1;
+      else if (amount > .12) strip = amount < .5 ? 3 : amount < .88 ? 4 : 5;
+    }
+    ctx.drawImage(sheet, cel.index * w, strip * h, w, h, dx, dy, 192 * z, 256 * z);
   }
 
   function drawAthlete(game, r, scale, bibWidth) {
@@ -165,27 +204,21 @@ function createTokyoRenderer({
     const {camera, x, y, s, cel, anchor, lift} = pose;
     const frame = cel.frame.cell;
     ctx.save();
-    const airborne = pose.sakura ? cel.index % 4 >= 2 : lift > 1;
+    const airborne = pose.directional ? cel.index % 4 >= 2 : lift > 1;
     ctx.fillStyle = airborne ? 'rgba(35,28,66,.17)' : 'rgba(35,28,66,.26)';
     ctx.beginPath();
-    const ground = pose.sakura ? 42 * scale : camera && r.laneIndex !== 2 ? 40 * scale : (spec.groundY - 200) * s;
+    const ground = pose.directional ? 42 * scale : camera && r.laneIndex !== 2 ? 40 * scale : (spec.groundY - 200) * s;
     ctx.ellipse(x, r.y + ground, (airborne ? 14 : 16) * scale, 3 * scale, 0, 0, tau);
     ctx.fill();
-    if (pose.sakura) {
-      const z = scale * 112 / 236;
-      ctx.drawImage(images.sakura, cel.index * 192, r.laneIndex * 256, 192, 256,
-        x - 96 * z, y - 159 * z, 192 * z, 256 * z);
-    } else if (camera) {
-      const front = r.laneIndex === 2;
-      const z = scale * 112 / (front ? 194 : 236);
-      cameraCel(r.laneIndex, cel.index, x - 96 * z, y - (front ? 141 : 159) * z, z);
+    if (pose.directional || camera) {
+      drawStride(game, r, pose, scale);
     } else if (pose.row) {
       // Three athletes per page, seven rows of eight poses per athlete.
-      // The final strip faces down the right lane. All interactions keep
+      // Only action rows 1–5 are needed here. All interactions keep
       // R13 wrist and forehead registration in the original 224px square.
       const index = pose.row - 1;
       const page = images['team' + Math.floor(index / 3)];
-      const cell = frame < 8 && r.laneIndex === 2 ? frame + 48 : frame;
+      const cell = frame;
       const col = cell % 8, line = (index % 3) * 7 + Math.floor(cell / 8);
       ctx.drawImage(page, col * 136, line * 136, 136, 136,
         x - 168 * s, y - 201 * s, 336 * s, 336 * s);
@@ -379,7 +412,7 @@ function createTokyoRenderer({
       Math.sin(Math.PI * game.swapCue.age / game.swapCue.duration) : 0;
     const still = reducedMotion();
     const lift = game.phase === 'celebrate' && !still ? 12 * Math.abs(Math.sin(game.sceneTime * 10)) : 0;
-    if (row === 0) return volunteerPose(elapsed, swap, still, 252 - lift);
+    if (row === 0) return volunteerPose(elapsed, swap, still, stationY - lift);
     const releaseTime = releaseFor(game);
     const [foot, ...grips] = poses[row];
     let frame = 0, tilt = still ? 0 : .018 * Math.sin(game.sceneTime * 3), dip = 0;
@@ -399,7 +432,7 @@ function createTokyoRenderer({
       dip = (male ? .17 : .10) * bend;
     }
     if (still) { tilt = 0; dip = 0; }
-    const x = 121, y = 252 - lift, scale = .80;
+    const x = 121, y = stationY - lift, scale = .80;
     const dx = (grips[frame][0] - foot) * scale, dy = grips[frame][1] * scale * (1 - dip);
     return {
       x, y, scale, row, foot, frame, tilt, dip, swap,
@@ -418,7 +451,7 @@ function createTokyoRenderer({
     const releaseTime = releaseFor(game);
     const {x, y, scale, row, foot, base, frame, tilt, dip, swap, grip} = staffPose(game, elapsed);
     ctx.save();
-    ctx.translate(x, 252);
+    ctx.translate(x, stationY);
     ctx.scale(1, .21);
     const shadow = ctx.createRadialGradient(0, 0, 3, 0, 0, 29);
     shadow.addColorStop(0, '#341c41a8');

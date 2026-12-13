@@ -624,6 +624,7 @@ async def check_tokyo_camera(browser, preference):
       g.phase = 'playing';
       const r = g.runners.slice().sort((a,b) => a.y - b.y)[0];
       r.look.genderPresentation = 1;
+      r.y = 205;
       for (let i = 0; i < 3; i++) {
         r.laneIndex = r.targetLaneIndex = i;
         r.lane = (i - 1) * .67;
@@ -642,7 +643,9 @@ async def check_tokyo_camera(browser, preference):
       if (g.correct !== 1) throw Error('Camera throw did not complete');
       return rows.map(row => [...row].sort());
     }""")
-    assert frames[:3] == [list(range(8))] * 3, frames
+    assert frames[1:3] == [list(range(8))] * 2, frames
+    # Only a brief glance now uses the oblique strip at normal motion.
+    assert frames[0] == list(range(8)) if preference == 'reduce' else len(frames[0]) >= 2, frames
     assert frames[3] == ([0, 4] if preference == 'reduce' else list(range(8))), frames
     await page.close()
 
@@ -654,18 +657,31 @@ async def check_tokyo_roster(browser):
     counts = await page.evaluate("""async () => {
       const ctx = document.createElement('canvas').getContext('2d');
       const noop = () => {};
+      let reduced = true;
       const renderer = createTokyoRenderer({ctx, roundedRect:noop, label:noop,
-        runnerScale:()=>1, runnerVisualOffset:()=>0, reducedMotion:()=>true});
+        runnerScale:()=>1, runnerVisualOffset:()=>0, reducedMotion:()=>reduced});
       while (!renderer.ready()) await new Promise(resolve=>setTimeout(resolve,20));
       const runners = Array.from({length:13}, (_, id) => ({
         id, seed:id / 4, look:{genderPresentation:id<7?0:1}, speed:32, baseSpeed:32,
         laneIndex:0, y:200, number:24, successes:0
       }));
       const g = {runners, sceneTime:0, runnerX:()=>120, combo:0};
-      const pages = new Map(), strides = new Set();
+      const pages = new Map(), strides = new Map();
       ctx.drawImage = (image,x,y,w,h) => {
-        if (image.naturalHeight === 768 && w === 192 && h === 256)
-          strides.add(y / h * 8 + x / w);
+        if ((image.naturalHeight === 768 && w === 192 && h === 256) ||
+            (image.naturalHeight === 1152 && w === 144 && h === 192)) {
+          if (!reduced) {
+            if (w === 144) {
+              const strip = y / h;
+              if (!turns.has(image)) turns.set(image, []);
+              const history = turns.get(image);
+              if (history.at(-1) !== strip) history.push(strip);
+            }
+            return;
+          }
+          if (!strides.has(image)) strides.set(image, new Set());
+          strides.get(image).add(y / h * 8 + x / w);
+        }
         if (w !== 136 || h !== 136) return;
         if (!pages.has(image)) pages.set(image, new Set());
         pages.get(image).add(y / h * 8 + x / w);
@@ -676,7 +692,17 @@ async def check_tokyo_roster(browser):
           g.sceneTime += 1/60;
         }
       }
+      const turns = new Map();
       play(48);
+      // A runner delayed at the station must still return to facing forward.
+      reduced = false;
+      runners.forEach(r=>{r.y=183});
+      play(100);
+      const expected = '0,3,4,5,4,3,0';
+      if (turns.size !== 11 || [...turns.values()].some(seq=>seq.join() !== expected))
+        throw Error('Unexpected glance sequence ' + JSON.stringify([...turns.values()]));
+      reduced = true;
+
       runners.forEach(r=>{r.laneIndex=1});
       play(48);
       runners.forEach(r=>{r.laneIndex=2; r.speed=160});
@@ -695,10 +721,10 @@ async def check_tokyo_roster(browser):
         g.throwing=null;
         play(50);
       }
-      // Sakura uses 24 dedicated running cels instead of the 16 shared ones.
-      return [strides.size, ...Array.from(pages.values(), cells=>cells.size).sort()];
+      // Twelve directional cycles and four pages of three actors x 40 action poses.
+      return [...strides.values(), ...pages.values()].map(cells=>cells.size);
     }""")
-    assert counts == [24, 152, 168, 168, 168], counts
+    assert counts == [24]*12 + [120]*4, counts
     await page.close()
 
 
