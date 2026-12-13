@@ -34,6 +34,228 @@ function createTokyoRenderer({
     ctx.restore();
   }
 
+  // All festival positions use the same portrait coordinates as the street.
+  function dot(x, y, radius, color) {
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, tau);
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+
+  function glow(x, y, radius, color) {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, radius);
+    g.addColorStop(0, color);
+    g.addColorStop(1, color.slice(0, 7) + '00');
+    ctx.fillStyle = g;
+    ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+  }
+
+  const paths = new Map();
+  function path(d, fill, stroke, width = .6) {
+    if (!paths.has(d)) paths.set(d, new Path2D(d));
+    const shape = paths.get(d);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(shape); }
+    if (stroke) { ctx.lineWidth = width; ctx.strokeStyle = stroke; ctx.stroke(shape); }
+  }
+
+  function skytree(t, night) {
+    ctx.save();
+    ctx.translate(122, 8);
+    const steel = night ? '#394575' : '#94617c';
+    const edge = night ? '#9ddfff' : '#ffdaae';
+    const body = ctx.createLinearGradient(-5, 0, 5, 0);
+    body.addColorStop(0, edge);
+    body.addColorStop(.45, steel);
+    body.addColorStop(1, night ? '#25265d' : '#643d66');
+    path('M-5 168 Q-1 144 -1 117 H1 Q1 144 5 168Z', body, edge, .45);
+    path('M0 119V102 M-1 120V111H1V120', null, edge, .9);
+    for (let i = 0; i < 9; i++) {
+      const y = 165 - 4.6 * i, w = 4.2 - .36 * i;
+      ctx.beginPath();
+      ctx.moveTo(-w, y);
+      ctx.lineTo(w - .36, y - 4.6);
+      ctx.moveTo(w, y);
+      ctx.lineTo(.36 - w, y - 4.6);
+      ctx.strokeStyle = night ? '#aeaaff' : '#e7a585';
+      ctx.lineWidth = .45;
+      ctx.stroke();
+    }
+    path('M-6 133H6L3 138H-3Z M-3.6 122H3.6L2 126H-2Z', steel, edge);
+    path('M-5 134.5H5 M-3 123.5H3 M-4 132H4', null, night ? '#fffcd8' : '#ffe1a4', 1.1);
+    if (night) {
+      ctx.globalCompositeOperation = 'screen';
+      for (let i = 0; i < 15; i++) {
+        const y = 165 - 4 * i;
+        const k = .5 + .5 * Math.cos(t * 3.2 - i * .78);
+        const w = Math.max(0, (y - 118) * .103);
+        const color = i % 3 ? '#68ddff' : '#ea86ff';
+        ctx.globalAlpha = .12 + .88 * k * k;
+        glow(0, y, 5 + k * 3, color + 'aa');
+        dot((i % 2 ? w : -w), y, .65 + .9 * k, i % 3 ? "#c7ffff" : "#ffc9ff");
+      }
+      ctx.globalAlpha = .55 + .45 * Math.cos(t * 3);
+      glow(0, 102, 6, '#ff4168');
+      dot(0, 102, 1, '#fff0cb');
+    }
+    ctx.restore();
+  }
+
+  // Expand and slow each trail independently, then let the embers fall.
+  function firework(x, y, radius, color, phase) {
+    if (phase > 1.85) return;
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    if (phase < .4) {
+      const h = y + (165 - y) * (1 - phase / .4) ** 2;
+      glow(x, h, 3, '#ffb758');
+      ctx.fillStyle = '#ffe89c';
+      ctx.fillRect(x, h, .65, 5);
+    } else {
+      const age = (phase - .4) / 1.45;
+      const r = radius * (1 - (1 - age) ** 3);
+      ctx.globalAlpha = (1 - age) ** 1.3;
+      glow(x, y, 2 + radius * age, color + "70");
+      ctx.lineCap = 'round';
+      for (let i = 0; i < 62; i++) {
+        const a = i * 2.39996;
+        const size = r * (.33 + .67 * Math.abs(Math.sin(i * 17)));
+        const dx = size * Math.cos(a), dy = size * Math.sin(a);
+        const drop = 16 * age * age;
+        ctx.strokeStyle = i % 3 ? color : '#fff1bc';
+        ctx.lineWidth = i % 3 ? .64 : .46;
+        ctx.beginPath();
+        ctx.moveTo(x + dx * (.24 + age * .73), y + dy * (.24 + age * .73) + drop * .55);
+        ctx.lineTo(x + dx, y + dy + drop);
+        ctx.stroke();
+        dot(x + dx, y + dy + drop, .47, "#fff9c7");
+      }
+    }
+    ctx.restore();
+  }
+
+  function airship(x, y, night) {
+    ctx.save();
+    ctx.translate(x, y);
+    const enamel = ctx.createLinearGradient(0, -11, 0, 11);
+    ['#fffde1','#fff0bf','#f0a668','#934364','#40294f'].forEach((c,i) => enamel.addColorStop(i/4,c));
+    path('M-18 -4L-29 -11H-33L-30 -1L-34 9H-28L-18 4Z', '#bd2645','#55214a');
+    path('M-31 -8L-24 -4M-31 6L-25 3',null,'#ffda75',1.4);
+    path('M-8 7L-5 13H7L11 7Z','#332a53','#ffbc66');
+    path('M-30 0C-16 -13 20 -15 26 -3C34 13 -12 16 -30 0Z',enamel,'#642948',.85);
+    path('M-30 0Q-2 6 27 0Q-3 12 -30 0Z','#ba2848');
+    path('M-19 -4Q-3 -12 16 -7',null,'#fff9dd',1.1);
+    path('M-32 0L-23 -2L-16 0L-23 2Z','#ec4b44','#883353');
+    dot(6,-1,6,'#fff6ce');
+    dot(6,-1,4.2,'#df2441');
+    ctx.fillStyle = '#ffeb98';
+    for (let i = -4; i <= 5; i += 3) ctx.fillRect(i,10,1.7,1.9);
+    if (night) {
+      for (let i = 0; i < 9; i++) dot(-17+i*4,7.2-(i-5)**2*.135,.69,'#fff5aa');
+      glow(0,13,7,'#abfaff');
+      dot(0,13,1.6,'#fff');
+      glow(-29,-9,4,'#ff4c35');
+    }
+    ctx.restore();
+  }
+
+  // A travelling wave bends the spine and the scale pattern together.
+  function carp(t, y, length, color, dark) {
+    ctx.save();
+    ctx.translate(9,y);
+    ctx.scale(length/58,length/58);
+    const wave = u => Math.sin(u * .14 - t * 4) * (1 + .079 * u) - .085 * u;
+    const width = u => 7.4 - .076*u + Math.max(0,u-43)*.32;
+    const fabric = ctx.createLinearGradient(0,-10,0,7);
+    fabric.addColorStop(0,dark);
+    fabric.addColorStop(.36,color);
+    fabric.addColorStop(.8,color);
+    fabric.addColorStop(1,'#ffd8a6');
+    ctx.beginPath();
+    for (let u = 0; u <= 58; u+=2) ctx.lineTo(u,wave(u)-width(u));
+    ctx.lineTo(51,wave(51));
+    for (let u = 58; u >= 0; u-=2) ctx.lineTo(u,wave(u)+width(u));
+    ctx.closePath();
+    ctx.fillStyle = fabric;
+    ctx.fill();
+    ctx.strokeStyle = dark;
+    ctx.lineWidth = .9;
+    ctx.stroke();
+    ctx.clip();
+    ctx.strokeStyle = '#ffeac2';
+    ctx.lineWidth = 1;
+    for (let u = 15; u < 47; u+=6) {
+      for (let j = -1; j <= 1; j++) {
+        const x = u + (j ? 0 : 3), h = wave(x) + j * 4;
+        ctx.beginPath();
+        ctx.arc(x,h,2.65,-1.36,1.36);
+        ctx.stroke();
+      }
+    }
+    ctx.fillStyle = '#ffe5aa';
+    ctx.fillRect(1,-11,2.2,23);
+    dot(9,wave(9)-1,4.8,'#fff3ce');
+    dot(9,wave(9)-1,3.4,'#231b39');
+    dot(8,wave(9)-2,1.25,'white');
+    ctx.restore();
+  }
+
+  function festivalSky(t, night) {
+    ctx.save();
+    // Clip the skyline at the riverside railing.
+    ctx.clip(new Path2D('M0 66H213L127 175H0Z'));
+    if (night) {
+      firework(21,106,25,'#ff72a6',(t+.73)%3.8);
+      firework(146,113,24,'#ffd269',(t+2.8)%3.8);
+      firework(82,111,17,'#75e7ff',(t+1.52)%5.4);
+    }
+    skytree(t,night);
+    ctx.translate(57,6);
+    path('M5 175V110',null,'#633355',2.6);
+    path('M5 175V110',null,'#ffca71',1);
+    dot(5,110,2.4,'#ffce62');
+    path('M5 122L10 115V129Z M5 144L10 138V150Z',null,'#ffebac');
+    carp(t,122,51,'#ef314a','#8a1a40');
+    carp(t+.7,144,44,'#1482b8','#123465');
+    ctx.restore();
+  }
+
+  // A second ship enters as the first disappears behind the railing.
+  function flight(t, offset = 0) {
+    const x = (t * 13 + 87) % 182 + offset;
+    return {x, y:86 + 3 * Math.sin(x * .048)};
+  }
+
+  function searchlight(t) {
+    const {x,y} = flight(t);
+    const start = y + 13;
+    const phase = (t % 6.4) / 6.4;
+    const sweep = Math.sin(Math.PI * Math.min(1,phase/.56)) ** 2;
+    const endX = 48 + 56 * Math.sin(t * 1.6) + 228 * sweep;
+    const endY = 166 + 245 * sweep + 50 * Math.sin(t * 2.1) * sweep;
+    const power = Math.min(1, Math.max(0, Math.min(x,182-x)/18));
+    if (!power) return;
+    ctx.save();
+    ctx.globalAlpha *= power;
+    ctx.globalCompositeOperation = 'screen';
+    const cone = ctx.createLinearGradient(x,start,endX,endY);
+    cone.addColorStop(0,'#e3faff80');
+    cone.addColorStop(.44,'#96dfff32');
+    cone.addColorStop(1,'#afedff00');
+    const w = 16 + 39 * sweep;
+    ctx.beginPath();
+    ctx.moveTo(x-1,start);
+    ctx.lineTo(endX-w,endY);
+    ctx.quadraticCurveTo(endX,endY+w*.65,endX+w,endY);
+    ctx.lineTo(x+1,start);
+    ctx.fillStyle = cone;
+    ctx.fill();
+    ctx.translate(endX,endY);
+    ctx.scale(1,.51);
+    glow(0,0,w*1.26,'#a9edff90');
+    glow(0,0,w*.84,'#fff3bc59');
+    ctx.restore();
+  }
+
   function street(game) {
     const {inferno, fever, sceneTime} = game;
     const plate = inferno ? images.inferno : fever ? images.fever : images.normal;
@@ -55,6 +277,15 @@ function createTokyoRenderer({
       ctx.globalCompositeOperation = 'source-over';
     }
     if (inferno || fever) {
+      festivalSky(time, inferno);
+
+      ctx.save();
+      ctx.clip(new Path2D('M0 66H212L164 128H0Z'));
+      for (const offset of [-182, 0, 182]) {
+        const {x,y} = flight(time, offset);
+        if (x > -29 && x < 237) airship(x, y, inferno);
+      }
+      ctx.restore();
       // Keep the street lights behind the volunteer subdued.
       const strength = inferno ? .63 : .32;
       const shade = ctx.createRadialGradient(stationX, 202, 12, stationX, 202, 76);
@@ -69,7 +300,7 @@ function createTokyoRenderer({
       const phase = i * 1.618 + time * 2;
       const x = (i * 117.3 + time * (12 + i % 17)) % 435 - 22 + Math.sin(phase) * 14;
       const y = (i * 193.6 + time * (26 + i % 11)) % 734 - 17;
-      if (x < 80 && y < 205) continue; // Keep the skyline clear of foreground petals.
+      if ((x < 80 && y < 205) || ((fever || inferno) && x < 181 && y < 162)) continue; // Keep the skyline clear of foreground petals.
       if ((inferno || fever) && (x - stationX) ** 2 + (y - 202) ** 2 < 48 ** 2) continue;
       ctx.beginPath();
       ctx.ellipse(x, y, 2 + i % 4, 1.6 + Math.sin(phase), phase, 0, tau);
@@ -390,6 +621,8 @@ function createTokyoRenderer({
       badges.push({x, y: y - lift, width, height, font, text, boosted: runner.successes > 0});
     }
     drawRebound(game);
+    // The beam crosses the road and bodies, below every number plate.
+    if (game.inferno && !reducedMotion()) searchlight(game.sceneTime);
     // Resolve crowded arrivals in screen space. A bib stays within its runner's tap area.
     const placed = [];
     for (const badge of badges.reverse()) {
@@ -619,6 +852,16 @@ function createTokyoRenderer({
     castShadow(x, stationY, .92, jump > .1, paintStaff, grounded + (.22 - grounded) * jump);
     paintStaff(ctx);
     table(game.supplies.queue);
+    if (game.inferno && !reducedMotion()) {
+      // A weaker reflection across the table and festival costume.
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(58, 169, 92, 140);
+      ctx.clip();
+      ctx.globalAlpha = .28;
+      searchlight(game.sceneTime);
+      ctx.restore();
+    }
     // Keep the value stable while the hand moves through the exchange.
     if (elapsed < releaseTime || game.throwing?.hit || !game.throwing) {
       const supply = elapsed < releaseTime ? game.throwing.supply : game.supplies.held;

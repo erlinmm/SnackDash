@@ -694,6 +694,40 @@ async def check_tokyo_staff(browser):
     await page.close()
 
 
+async def check_tokyo_festival(browser, preference):
+    """Sample the rendered sky independently of running poses and petals."""
+    page = await browser.new_page(viewport={'width': 390, 'height': 844},
+                                  is_mobile=True, has_touch=True, reduced_motion=preference)
+    await page.add_init_script("window.requestAnimationFrame=()=>0; Math.random=()=>.875;")
+    await page.goto(HTML.as_uri())
+    result = await page.evaluate("""() => {
+      document.querySelector('#startBtn').click();
+      const g = SnackDashDebug.getGame();
+      g.phase = 'playing';
+      g.goFlash = 0;
+      const ctx = document.querySelector('#scene').getContext('2d');
+      const k = ctx.canvas.width / 390;
+      function sample(time, mode) {
+        g.sceneTime = time;
+        g.fever = mode > 0;
+        g.inferno = mode === 2;
+        g.draw();
+        const crop = (x,y,w,h) => ctx.getImageData(x*k,y*k,w*k,h*k).data;
+        return [crop(70,75,66,21), crop(72,123,35,31),
+                crop(117,115,11,32), crop(20,10,198,48)];
+      }
+      const modes = [];
+      for (let mode = 1; mode <= 2; mode++) {
+        const a = sample(0,mode), b = sample(1.7,mode);
+        modes.push(a.map((region,i) => region.some((c,j) => Math.abs(c-b[i][j]) > 3)));
+      }
+      return modes;
+    }""")
+    moving = preference != 'reduce'
+    assert result == [[moving, moving, False, False], [moving, moving, moving, False]], result
+    await page.close()
+
+
 async def check_tokyo_camera(browser, preference):
     """The ordinary Tokyo stride and throw must use all eight authored cels."""
     page = await browser.new_page(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, reduced_motion=preference)
@@ -943,6 +977,7 @@ async def main():
             print('Landscape fallback passed:',dims)
         for pref in ('reduce', 'no-preference'):
             await check_tokyo_camera(browser, pref)
+            await check_tokyo_festival(browser, pref)
         print('Tokyo Blue stride and volunteer camera frames passed')
         await check_tokyo_roster(browser)
         await check_tokyo_runner_actions(browser)
