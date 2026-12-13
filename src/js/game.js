@@ -1234,6 +1234,7 @@
       const outcome=resolveHit(this.combo,this.fever,runner.successes,yes);
         this.score+=outcome.delta;
         this.combo=outcome.combo;this.fever=outcome.fever;this.inferno=outcome.inferno;
+        const animatedHit = this.config.cityIndex === 0 && tokyo.impact(this, runner, yes, t.supply);
         this.maxCombo=Math.max(this.maxCombo,this.combo);
         if(yes){
           const oldRunnerNumber=runner.number;
@@ -1293,7 +1294,7 @@
           }else audio.wrong();
           if(outcome.delta<0)this.popEffect({kind:'score',text:'−'+I18n.formatNumber(Math.abs(outcome.delta)),x:fxX,y:fxY-42,color:'#db5344',life:1.05});
           else this.popEffect({kind:'combo',textKey:'feedback.noPenalty',x:fxX,y:fxY-65,life:.42});
-          this.popEffect({kind:'bonk',x:fxX,y:fxY-22,life:.7});
+          if (!animatedHit) this.popEffect({kind:'bonk',x:fxX,y:fxY-22,life:.7});
           // An incorrect supply actually hit this athlete, so use a pain reaction.
           this.emitRunnerReaction(runner,'pain',fxX,fxY-71);
           updateMatchHint(tr('feedback.incorrect',{supply:t.supply.number,runner:runner.number,points:I18n.formatNumber(outcome.delta)}));
@@ -1354,6 +1355,7 @@
       if(!nearest){showMessage(tr('game.tapRunner'),650);return;}
       this.swapCue=null; // A throw cancels the cue; the new supply is already active.
       this.throwing={runnerId:nearest.id,supply:this.supplies.held,elapsed:0,hit:false,reloaded:false,feverAtRelease:this.fever};
+      if (this.config.cityIndex === 0) tokyo.reach(this, nearest, matches(this.throwing.supply.number, nearest.number));
       audio.throw();
     }
     popEffect(fx){this.effects.push({age:0,...fx});}
@@ -1909,8 +1911,11 @@
     const launch = game.config.cityIndex === 0 && tokyo.ready() ? tokyo.launch(game) : null;
     const release = launch?.time ?? 0;
     if (t.elapsed < release) return;
-    const f=clamp((t.elapsed-release)/(.41-release),0,1),endX=game.runnerX(runner);
-    const endY=runner.y+runnerVisualOffset(runner)+(matches(t.supply.number,runner.number)?-12:-38)*runnerScale(runner);
+    const f=clamp((t.elapsed-release)/(.41-release),0,1);
+    const correct = matches(t.supply.number, runner.number);
+    const contact = launch ? tokyo.target(game, runner, correct) : null;
+    const endX = contact?.x ?? game.runnerX(runner);
+    const endY = contact?.y ?? runner.y + runnerVisualOffset(runner) + (correct ? -12 : -38) * runnerScale(runner);
     const inferno=t.feverAtRelease&&game.inferno,fever=t.feverAtRelease&&!inferno;
     const arc=t.feverAtRelease?108:68;
     const hand=launch?.hand ?? volunteerHandPoint(game.config.cityIndex);
@@ -1938,7 +1943,8 @@
     }
     ctx.restore();
     if (launch) {
-      const size = mix(26, t.feverAtRelease ? 46 : 38, Math.min(1, f * 4));
+      const flightSize = mix(26, t.feverAtRelease ? 46 : 38, Math.min(1, f * 4));
+      const size = contact ? mix(flightSize, contact.size, clamp((f - .74) / .26, 0, 1)) : flightSize;
       tokyo.item(t.supply, x, y, size, f * TAU - .075);
       return;
     }

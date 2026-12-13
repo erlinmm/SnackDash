@@ -8,7 +8,10 @@ function createTokyoRenderer({
   const imageCount = Object.keys(sources).length;
   for (const [key, url] of Object.entries(sources)) {
     const image = new Image();
-    image.onload = () => loaded++;
+    image.onload = () => {
+      if (key === 'pilots') loadPilots(image);
+      loaded++;
+    };
     image.src = url;
     images[key] = image;
   }
@@ -68,9 +71,27 @@ function createTokyoRenderer({
 
   // Portrait atlas: one 384×192 row per athlete. Torso, thigh, calf,
   // upper arm, fist/forearm and three shoe views share one costume palette.
-  const cast = [[2, 5, 6, 7, 8, 9], [0, 1, 3, 4, 10, 11]];
+  const cast = [[12, 2, 5, 6, 7, 8, 9], [0, 1, 3, 4, 10, 11]];
   const waist = [145, 144, 148, 147, 153, 151, 151, 151, 146, 145, 145, 149];
   const motion = new WeakMap();
+  // Use main2's original animation module for the two actors it supports.
+  // The packed portraits are their r03/run/00 frames, restored to source size.
+  const Pilot = window.SnackDashRunnerPilot;
+  const specialized = new Map([
+    [0, {id: 'blue', height: 262}],
+    [12, {id: 'sakura-visor', height: 293}]
+  ]);
+  const rebounds = new WeakMap();
+  let art;
+  function loadPilots(image) {
+    const sources = new Map([['demo/runner/blue/r03/run/00', 0],
+                             ['demo/runner/sakura-visor/r03/run/00', 258]]);
+    art = Pilot.create(null, (c, key, x, y, w, h) => {
+      if (!sources.has(key)) throw Error('Unknown runner portrait ' + key);
+      c.drawImage(image, sources.get(key), 0, 258, 334, x, y, w, h);
+    });
+  }
+
   function castRunners(runners, time) {
     const used = new Set(runners.map(r => motion.get(r)?.row));
     for (const r of runners) {
@@ -79,10 +100,99 @@ function createTokyoRenderer({
       const pool = gender < 2 ? cast[gender] : cast[r.id % 2];
       const free = pool.filter(row => !used.has(row));
       const choices = free.length ? free : pool;
-      const row = choices[Math.floor(r.seed * 173.731 + r.id) % choices.length];
+      // Prioritize one of each authored character in their respective pools.
+      const row = free.find(id => specialized.has(id)) ??
+        choices[Math.floor(r.seed * 173.731 + r.id) % choices.length];
       used.add(row);
-      motion.set(r, {row, time, phase: (r.seed / tau + r.id * .381966) % 1, lean: 0});
+      const rig = specialized.get(row);
+      motion.set(r, rig ? {rig, player: new Pilot.Player(r.seed)} :
+        {row, time, phase: (r.seed / tau + r.id * .381966) % 1, lean: 0});
     }
+  }
+
+  function poseFor(game, r) {
+    const state = motion.get(r);
+    if (!state?.player || !art) return null;
+    const {player, rig} = state;
+    const now = game.sceneTime * 1000, still = reducedMotion();
+    const phase = player.advance(now, r.speed, r.baseSpeed, still);
+    // V1 remains responsible for lane timing, position and tap geometry.
+    const dir = still || Math.abs(r.lateralVelocity || 0) < .07 ? 0 : Math.sign(r.lateralVelocity);
+    // A race can finish before a pending throw reaches its target.
+    if (!game.throwing && player.action === 'reach') player.reach(false, now);
+    const {action, elapsed, item} = player.current(now);
+    const cel = art.pose(rig.id, phase, dir, action, elapsed, item);
+    const s = runnerScale(r) * 112 / rig.height;
+    const [px, py] = cel.frame.pivot;
+    const x = game.runnerX(r) - px * s;
+    const y = r.y + runnerVisualOffset(r) - py * s;
+    function anchor(key) {
+      const [u, v] = cel.frame.anchors[key];
+      return {x: x + u * s, y: y + v * s};
+    }
+    return {x, y, s, cel, anchor};
+  }
+
+  function reach(game, runner, correct) {
+    castRunners(game.runners, game.sceneTime);
+    motion.get(runner).player?.reach(correct, game.sceneTime * 1000);
+  }
+
+  function target(game, runner, correct) {
+    const pose = poseFor(game, runner);
+    if (!pose) return null;
+    const size = correct ? Math.max(12, 19 * runnerScale(runner)) : 35;
+    return {...pose.anchor(correct ? 'hand' : 'forehead'), size};
+  }
+
+  function impact(game, runner, correct, supply) {
+    const player = motion.get(runner)?.player;
+    if (!player || !art) return false;
+    if (!correct && !reducedMotion()) {
+      const point = target(game, runner, false);
+      rebounds.set(game, {...point, start: game.sceneTime, supply});
+    }
+    const mode = game.inferno ? 'inferno' : game.fever ? 'fever' : 'normal';
+    player.impact(correct, mode, game.sceneTime * 1000, supply);
+    return true;
+  }
+
+  function drawPilot(game, runner, scale, bibWidth) {
+    const {x, y, s, cel, anchor} = poseFor(game, runner);
+    const [w, h] = cel.frame.sourceSize;
+    const cx = game.runnerX(runner), ground = y + cel.ground * s - runnerVisualOffset(runner);
+    ctx.save();
+    ctx.fillStyle = 'rgba(35,28,66,.25)';
+    ctx.beginPath();
+    ctx.ellipse(cx, ground, s * 36, s * 7, 0, 0, tau);
+    ctx.fill();
+    if (cel.image) ctx.drawImage(cel.image, x, y, w * s, h * s);
+    else {
+      ctx.drawImage(cel.lower, x, y, w * s, h * s);
+      ctx.drawImage(cel.upper, x + cel.offset[0] * s, y + (cel.offset[1] - cel.upperTop) * s,
+        w * s, (h + cel.upperTop) * s);
+    }
+    ctx.restore();
+    if (cel.held) {
+      const hand = anchor('hand');
+      // The portrait number plate is wider than the V2 vest. Keep the
+      // prop visible at its edge when the wrist folds in behind the bib.
+      const size = Math.max(12, 19 * scale);
+      const gripX = Math.abs(hand.y - runner.y - runnerVisualOffset(runner)) < 19 * scale
+        ? Math.min(hand.x, cx - bibWidth / 2 - size * .30) : hand.x;
+      item(cel.held, gripX, hand.y, size, -.18);
+    }
+  }
+
+  function drawRebound(game) {
+    const bounce = rebounds.get(game);
+    if (!bounce) return;
+    const q = (game.sceneTime - bounce.start) / .31;
+    if (q >= 1) { rebounds.delete(game); return; }
+    ctx.save();
+    ctx.globalAlpha = 1 - q;
+    item(bounce.supply, bounce.x + q * 90, bounce.y - 45 * Math.sin(Math.PI * q) + q * 24, 35, q * 5);
+    ctx.restore();
   }
 
   // A complete right foot cycle seen from the front. Screen Y is relative
@@ -148,8 +258,9 @@ function createTokyoRenderer({
     limb(row, 292, 30, elbow, elbowY, fist, fistY, 1 + drive * .1);
   }
 
-  function athlete(game, runner, x, y, scale, time) {
+  function athlete(game, runner, x, y, scale, time, bibWidth) {
     const state = motion.get(runner);
+    if (state.player) return drawPilot(game, runner, scale, bibWidth);
     const {row} = state;
     // Integrate cadence instead of multiplying an absolute clock by the
     // latest speed. A catch, pause or lane change never resets the stride.
@@ -219,15 +330,16 @@ function createTokyoRenderer({
       const x = game.runnerX(runner);
       const y = runner.y + runnerVisualOffset(runner);
       const scale = runnerScale(runner);
-      athlete(game, runner, x, y, scale, time);
       const text = String(runner.number);
       const base = text.length >= 4 ? 19 : text.length === 3 ? 22 : 26;
       const font = Math.max(14 / cssScale, base * scale);
       ctx.font = '1000 ' + font + 'px system-ui,-apple-system,sans-serif';
       const width = Math.max(36 * scale, ctx.measureText(text).width + 8, font * 1.55);
       const height = Math.max(29 * scale, font + 5);
+      athlete(game, runner, x, y, scale, time, width);
       badges.push({x, y, width, height, font, text, boosted: runner.successes > 0});
     }
+    drawRebound(game);
     // Resolve crowded arrivals in screen space. A bib stays within its runner's tap area.
     const placed = [];
     for (const badge of badges.reverse()) {
@@ -384,5 +496,5 @@ function createTokyoRenderer({
     }
   }
 
-  return {ready: () => imageCount > 0 && loaded === imageCount, street, athletes, tray, trayHitY, staff, item, launch};
+  return {ready: () => imageCount > 0 && loaded === imageCount, street, athletes, tray, trayHitY, staff, item, launch, reach, target, impact};
 }

@@ -602,6 +602,42 @@ async def check_tokyo_staff(browser):
     await page.close()
 
 
+async def check_tokyo_runner_actions(browser):
+    """Exercise the original V2 players through real portrait throw events."""
+    page = await browser.new_page(viewport={'width': 390, 'height': 844})
+    await page.add_init_script("""window.requestAnimationFrame=()=>0;
+        Math.random=()=>.875; Date.now=()=>17290982012;""")
+    await page.goto(HTML.as_uri())
+    actions = await page.evaluate("""() => {
+      const seen = [];
+      const proto = SnackDashRunnerPilot.Player.prototype;
+      const current = proto.current;
+      proto.current = function(now) {
+        const pose = current.call(this, now);
+        if (pose.action && seen.at(-1)!==pose.action) seen.push(pose.action);
+        return pose;
+      };
+      for (const [gender, combo, correct] of [[1,0,true],[1,0,false],[1,4,true],[1,9,true],[0,0,true]]) {
+        document.querySelector('#startBtn').click();
+        const g = SnackDashDebug.getGame();
+        g.phase='playing'; g.fever=combo>=5; g.combo=combo;
+        const r = g.runners.slice().sort((a,b)=>a.y-b.y)[0];
+        r.look.genderPresentation=gender;
+        r.number=correct ? g.supplies.held.number*2 : g.supplies.held.number+1;
+        g.draw();
+        g.tryThrow(g.runnerX(r), r.y);
+        if (g.throwing?.runnerId !== r.id) throw Error('Pilot throw did not select its target');
+        g.sceneTime+=.2; g.tickThrow(.2); g.draw();
+        g.sceneTime+=.22; g.tickThrow(.22); g.draw();
+        if (g.correct !== Number(correct)) throw Error('Unexpected throw outcome');
+        document.querySelector('#levelsBtn').click();
+      }
+      return seen;
+    }""")
+    assert actions == ['reach', 'catch', 'miss', 'reach', 'fever', 'reach', 'inferno', 'reach', 'catch'], actions
+    await page.close()
+
+
 async def main():
     async with async_playwright() as p:
         browser=await p.chromium.launch(headless=True, executable_path=os.environ.get('PLAYWRIGHT_CHROMIUM_EXECUTABLE') or None, args=['--no-sandbox'])
@@ -616,6 +652,8 @@ async def main():
         for dims in [(568,320),(844,390),(914,411),(1024,768)]:
             await check_landscape_fallback(browser,*dims)
             print('Landscape fallback passed:',dims)
+        await check_tokyo_runner_actions(browser)
+        print('Tokyo runner reach, catch, miss, Fever and Inferno passed')
         await check_tokyo_staff(browser)
         print('Tokyo staff portraits, persistence, localization and city scope passed')
         await check_installed_controls(browser)

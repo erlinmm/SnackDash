@@ -20,10 +20,11 @@ SOURCES = {
 def tokyo_renderer() -> str:
     renderer = (ROOT / 'src/js/tokyo.js').read_text(encoding='utf-8')
     images = {}
-    for name in ('normal', 'fever', 'inferno', 'runners', 'station'):
+    for name in ('normal', 'fever', 'inferno', 'runners', 'station', 'pilots'):
         data = (ROOT / 'assets/tokyo' / f'{name}.webp').read_bytes()
         images[name] = 'data:image/webp;base64,' + base64.b64encode(data).decode('ascii')
-    return renderer.replace('/* TOKYO_IMAGES */ {}', json.dumps(images))
+    animation = (ROOT / 'assets/source/global/athletes/shared/animation_templates/runner_animation.js').read_text(encoding='utf-8')
+    return animation + '\n' + renderer.replace('/* TOKYO_IMAGES */ {}', json.dumps(images))
 
 
 def build(destination: Path) -> Path:
