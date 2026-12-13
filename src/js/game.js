@@ -1301,7 +1301,7 @@
           const tier=outcome.delta<=20?1:outcome.delta<=30?2:3;
           this.popEffect({kind:'score',text:'+'+I18n.formatNumber(outcome.delta),x:fxX,y:fxY-48,
             size:tier===1?25:tier===2?29:34,color:this.inferno?'#ffdc65':this.fever?'#e8a048':'#0f9870',life:.52});
-          if(!(outcome.activated||outcome.infernoActivated))
+          if(!animatedHit && !(outcome.activated||outcome.infernoActivated))
             this.popEffect({kind:'hitBurst',x:fxX,y:fxY-10,tier,
               mode:this.inferno?'inferno':this.fever?'fever':'normal',
               life:tier===3?.55:.43});
@@ -1505,7 +1505,7 @@
         for(const r of sorted)drawRunner(r,this.sceneTime,this.runnerX(r));
         drawTable(this.supplies.queue,this.sceneTime);
       }
-      drawSwapCelebration(this.swapCue,this.sceneTime); // Large effects sit behind the hand and its readable digits.
+      if (!illustrated) drawSwapCelebration(this.swapCue,this.sceneTime);
       if (illustrated) tokyo.staff(this);
       else drawVolunteer(this.sceneTime,this.throwing,this.phase,this.celebrationTime,this.supplies.held,this.config.level,this.fever,this.swapCue);
       if(this.phase==='celebrate' && this.config.level===100){

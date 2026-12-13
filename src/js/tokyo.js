@@ -107,27 +107,29 @@ function createTokyoRenderer({
     ctx.globalCompositeOperation = 'screen';
     if (phase < .4) {
       const h = y + (165 - y) * (1 - phase / .4) ** 2;
-      glow(x, h, 3, '#ffb758');
+      glow(x, h, 5, '#ffb758');
       ctx.fillStyle = '#ffe89c';
       ctx.fillRect(x, h, .65, 5);
     } else {
       const age = (phase - .4) / 1.45;
       const r = radius * (1 - (1 - age) ** 3);
-      ctx.globalAlpha = (1 - age) ** 1.3;
-      glow(x, y, 2 + radius * age, color + "70");
+      ctx.globalAlpha = Math.min(1, (1 - age) ** 1.2 * 1.45);
+      glow(x, y, 8 + r * .76, color + '66');
+      glow(x, y, 15 * (1-age), '#fff1a2a8');
       ctx.lineCap = 'round';
-      for (let i = 0; i < 62; i++) {
+      for (let i = 0; i < 82; i++) {
         const a = i * 2.39996;
         const size = r * (.33 + .67 * Math.abs(Math.sin(i * 17)));
         const dx = size * Math.cos(a), dy = size * Math.sin(a);
-        const drop = 16 * age * age;
+        const drop = (24 + 9 * Math.cos(i*11)) * age * age;
         ctx.strokeStyle = i % 3 ? color : '#fff1bc';
-        ctx.lineWidth = i % 3 ? .64 : .46;
+        ctx.lineWidth = (i % 3 ? 1.1 : .85) * (1 - .65 * age);
         ctx.beginPath();
         ctx.moveTo(x + dx * (.24 + age * .73), y + dy * (.24 + age * .73) + drop * .55);
-        ctx.lineTo(x + dx, y + dy + drop);
+        ctx.quadraticCurveTo(x + dx * (.65 + .35 * age), y + dy * (.65 + .35 * age) + drop * .6,
+          x + dx, y + dy + drop);
         ctx.stroke();
-        dot(x + dx, y + dy + drop, .47, "#fff9c7");
+        dot(x + dx, y + dy + drop, .85 + .34 * Math.sin(i + 13 * age), '#fff9c7');
       }
     }
     ctx.restore();
@@ -241,12 +243,16 @@ function createTokyoRenderer({
     ctx.save();
     // Clip the skyline at the riverside railing.
     ctx.clip(new Path2D('M0 66H213L127 175H0Z'));
-    if (night) {
-      firework(21,106,25,'#ff72a6',(t+.73)%2.95);
-      firework(146,113,24,'#ffd269',(t+2.2)%2.95);
-      firework(82,111,17,'#75e7ff',(t+1.52)%3.9);
-    }
     skytree(t,night);
+    ctx.restore();
+    // The shells burst in front of both landmarks, behind the race.
+    if (night) {
+      firework(40,122,61,'#ff72a6',(t+.73)%2.95);
+      firework(129,116,58,'#ffd269',(t+2.2)%2.95);
+      firework(82,105,34,'#75e7ff',(t+1.52)%3.9);
+    }
+    ctx.save();
+    ctx.clip(new Path2D('M0 66H213L127 175H0Z'));
     ctx.translate(57,6);
     path('M5 175V110',null,'#633355',2.6);
     path('M5 175V110',null,'#ffca71',1);
@@ -257,47 +263,164 @@ function createTokyoRenderer({
     ctx.restore();
   }
 
-  function searchlight(t) {
-    // Pass the beam to the middle ship while the near one is offscreen.
-    const near = flight(t, fleet[2]);
-    const ship = near.x > 0 && near.x < 182 ? fleet[2] : fleet[1];
-    const {x,y} = flight(t,ship);
-    const start = y + 13 * ship.scale;
-    const phase = (t % 4.8) / 4.8;
-    const sweep = Math.sin(Math.PI * Math.min(1,phase/.56)) ** 2;
-    const endX = 48 + 56 * Math.sin(t * 1.6) + 228 * sweep;
-    const endY = 166 + 245 * sweep + 50 * Math.sin(t * 2.1) * sweep;
-    const edge = Math.min(x,182-x);
-    const transfer = ship === fleet[1] ? Math.min(1,Math.max(-near.x,near.x-182)/15) : 1;
-    const power = transfer * Math.min(1, Math.max(0, edge/18));
-    if (!power) return;
+  // Build once. Each pass projects this soft cone from the gondola
+  // to the road without blurring an entire mobile canvas per frame.
+  let beam;
+  function beamTexture() {
+    if (beam) return beam;
+    beam = document.createElement('canvas');
+    beam.width = 256;
+    beam.height = 384;
+    const c = beam.getContext('2d');
+    for (let row = 0; row < beam.height; row++) {
+      const depth = row / (beam.height - 1);
+      const half = 3 + 125 * depth;
+      const fade = (1 - .38 * depth) * Math.min(1, (1-depth)*10);
+      const band = c.createLinearGradient(128-half, 0, 128+half, 0);
+      band.addColorStop(0, '#8fdcff00');
+      band.addColorStop(.16, '#86cbff12');
+      band.addColorStop(.23, '#76caff97');
+      band.addColorStop(.27, '#94e6ffab');
+      band.addColorStop(.5, '#e5fbffcf');
+      band.addColorStop(.73, '#94e6ffab');
+      band.addColorStop(.77, '#76caff97');
+      band.addColorStop(.84, '#86cbff12');
+      band.addColorStop(1, '#8fdcff00');
+      c.globalAlpha = fade;
+      c.fillStyle = band;
+      c.fillRect(0, row, 256, 1);
+    }
+    return beam;
+  }
+
+  // A distant gondola illuminates only the river skyline behind the rail.
+  const skyline = new Path2D('M0 66H211L125 175L86 222H0Z');
+  function cityLights(t) {
     ctx.save();
-    ctx.globalAlpha *= power;
+    ctx.clip(skyline);
     ctx.globalCompositeOperation = 'screen';
-    const cone = ctx.createLinearGradient(x,start,endX,endY);
-    cone.addColorStop(0,'#e3faff80');
-    cone.addColorStop(.44,'#96dfff32');
-    cone.addColorStop(1,'#afedff00');
-    const w = 16 + 39 * sweep;
-    ctx.beginPath();
-    ctx.moveTo(x-1,start);
-    ctx.lineTo(endX-w,endY);
-    ctx.quadraticCurveTo(endX,endY+w*.65,endX+w,endY);
-    ctx.lineTo(x+1,start);
-    ctx.fillStyle = cone;
-    ctx.fill();
-    ctx.translate(endX,endY);
-    ctx.scale(1,.51);
-    glow(0,0,w*1.26,'#a9edff90');
-    glow(0,0,w*.84,'#fff3bc59');
+    for (const ship of fleet) {
+      const {x,y} = flight(t,ship);
+      if (x < 0 || x > 178) continue;
+      const start = y + 13 * ship.scale;
+      const endX = Math.min(101, x + 19 * Math.sin(t * .9 + ship.lead));
+      const endY = 184 + 12 * Math.cos(t + ship.lead);
+      ctx.globalAlpha = .28 + .38 * ship.scale;
+      shaft(x,start,endX,endY,9 + ship.scale * 11);
+      glow(x,start,6,'#d8faff');
+      glow(endX,endY,15,'#ffdfa982');
+    }
     ctx.restore();
+  }
+
+  function shaft(x, y, targetX, targetY, width) {
+    ctx.save();
+    ctx.transform(1, 0, (targetX-x)/(targetY-y), 1, x, y);
+    ctx.drawImage(beamTexture(), -width, 0, width * 2, targetY-y);
+    ctx.restore();
+  }
+
+  // The race lights hang outside the frame. Land the pools on the asphalt
+  // before casting runner shadows, then pass the shafts over the runners.
+  function overhead(t, gentle, floor) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    for (let side = 0; side < 2; side++) {
+      const a = t * (side ? .94 : 1.21) + (side ? 3.7 : 0);
+      const depth = .5 - .5 * Math.cos(a);
+      const x = (side ? 272 : 173) + (gentle ? 42 : 89) * Math.sin(a);
+      const y = (side ? 237 : 362) + (gentle ? 171 : 338) * depth;
+      const w = 54 + y * .084;
+      ctx.save();
+      ctx.globalAlpha = (gentle ? .42 : .77) * (side ? .75 : 1);
+      if (floor) {
+        ctx.translate(x,y);
+        ctx.scale(1,.43 + .18 * depth);
+        glow(0,0,w*1.47,side ? '#ffc1a8ce' : '#84d9ffe0');
+        glow(0,0,w,'#fff7cebc');
+        glow(0,0,w*.59,'#fffef481');
+      } else {
+        shaft(side ? 532 : 269, side ? -225 : -145, x,y,w*.94);
+      }
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  // Only the falling, cooling trails enter the shot. The burst is above it.
+  function embers(t) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 57; i++) {
+      const group = i % 3;
+      const seed = (i * .618034) % 1;
+      const age = (t + group * 1.24 + seed * .34) % 3.72;
+      const p = age / (1.95 + seed * .82);
+      if (p >= 1) continue;
+      const drift = Math.sin(i * 93.07);
+      const x = [321,118,235][group] + drift * (72 + 147 * p) + 24 * Math.sin(i + age);
+      const y = -25 + (245 + 376 * seed) * (.58 * p + .42 * p*p);
+      if (x < -10 || x > 400 || y < 0) continue;
+      const heat = Math.sin(Math.PI * Math.pow(p,.72));
+      ctx.globalAlpha = heat * (.79 + .19 * Math.sin(15*t + i));
+      ctx.strokeStyle = group === 1 ? '#ffac59' : '#ffe186';
+      ctx.lineWidth = .52 + seed * .65;
+      ctx.beginPath();
+      ctx.moveTo(x - drift * 3, y - 5 - 14 * seed);
+      ctx.quadraticCurveTo(x - drift * 2,y - 6,x,y);
+      ctx.stroke();
+      dot(x,y,1.25,'#fff4bd');
+      dot(x - drift * 4,y - 11 - 17 * seed,.65,'#ffc364');
+      if (i % 3 !== 0) glow(x,y,5.4,'#ffb949b0');
+    }
+    ctx.restore();
+  }
+
+  const paperColors = ['#ff4763','#ffdb39','#5bf3a0','#50caff','#cf85ff'];
+  const petal = new Path2D('M-5 0Q-2 -4 4 -2L3 0L5 1Q0 5 -5 0Z');
+  function streetBreeze(t, night) {
+    // Nearby petals lift, roll and settle. The shadow stays on the road.
+    const count = night ? 100 : 52;
+    for (let i = 0; i < count; i++) {
+      const paper = i >= 52;
+      const phase = i * 2.4 + t * (1.3 + i % 7 * .21);
+      const y = (i * 173.3 + t * (14 + i % 11)) % 760 - 26;
+      const x = (i * 97.7 + t * (27 + i % 17)) % 480 - 45 + 13 * Math.sin(phase);
+      if (x < 291 - y * .55 || x < -12 || x > 402) continue;
+      const z = .45 + .85 * y/700;
+      const lift = z * (3 + 24 * Math.max(0,Math.sin(phase)) ** 2);
+      ctx.save();
+      ctx.fillStyle = 'rgba(26,11,51,.25)';
+      ctx.beginPath();
+      ctx.ellipse(x + 2, y, 4*z, 1.35*z, 0, 0, tau);
+      ctx.fill();
+      ctx.translate(x,y-lift);
+      ctx.rotate(phase * .91);
+      ctx.scale(z, z * (.16 + .84 * Math.abs(Math.cos(phase * 1.6))));
+      if (paper) {
+        ctx.fillStyle = paperColors[i%5];
+        ctx.fillRect(-4.5,-2.1,9,4.2);
+        ctx.fillStyle = '#ffffff60';
+        ctx.fillRect(-4.5,-2.1,3,4.2);
+      } else {
+        ctx.fillStyle = i % 3 ? '#ffadd1' : '#ffe2eb';
+        ctx.fill(petal);
+      }
+      ctx.restore();
+    }
+  }
+
+  function festivalTime(game) {
+    const mode = festivalMotion();
+    return mode === 'off' ? 0 : game.sceneTime * (mode === 'gentle' ? .4 : 1);
   }
 
   function street(game) {
     const {inferno, fever, sceneTime} = game;
     const plate = inferno ? images.inferno : fever ? images.fever : images.normal;
     ctx.drawImage(plate, 0, 0, 390, 700);
-    const time = reducedMotion() ? 0 : sceneTime;
+    const time = fever || inferno ? festivalTime(game) : reducedMotion() ? 0 : sceneTime;
     ctx.save();
     if (fever) {
       ctx.globalCompositeOperation = 'screen';
@@ -314,10 +437,14 @@ function createTokyoRenderer({
       ctx.globalCompositeOperation = 'source-over';
     }
     if (inferno || fever) {
-      // The OS motion preference still controls petals and screen effects.
       const mode = festivalMotion();
-      const skyTime = mode === 'full' ? sceneTime : mode === 'gentle' ? sceneTime * .4 : 0;
+      const skyTime = time;
       festivalSky(skyTime, inferno);
+      if (inferno && mode !== 'off') {
+        cityLights(skyTime);
+        overhead(skyTime, mode === 'gentle', true);
+      }
+      streetBreeze(skyTime, inferno);
 
       ctx.save();
       ctx.clip(new Path2D('M0 66H212L164 128H0Z'));
@@ -332,7 +459,8 @@ function createTokyoRenderer({
       ctx.fillStyle = shade;
       ctx.fillRect(stationX - 76, 126, 152, 152);
     }
-    const count = inferno ? 80 : fever ? 54 : 19;
+    if (inferno && festivalMotion() === 'full') embers(sceneTime);
+    const count = inferno || fever ? 24 : 19;
     for (let i = 0; i < count; i++) {
       const phase = i * 1.618 + time * 2;
       const x = (i * 117.3 + time * (12 + i % 17)) % 435 - 22 + Math.sin(phase) * 14;
@@ -341,7 +469,7 @@ function createTokyoRenderer({
       if ((inferno || fever) && (x - stationX) ** 2 + (y - 202) ** 2 < 48 ** 2) continue;
       ctx.beginPath();
       ctx.ellipse(x, y, 2 + i % 4, 1.6 + Math.sin(phase), phase, 0, tau);
-      ctx.fillStyle = inferno && i % 2 ? '#fff196e6' : i % 3 ? '#ffb9d7da' : '#fff6fae8';
+      ctx.fillStyle = i % 3 ? '#ffb9d7da' : '#fff6fae8';
       ctx.fill();
     }
     ctx.restore();
@@ -563,6 +691,19 @@ function createTokyoRenderer({
     c.restore();
   }
 
+  // A short glint follows the item instead of expanding across the lane.
+  function glint(x, y, size, progress) {
+    if (!(progress > 0 && progress < 1) || reducedMotion()) return;
+    ctx.save();
+    ctx.globalAlpha *= Math.sin(Math.PI * progress);
+    ctx.translate(x + size * (.24 + .29 * progress), y - size * (.28 + .26 * progress));
+    ctx.scale(.8,1);
+    glow(0, 0, 9, '#ffe990b0');
+    path('M0 -5 Q.4 -.4 4 0 Q.4 .4 0 5 Q-.4 .4 -4 0 Q-.4 -.4 0 -5Z', '#fffbe1');
+    dot(-6, 3 - 6 * progress, 1.1, '#ffdc82');
+    ctx.restore();
+  }
+
   function drawAthlete(pose, scale, bibWidth) {
     const {x, y, cel, anchor, lift, mirror} = pose;
     paintRunner(ctx, pose);
@@ -575,6 +716,7 @@ function createTokyoRenderer({
       }
       ctx.globalAlpha *= cel.heldAlpha;
       item(cel.item, hand.x, hand.y, size, -.18);
+      glint(hand.x, hand.y, size, (cel.local - clips[cel.name].illustrated.contactMs) / 280);
     }
     ctx.restore();
     return lift;
@@ -659,7 +801,9 @@ function createTokyoRenderer({
     }
     drawRebound(game);
     // The beam crosses the road and bodies, below every number plate.
-    if (game.inferno && festivalMotion() === 'full') searchlight(game.sceneTime);
+    if (game.inferno && festivalMotion() !== 'off') {
+      overhead(festivalTime(game), festivalMotion() === 'gentle', false);
+    }
     // Resolve crowded arrivals in screen space. A bib stays within its runner's tap area.
     const placed = [];
     for (const badge of badges.reverse()) {
@@ -707,7 +851,7 @@ function createTokyoRenderer({
         label('↻', x, 29, 25, ink);
         continue;
       }
-      item(supply, x, 42, 26);
+      item(supply, x, 39.5, 22);
       label(supply.number, x, 16, 23, ink);
     }
     ctx.restore();
@@ -889,16 +1033,6 @@ function createTokyoRenderer({
     castShadow(x, stationY, .92, jump > .1, paintStaff, grounded + (.22 - grounded) * jump);
     paintStaff(ctx);
     table(game.supplies.queue);
-    if (game.inferno && festivalMotion() === 'full') {
-      // A weaker reflection across the table and festival costume.
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(58, 169, 92, 140);
-      ctx.clip();
-      ctx.globalAlpha = .28;
-      searchlight(game.sceneTime);
-      ctx.restore();
-    }
     // Keep the value stable while the hand moves through the exchange.
     if (elapsed < releaseTime || game.throwing?.hit || !game.throwing) {
       const supply = elapsed < releaseTime ? game.throwing.supply : game.supplies.held;
@@ -915,6 +1049,7 @@ function createTokyoRenderer({
             grip.x - 16 * scale, grip.y + (row < 2 ? 5 * scale : 0), 32 * scale, 20 * scale);
         }
       }
+      if (game.swapCue) glint(grip.x, grip.y, size, game.swapCue.age / game.swapCue.duration);
       const cx = stationX + 36, cy = stationY - 104;
       roundedRect(cx - 21, cy - 17, 42, 34, 9, '#fff9dc', '#a62a4d', 2.6);
       label(supply.number, cx, cy, 28 + 2 * swap, ink);

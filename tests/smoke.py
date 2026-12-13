@@ -651,7 +651,11 @@ async def check_tokyo_staff(browser):
           const t = ctx.getTransform(), k = ctx.canvas.width / 390;
           const x = Math.round(t.e / k), y = Math.round(t.f / k);
           const crop = args.slice(0,4).join();
-          if (y === 48) trayIcons[[50,122,194].indexOf(x)] = crop;
+          if (y < 65 && [50,122,194].includes(x)) {
+            const bottom = (t.f + t.d * args[7] / 2) / k;
+            if (bottom > 56.6) throw Error('Tray icon lacks bottom padding');
+            trayIcons[[50,122,194].indexOf(x)] = crop;
+          }
           const index = slots.findIndex(([u,v])=>x===u && y>=v-12 && y<=v-8);
           if (index >= 0) tableIcons[index] = crop;
         }
@@ -707,7 +711,26 @@ async def check_tokyo_festival(browser, preference):
       g.goFlash = 0;
       const ctx = document.querySelector('#scene').getContext('2d');
       const k = ctx.canvas.width / 390;
+      // Verify that the cone actually reaches the road, not just the skyline.
+      const paint = ctx.drawImage.bind(ctx);
+      let beamDepth = 0, cityLights = 0, overheadLights = 0;
+      ctx.drawImage = (image,...args) => {
+        if (image instanceof HTMLCanvasElement && image.width === 256 &&
+            image.height === 384 && ctx.globalCompositeOperation === 'screen') {
+          const m = ctx.getTransform();
+          const depth = m.f/k + args[3];
+          if (m.f < 0) {
+            overheadLights++;
+            beamDepth = Math.max(beamDepth, depth);
+          } else {
+            cityLights++;
+            if (depth > 205) throw Error('Distant gondola reaches the road');
+          }
+        }
+        paint(image,...args);
+      };
       function sample() {
+        beamDepth = cityLights = overheadLights = 0;
         g.draw();
         const crop = (x,y,w,h) => ctx.getImageData(x*k,y*k,w*k,h*k).data;
         return [crop(70,75,66,21), crop(72,123,35,31),
@@ -719,20 +742,26 @@ async def check_tokyo_festival(browser, preference):
         const a = sample();
         for (let i = 0; i < 24; i++) g.update(1/30);
         const b = sample();
+        if (!night && (overheadLights || cityLights)) throw Error('Unexpected Fever light');
+        if (beamDepth && (overheadLights !== 2 || !cityLights || beamDepth < 320))
+          throw Error('Missing independent light layers');
         return a.map((region,i) => region.some((c,j) => Math.abs(c-b[i][j]) > 3));
       }
       const button = document.querySelector('#festivalMotion');
       const defaults = [moving(false), moving(true)];
+      if (!beamDepth) throw Error('Missing default spotlight');
       g.pause();
       if (!button.offsetWidth) throw Error('Missing festival control');
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) button.click();
       g.pause();
       if (button.offsetWidth) throw Error('Control covers the race');
       const full = moving(true);
+      if (beamDepth < 685) throw Error('Beam misses foreground');
       g.pause();
       button.click();
       g.pause();
       const off = moving(true);
+      if (beamDepth || cityLights) throw Error('Beam remains with animation off');
       return [...defaults, full, off];
     }""")
     assert result == [[True, True, False, False], [True, True, True, False],
