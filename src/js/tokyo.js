@@ -42,7 +42,7 @@ function createTokyoRenderer({
       ctx.globalCompositeOperation = 'screen';
       for (let i = 0; i < 4; i++) {
         const x = i % 2 ? 402 : -12;
-        const y = 120 + 160 * i + 45 * Math.sin(time * 2 + i);
+        const y = 315 + 104 * i + 45 * Math.sin(time * 2 + i);
         const glow = ctx.createRadialGradient(x, y, 2, x, y, 145);
         const cool = i % 2 ? '#239cffac' : '#eb38ffbc';
         glow.addColorStop(0, inferno ? cool : '#ff9d39ab');
@@ -57,6 +57,7 @@ function createTokyoRenderer({
       const phase = i * 1.618 + time * 2;
       const x = (i * 117.3 + time * (12 + i % 17)) % 435 - 22 + Math.sin(phase) * 14;
       const y = (i * 193.6 + time * (26 + i % 11)) % 734 - 17;
+      if (x < 80 && y < 205) continue; // Keep the skyline clear of foreground petals.
       ctx.beginPath();
       ctx.ellipse(x, y, 2 + i % 4, 1.6 + Math.sin(phase), phase, 0, tau);
       ctx.fillStyle = inferno && i % 2 ? '#fff196e6' : i % 3 ? '#ffb9d7da' : '#fff6fae8';
@@ -136,32 +137,33 @@ function createTokyoRenderer({
     ctx.restore();
   }
 
+  // V1 slot centres and a lower touch margin keep quick swaps comfortable.
+  const trayTop = 6;
+  const trayHeight = 59;
+  function trayHitY(y) {
+    return y >= trayTop - 3 && y <= trayTop + trayHeight + 25;
+  }
+
   function tray(queue) {
     ctx.save();
-    ctx.shadowColor = '#211b4c66';
-    ctx.shadowBlur = 8;
-    ctx.shadowOffsetY = 4;
-    roundedRect(7, 17, 230, 118, 11, '#602039', '#401d3a', 3);
+    ctx.translate(0, trayTop);
+    ctx.shadowColor = '#22153377';
+    ctx.shadowBlur = 6;
+    ctx.shadowOffsetY = 3;
+    roundedRect(13, 0, 218, trayHeight, 10, '#922643', '#60213b', 2);
     ctx.shadowColor = 'transparent';
-    roundedRect(11, 22, 222, 107, 8, '#bf4958', '#ffa36b', 2);
     for (let i = 0; i < 3; i++) {
       const x = 50 + i * 72;
       const supply = queue[i];
-      roundedRect(x - 33, 35, 66, 88, 9, i === 0 ? '#ffe49a' : '#fff1dc', '#762443', 2);
+      roundedRect(x - 33, 3, 66, trayHeight - 7, 7,
+        i === 0 ? '#ffe9a9' : '#fff6e3', '#ecab72', 1.5);
       if (!supply) {
-        label('↻', x, 80, 29, ink);
+        label('↻', x, 29, 25, ink);
         continue;
       }
-      item(supply, x, 97, 43);
-      label(supply.number, x, 58, 25, ink);
+      item(supply, x, 42, 26);
+      label(supply.number, x, 16, 23, ink);
     }
-    // Scalloped festival awning, clear of the queue's original hit rectangles.
-    for (let i = 0; i < 11; i++) {
-      const x = 6 + i * 21;
-      roundedRect(x, 15, 22, 22, 8, i % 2 ? '#f4b990' : '#992344', '#621c37', 1);
-      roundedRect(x, 11, 22, 21, 7, i % 2 ? '#fff8de' : '#f44659', null);
-    }
-    roundedRect(5, 8, 234, 7, 3, '#ffbb68', '#722135', 1.5);
     ctx.restore();
   }
 
@@ -202,5 +204,5 @@ function createTokyoRenderer({
     ctx.restore();
   }
 
-  return {ready: () => imageCount > 0 && loaded === imageCount, street, athletes, tray, staff, item};
+  return {ready: () => imageCount > 0 && loaded === imageCount, street, athletes, tray, trayHitY, staff, item};
 }

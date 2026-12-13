@@ -61,7 +61,7 @@
   // All dependent hand/flight/feedback positions derive from this one source.
   const VOLUNTEER_SCALE=.64;
   const VOLUNTEER_SCENES=Object.freeze({
-    tokyo:     {x:90,y:214,shirt:'#167d98'},
+    tokyo:     {x:122,y:221,shirt:'#167d98'},
     seoul:     {x:92,y:214,shirt:'#ba406d'},
     london:    {x:92,y:216,shirt:'#246fa7'},
     berlin:    {x:102,y:202,shirt:'#ce6451'},
@@ -1320,7 +1320,8 @@
       if(this.phase!=='playing'||this.throwing)return false;
       // Three tray hit areas. A tap exchanges the selected supply with the
       // one in the volunteer's hand, without consuming either item.
-      if(y<40||y>130||x<17||x>230)return false;
+      const inTray = this.config.cityIndex === 0 && tokyo.ready() ? tokyo.trayHitY(y) : y >= 40 && y <= 130;
+      if (!inTray || x < 17 || x > 230) return false;
       const i=Math.round((x-50)/72);
       if(i<0||i>2||Math.abs(x-(50+i*72))>34)return false;
       if(!this.supplies.queue[i])return false;
