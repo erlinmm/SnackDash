@@ -662,8 +662,10 @@ async def check_tokyo_roster(browser):
         laneIndex:0, y:200, number:24, successes:0
       }));
       const g = {runners, sceneTime:0, runnerX:()=>120, combo:0};
-      const pages = new Map();
+      const pages = new Map(), strides = new Set();
       ctx.drawImage = (image,x,y,w,h) => {
+        if (image.naturalHeight === 768 && w === 192 && h === 256)
+          strides.add(y / h * 8 + x / w);
         if (w !== 136 || h !== 136) return;
         if (!pages.has(image)) pages.set(image, new Set());
         pages.get(image).add(y / h * 8 + x / w);
@@ -674,6 +676,8 @@ async def check_tokyo_roster(browser):
           g.sceneTime += 1/60;
         }
       }
+      play(48);
+      runners.forEach(r=>{r.laneIndex=1});
       play(48);
       runners.forEach(r=>{r.laneIndex=2; r.speed=160});
       play(48);
@@ -691,9 +695,10 @@ async def check_tokyo_roster(browser):
         g.throwing=null;
         play(50);
       }
-      return Array.from(pages.values(), cells=>cells.size);
+      // Sakura uses 24 dedicated running cels instead of the 16 shared ones.
+      return [strides.size, ...Array.from(pages.values(), cells=>cells.size).sort()];
     }""")
-    assert counts == [168]*4, counts
+    assert counts == [24, 152, 168, 168, 168], counts
     await page.close()
 
 

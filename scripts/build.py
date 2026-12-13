@@ -20,7 +20,7 @@ SOURCES = {
 def tokyo_renderer() -> str:
     renderer = (ROOT / 'src/js/tokyo.js').read_text(encoding='utf-8')
     images = {}
-    for name in ('normal', 'fever', 'inferno', 'station', 'camera', 'blue',
+    for name in ('normal', 'fever', 'inferno', 'station', 'camera', 'blue', 'sakura',
                  'team0', 'team1', 'team2', 'team3'):
         data = (ROOT / 'assets/tokyo' / f'{name}.webp').read_bytes()
         images[name] = 'data:image/webp;base64,' + base64.b64encode(data).decode('ascii')

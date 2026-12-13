@@ -143,17 +143,21 @@ function createTokyoRenderer({
       }
     }
     const scale = runnerScale(r), cx = game.runnerX(r);
-    const camera = state.row === 0 && mode === 'normal' && (cel.name === 'run' || cel.name === 'fast_run');
+    const running = cel.name === 'run' || cel.name === 'fast_run';
+    const camera = running && state.row === 0 && mode === 'normal';
+    const sakura = running && state.row === 12;
     const s = scale * 112 / 296;
     // V1 also lifts the whole target on high scores. Do not stack jumps.
-    const lift = reducedMotion() ? 0 : Math.max(0, cel.lift * s + runnerVisualOffset(r));
+    // Sakura's three cycles already include compression and takeoff.
+    // Keep the essential gait in reduced motion and never double the lift.
+    const lift = sakura || reducedMotion() ? 0 : Math.max(0, cel.lift * s + runnerVisualOffset(r));
     const y = r.y + runnerVisualOffset(r) - lift;
     // R13 source coordinates, registered to the centre of each 326×334 cel.
     function anchor(key) {
       const [u, v] = cel.frame[key] || [135, 95];
       return {x: cx + (u - 163) * s, y: y + (v - 200) * s};
     }
-    return {row: state.row, camera, x: cx, y, s, cel, anchor, lift};
+    return {row: state.row, camera, sakura, x: cx, y, s, cel, anchor, lift};
   }
 
   function drawAthlete(game, r, scale, bibWidth) {
@@ -161,12 +165,17 @@ function createTokyoRenderer({
     const {camera, x, y, s, cel, anchor, lift} = pose;
     const frame = cel.frame.cell;
     ctx.save();
-    ctx.fillStyle = lift > 1 ? 'rgba(35,28,66,.17)' : 'rgba(35,28,66,.26)';
+    const airborne = pose.sakura ? cel.index % 4 >= 2 : lift > 1;
+    ctx.fillStyle = airborne ? 'rgba(35,28,66,.17)' : 'rgba(35,28,66,.26)';
     ctx.beginPath();
-    const ground = camera && r.laneIndex !== 2 ? 40 * scale : (spec.groundY - 200) * s;
-    ctx.ellipse(x, r.y + ground, (lift > 1 ? 14 : 16) * scale, 3 * scale, 0, 0, tau);
+    const ground = pose.sakura ? 42 * scale : camera && r.laneIndex !== 2 ? 40 * scale : (spec.groundY - 200) * s;
+    ctx.ellipse(x, r.y + ground, (airborne ? 14 : 16) * scale, 3 * scale, 0, 0, tau);
     ctx.fill();
-    if (camera) {
+    if (pose.sakura) {
+      const z = scale * 112 / 236;
+      ctx.drawImage(images.sakura, cel.index * 192, r.laneIndex * 256, 192, 256,
+        x - 96 * z, y - 159 * z, 192 * z, 256 * z);
+    } else if (camera) {
       const front = r.laneIndex === 2;
       const z = scale * 112 / (front ? 194 : 236);
       cameraCel(r.laneIndex, cel.index, x - 96 * z, y - (front ? 141 : 159) * z, z);
