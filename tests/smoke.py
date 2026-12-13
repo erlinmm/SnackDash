@@ -574,6 +574,34 @@ async def check_installed_controls(browser):
         await page.close()
 
 
+async def check_tokyo_staff(browser):
+    page = await browser.new_page(viewport={'width': 360, 'height': 740})
+    errors = []
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    await page.goto(HTML.as_uri())
+    staff = page.locator('#tokyoStaff')
+    active = staff.locator('[aria-pressed="true"]')
+    assert await active.get_attribute('value') == 'female'
+    await staff.locator('[value="male"]').click()
+    await page.reload()
+    await page.locator('#languageSelect').select_option('zh-Hans')
+    assert await active.get_attribute('aria-label') == '男补给员'
+    assert await staff.locator('canvas').evaluate_all("""portraits => portraits.every(c =>
+      c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(v => v))""")
+    await staff.locator('[value="female"]').click()
+    await page.reload()
+    assert await active.get_attribute('value') == 'female'
+    for race in [1, 9, 8, 6]:
+        await page.locator('.level-tile').nth(race - 1).click()
+    await page.locator('.city-stop').nth(1).click()
+    assert not await staff.is_visible()
+    assert await page.locator('#cityStamp').is_visible()
+    await page.locator('.city-stop').first.click()
+    assert await staff.is_visible()
+    assert not errors, errors
+    await page.close()
+
+
 async def main():
     async with async_playwright() as p:
         browser=await p.chromium.launch(headless=True, executable_path=os.environ.get('PLAYWRIGHT_CHROMIUM_EXECUTABLE') or None, args=['--no-sandbox'])
@@ -588,6 +616,8 @@ async def main():
         for dims in [(568,320),(844,390),(914,411),(1024,768)]:
             await check_landscape_fallback(browser,*dims)
             print('Landscape fallback passed:',dims)
+        await check_tokyo_staff(browser)
+        print('Tokyo staff portraits, persistence, localization and city scope passed')
         await check_installed_controls(browser)
         print('Installed app passed: portrait lock, no fullscreen buttons, Restart/Pause width')
         await check_fullscreen_flow(browser)

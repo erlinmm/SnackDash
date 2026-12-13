@@ -28,7 +28,7 @@ function createTokyoRenderer({
     ctx.translate(x, y);
     ctx.rotate(angle);
     ctx.scale(scale, scale);
-    ctx.drawImage(images.station, u, 240 + v, w, h, -w / 2, -h / 2, w, h);
+    ctx.drawImage(images.station, u, 1368 + v, w, h, -w / 2, -h / 2, w, h);
     ctx.restore();
   }
 
@@ -66,39 +66,153 @@ function createTokyoRenderer({
     ctx.restore();
   }
 
-  // Atlas rows follow the cast. Columns 0–7 are the stride, then catch, thanks and pain.
-  // Every frame is registered to the chest at (86,128), with 224px of body height.
-  function athlete(game, runner, x, y, scale, time) {
-    const row = (runner.id - 1) % 12;
-    const cadence = Math.min(19, 10 + runner.baseSpeed * .07 + runner.successes * 1.4);
-    let column = Math.floor(time * cadence + runner.seed * 8) % 8;
-    if (runner.mood === 'angry' && runner.moodTimer > .92) column = 10;
-    if (runner.cheerTimer > (game.fever ? 1.6 : 1.05)) column = 9;
-    const shot = game.throwing;
-    if (shot && shot.runnerId === runner.id && !shot.hit && shot.elapsed > .29) column = 8;
+  // Portrait atlas: one 384×192 row per athlete. Torso, thigh, calf,
+  // upper arm, fist/forearm and three shoe views share one costume palette.
+  const cast = [[2, 5, 6, 7, 8, 9], [0, 1, 3, 4, 10, 11]];
+  const waist = [145, 144, 148, 147, 153, 151, 151, 151, 146, 145, 145, 149];
+  const motion = new WeakMap();
+  function castRunners(runners, time) {
+    const used = new Set(runners.map(r => motion.get(r)?.row));
+    for (const r of runners) {
+      if (motion.has(r)) continue;
+      const gender = r.look.genderPresentation;
+      const pool = gender < 2 ? cast[gender] : cast[r.id % 2];
+      const free = pool.filter(row => !used.has(row));
+      const choices = free.length ? free : pool;
+      const row = choices[Math.floor(r.seed * 173.731 + r.id) % choices.length];
+      used.add(row);
+      motion.set(r, {row, time, phase: (r.seed / tau + r.id * .381966) % 1, lean: 0});
+    }
+  }
+
+  // A complete right foot cycle seen from the front. Screen Y is relative
+  // to the hip. The support foot stays on the ground through compression.
+  // Knee X/Y, ankle X/Y, shoe pitch and perspective scale.
+  const stride = [
+    [10, 28,  7, 64,  .04, 1.10], // contact
+    [12, 28,  7, 61,  .03, 1.02],
+    [14, 32, 11, 60, -.04,  .96],
+    [15, 34, 16, 60, -.12,  .91], // toe-off
+    [15, 35, 21, 50, -.20,  .84],
+    [16, 32, 24, 34, -.32,  .77],
+    [17, 28, 25, 22, -.40,  .73],
+    [17, 24, 23, 15, -.47,  .72], // heel recovery
+    [16, 19, 20, 15, -.39,  .76],
+    [15, 13, 16, 22, -.28,  .84],
+    [13,  7, 12, 32, -.17,  .92],
+    [11,  5,  9, 37, -.08, 1.02], // knee drive
+    [10,  8,  7, 41,  .04, 1.12],
+    [ 9, 14,  6, 46,  .10, 1.17],
+    [ 9, 20,  5, 52,  .12, 1.19], // reach
+    [ 9, 25,  6, 59,  .09, 1.16]
+  ];
+
+  function limb(row, u, length, x, y, endX, endY, width) {
+    const dx = endX - x, dy = endY - y;
     ctx.save();
     ctx.translate(x, y);
-    ctx.scale(scale, scale);
+    ctx.rotate(Math.atan2(-dx, dy));
+    ctx.scale(width, Math.max(.34, Math.hypot(dx, dy) / length));
+    ctx.drawImage(images.runners, u, row * 192, 40, 72, -20, -16, 40, 72);
+    ctx.restore();
+  }
+
+  function leg(row, side, phase, near, steer) {
+    const frame = phase * stride.length, i = Math.floor(frame);
+    const a = stride[i], b = stride[(i + 1) % stride.length];
+    const [kx, ky, ax, ay, angle, size] = a.map((v, j) => v + (b[j] - v) * (frame - i));
+    // Mirror about the hip. The trailing foot passes behind the thigh.
+    const knee = side * kx + steer * .4, ankle = side * ax + steer;
+    const heelUp = phase > .31 && phase < .55;
+    function shin() {
+      limb(row, 212, 40, knee, ky, ankle, ay, near ? 1 : .88);
+      const view = heelUp ? 2 : phase >= .72 || phase < .045 ? 0 : 1;
+      ctx.save();
+      ctx.translate(ankle, ay);
+      ctx.rotate(side * angle);
+      ctx.scale(side * size * .86, size * .76);
+      ctx.drawImage(images.runners, 332, row * 192 + view * 64, 50, 64, -25, -20, 50, 64);
+      ctx.restore();
+    }
+    if (phase > .27 && phase < .68) shin();
+    limb(row, 172, 40, side * 12, 0, knee, ky, near ? 1.03 : .87);
+    if (phase <= .27 || phase >= .68) shin();
+  }
+
+  function arm(row, side, drive, reach, cheer) {
+    const elbow = side * (52 - 7 * drive + reach * 5);
+    const elbowY = -17 + drive * 6 - reach * 16 - cheer * 20;
+    const fist = side * (42 - drive * 1.5 + reach * 13 + cheer * 12);
+    const fistY = -29 - drive * 25 - reach * 15 - cheer * 36;
+    limb(row, 252, 30, side * 23, -42, elbow, elbowY, 1);
+    limb(row, 292, 30, elbow, elbowY, fist, fistY, 1 + drive * .1);
+  }
+
+  function athlete(game, runner, x, y, scale, time) {
+    const state = motion.get(runner);
+    const {row} = state;
+    // Integrate cadence instead of multiplying an absolute clock by the
+    // latest speed. A catch, pause or lane change never resets the stride.
+    const dt = Math.max(0, time - state.time);
+    state.time = time;
+    const rate = Math.min(2.23, 1.22 + runner.baseSpeed * .006 + .26 *
+      Math.log2(Math.max(1, runner.speed / runner.baseSpeed)));
+    state.phase = (state.phase + dt * rate) % 1;
+    const turn = Math.max(-1, Math.min(1, (runner.lateralVelocity || 0) / 5));
+    state.lean += (turn - state.lean) * (1 - Math.exp(-dt * 13));
+    const phase = state.phase, lean = time ? state.lean : 0;
+    const bounce = Math.cos(tau * (2 * phase - .18));
+    const drive = Math.cos(tau * (phase - .36));
+    const shot = game.throwing;
+    const reach = shot && shot.runnerId === runner.id ?
+      Math.max(0, 1 - Math.abs(shot.elapsed - .41) / .17) : 0;
+    const cheer = Math.max(0, 1 - Math.abs(runner.cheerTimer - (game.fever ? 1.10 : .55)) / .30);
+    const recoil = runner.mood === 'angry' ? Math.max(0, (runner.moodTimer - .97) / .28) : 0;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale / 2, scale / 2);
+    ctx.translate(-86, -134);
+    ctx.save();
+    ctx.translate(86, waist[row] + 95 - 2 * runnerVisualOffset(runner) / scale);
+    ctx.scale(1 + .12 * bounce, .18);
+    const shadow = ctx.createRadialGradient(0, 0, 0, 0, 0, 38);
+    shadow.addColorStop(0, '#281b3e99');
+    shadow.addColorStop(1, '#281b3e00');
+    ctx.fillStyle = shadow;
+    ctx.fillRect(-38, -38, 76, 76);
+    ctx.restore();
     if (runner.successes) {
       ctx.lineCap = 'round';
-      ctx.lineWidth = 2.4;
+      ctx.lineWidth = 4;
       ctx.strokeStyle = game.inferno ? '#80eeff' : '#ffea98';
       for (let i = 0; i < Math.min(runner.successes + 1, 5); i++) {
-        const dx = -23 + 10 * i;
         ctx.beginPath();
-        ctx.moveTo(dx, 38);
-        ctx.lineTo(dx + 6, 18 - 4 * i);
+        ctx.moveTo(40 + 20 * i, 204);
+        ctx.lineTo(52 + 20 * i, 164 - 8 * i);
         ctx.stroke();
       }
     }
-    ctx.rotate(Math.max(-.12, Math.min(.12, (runner.lateralVelocity || 0) * .06)));
-    ctx.drawImage(images.runners, column * 172, row * 276, 172, 276, -43, -64, 86, 138);
+    ctx.translate(86 + 2 * drive, waist[row] + 8 + 4 * bounce);
+    const front = phase > .20 && phase < .70 ? -1 : 1;
+    const otherPhase = (phase + .5) % 1;
+    leg(row, -front, front === 1 ? otherPhase : phase, false, -lean * 8);
+    const angle = lean * .145 + drive * .026 - .11 * recoil;
+    ctx.rotate(angle);
+    const frontArm = cheer > 0 || drive > 0 ? 1 : -1;
+    arm(row, -frontArm, -frontArm * drive, reach, 0);
+    ctx.drawImage(images.runners, 0, row * 192, 172, 180, -86, -waist[row] - 8, 172, 180);
+    ctx.save();
+    ctx.rotate(-angle);
+    leg(row, front, front === 1 ? phase : otherPhase, true, lean * 9);
+    ctx.restore();
+    arm(row, frontArm, frontArm * drive, reach, cheer);
     ctx.restore();
   }
 
   function athletes(game, runners) {
     const time = reducedMotion() ? 0 : game.sceneTime;
     const cssScale = ctx.canvas.clientHeight / 700 || 1;
+    castRunners(runners, time);
     const badges = [];
     ctx.save();
     for (const runner of runners) {
@@ -167,42 +281,108 @@ function createTokyoRenderer({
     ctx.restore();
   }
 
+  // Match the V2 preference, independent of language and race progress.
+  const preference = 'snackDashTokyoPreviewStaffV1';
+  const choices = [...document.querySelectorAll('#tokyoStaff button')];
+  let male = false;
+  try { male = localStorage.getItem(preference) === 'male'; } catch (_) {}
+  function selectStaff(value) {
+    male = value === 'male';
+    for (const button of choices) button.setAttribute('aria-pressed', String(button.value === value));
+  }
+  selectStaff(male ? 'male' : 'female');
+  for (const button of choices) button.addEventListener('click', () => {
+    selectStaff(button.value);
+    try { localStorage.setItem(preference, button.value); } catch (_) {}
+  });
+  function portraits() {
+    for (const button of choices) {
+      const canvas = button.querySelector('canvas');
+      const crop = button.value === 'male' ? [65, 233, 108, 108] : [33, 8, 104, 104];
+      canvas.getContext('2d').drawImage(images.station, ...crop, 0, 0, canvas.width, canvas.height);
+    }
+  }
+  if (images.station.complete && images.station.naturalWidth) portraits();
+  else images.station.addEventListener('load', portraits, {once: true});
+
+  // Each costume has its own foot pivot and grip for ready, load, release,
+  // follow-through and pickup. Coordinates are measured in half-size cels.
+  const poses = [
+    [39, [72, -66], [24, -68], [89, -68], [95, -69], [64, -53]],
+    [44, [96, -55], [88, -44], [90, -62], [96, -55], [87, -43]],
+    [45, [71, -52], [71, -52], [98, -66], [98, -66], [71, -52]],
+    [45, [90, -43], [90, -44], [90, -62], [90, -62], [90, -44]],
+    [44, [99, -65], [82, -69], [99, -65], [99, -65], [82, -69]],
+    [37, [99, -47], [91, -34], [93, -57], [98, -47], [89, -39]]
+  ];
+  const releaseTime = .105;
+  function staffPose(game, elapsed) {
+    const row = (game.inferno ? 4 : game.fever ? 2 : 0) + Number(male);
+    const [foot, ...grips] = poses[row];
+    const swap = game.swapCue && !game.throwing ?
+      Math.sin(Math.PI * game.swapCue.age / game.swapCue.duration) : 0;
+    const still = reducedMotion();
+    let frame = 0, tilt = still ? 0 : .018 * Math.sin(game.sceneTime * 3), dip = 0;
+    if (elapsed < releaseTime) {
+      const p = elapsed / releaseTime;
+      frame = p < .70 ? 1 : 2;
+      tilt = -.16 * Math.sin(p * Math.PI) + .045 * p;
+      dip = .06 * Math.sin(p * Math.PI);
+    } else if (elapsed < .44) {
+      const p = (elapsed - releaseTime) / (.44 - releaseTime);
+      frame = p < .26 ? 2 : 3;
+      tilt = .045 * (1 - p) + .093 * Math.sin(p * Math.PI);
+    } else if (elapsed < .88 || swap) {
+      const bend = swap || Math.sin(Math.PI * (elapsed - .44) / .44);
+      frame = bend > .42 ? 4 : 0;
+      tilt = .065 * bend;
+      dip = (male ? .17 : .10) * bend;
+    }
+    if (still) { tilt = 0; dip = 0; }
+    const lift = game.phase === 'celebrate' && !still ? 12 * Math.abs(Math.sin(game.sceneTime * 10)) : 0;
+    const x = 121, y = 252 - lift, scale = .80;
+    const dx = (grips[frame][0] - foot) * scale, dy = grips[frame][1] * scale * (1 - dip);
+    return {
+      x, y, scale, row, foot, frame, tilt, dip, swap,
+      grip: {x: x + dx * Math.cos(tilt) - dy * Math.sin(tilt),
+             y: y + dx * Math.sin(tilt) + dy * Math.cos(tilt) - 4}
+    };
+  }
+
+  function launch(game) {
+    return {time: releaseTime, hand: staffPose(game, releaseTime).grip};
+  }
+
   function staff(game) {
-    const {throwing, swapCue, sceneTime, supplies} = game;
-    const hand = volunteerHandPoint(0);
-    const pulse = swapCue && !throwing ? Math.sin(Math.PI * swapCue.age / swapCue.duration) : 0;
-    const celebrating = game.phase === 'celebrate';
-    const lift = celebrating && !reducedMotion() ? 12 * Math.abs(Math.sin(sceneTime * 10)) : 0;
-    let frame = 0;
-    if (throwing && throwing.elapsed < .45) frame = 4;
-    else if (throwing && throwing.elapsed < .72) frame = 2;
-    else if (pulse > .1) frame = 3;
+    const elapsed = game.throwing?.elapsed ?? Infinity;
+    const {x, y, scale, row, foot, frame, tilt, dip, swap, grip} = staffPose(game, elapsed);
     ctx.save();
-    ctx.translate(hand.x, hand.y - lift);
-    // Keep the contact shadow on the paving when the volunteer jumps.
-    ctx.save();
-    ctx.translate(-34, 47 + lift);
-    ctx.scale(1, .2);
-    const shadow = ctx.createRadialGradient(0, 0, 3, 0, 0, 33);
+    ctx.translate(x, 252);
+    ctx.scale(1, .21);
+    const shadow = ctx.createRadialGradient(0, 0, 3, 0, 0, 29);
     shadow.addColorStop(0, '#341c41a8');
     shadow.addColorStop(1, '#341c4100');
     ctx.fillStyle = shadow;
-    ctx.fillRect(-33, -33, 66, 66);
+    ctx.fillRect(-29, -29, 58, 58);
     ctx.restore();
-    const sway = reducedMotion() ? 0 : Math.sin(sceneTime * 3) * .018;
     ctx.save();
-    ctx.translate(-34, 46);
-    ctx.rotate(sway);
-    ctx.drawImage(images.station, frame * 200, 0, 200, 238, -39, -91, 82, 98);
+    ctx.translate(x, y);
+    ctx.rotate(tilt);
+    ctx.scale(scale, scale * (1 - dip));
+    ctx.drawImage(images.station, frame * 210, row * 228, 210, 228, -foot, -109, 105, 114);
     ctx.restore();
-    if (!throwing || throwing.hit) {
-      item(supplies.held, 0, -5 - 6 * pulse, 29 + 5 * pulse, -.15);
-      const size = 28 + 3 * pulse;
-      roundedRect(-21, 7, 42, 33, 9, '#fff9dc', '#a62a4d', 2.6);
-      label(supplies.held.number, 0, 23, size, ink);
+    // Keep the value stable while the hand moves through the exchange.
+    if (elapsed < releaseTime || game.throwing?.hit || !game.throwing) {
+      const supply = elapsed < releaseTime ? game.throwing.supply : game.supplies.held;
+      const pickup = game.throwing?.hit && !reducedMotion() ? Math.max(0, Math.min(1, (elapsed - .41) / .19)) : 1;
+      const size = (26 + 3 * swap) * Math.sqrt(pickup);
+      if (size > 0) item(supply, grip.x, grip.y + 9 * (1 - pickup), size, tilt - .12);
+      const hand = volunteerHandPoint(0);
+      const cx = hand.x + 17, cy = hand.y - 41;
+      roundedRect(cx - 21, cy - 17, 42, 34, 9, '#fff9dc', '#a62a4d', 2.6);
+      label(supply.number, cx, cy, 28 + 2 * swap, ink);
     }
-    ctx.restore();
   }
 
-  return {ready: () => imageCount > 0 && loaded === imageCount, street, athletes, tray, trayHitY, staff, item};
+  return {ready: () => imageCount > 0 && loaded === imageCount, street, athletes, tray, trayHitY, staff, item, launch};
 }

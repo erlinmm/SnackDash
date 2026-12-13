@@ -1906,11 +1906,14 @@
   function drawThrownSupply(t,runners,game){
     if(t.elapsed>.41)return;
     const runner=runners.find(r=>r.id===t.runnerId);if(!runner)return;
-    const f=clamp(t.elapsed/.41,0,1),endX=game.runnerX(runner);
+    const launch = game.config.cityIndex === 0 && tokyo.ready() ? tokyo.launch(game) : null;
+    const release = launch?.time ?? 0;
+    if (t.elapsed < release) return;
+    const f=clamp((t.elapsed-release)/(.41-release),0,1),endX=game.runnerX(runner);
     const endY=runner.y+runnerVisualOffset(runner)+(matches(t.supply.number,runner.number)?-12:-38)*runnerScale(runner);
     const inferno=t.feverAtRelease&&game.inferno,fever=t.feverAtRelease&&!inferno;
     const arc=t.feverAtRelease?108:68;
-    const hand=volunteerHandPoint(game.config.cityIndex);
+    const hand=launch?.hand ?? volunteerHandPoint(game.config.cityIndex);
     const point=q=>[mix(hand.x,endX,q),mix(hand.y,endY,q)-Math.sin(q*Math.PI)*arc];
     const [x,y]=point(f);
     ctx.save();ctx.globalCompositeOperation='screen';ctx.lineCap='round';
@@ -1934,8 +1937,9 @@
           fever?(i%2?'#ffd763':'#fff5c9'):'#fff9d9');
     }
     ctx.restore();
-    if (game.config.cityIndex === 0 && tokyo.ready()) {
-      tokyo.item(t.supply, x, y, t.feverAtRelease ? 46 : 38, f * TAU);
+    if (launch) {
+      const size = mix(26, t.feverAtRelease ? 46 : 38, Math.min(1, f * 4));
+      tokyo.item(t.supply, x, y, size, f * TAU - .075);
       return;
     }
     drawSupply(t.supply,x,y,t.feverAtRelease?27:20,f*TAU*(t.feverAtRelease?3:1.5),true);
@@ -2271,6 +2275,7 @@
     const city=CITIES[selectedCity],stamps=cityCleared(prefs.best,selectedCity);
     $('cityDetail').style.setProperty('--city-color',city.color);
     $('cityDetail').style.setProperty('--city-sky',city.sky);
+    $('cityDetail').classList.toggle('tokyo', selectedCity === 0);
     $('citySymbol').textContent=city.icon;
     $('cityCaption').textContent=tr('city.chapter',{index:String(selectedCity+1).padStart(2,'0'),country:cityText(city,'country')});
     $('cityTitle').textContent=cityText(city,'name');
