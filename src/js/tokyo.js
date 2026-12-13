@@ -54,12 +54,23 @@ function createTokyoRenderer({
       }
       ctx.globalCompositeOperation = 'source-over';
     }
+    if (inferno || fever) {
+      // Keep the street lights behind the volunteer subdued.
+      const strength = inferno ? .63 : .32;
+      const shade = ctx.createRadialGradient(stationX, 202, 12, stationX, 202, 76);
+      shade.addColorStop(0, 'rgba(12,19,43,' + strength + ')');
+      shade.addColorStop(.5, 'rgba(14,22,48,' + strength * .8 + ')');
+      shade.addColorStop(1, 'rgba(14,22,48,0)');
+      ctx.fillStyle = shade;
+      ctx.fillRect(stationX - 76, 126, 152, 152);
+    }
     const count = inferno ? 80 : fever ? 54 : 19;
     for (let i = 0; i < count; i++) {
       const phase = i * 1.618 + time * 2;
       const x = (i * 117.3 + time * (12 + i % 17)) % 435 - 22 + Math.sin(phase) * 14;
       const y = (i * 193.6 + time * (26 + i % 11)) % 734 - 17;
       if (x < 80 && y < 205) continue; // Keep the skyline clear of foreground petals.
+      if ((inferno || fever) && (x - stationX) ** 2 + (y - 202) ** 2 < 48 ** 2) continue;
       ctx.beginPath();
       ctx.ellipse(x, y, 2 + i % 4, 1.6 + Math.sin(phase), phase, 0, tau);
       ctx.fillStyle = inferno && i % 2 ? '#fff196e6' : i % 3 ? '#ffb9d7da' : '#fff6fae8';
@@ -554,6 +565,40 @@ function createTokyoRenderer({
     return {time, hand: staffPose(game, time).grip};
   }
 
+  // Bake the front light once per festival pose, in sprite space so
+  // the lit area follows the jump and throw. Leave the shadow unlit.
+  const litPoses = new Map();
+  function frontLitPose(row, frame) {
+    const key = row * 8 + frame;
+    if (litPoses.has(key)) return litPoses.get(key);
+    const cel = document.createElement('canvas');
+    cel.width = cellW;
+    cel.height = cellH;
+    const c = cel.getContext('2d', {willReadFrequently: true});
+    c.drawImage(images.station, frame * cellW, row * cellH, cellW, cellH, 0, 0, cellW, cellH);
+    const pixels = c.getImageData(0, 0, cellW, cellH);
+    const data = pixels.data;
+    // Lift midtones most on the face and chest. Preserve dark ink,
+    // skin highlights and the purple fabric's colour separation.
+    const power = row >= 4 ? 1.16 : .61;
+    for (let y = 0, i = 0; y < cellH; y++) {
+      const dy = ((y - 89) / 156) ** 2;
+      for (let x = 0; x < cellW; x++, i += 4) {
+        if (!data[i + 3]) continue;
+        const falloff = Math.max(0, 1 - dy - ((x - 119) / 137) ** 2);
+        const light = power * (.25 + .75 * falloff);
+        const value = Math.max(data[i], data[i+1], data[i+2]) / 255;
+        const gain = light * Math.min(1, value * value * 10) * (1 - value);
+        data[i] *= 1 + gain;
+        data[i+1] *= 1 + gain * .95;
+        data[i+2] *= 1 + gain * .86;
+      }
+    }
+    c.putImageData(pixels, 0, 0);
+    litPoses.set(key, cel);
+    return cel;
+  }
+
   function staff(game) {
     const elapsed = game.throwing?.elapsed ?? Infinity;
     const releaseTime = releaseFor(game);
@@ -563,8 +608,15 @@ function createTokyoRenderer({
       c.translate(x, y);
       c.rotate(tilt);
       c.scale(scale, scale);
-      c.drawImage(images.station, frame * cellW, row * cellH, cellW, cellH,
-        -111, -231, cellW, cellH);
+      if (row >= 2 && c === ctx) {
+        const pose = frontLitPose(row, frame);
+        c.shadowColor = row >= 4 ? '#ffe099ef' : '#ffe8ab99';
+        c.shadowBlur = 2.4 * c.canvas.width / 390;
+        c.drawImage(pose, -111, -231, cellW, cellH);
+      } else {
+        c.drawImage(images.station, frame * cellW, row * cellH, cellW, cellH,
+          -111, -231, cellW, cellH);
+      }
       c.restore();
     }
     castShadow(x, stationY, .92, y < stationY - 1, paintStaff);

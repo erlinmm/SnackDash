@@ -601,15 +601,20 @@ async def check_tokyo_staff(browser):
     await page.evaluate("""() => {
       const buttons = [...document.querySelectorAll('#tokyoStaff button')];
       const ctx = document.getElementById('scene').getContext('2d');
-      const draw = ctx.drawImage.bind(ctx);
+      // Follow each lit canvas back to its source atlas cell.
+      const cells = new WeakMap();
+      const paintCell = CanvasRenderingContext2D.prototype.drawImage;
       let strip, frame, sheet;
-      ctx.drawImage = (image,...args) => {
-        if (args[2] === 224 && args[3] === 256) {
+      CanvasRenderingContext2D.prototype.drawImage = function(image,...args) {
+        if ((this === ctx || this.canvas.width === 224) && args.length === 8 && args[2] === 224 && args[3] === 256) {
           sheet = image;
-          strip = args[1] / 256;
-          frame = args[0] / 224;
+          cells.set(this.canvas, [args[1] / 256, args[0] / 224]);
         }
-        draw(image,...args);
+        if (this === ctx && (cells.has(image) || image === sheet && args[2] === 224)) {
+          [strip, frame] = cells.get(image) || cells.get(this.canvas);
+          if ((strip >= 2) !== cells.has(image)) throw Error('Wrong staff lighting');
+        }
+        paintCell.call(this,image,...args);
       };
       document.querySelector('#startBtn').click();
       const g = SnackDashDebug.getGame();
@@ -634,6 +639,7 @@ async def check_tokyo_staff(browser):
         if (expected.toDataURL() !== button.querySelector('canvas').toDataURL())
           throw Error('Portrait does not match the ready pose');
       }
+      CanvasRenderingContext2D.prototype.drawImage = paintCell;
       // Match each icon to the corresponding tray slot, regardless of
       // depth ordering. Only the top tray should draw numbers.
       const slots = [[86,281],[98,268],[111,255]];
