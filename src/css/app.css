@@ -857,3 +857,22 @@ html:lang(zh-Hans) .city-name,html:lang(zh-Hans) .passport-title h3{letter-spaci
 @media (max-width:530px) and (max-height:530px) {
   .app:not(.in-game) .tour-map .upcoming .city-status{display:block;position:absolute;top:5px;right:5px}
 }
+
+/* Reserve a stable height for the road across all three combo states. */
+@media (orientation:portrait) and (max-width:530px) {
+  .app.in-game .game-screen { gap:3px }
+  .app.in-game .scene-shell { border-width:1px; border-radius:12px }
+  .app.in-game .scoreboard .small-btn,
+  .app.in-game .scoreboard .score-pill { min-height:40px; height:40px; padding-block:1px }
+  .app.in-game .combo-panel { height:34px; min-height:34px; padding:2px 8px; gap:6px }
+  .app.in-game .combo-indicator { flex-direction:row; align-items:center; min-width:0; gap:4px }
+  .app.in-game .combo-indicator small { display:none }
+  .app.in-game .combo-panel.fever .fever-plaque { min-height:24px; padding:0 3px; font-size:15px }
+  .app.in-game .combo-panel.fever .combo-indicator strong { font-size:17px }
+  .app.in-game .game-control-strip { padding:3px 8px; min-height:40px }
+  .app.in-game .held-status { display:flex; align-items:center; min-width:0; gap:5px; padding-right:8px }
+  .app.in-game .held-status > div { display:flex; flex-direction:row; align-items:center; gap:6px }
+  .app.in-game .held-status strong { font-size:26px }
+  .app.in-game .hand-rule strong { display:none }
+  .app.in-game .hand-rule span { font-weight:700; font-size:12px }
+}

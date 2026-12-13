@@ -584,11 +584,11 @@ function createTokyoRenderer({
     function anchor(key) {
       if (rear >= 0 && key === 'hand') {
         const [hx, hy] = rearHands[rear];
-        return {x: cx + side * (90 - hx) * 336 / 180 * s,
+        return {x: cx + side * (90 - hx) * 336 / 180 * s * aspectCorrection,
                 y: y + (hy * 336 / 180 - 201) * s};
       }
       const [u, v] = cel.frame[key] || [135, 95];
-      return {x: cx + (mirror ? -1 : 1) * (u - 163) * s, y: y + (v - 200) * s};
+      return {x: cx + (mirror ? -1 : 1) * (u - 163) * s * aspectCorrection, y: y + (v - 200) * s};
     }
     return {row: state.row, camera, directional, x: cx, y, s, cel, anchor, lift, rear, mirror};
   }
@@ -681,8 +681,18 @@ function createTokyoRenderer({
     ctx.restore();
   }
 
+  // Project positions across the wider road, but preserve local sprite proportions.
+  let aspectCorrection = 1;
+  const placed = [];
+  function bibAt(x,y) {
+    return placed.findLast(b => Math.abs(x-b.cx)<=b.width/2 && Math.abs(y-b.cy)<=b.height/2)?.runner;
+  }
+
   function paintRunner(c, pose) {
     c.save();
+    c.translate(pose.x,0);
+    c.scale(aspectCorrection,1);
+    c.translate(-pose.x,0);
     if (pose.mirror) {
       c.translate(2 * pose.x, 0);
       c.scale(-1, 1);
@@ -808,6 +818,7 @@ function createTokyoRenderer({
   function athletes(game, runners) {
     // A moving athlete always strides. Only optional effects use reduced motion.
     const cssScale = ctx.canvas.clientHeight / 700 || 1;
+    aspectCorrection = cssScale / (ctx.canvas.clientWidth / 390 || 1);
     castRunners(runners);
     const badges = [];
     ctx.save();
@@ -828,11 +839,11 @@ function createTokyoRenderer({
       const [dx,dy] = chest(pose,runner);
       const text = String(runner.number);
       const base = text.length >= 4 ? 19 : text.length === 3 ? 22 : 24;
-      const font = Math.max(14 / cssScale, base * scale);
+      const font = Math.max(18 / cssScale, base * scale);
       ctx.font = '900 ' + font + 'px system-ui,-apple-system,sans-serif';
       ctx.textBaseline = 'alphabetic';
       const metrics = ctx.measureText(text);
-      const squeeze = text.length === 1 ? .94 : text.length === 2 ? .84 : .81;
+      const squeeze = .95 * aspectCorrection;
       const pad = Math.max(2 / cssScale, 2.4 * scale);
       const width = Math.max(23 * scale, 15.5 / cssScale, metrics.width * squeeze + 2 * pad);
       const ascent = metrics.actualBoundingBoxAscent || font * .76;
@@ -841,7 +852,7 @@ function createTokyoRenderer({
       const baseline = (ascent - descent) / 2 + .6;
       // Lower the plate when the phone's minimum type size exceeds the vest.
       const clearance = Math.max(0, height * .5 - 7.6 * scale);
-      const badge = {x:pose.x + dx * scale, y:pose.y + dy * scale + clearance,
+      const badge = {runner, x:pose.x + dx * scale * aspectCorrection, y:pose.y + dy * scale + clearance,
         width, height, font, text, squeeze, baseline, boosted:runner.successes > 0};
       drawAthlete(pose, scale, badge);
       badges.push(badge);
@@ -852,7 +863,7 @@ function createTokyoRenderer({
       overhead(festivalTime(game), festivalMotion() === 'gentle', false);
     }
     // Resolve crowded arrivals in screen space. A bib stays within its runner's tap area.
-    const placed = [];
+    placed.length = 0;
     for (const badge of badges.reverse()) {
       const {x, y, width, height} = badge;
       if (y < 0 || y > 700 + height / 2 || x < -width / 2 || x > 390 + width / 2) continue;
@@ -866,7 +877,7 @@ function createTokyoRenderer({
         !placed.some(b => Math.abs(b.cx - cx) < (b.width + width) / 2 + 2 &&
           Math.abs(b.cy - center) < (b.height + height) / 2 + 2));
       const pos = free ?? cy;
-      placed.push({cx, cy: pos, width, height});
+      placed.push({runner:badge.runner, cx, cy: pos, width, height});
       drawBib(badge, cx, pos);
     }
     ctx.restore();
@@ -1015,7 +1026,7 @@ function createTokyoRenderer({
     const [u, v] = hands[row][frame];
     const dx = (u - 111) * scale, dy = (v - 231) * scale;
     return {x, y, scale, row, frame, tilt, swap,
-      grip: {x: x + dx * Math.cos(tilt) - dy * Math.sin(tilt),
+      grip: {x: x + aspectCorrection * (dx * Math.cos(tilt) - dy * Math.sin(tilt)),
              y: y + dx * Math.sin(tilt) + dy * Math.cos(tilt)}};
   }
 
@@ -1061,6 +1072,7 @@ function createTokyoRenderer({
     function paintStaff(c) {
       c.save();
       c.translate(x, y);
+      c.scale(aspectCorrection, 1);
       c.rotate(tilt);
       c.scale(scale, scale);
       if (row >= 2 && c === ctx) {
@@ -1101,5 +1113,5 @@ function createTokyoRenderer({
     }
   }
 
-  return {ready: () => imageCount > 0 && loaded === imageCount, street, athletes, tray, trayHitY, tableSlot, hand: game => staffPose(game, game.throwing?.elapsed ?? Infinity).grip, staff, item, launch, reach, target, impact};
+  return {bibAt, ready: () => imageCount > 0 && loaded === imageCount, street, athletes, tray, trayHitY, tableSlot, hand: game => staffPose(game, game.throwing?.elapsed ?? Infinity).grip, staff, item, launch, reach, target, impact};
 }

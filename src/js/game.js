@@ -1371,7 +1371,9 @@
     }
     tryThrow(x,y){
       if(this.phase!=='playing'||this.throwing||this.pendingSupply)return;
-      let nearest=null,score=Infinity;
+      const bib=this.config.cityIndex===0 && tokyo.bibAt(x,y);
+      let nearest=this.runners.includes(bib) && this.onScreen(bib) ? bib : null;
+      let score=nearest ? -1 : Infinity;
       // Tap the entire on-screen silhouette. In particular, an athlete whose
       // shoulders have passed below the bottom border is still selectable by
       // tapping the remaining hair/head at the bottom edge.
@@ -2370,7 +2372,12 @@
       const border=stage.offsetWidth-stage.clientWidth;
       const maxHeight=landscape?screen.clientHeight:screen.clientHeight-parts.reduce((sum,part)=>sum+part.getBoundingClientRect().height,0)-gap*3;
       const maxWidth=landscape?Math.max(1,screen.clientWidth-Math.min(300,Math.max(245,screen.clientWidth*.4))-gap):screen.clientWidth;
-      stage.style.width=Math.max(1,Math.floor(Math.min(maxWidth,(maxHeight-border)*W/H+border)))+'px';
+      // Keep the full 700-unit run visible. Only widen the road on portrait phones.
+      const mobile=window.matchMedia('(orientation:portrait) and (max-width:530px)').matches;
+      const height=Math.max(1,Math.floor(maxHeight-border));
+      const width=Math.max(1,Math.floor(Math.min(maxWidth-border,height*W/H*(mobile?1.32:1))));
+      stage.style.width=(width+border)+'px';
+      stage.style.height=mobile?(Math.min(height,Math.round(width*H/W))+border)+'px':'';
     }
     const ratio=Math.min(window.devicePixelRatio||1,2.5);
     if(canvas.width!==Math.round(W*ratio)||canvas.height!==Math.round(H*ratio)){

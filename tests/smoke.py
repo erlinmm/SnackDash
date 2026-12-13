@@ -739,7 +739,7 @@ async def check_tokyo_staff(browser):
 
 async def check_tokyo_bibs(browser):
     """Phone-scale legibility and the original full-body tap target."""
-    for width,height in [(320,640),(390,844)]:
+    for width,height in [(320,640),(390,844),(420,912)]:
         page = await browser.new_page(viewport={'width':width,'height':height},
                                      is_mobile=True,has_touch=True,device_scale_factor=2)
         await page.add_init_script("window.requestAnimationFrame=()=>0; Math.random=()=>.875;")
@@ -751,6 +751,12 @@ async def check_tokyo_bibs(browser):
           g.goFlash = 0;
           const ctx = document.querySelector('#scene').getContext('2d');
           const k = ctx.canvas.width / 390;
+          if (innerWidth === 420) {
+            document.querySelector('#app').style.cssText += ';padding-top:62px;padding-bottom:34px';
+            window.dispatchEvent(new Event('resize'));
+          }
+          const road = ctx.canvas.getBoundingClientRect();
+          if (road.width < innerWidth - 11) throw Error('Portrait road has side bars');
           const css = ctx.canvas.clientHeight / 700;
           const draw = ctx.fillText.bind(ctx);
           const seen = new Map();
@@ -765,7 +771,7 @@ async def check_tokyo_bibs(browser):
             if (ctx.textBaseline === 'alphabetic' && x===0 && m.a < k && /^[0-9]+$/.test(value)) {
               const ink = ctx.measureText(value);
               const font = parseFloat(ctx.font.split('px')[0].split(' ').pop());
-              if (font*css < 13.99 || ink.width*m.a/k > box.w - 2 ||
+              if (font*css < 17.99 || ink.width*m.a/k > box.w - 2 ||
                   y - ink.actualBoundingBoxAscent < box.y ||
                   y + ink.actualBoundingBoxDescent > box.y + box.h)
                 throw Error('Clipped or small number ' + value);
@@ -778,6 +784,10 @@ async def check_tokyo_bibs(browser):
           for (let frame=0; frame<24; frame++) {
             g.inferno = frame>=16;
             g.fever = frame>=8;
+            g.syncHUD();
+            window.dispatchEvent(new Event('resize'));
+            if (ctx.canvas.getBoundingClientRect().height !== road.height)
+              throw Error('Combo mode moved the road');
             g.sceneTime = frame / 12;
             g.runners.forEach((r,i)=>{
               r.number=values[(i+frame)%4];
