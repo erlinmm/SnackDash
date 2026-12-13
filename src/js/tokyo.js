@@ -30,7 +30,7 @@ function createTokyoRenderer({
     ctx.translate(x, y);
     ctx.rotate(angle);
     ctx.scale(scale, scale);
-    ctx.drawImage(images.station, u, 1368 + v, w, h, -w / 2, -h / 2, w, h);
+    ctx.drawImage(images.station, u, 6 * cellH + v, w, h, -w / 2, -h / 2, w, h);
     ctx.restore();
   }
 
@@ -446,77 +446,76 @@ function createTokyoRenderer({
     selectStaff(button.value);
     try { localStorage.setItem(preference, button.value); } catch (_) {}
   });
+  // R15 rows alternate female/male in Normal, Fever and Inferno order.
+  // The menu samples the same ready cel as the race, independently of Blue.
+  const cellW = 224, cellH = 256;
   for (const button of choices) {
     const canvas = button.querySelector('canvas');
-    const isMale = button.value === 'male';
-    const image = isMale ? images.station : images.camera;
-    const crop = isMale ? [65, 233, 108, 108] : [44, 770, 104, 104];
-    const paint = () => canvas.getContext('2d').drawImage(image, ...crop, 0, 0, canvas.width, canvas.height);
-    if (image.complete && image.naturalWidth) paint();
-    else image.addEventListener('load', paint, {once: true});
+    const row = Number(button.value === 'male');
+    const paint = () => canvas.getContext('2d').drawImage(images.station,
+      52, row * cellH + 12, 106, 106, 0, 0, canvas.width, canvas.height);
+    if (images.station.complete && images.station.naturalWidth) paint();
+    else images.station.addEventListener('load', paint, {once: true});
   }
 
-  // Each costume has its own foot pivot and grip for ready, load, release,
-  // follow-through and pickup. Coordinates are measured in half-size cels.
-  const poses = [
-    null, // Normal female uses the full-body camera row.
-    [44, [96, -55], [88, -44], [90, -62], [96, -55], [87, -43]],
-    [45, [71, -52], [71, -52], [98, -66], [98, -66], [71, -52]],
-    [45, [90, -43], [90, -44], [90, -62], [90, -62], [90, -44]],
-    [44, [99, -65], [82, -69], [99, -65], [99, -65], [82, -69]],
-    [37, [99, -47], [91, -34], [93, -57], [98, -47], [89, -39]]
+  // Palm centres at half resolution. All costumes share the foot pivot
+  // (111,231). Leave clearance between a large fruit and the face.
+  const hands = [
+    [[138,94],[140,99],[155,96],[170,91],[168,91],[153,96],[139,95],[138,96]],
+    [[138,92],[140,96],[151,96],[170,93],[163,96],[155,97],[142,96],[140,92]],
+    [[69,81],[38,87],[118,88],[199,81],[202,73],[178,136],[104,88],[71,77]],
+    [[97,107],[61,71],[117,104],[191,91],[195,83],[181,144],[95,102],[75,91]],
+    [[65,98],[59,90],[46,90],[64,89],[174,102],[172,107],[63,96],[66,98]],
+    [[82,104],[67,89],[69,94],[167,126],[193,97],[197,101],[59,108],[84,105]]
   ];
-  // Frame 4 is the first open palm. Drawing and flight share this exact
-  // sample, including when the display skips over the release timestamp.
-  const throwTimes = [0, .03, .07, .11, .15, .215, .305, .43];
-  const palms = [[144,135], [89,139], [53,149], [144,149],
-                 [159,126], [160,120], [138,153], [127,148]];
-  const releaseFor = game => !male && !game.fever && !game.inferno ? throwTimes[4] : .105;
-  function volunteerPose(elapsed, swap, still, y) {
-    let frame = 0;
-    if (still) frame = elapsed >= throwTimes[4] && elapsed < .41 ? 4 : 0;
-    else if (elapsed < .61) {
-      while (frame + 1 < throwTimes.length && elapsed >= throwTimes[frame + 1]) frame++;
-    } else if (swap > .4) frame = 7;
-    const x = 121, scale = .37;
-    const foot = frame === 5 ? 87 : 85, base = frame === 5 ? 240 : 237;
-    const [u, v] = palms[frame];
-    return {x, y, scale, row: 0, foot, base, frame, tilt: 0, dip: 0, swap,
-      grip: {x: x + (u - foot) * scale + 1, y: y + (v - base) * scale - 6}};
-  }
+  const releaseFor = game => !male && !game.fever && !game.inferno ? .15 : .105;
+
   function staffPose(game, elapsed) {
-    const row = (game.inferno ? 4 : game.fever ? 2 : 0) + Number(male);
+    const mode = game.inferno ? 2 : game.fever ? 1 : 0;
+    const row = mode * 2 + Number(male);
     const swap = game.swapCue && !game.throwing ?
       Math.sin(Math.PI * game.swapCue.age / game.swapCue.duration) : 0;
     const still = reducedMotion();
-    const lift = game.phase === 'celebrate' && !still ? 12 * Math.abs(Math.sin(game.sceneTime * 10)) : 0;
-    if (row === 0) return volunteerPose(elapsed, swap, still, stationY - lift);
-    const releaseTime = releaseFor(game);
-    const [foot, ...grips] = poses[row];
-    let frame = 0, tilt = still ? 0 : .018 * Math.sin(game.sceneTime * 3), dip = 0;
-    if (elapsed < releaseTime) {
-      const p = elapsed / releaseTime;
-      frame = p < .70 ? 1 : 2;
-      tilt = -.16 * Math.sin(p * Math.PI) + .045 * p;
-      dip = .06 * Math.sin(p * Math.PI);
-    } else if (elapsed < .44) {
-      const p = (elapsed - releaseTime) / (.44 - releaseTime);
-      frame = p < .26 ? 2 : 3;
-      tilt = .045 * (1 - p) + .093 * Math.sin(p * Math.PI);
-    } else if (elapsed < .88 || swap) {
-      const bend = swap || Math.sin(Math.PI * (elapsed - .44) / .44);
-      frame = bend > .42 ? 4 : 0;
-      tilt = .065 * bend;
-      dip = (male ? .17 : .10) * bend;
+    const release = releaseFor(game);
+    let frame = 0, lift = 0, tilt = 0;
+    if (elapsed < .41) {
+      // Retain the portrait throw clock. The palm opens on cel five.
+      if (still) frame = elapsed < release ? 0 : 4;
+      else if (elapsed < release) frame = Math.floor(elapsed / release * 4);
+      else {
+        const follow = (elapsed - release) / (.41 - release);
+        frame = follow < .26 ? 4 : follow < .54 ? 5 : follow < .78 ? 6 : 7;
+      }
+    } else if (!still) {
+      if (elapsed < .6 || swap > 0) {
+        frame = 7;
+        tilt = .045 * (swap || Math.sin(Math.PI * (elapsed - .41) / .19));
+      } else if (mode === 0) {
+        // Still feet, both palms together, a small shift toward the road.
+        const beat = game.sceneTime % 2.8;
+        frame = beat < 1.65 ? 0 : beat < 1.98 ? 7 : beat < 2.43 ? 6 : 7;
+      } else if (mode === 1) {
+        // Wide stance, gathering the throwing arm under the festival sleeve.
+        const beat = game.sceneTime % 1.6;
+        frame = beat < .72 ? 0 : beat < .98 ? 7 : beat < 1.28 ? 6 : 7;
+      } else {
+        // Open arms, an accented skip, then settle on the planted feet.
+        const beat = game.sceneTime % 1.2;
+        frame = beat < .15 ? 7 : beat < .34 ? 1 : beat < .52 ? 2 :
+          beat < .68 ? 1 : beat < .90 ? 0 : beat < 1.06 ? 6 : 7;
+        const t = Math.max(0, Math.min(1, (beat - .16) / .46));
+        lift = 10 * 4 * t * (1 - t);
+        tilt = -.055 * Math.sin(tau * beat / 1.2);
+      }
+      if (game.phase === 'celebrate') lift = Math.max(lift, 12 * Math.abs(Math.sin(game.sceneTime * 10)));
     }
-    if (still) { tilt = 0; dip = 0; }
-    const x = 121, y = stationY - lift, scale = .80;
-    const dx = (grips[frame][0] - foot) * scale, dy = grips[frame][1] * scale * (1 - dip);
-    return {
-      x, y, scale, row, foot, frame, tilt, dip, swap,
+    const x = 121, y = stationY - lift;
+    const scale = row === 4 ? .46 : .405;
+    const [u, v] = hands[row][frame];
+    const dx = (u - 111) * scale, dy = (v - 231) * scale;
+    return {x, y, scale, row, frame, tilt, swap,
       grip: {x: x + dx * Math.cos(tilt) - dy * Math.sin(tilt),
-             y: y + dx * Math.sin(tilt) + dy * Math.cos(tilt) - 4}
-    };
+             y: y + dx * Math.sin(tilt) + dy * Math.cos(tilt)}};
   }
 
   function launch(game) {
@@ -527,14 +526,14 @@ function createTokyoRenderer({
   function staff(game) {
     const elapsed = game.throwing?.elapsed ?? Infinity;
     const releaseTime = releaseFor(game);
-    const {x, y, scale, row, foot, base, frame, tilt, dip, swap, grip} = staffPose(game, elapsed);
+    const {x, y, scale, row, frame, tilt, swap, grip} = staffPose(game, elapsed);
     function paintStaff(c) {
       c.save();
       c.translate(x, y);
       c.rotate(tilt);
-      c.scale(scale, scale * (1 - dip));
-      if (row === 0) c.drawImage(images.camera, frame * 192, 9 * 256, 192, 256, -foot, -base, 192, 256);
-      else c.drawImage(images.station, frame * 210, row * 228, 210, 228, -foot, -109, 105, 114);
+      c.scale(scale, scale);
+      c.drawImage(images.station, frame * cellW, row * cellH, cellW, cellH,
+        -111, -231, cellW, cellH);
       c.restore();
     }
     castShadow(x, stationY, .92, y < stationY - 1, paintStaff);
@@ -543,8 +542,18 @@ function createTokyoRenderer({
     if (elapsed < releaseTime || game.throwing?.hit || !game.throwing) {
       const supply = elapsed < releaseTime ? game.throwing.supply : game.supplies.held;
       const pickup = game.throwing?.hit && !reducedMotion() ? Math.max(0, Math.min(1, (elapsed - .41) / .19)) : 1;
-      const size = (26 + 3 * swap) * Math.sqrt(pickup);
-      if (size > 0) item(supply, grip.x, grip.y + 9 * (1 - pickup), size, tilt - .12);
+      const fruit = supply.type === 'orange' || supply.type === 'apple';
+      const size = ((fruit ? 19 : 22) + 3 * swap) * Math.sqrt(pickup);
+      if (size > 0) {
+        item(supply, grip.x, grip.y + 9 * (1 - pickup), size, tilt - .12);
+        // The original R15 fingers sit in front of the held supply.
+        if (row < 4 && (frame < 4 || frame >= 6) && pickup > .65) {
+          // The two recovery poses return to the same cupped grip.
+          const fingers = frame >= 6 ? 0 : frame;
+          ctx.drawImage(images.station, 600 + fingers * 64, 6 * cellH + row * 40, 64, 40,
+            grip.x - 16 * scale, grip.y + (row < 2 ? 5 * scale : 0), 32 * scale, 20 * scale);
+        }
+      }
       const hand = volunteerHandPoint(0);
       const cx = hand.x + 17, cy = hand.y - 41;
       roundedRect(cx - 21, cy - 17, 42, 34, 9, '#fff9dc', '#a62a4d', 2.6);

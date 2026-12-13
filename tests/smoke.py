@@ -598,6 +598,43 @@ async def check_tokyo_staff(browser):
     assert await page.locator('#cityStamp').is_visible()
     await page.locator('.city-stop').first.click()
     assert await staff.is_visible()
+    await page.evaluate("""() => {
+      const buttons = [...document.querySelectorAll('#tokyoStaff button')];
+      const ctx = document.getElementById('scene').getContext('2d');
+      const draw = ctx.drawImage.bind(ctx);
+      let strip, frame, sheet;
+      ctx.drawImage = (image,...args) => {
+        if (args[2] === 224 && args[3] === 256) {
+          sheet = image;
+          strip = args[1] / 256;
+          frame = args[0] / 224;
+        }
+        draw(image,...args);
+      };
+      document.querySelector('#startBtn').click();
+      const g = SnackDashDebug.getGame();
+      g.phase='playing';
+      for (const [sex, button] of buttons.entries()) {
+        button.click();
+        for (let mode=0;mode<3;mode++) {
+          g.fever = mode > 0;
+          g.inferno = mode === 2;
+          const idle = new Set();
+          for (let i=0;i<60;i++) {
+            g.sceneTime = i / 20;
+            g.draw();
+            if (strip !== mode*2+sex) throw Error('Wrong staff costume');
+            idle.add(frame);
+          }
+          if (idle.size < 3) throw Error('Missing staff stance cycle');
+        }
+        const expected = document.createElement('canvas');
+        expected.width = expected.height = 100;
+        expected.getContext('2d').drawImage(sheet,52,sex*256+12,106,106,0,0,100,100);
+        if (expected.toDataURL() !== button.querySelector('canvas').toDataURL())
+          throw Error('Portrait does not match the ready pose');
+      }
+    }""")
     assert not errors, errors
     await page.close()
 
@@ -614,6 +651,7 @@ async def check_tokyo_camera(browser, preference):
       const rows = Array.from({length:10}, () => new Set());
       ctx.drawImage = (image, ...args) => {
         const [x, y, w, h] = args;
+        if (w === 224 && h === 256) rows[9].add(x / w);
         if (image.naturalHeight === 2560 && w === 192 && h === 256) {
           rows[y / h].add(x / w);
         }
