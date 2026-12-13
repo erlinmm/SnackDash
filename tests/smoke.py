@@ -707,24 +707,40 @@ async def check_tokyo_festival(browser, preference):
       g.goFlash = 0;
       const ctx = document.querySelector('#scene').getContext('2d');
       const k = ctx.canvas.width / 390;
-      function sample(time, mode) {
-        g.sceneTime = time;
-        g.fever = mode > 0;
-        g.inferno = mode === 2;
+      function sample() {
         g.draw();
         const crop = (x,y,w,h) => ctx.getImageData(x*k,y*k,w*k,h*k).data;
         return [crop(70,75,66,21), crop(72,123,35,31),
-                crop(117,115,11,32), crop(20,10,198,48)];
+                crop(120,115,5,32), crop(20,10,198,48)];
       }
-      const modes = [];
-      for (let mode = 1; mode <= 2; mode++) {
-        const a = sample(0,mode), b = sample(1.7,mode);
-        modes.push(a.map((region,i) => region.some((c,j) => Math.abs(c-b[i][j]) > 3)));
+      function moving(night) {
+        g.fever = true;
+        g.inferno = night;
+        const a = sample();
+        for (let i = 0; i < 24; i++) g.update(1/30);
+        const b = sample();
+        return a.map((region,i) => region.some((c,j) => Math.abs(c-b[i][j]) > 3));
       }
-      return modes;
+      const button = document.querySelector('#festivalMotion');
+      const defaults = [moving(false), moving(true)];
+      g.pause();
+      if (!button.offsetWidth) throw Error('Missing festival control');
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) button.click();
+      g.pause();
+      if (button.offsetWidth) throw Error('Control covers the race');
+      const full = moving(true);
+      g.pause();
+      button.click();
+      g.pause();
+      const off = moving(true);
+      return [...defaults, full, off];
     }""")
-    moving = preference != 'reduce'
-    assert result == [[moving, moving, False, False], [moving, moving, moving, False]], result
+    assert result == [[True, True, False, False], [True, True, True, False],
+                      [True, True, True, False], [False]*4], result
+    await page.reload()
+    await page.locator('#startBtn').click()
+    await page.locator('#pauseBtn').click()
+    assert 'Off' in await page.locator('#festivalMotion').inner_text()
     await page.close()
 
 
@@ -786,7 +802,8 @@ async def check_tokyo_roster(browser):
       const noop = () => {};
       let reduced = true;
       const renderer = createTokyoRenderer({ctx, roundedRect:noop, label:noop,
-        runnerScale:()=>1, runnerVisualOffset:()=>0, reducedMotion:()=>reduced});
+        runnerScale:()=>1, runnerVisualOffset:()=>0, reducedMotion:()=>reduced,
+        festivalMotion:()=>reduced?'gentle':'full'});
       while (!renderer.ready()) await new Promise(resolve=>setTimeout(resolve,20));
       const runners = Array.from({length:13}, (_, id) => ({
         id, seed:id / 4, look:{genderPresentation:id<7?0:1}, speed:32, baseSpeed:32,

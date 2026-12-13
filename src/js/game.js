@@ -395,7 +395,7 @@
   const canvas=$('scene'), ctx=canvas.getContext('2d',{alpha:false});
   const stage=$('sceneShell');
   const tokyo = createTokyoRenderer({
-    ctx, roundedRect, label, runnerScale, runnerVisualOffset, reducedMotion
+    ctx, roundedRect, label, runnerScale, runnerVisualOffset, reducedMotion, festivalMotion
   });
   const SKIN=['#f7d6ae','#e8b990','#d59a70','#bd7957','#986344','#6d4736','#f0c49c','#a66d4f'];
   const HAIR=['#302636','#533a2c','#221f2b','#85603b','#cc784c','#423c4b','#805045'];
@@ -411,6 +411,7 @@
   const easeOut=t=>1-Math.pow(1-t,3);
   const rr=(r,a,b)=>a+r()*(b-a);
   const randSeed=()=>((Date.now() ^ (Math.random()*0xFFFFFFFF))>>>0);
+  const festivalModes = ['gentle', 'full', 'off'];
   let prefs=loadPrefs(), unlockedCities=prefs.unlockedCities, selectedCity=0, selected=1;
   let invitationOpenIndex=null;
   let debugMode=false;
@@ -442,13 +443,36 @@
   let game=null, prevFrame=0, lastHudText='';
   let toastTimeout=null;
 
+  // A local override applies only to the Tokyo skyline, never runner motion.
+  function festivalMotion(){
+    return prefs.festivalMotion ?? (reducedMotion() ? 'gentle' : 'full');
+  }
+  const motionButton = document.createElement('button');
+  motionButton.id = 'festivalMotion';
+  motionButton.type = 'button';
+  motionButton.className = 'btn btn-outline hidden';
+  motionButton.style.cssText = 'position:absolute;top:63%;left:50%;transform:translateX(-50%);width:75%;min-height:44px';
+  stage.appendChild(motionButton);
+  function updateMotionButton(){
+    const show = selectedCity === 0 && game?.phase === 'paused';
+    motionButton.classList.toggle('hidden', !show);
+    if (show) motionButton.textContent = tr('tokyo.motion.' + festivalMotion());
+  }
+  motionButton.addEventListener('click', () => {
+    const next = (festivalModes.indexOf(festivalMotion()) + 1) % festivalModes.length;
+    prefs.festivalMotion = festivalModes[next];
+    savePrefs();
+    updateMotionButton();
+  });
+
   function loadPrefs(){
     try {
       const old=JSON.parse(localStorage.getItem('snackDashSaveV1')||'{}');
       const saved=JSON.parse(localStorage.getItem('snackDashSaveV2')||'null');
       // Preserve the prior ten level records as first-city records if needed.
       const d=saved||{best:old.best||{},sound:old.sound!==false,selectedCity:0};
-      return {best:d.best||{},sound:d.sound!==false,selectedCity:d.selectedCity||0,
+      return {festivalMotion:festivalModes.includes(d.festivalMotion) ? d.festivalMotion : undefined,
+        best:d.best||{},sound:d.sound!==false,selectedCity:d.selectedCity||0,
         // Old saves have no unlock-notification fields. The menu reconciles
         // their achievements and delivers any invitation not yet acknowledged.
         unlockedCities:Number.isInteger(d.unlockedCities)?clamp(d.unlockedCities,1,10):1,
@@ -1417,6 +1441,7 @@
       else if(this.phase==='playing'||this.phase==='countdown'){
         this.wasPhase=this.phase;this.phase='paused';$('pauseBtn').textContent='▶';$('pauseBtn').setAttribute('aria-label',tr('game.resumeAria'));
       }
+      updateMotionButton();
     }
     syncHUD(){
       $('hudLevel').textContent=this.config.event;
@@ -2402,6 +2427,7 @@
     $('menuScreen').classList.add('hidden');$('gameScreen').classList.remove('hidden');$('app').classList.add('in-game');
     $('gameScreen').classList.toggle('tokyo', selectedCity === 0);
     sizeScene();game=new Marathon(LEVELS[level-1],randSeed());
+    updateMotionButton();
     requestAnimationFrame(sizeScene);
     $('matchHint').textContent=tr('hud.tapRunner');
     window.scrollTo({top:0,behavior:'instant'});

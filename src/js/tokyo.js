@@ -1,6 +1,6 @@
 // Portrait Tokyo uses V1 world coordinates throughout. All draws are cosmetic.
 function createTokyoRenderer({
-  ctx, roundedRect, label, runnerScale, runnerVisualOffset, reducedMotion
+  ctx, roundedRect, label, runnerScale, runnerVisualOffset, reducedMotion, festivalMotion
 }) {
   const sources = /* TOKYO_IMAGES */ {};
   const images = {};
@@ -86,12 +86,12 @@ function createTokyoRenderer({
       ctx.globalCompositeOperation = 'screen';
       for (let i = 0; i < 15; i++) {
         const y = 165 - 4 * i;
-        const k = .5 + .5 * Math.cos(t * 3.2 - i * .78);
+        const k = .5 + .5 * Math.cos(t * 4.7 - i * .65);
         const w = Math.max(0, (y - 118) * .103);
         const color = i % 3 ? '#68ddff' : '#ea86ff';
         ctx.globalAlpha = .12 + .88 * k * k;
-        glow(0, y, 5 + k * 3, color + 'aa');
-        dot((i % 2 ? w : -w), y, .65 + .9 * k, i % 3 ? "#c7ffff" : "#ffc9ff");
+        glow(0, y, 5 + k * 5, color + 'aa');
+        dot((i % 2 ? w : -w), y, .7 + 1.25 * k, i % 3 ? "#c7ffff" : "#ffc9ff");
       }
       ctx.globalAlpha = .55 + .45 * Math.cos(t * 3);
       glow(0, 102, 6, '#ff4168');
@@ -133,27 +133,64 @@ function createTokyoRenderer({
     ctx.restore();
   }
 
-  function airship(x, y, night) {
+  // Stagger the offscreen legs. Each ship keeps its own altitude,
+  // projected size, speed and heading over a complete forty-second cycle.
+  const fleet = [
+    {altitude:75, scale:.39, period:40, lead:20.3, span:226, left:-15,
+      colors:['#deddf8','#9096c5','#555889','#292b55'], trim:'#bafffc'},
+    {altitude:109, scale:.63, period:20, lead:10.9, span:229, left:-24, reverse:true,
+      colors:['#fff0ca','#f9b788','#c44436','#622a46'], trim:'#ffe4a1'},
+    {altitude:90, scale:1, period:10, lead:4.6, span:262, left:-34,
+      colors:['#b9e2e5','#3885a2','#174466','#101637'], trim:'#ffd881'}
+  ];
+
+  function flight(t, ship) {
+    const u = ((t + ship.lead) % ship.period) / ship.period;
+    const x = ship.left + ship.span * (ship.reverse ? 1-u : u);
+    const y = ship.altitude + ship.scale * 1.65 * Math.sin(x * .064);
+    return {x,y};
+  }
+
+  function airship(ship, night, t) {
+    const {x,y} = flight(t,ship);
+    if (x < -33 * ship.scale || x > 212 + 33 * ship.scale) return;
+    const {scale, colors, trim} = ship;
     ctx.save();
-    ctx.translate(x, y);
-    const enamel = ctx.createLinearGradient(0, -11, 0, 11);
-    ['#fffde1','#fff0bf','#f0a668','#934364','#40294f'].forEach((c,i) => enamel.addColorStop(i/4,c));
-    path('M-18 -4L-29 -11H-33L-30 -1L-34 9H-28L-18 4Z', '#bd2645','#55214a');
-    path('M-31 -8L-24 -4M-31 6L-25 3',null,'#ffda75',1.4);
-    path('M-8 7L-5 13H7L11 7Z','#332a53','#ffbc66');
-    path('M-30 0C-16 -13 20 -15 26 -3C34 13 -12 16 -30 0Z',enamel,'#642948',.85);
-    path('M-30 0Q-2 6 27 0Q-3 12 -30 0Z','#ba2848');
-    path('M-19 -4Q-3 -12 16 -7',null,'#fff9dd',1.1);
-    path('M-32 0L-23 -2L-16 0L-23 2Z','#ec4b44','#883353');
-    dot(6,-1,6,'#fff6ce');
-    dot(6,-1,4.2,'#df2441');
-    ctx.fillStyle = '#ffeb98';
-    for (let i = -4; i <= 5; i += 3) ctx.fillRect(i,10,1.7,1.9);
+    ctx.translate(x,y);
+    ctx.scale(ship.reverse ? -scale : scale, scale);
+    ctx.globalAlpha = .68 + .32 * scale;
+    const enamel = ctx.createLinearGradient(0,-10,0,10);
+    colors.forEach((color,i) => enamel.addColorStop([0,.24,.54,1][i],color));
+
+    // Twin stabilizers and a suspended observation cabin.
+    path('M-18 -3L-28 -11H-33L-30 0L-33 9H-28L-18 3Z',colors[2],colors[3],1);
+    path('M-32 -9L-24 -5 M-32 7L-23 3',null,trim,1.2);
+    path('M-10 6L-6 12H8L13 6Z',colors[3],trim,.8);
+    ctx.fillStyle = night ? '#fff3b6' : '#b1deec';
+    for (let i=-5; i<8; i+=3) ctx.fillRect(i,9,1.9,2);
+
+    const hull = 'M-30 0C-10 -12 17 -14 26 -5C35 7 12 16 -30 0Z';
+    path(hull,enamel,colors[3],.95);
+    ctx.save();
+    ctx.clip(paths.get(hull));
+    path('M-28 -1Q0 -9 24 -5Q8 -13 -28 -1Z','#fff4ce85');
+    path('M-29 0Q-1 12 30 2V13H-29Z',colors[3]);
+    path('M-29 0Q-3 9 29 1 M-28 -1Q2 -5 28 -2',null,trim,.78);
+    path('M-15 -7Q-22 0 -15 7 M-4 -10Q-10 0 -4 10 M17 -10Q24 0 17 10',null,'#fff4c459',.55);
+    path('M21 -9Q29 -1 22 7L33 6V-10Z',trim);
+    // Ivory eight-point compass inlay.
+    path('M8 -7L9 -3L12 -5L10 -2L15 -1L10 0L12 3L9 1L8 5L7 1L4 3L6 0L1 -1L6 -2L4 -5L7 -3Z',trim);
+    dot(8,-1,1.25,colors[2]);
+    ctx.restore();
+    path('M-34 0L-25 -2L-15 0L-25 2Z',colors[1],trim,.62);
     if (night) {
-      for (let i = 0; i < 9; i++) dot(-17+i*4,7.2-(i-5)**2*.135,.69,'#fff5aa');
-      glow(0,13,7,'#abfaff');
-      dot(0,13,1.6,'#fff');
-      glow(-29,-9,4,'#ff4c35');
+      for (let i=0; i<9; i++) {
+        const lit = .5 + .5 * Math.cos(t * 5 - i * .8);
+        dot(-17+i*4,6.6-(i-5)**2*.135,.48 + lit*.62,lit > .6 ? '#fff9ce' : trim);
+      }
+      glow(0,13,6,'#98eaff');
+      dot(0,13,1.4,'#fff');
+      glow(-30,-9,4,'#ff6052');
     }
     ctx.restore();
   }
@@ -162,8 +199,9 @@ function createTokyoRenderer({
   function carp(t, y, length, color, dark) {
     ctx.save();
     ctx.translate(9,y);
+    ctx.rotate(.084 * Math.sin(t * 3.3));
     ctx.scale(length/58,length/58);
-    const wave = u => Math.sin(u * .14 - t * 4) * (1 + .079 * u) - .085 * u;
+    const wave = u => Math.sin(u * .14 - t * 5.6) * (1 + .137 * u) - .085 * u;
     const width = u => 7.4 - .076*u + Math.max(0,u-43)*.32;
     const fabric = ctx.createLinearGradient(0,-10,0,7);
     fabric.addColorStop(0,dark);
@@ -204,9 +242,9 @@ function createTokyoRenderer({
     // Clip the skyline at the riverside railing.
     ctx.clip(new Path2D('M0 66H213L127 175H0Z'));
     if (night) {
-      firework(21,106,25,'#ff72a6',(t+.73)%3.8);
-      firework(146,113,24,'#ffd269',(t+2.8)%3.8);
-      firework(82,111,17,'#75e7ff',(t+1.52)%5.4);
+      firework(21,106,25,'#ff72a6',(t+.73)%2.95);
+      firework(146,113,24,'#ffd269',(t+2.2)%2.95);
+      firework(82,111,17,'#75e7ff',(t+1.52)%3.9);
     }
     skytree(t,night);
     ctx.translate(57,6);
@@ -219,20 +257,19 @@ function createTokyoRenderer({
     ctx.restore();
   }
 
-  // A second ship enters as the first disappears behind the railing.
-  function flight(t, offset = 0) {
-    const x = (t * 13 + 87) % 182 + offset;
-    return {x, y:86 + 3 * Math.sin(x * .048)};
-  }
-
   function searchlight(t) {
-    const {x,y} = flight(t);
-    const start = y + 13;
-    const phase = (t % 6.4) / 6.4;
+    // Pass the beam to the middle ship while the near one is offscreen.
+    const near = flight(t, fleet[2]);
+    const ship = near.x > 0 && near.x < 182 ? fleet[2] : fleet[1];
+    const {x,y} = flight(t,ship);
+    const start = y + 13 * ship.scale;
+    const phase = (t % 4.8) / 4.8;
     const sweep = Math.sin(Math.PI * Math.min(1,phase/.56)) ** 2;
     const endX = 48 + 56 * Math.sin(t * 1.6) + 228 * sweep;
     const endY = 166 + 245 * sweep + 50 * Math.sin(t * 2.1) * sweep;
-    const power = Math.min(1, Math.max(0, Math.min(x,182-x)/18));
+    const edge = Math.min(x,182-x);
+    const transfer = ship === fleet[1] ? Math.min(1,Math.max(-near.x,near.x-182)/15) : 1;
+    const power = transfer * Math.min(1, Math.max(0, edge/18));
     if (!power) return;
     ctx.save();
     ctx.globalAlpha *= power;
@@ -277,14 +314,14 @@ function createTokyoRenderer({
       ctx.globalCompositeOperation = 'source-over';
     }
     if (inferno || fever) {
-      festivalSky(time, inferno);
+      // The OS motion preference still controls petals and screen effects.
+      const mode = festivalMotion();
+      const skyTime = mode === 'full' ? sceneTime : mode === 'gentle' ? sceneTime * .4 : 0;
+      festivalSky(skyTime, inferno);
 
       ctx.save();
       ctx.clip(new Path2D('M0 66H212L164 128H0Z'));
-      for (const offset of [-182, 0, 182]) {
-        const {x,y} = flight(time, offset);
-        if (x > -29 && x < 237) airship(x, y, inferno);
-      }
+      for (const ship of fleet) airship(ship, inferno, skyTime);
       ctx.restore();
       // Keep the street lights behind the volunteer subdued.
       const strength = inferno ? .63 : .32;
@@ -622,7 +659,7 @@ function createTokyoRenderer({
     }
     drawRebound(game);
     // The beam crosses the road and bodies, below every number plate.
-    if (game.inferno && !reducedMotion()) searchlight(game.sceneTime);
+    if (game.inferno && festivalMotion() === 'full') searchlight(game.sceneTime);
     // Resolve crowded arrivals in screen space. A bib stays within its runner's tap area.
     const placed = [];
     for (const badge of badges.reverse()) {
@@ -852,7 +889,7 @@ function createTokyoRenderer({
     castShadow(x, stationY, .92, jump > .1, paintStaff, grounded + (.22 - grounded) * jump);
     paintStaff(ctx);
     table(game.supplies.queue);
-    if (game.inferno && !reducedMotion()) {
+    if (game.inferno && festivalMotion() === 'full') {
       // A weaker reflection across the table and festival costume.
       ctx.save();
       ctx.beginPath();
