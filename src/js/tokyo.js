@@ -74,7 +74,7 @@ function createTokyoRenderer({
   const cast = [[12, 2, 5, 6, 7, 8, 9], [0, 1, 3, 4, 10, 11]];
   const waist = [145, 144, 148, 147, 153, 151, 151, 151, 146, 145, 145, 149];
   const motion = new WeakMap();
-  // Use main2's original animation module for the two actors it supports.
+  // Sakura still uses the earlier pilot. Blue uses the R13 player below.
   // The packed portraits are their r03/run/00 frames, restored to source size.
   const Pilot = window.SnackDashRunnerPilot;
   const specialized = new Map([
@@ -105,33 +105,117 @@ function createTokyoRenderer({
         choices[Math.floor(r.seed * 173.731 + r.id) % choices.length];
       used.add(row);
       const rig = specialized.get(row);
+      if (row === 0) {
+        motion.set(r, {row, rig, view: {}, player: new Full.Player(blueActor, clips, r.seed)});
+        continue;
+      }
       motion.set(r, rig ? {row, rig, player: new Pilot.Player(r.seed)} :
         {row, time, phase: (r.seed / tau + r.id * .381966) % 1, lean: 0});
     }
   }
 
+  // main2 full-cel-v1, R13. The portrait simulation owns position and time.
+  const Full = window.SnackDashIllustrated;
+  const spec = /* BLUE_SPEC */ {};
+  const clips = {}, actions = {};
+  for (const [name, meta] of Object.entries(spec.actions)) {
+    const cells = spec.frames[name];
+    const cues = meta.cues;
+    actions[name] = name;
+    clips[name] = {
+      illustrated: meta, playback: meta.loop ? 'loop' : 'once',
+      frames: cells.map((cell, i) => ({...cell, celId: cell.id,
+        durationMs: cues ? cues[i + 1] - cues[i] : meta.durationMs / cells.length}))
+    };
+  }
+  const blueActor = {id: 'blue', illustrated: {...spec, actions}};
+
+  function bluePose(game, r, state, now) {
+    const {player, view} = state;
+    view.speed = r.speed;
+    view.baseSpeed = r.baseSpeed;
+    // Allow a short follow-through after the 134 ms V1 sidestep. Never
+    // write main2 lane physics or recovery timers into a V1 runner.
+    const dir = Math.sign(r.lateralVelocity || 0);
+    if (dir && dir !== state.dir) {
+      view.illustratedLane = {name: dir < 0 ? 'lane_left' : 'lane_right', start: now};
+    }
+    state.dir = dir;
+    const lane = view.illustratedLane;
+    if (lane) {
+      const duration = clips[lane.name].illustrated.durationMs;
+      lane.elapsed = (now - lane.start) * duration / 280;
+      lane.done = lane.elapsed >= duration;
+    }
+    if (!game.throwing && !player.action?.committed) {
+      player.action = null;
+      player.pendingReach = null;
+    }
+    const mode = game.inferno ? 'inferno' : game.fever ? 'fever' : 'normal';
+    let cel = player.pose(now, view, mode);
+    // Keep striding during the incoming miss, then show the anticipation
+    // frame for one beat before M02 instead of holding M01 for 305 ms.
+    if (player.action?.name === 'miss' && !player.action.committed) {
+      const t = now - player.action.start;
+      if (t >= spec.actions.miss.cues[1] - 75 && t < spec.actions.miss.cues[1]) {
+        cel = {...cel, name: 'miss', frame: clips.miss.frames[0]};
+      }
+    }
+    const scale = runnerScale(r), cx = game.runnerX(r);
+    const camera = mode === 'normal' && (cel.name === 'run' || cel.name === 'fast_run');
+    const s = scale * 112 / 296;
+    // V1 also lifts the whole target on high scores. Do not stack jumps.
+    const lift = reducedMotion() ? 0 : Math.max(0, cel.lift * s + runnerVisualOffset(r));
+    const y = r.y + runnerVisualOffset(r) - lift;
+    // R13 source coordinates, registered to the centre of each 326×334 cel.
+    function anchor(key) {
+      const [u, v] = cel.frame[key] || [135, 95];
+      return {x: cx + (u - 163) * s, y: y + (v - 200) * s};
+    }
+    return {blue: true, camera, x: cx, y, s, cel, anchor, lift};
+  }
+
+  function drawBlue(game, r, pose, scale, bibWidth) {
+    const {camera, x, y, s, cel, anchor, lift} = pose;
+    const frame = cel.frame.cell;
+    ctx.save();
+    ctx.fillStyle = lift > 1 ? 'rgba(35,28,66,.17)' : 'rgba(35,28,66,.26)';
+    ctx.beginPath();
+    const ground = camera && r.laneIndex !== 2 ? 40 * scale : (spec.groundY - 200) * s;
+    ctx.ellipse(x, r.y + ground, (lift > 1 ? 14 : 16) * scale, 3 * scale, 0, 0, tau);
+    ctx.fill();
+    if (camera) {
+      const front = r.laneIndex === 2;
+      const z = scale * 112 / (front ? 194 : 236);
+      cameraCel(r.laneIndex, cel.index, x - 96 * z, y - (front ? 141 : 159) * z, z);
+    } else {
+      ctx.drawImage(images.blue, frame % 8 * 216, Math.floor(frame / 8) * 224,
+        216, 224, x - 163 * s, y - 201 * s, 326 * s, 336 * s);
+    }
+    if (cel.held && cel.item) {
+      const hand = anchor('hand'), size = Math.max(12, 19 * scale);
+      if (Math.abs(hand.y - y) < 20 * scale) hand.x = Math.min(hand.x, x - bibWidth / 2 - size * .35);
+      ctx.globalAlpha *= cel.heldAlpha;
+      item(cel.item, hand.x, hand.y, size, -.18);
+    }
+    ctx.restore();
+    return lift;
+  }
+
+
   function poseFor(game, r) {
     const state = motion.get(r);
     if (!state?.player || !art) return null;
     const {player, rig} = state;
-    const now = game.sceneTime * 1000, still = reducedMotion();
-    const phase = player.advance(now, r.speed, r.baseSpeed, still);
+    const now = game.sceneTime * 1000;
+    if (state.view) return bluePose(game, r, state, now);
+    const phase = player.advance(now, r.speed, r.baseSpeed, false);
     // V1 remains responsible for lane timing, position and tap geometry.
-    const dir = still || Math.abs(r.lateralVelocity || 0) < .07 ? 0 : Math.sign(r.lateralVelocity);
+    const dir = Math.abs(r.lateralVelocity || 0) < .07 ? 0 : Math.sign(r.lateralVelocity);
     // A race can finish before a pending throw reaches its target.
     if (!game.throwing && player.action === 'reach') player.reach(false, now);
     const {action, elapsed, item} = player.current(now);
     const cel = art.pose(rig.id, phase, dir, action, elapsed, item);
-    // The camera study only replaces Blue's straight, normal-mode stride.
-    // Preserve the pilot's stride clock across lane changes and reactions.
-    if (rig.id === 'blue' && !dir && cel.action === 'run' && !game.fever && !game.inferno) {
-      const lane = r.laneIndex;
-      const front = lane === 2;
-      const s = runnerScale(r) * 112 / (front ? 194 : 236);
-      const x = game.runnerX(r) - 96 * s;
-      const y = r.y + runnerVisualOffset(r) - (front ? 141 : 159) * s;
-      return {x, y, s, cel, lane};
-    }
     const s = runnerScale(r) * 112 / rig.height;
     const [px, py] = cel.frame.pivot;
     const x = game.runnerX(r) - px * s;
@@ -145,18 +229,18 @@ function createTokyoRenderer({
 
   function reach(game, runner, correct) {
     castRunners(game.runners, game.sceneTime);
-    motion.get(runner).player?.reach(correct, game.sceneTime * 1000);
+    const state = motion.get(runner);
+    if (state.view) {
+      const next = window.GameMath.resolveHit(game.combo, game.fever, runner.successes, correct);
+      state.player.reach(correct, game.sceneTime * 1000,
+        next.inferno ? 'inferno' : next.fever ? 'fever' : 'normal');
+    } else state.player?.reach(correct, game.sceneTime * 1000);
   }
 
   function target(game, runner, correct) {
     const pose = poseFor(game, runner);
     if (!pose) return null;
     const size = correct ? Math.max(12, 19 * runnerScale(runner)) : 35;
-    // A miss keeps the running pose until impact. A catch switches to reach.
-    if (pose.lane != null) {
-      const [u, v] = pose.lane === 2 ? [96, 74] : [80, 70];
-      return {x: pose.x + u * pose.s, y: pose.y + v * pose.s, size};
-    }
     return {...pose.anchor(correct ? 'hand' : 'forehead'), size};
   }
 
@@ -180,20 +264,9 @@ function createTokyoRenderer({
   }
 
   function drawPilot(game, runner, scale, bibWidth) {
-    const {x, y, s, cel, anchor, lane} = poseFor(game, runner);
-    if (lane != null) {
-      const airborne = cel.index % 4 >= 2;
-      const ground = y + (lane === 2 ? 222 : 244) * s - runnerVisualOffset(runner);
-      ctx.save();
-      ctx.fillStyle = airborne ? 'rgba(35,28,66,.17)' : 'rgba(35,28,66,.26)';
-      ctx.beginPath();
-      ctx.ellipse(game.runnerX(runner) - (2 - lane) * 2 * scale, ground,
-        (airborne ? 14 : 16) * scale, 3 * scale, 0, 0, tau);
-      ctx.fill();
-      cameraCel(lane, cel.index, x, y, s);
-      ctx.restore();
-      return;
-    }
+    const pose = poseFor(game, runner);
+    if (pose.blue) return drawBlue(game, runner, pose, scale, bibWidth);
+    const {x, y, s, cel, anchor} = pose;
     const [w, h] = cel.frame.sourceSize;
     const cx = game.runnerX(runner), ground = y + cel.ground * s - runnerVisualOffset(runner);
     ctx.save();
@@ -356,7 +429,8 @@ function createTokyoRenderer({
   }
 
   function athletes(game, runners) {
-    const time = reducedMotion() ? 0 : game.sceneTime;
+    // A moving athlete always strides. Only optional effects use reduced motion.
+    const time = game.sceneTime;
     const cssScale = ctx.canvas.clientHeight / 700 || 1;
     castRunners(runners, time);
     const badges = [];
@@ -371,8 +445,8 @@ function createTokyoRenderer({
       ctx.font = '1000 ' + font + 'px system-ui,-apple-system,sans-serif';
       const width = Math.max(36 * scale, ctx.measureText(text).width + 8, font * 1.55);
       const height = Math.max(29 * scale, font + 5);
-      athlete(game, runner, x, y, scale, time, width);
-      badges.push({x, y, width, height, font, text, boosted: runner.successes > 0});
+      const lift = athlete(game, runner, x, y, scale, time, width) || 0;
+      badges.push({x, y: y - lift, width, height, font, text, boosted: runner.successes > 0});
     }
     drawRebound(game);
     // Resolve crowded arrivals in screen space. A bib stays within its runner's tap area.

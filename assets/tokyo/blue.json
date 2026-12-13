@@ -1,0 +1,536 @@
+{
+  "schemaVersion": 1,
+  "approval": "R06/R11/R12 art retained; V4 faster distinct powered catch timing review",
+  "groundY": 324,
+  "normalPeriodMs": 700,
+  "fastPeriodMs": 540,
+  "actions": {
+    "run": {
+      "source": "r06/manifest.json",
+      "group": "front",
+      "durationMs": 700,
+      "loop": true,
+      "entryPhase": 0,
+      "exitPhase": 0
+    },
+    "fast_run": {
+      "source": "r06/manifest.json",
+      "group": "front",
+      "durationMs": 540,
+      "loop": true,
+      "entryPhase": 0,
+      "exitPhase": 0,
+      "review": "cadence"
+    },
+    "lane_left": {
+      "source": "r06/manifest.json",
+      "group": "left",
+      "durationMs": 800,
+      "entryPhase": 0,
+      "exitPhase": 1,
+      "direction": -1
+    },
+    "lane_right": {
+      "source": "r06/manifest.json",
+      "group": "right",
+      "durationMs": 800,
+      "entryPhase": 4,
+      "exitPhase": 5,
+      "direction": 1
+    },
+    "catch": {
+      "source": "r09-interactions/manifest.json",
+      "group": "catch",
+      "cues": [
+        0,
+        70,
+        155,
+        300,
+        510,
+        605,
+        725,
+        835,
+        945
+      ],
+      "contactMs": 410,
+      "entryPhase": 0,
+      "exitPhase": 2,
+      "held": true,
+      "impactHoldMs": 100
+    },
+    "miss": {
+      "source": "r11-miss/manifest.json",
+      "group": "miss",
+      "cues": [
+        0,
+        305,
+        410,
+        585,
+        675,
+        790,
+        910,
+        1020,
+        1150
+      ],
+      "contactMs": 410,
+      "entryPhase": 0,
+      "exitPhase": 0,
+      "impactHoldMs": 175
+    },
+    "fever": {
+      "source": "r12-powered/manifest.json",
+      "group": "fever",
+      "cues": [
+        0,
+        70,
+        155,
+        300,
+        430,
+        475,
+        520,
+        580,
+        660
+      ],
+      "contactMs": 410,
+      "entryPhase": 0,
+      "exitPhase": 2,
+      "held": true,
+      "impactHoldMs": 20,
+      "jump": {
+        "start": 430,
+        "apex": 530,
+        "end": 645,
+        "height": 40
+      }
+    },
+    "inferno": {
+      "source": "r12-powered/manifest.json",
+      "group": "inferno",
+      "cues": [
+        0,
+        70,
+        155,
+        300,
+        432,
+        472,
+        522,
+        580,
+        670
+      ],
+      "contactMs": 410,
+      "entryPhase": 0,
+      "exitPhase": 2,
+      "held": true,
+      "jump": {
+        "start": 90,
+        "apex": 410,
+        "end": 650,
+        "height": 80
+      },
+      "impactHoldMs": 22,
+      "catchAtApex": true
+    }
+  },
+  "frames": {
+    "run": [
+      {
+        "id": "F01",
+        "cell": 0
+      },
+      {
+        "id": "F02",
+        "cell": 1
+      },
+      {
+        "id": "F03",
+        "cell": 2
+      },
+      {
+        "id": "F04",
+        "cell": 3
+      },
+      {
+        "id": "F05",
+        "cell": 4
+      },
+      {
+        "id": "F06",
+        "cell": 5
+      },
+      {
+        "id": "F07",
+        "cell": 6
+      },
+      {
+        "id": "F08",
+        "cell": 7
+      }
+    ],
+    "fast_run": [
+      {
+        "id": "F01",
+        "cell": 0
+      },
+      {
+        "id": "F02",
+        "cell": 1
+      },
+      {
+        "id": "F03",
+        "cell": 2
+      },
+      {
+        "id": "F04",
+        "cell": 3
+      },
+      {
+        "id": "F05",
+        "cell": 4
+      },
+      {
+        "id": "F06",
+        "cell": 5
+      },
+      {
+        "id": "F07",
+        "cell": 6
+      },
+      {
+        "id": "F08",
+        "cell": 7
+      }
+    ],
+    "lane_left": [
+      {
+        "id": "L01",
+        "cell": 8
+      },
+      {
+        "id": "L02",
+        "cell": 9
+      },
+      {
+        "id": "L03",
+        "cell": 10
+      },
+      {
+        "id": "L04",
+        "cell": 11
+      },
+      {
+        "id": "L05",
+        "cell": 12
+      },
+      {
+        "id": "L06",
+        "cell": 13
+      },
+      {
+        "id": "L07",
+        "cell": 14
+      },
+      {
+        "id": "L08",
+        "cell": 15
+      }
+    ],
+    "lane_right": [
+      {
+        "id": "R01",
+        "cell": 16
+      },
+      {
+        "id": "R02",
+        "cell": 17
+      },
+      {
+        "id": "R03",
+        "cell": 18
+      },
+      {
+        "id": "R04",
+        "cell": 19
+      },
+      {
+        "id": "R05",
+        "cell": 20
+      },
+      {
+        "id": "R06",
+        "cell": 21
+      },
+      {
+        "id": "R07",
+        "cell": 22
+      },
+      {
+        "id": "R08",
+        "cell": 23
+      }
+    ],
+    "catch": [
+      {
+        "id": "C01",
+        "cell": 24,
+        "hand": [
+          136.64,
+          194.64
+        ]
+      },
+      {
+        "id": "C02",
+        "cell": 25,
+        "hand": [
+          133.04,
+          193.92
+        ]
+      },
+      {
+        "id": "C03",
+        "cell": 26,
+        "hand": [
+          69.16,
+          165.84
+        ]
+      },
+      {
+        "id": "C04",
+        "cell": 27,
+        "hand": [
+          56.24,
+          164.4
+        ]
+      },
+      {
+        "id": "C05",
+        "cell": 28,
+        "hand": [
+          71.88,
+          158.64
+        ]
+      },
+      {
+        "id": "C06",
+        "cell": 29,
+        "hand": [
+          132.48,
+          178.08
+        ]
+      },
+      {
+        "id": "C07",
+        "cell": 30,
+        "hand": [
+          136.8,
+          181.68
+        ]
+      },
+      {
+        "id": "C08",
+        "cell": 31,
+        "hand": [
+          136.8,
+          189.6
+        ]
+      }
+    ],
+    "miss": [
+      {
+        "id": "M01",
+        "cell": 32,
+        "forehead": [
+          145,
+          98
+        ]
+      },
+      {
+        "id": "M02",
+        "cell": 33,
+        "forehead": [
+          151,
+          86
+        ]
+      },
+      {
+        "id": "M03",
+        "cell": 34,
+        "forehead": [
+          132,
+          84
+        ]
+      },
+      {
+        "id": "M04",
+        "cell": 35,
+        "forehead": [
+          143,
+          94
+        ]
+      },
+      {
+        "id": "M05",
+        "cell": 36,
+        "forehead": [
+          143,
+          93
+        ]
+      },
+      {
+        "id": "M06",
+        "cell": 37,
+        "forehead": [
+          148,
+          103
+        ]
+      },
+      {
+        "id": "M07",
+        "cell": 38,
+        "forehead": [
+          144,
+          101
+        ]
+      },
+      {
+        "id": "M08",
+        "cell": 39,
+        "forehead": [
+          148,
+          104
+        ]
+      }
+    ],
+    "fever": [
+      {
+        "id": "C01",
+        "cell": 24,
+        "hand": [
+          136.64,
+          194.64
+        ]
+      },
+      {
+        "id": "C02",
+        "cell": 25,
+        "hand": [
+          133.04,
+          193.92
+        ]
+      },
+      {
+        "id": "C03",
+        "cell": 26,
+        "hand": [
+          69.16,
+          165.84
+        ]
+      },
+      {
+        "id": "C04",
+        "cell": 27,
+        "hand": [
+          56.24,
+          164.4
+        ]
+      },
+      {
+        "id": "V05",
+        "cell": 40,
+        "hand": [
+          131.84,
+          153.81
+        ]
+      },
+      {
+        "id": "V06",
+        "cell": 41,
+        "hand": [
+          129.52,
+          185.43
+        ]
+      },
+      {
+        "id": "V07",
+        "cell": 42,
+        "hand": [
+          130.91,
+          179.85
+        ]
+      },
+      {
+        "id": "V08",
+        "cell": 43,
+        "hand": [
+          132.78,
+          177.06
+        ]
+      }
+    ],
+    "inferno": [
+      {
+        "id": "C01",
+        "cell": 24,
+        "hand": [
+          136.64,
+          194.64
+        ]
+      },
+      {
+        "id": "C02",
+        "cell": 25,
+        "hand": [
+          133.04,
+          193.92
+        ]
+      },
+      {
+        "id": "C03",
+        "cell": 26,
+        "hand": [
+          69.16,
+          165.84
+        ]
+      },
+      {
+        "id": "C04",
+        "cell": 27,
+        "hand": [
+          56.24,
+          164.4
+        ]
+      },
+      {
+        "id": "I05",
+        "cell": 44,
+        "hand": [
+          119.76,
+          140.79
+        ]
+      },
+      {
+        "id": "I06",
+        "cell": 45,
+        "hand": [
+          106.73,
+          84.06
+        ]
+      },
+      {
+        "id": "I07",
+        "cell": 46,
+        "hand": [
+          93.71,
+          90.57
+        ]
+      },
+      {
+        "id": "I08",
+        "cell": 47,
+        "hand": [
+          132.78,
+          157.53
+        ]
+      }
+    ]
+  }
+}

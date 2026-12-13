@@ -602,9 +602,9 @@ async def check_tokyo_staff(browser):
     await page.close()
 
 
-async def check_tokyo_camera(browser):
+async def check_tokyo_camera(browser, preference):
     """The ordinary Tokyo stride and throw must use all eight authored cels."""
-    page = await browser.new_page(viewport={'width': 390, 'height': 844}, reduced_motion='no-preference')
+    page = await browser.new_page(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, reduced_motion=preference)
     await page.add_init_script("""window.requestAnimationFrame=()=>0;
         Math.random=()=>.875; Date.now=()=>17290982012;""")
     await page.goto(HTML.as_uri())
@@ -642,7 +642,8 @@ async def check_tokyo_camera(browser):
       if (g.correct !== 1) throw Error('Camera throw did not complete');
       return rows.map(row => [...row].sort());
     }""")
-    assert frames == [list(range(8))] * 4, frames
+    assert frames[:3] == [list(range(8))] * 3, frames
+    assert frames[3] == ([0, 4] if preference == 'reduce' else list(range(8))), frames
     await page.close()
 
 
@@ -654,6 +655,25 @@ async def check_tokyo_runner_actions(browser):
     await page.goto(HTML.as_uri())
     actions = await page.evaluate("""() => {
       const seen = [];
+      const cells = new Set(), names = new Set();
+      const ctx = document.querySelector('#scene').getContext('2d');
+      const draw = ctx.drawImage.bind(ctx);
+      ctx.drawImage = (image, ...args) => {
+        const [x,y,w,h] = args;
+        if (image.naturalWidth === 1728 && w === 216 && h === 224)
+          cells.add(y / h * 8 + x / w);
+        draw(image, ...args);
+      };
+      const full = SnackDashIllustrated.Player.prototype, pose = full.pose;
+      full.pose = function(...args) {
+        const result = pose.apply(this, args);
+        names.add(result.name);
+        if (result.impactHold && result.name === 'inferno' && result.jump !== 80)
+          throw Error('Inferno did not catch at apex');
+        if (result.impactHold && result.name === 'fever' && result.jump !== 0)
+          throw Error('Fever caught off the ground');
+        return result;
+      };
       const proto = SnackDashRunnerPilot.Player.prototype;
       const current = proto.current;
       proto.current = function(now) {
@@ -669,16 +689,27 @@ async def check_tokyo_runner_actions(browser):
         r.look.genderPresentation=gender;
         r.number=correct ? g.supplies.held.number*2 : g.supplies.held.number+1;
         g.draw();
+        if (gender && combo === 0 && correct) {
+          for (const dir of [-1, 1, 0]) {
+            r.lateralVelocity = dir * 5;
+            for (let j=0;j<21;j++) { g.sceneTime += 1/60; g.draw(); }
+          }
+          r.speed = 3 * r.baseSpeed;
+          g.sceneTime += .1; g.draw();
+        }
         g.tryThrow(g.runnerX(r), r.y);
         if (g.throwing?.runnerId !== r.id) throw Error('Pilot throw did not select its target');
-        g.sceneTime+=.2; g.tickThrow(.2); g.draw();
-        g.sceneTime+=.22; g.tickThrow(.22); g.draw();
+        for (let j=0; j<100; j++) {
+          g.sceneTime+=1/60; g.tickThrow(1/60); g.draw();
+        }
         if (g.correct !== Number(correct)) throw Error('Unexpected throw outcome');
         document.querySelector('#levelsBtn').click();
       }
-      return seen;
+      return {seen, names:[...names], cells:[...cells]};
     }""")
-    assert actions == ['reach', 'catch', 'miss', 'reach', 'fever', 'reach', 'inferno', 'reach', 'catch'], actions
+    assert actions['seen'] == ['reach', 'catch'], actions
+    assert set(actions['names']) == {'run','fast_run','lane_left','lane_right','catch','miss','fever','inferno'}, actions
+    assert sorted(actions['cells']) == list(range(48)), actions
     await page.close()
 
 
@@ -696,7 +727,8 @@ async def main():
         for dims in [(568,320),(844,390),(914,411),(1024,768)]:
             await check_landscape_fallback(browser,*dims)
             print('Landscape fallback passed:',dims)
-        await check_tokyo_camera(browser)
+        for pref in ('reduce', 'no-preference'):
+            await check_tokyo_camera(browser, pref)
         print('Tokyo Blue stride and volunteer camera frames passed')
         await check_tokyo_runner_actions(browser)
         print('Tokyo runner reach, catch, miss, Fever and Inferno passed')
