@@ -432,23 +432,34 @@ function createTokyoRenderer({
     ctx.restore();
   }
 
-  // Physical copies of the three reserves. The table never owns stock.
-  const firstSlot = 69, slotWidth = 20, tableY = 269;
+  // Tray order runs from the near (lower left) end up the curb.
+  // Use the same projected positions for drawing and touch selection.
+  const tableSlots = [
+    {x:86, y:281, scale:1.05},
+    {x:98, y:268, scale:1},
+    {x:111, y:255, scale:.95}
+  ];
   function tableSlot(x, y) {
-    if (y < tableY - 22 || y > tableY + 30) return -1;
-    const index = Math.floor((x - firstSlot + slotWidth / 2) / slotWidth);
-    return index >= 0 && index < 3 ? index : -1;
+    let nearest = -1, best = 1;
+    tableSlots.forEach((slot, index) => {
+      const distance = ((x - slot.x) / 16) ** 2 + ((y - slot.y + 9) / 16) ** 2;
+      if (distance < best) { best = distance; nearest = index; }
+    });
+    return nearest;
   }
   function table(queue) {
-    ctx.drawImage(images.table, firstSlot - 22, tableY - 22, 106, 83);
-    for (let i = 0; i < 3; i++) {
+    ctx.drawImage(images.table, 58, 235, 92, 101);
+    for (let i = tableSlots.length - 1; i >= 0; i--) {
       const supply = queue[i];
       if (!supply) continue;
-      const x = firstSlot + slotWidth * i;
+      const {x, y, scale} = tableSlots[i];
       const tall = supply.type === 'water' || supply.type === 'juice';
-      const size = tall ? 21 : 17;
-      item(supply, x, tableY - size / 2, size);
-      label(supply.number, x, tableY + 19, supply.number >= 10 ? 12 : 14, '#fff5ce');
+      const size = (tall ? 22 : 18) * scale;
+      ctx.beginPath();
+      ctx.ellipse(x+2, y, (tall ? 6 : 8)*scale, 2.8*scale, 0, 0, tau);
+      ctx.fillStyle = 'rgba(85,39,21,.36)';
+      ctx.fill();
+      item(supply, x, y - size / 2, size);
     }
   }
 

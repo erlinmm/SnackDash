@@ -634,38 +634,41 @@ async def check_tokyo_staff(browser):
         if (expected.toDataURL() !== button.querySelector('canvas').toDataURL())
           throw Error('Portrait does not match the ready pose');
       }
-      // Compare the actual sprite crops and labels at both locations.
-      const stamps = [], numbers = [];
+      // Match each icon to the corresponding tray slot, regardless of
+      // depth ordering. Only the top tray should draw numbers.
+      const slots = [[86,281],[98,268],[111,255]];
+      const trayIcons = [], tableIcons = [], numbers = [];
       const paint = ctx.drawImage.bind(ctx), write = ctx.fillText.bind(ctx);
       ctx.drawImage = (image,...args) => {
         if (image === sheet && args[1] >= 1536 && args[0] < 600) {
-          // Ignore supplies in flight, in the hand or rebounding off a runner.
           const t = ctx.getTransform(), k = ctx.canvas.width / 390;
           const x = Math.round(t.e / k), y = Math.round(t.f / k);
-          if ((y === 48 && [50,122,194].includes(x)) ||
-              (y >= 258 && y <= 261 && [69,89,109].includes(x)))
-            stamps.push(args.slice(0,4).join());
+          const crop = args.slice(0,4).join();
+          if (y === 48) trayIcons[[50,122,194].indexOf(x)] = crop;
+          const index = slots.findIndex(([u,v])=>x===u && y>=v-12 && y<=v-8);
+          if (index >= 0) tableIcons[index] = crop;
         }
         paint(image,...args);
       };
       ctx.fillText = (value,x,y,...args) => {
-        if ((y === 16 && [50,122,194].includes(x)) || (y === 288 && [69,89,109].includes(x))) numbers.push(Number(value));
+        if (y === 16 && [50,122,194].includes(x)) numbers.push(Number(value));
+        if (x>=40 && x<=130 && y>=245 && y<=346 && /^[0-9]+$/.test(value))
+          throw Error('Unexpected table number');
         write(value,x,y,...args);
       };
       function verifyStock() {
-        stamps.length = numbers.length = 0;
+        trayIcons.length = tableIcons.length = numbers.length = 0;
         g.draw();
-        const queue = g.supplies.queue.map(s=>s.number).join();
-        const n = g.supplies.queue.length;
-        if (stamps.length !== 2*n || stamps.slice(0,n).join() !== stamps.slice(n).join() ||
-            numbers.slice(0,n).join() !== queue || numbers.slice(n).join() !== queue)
-          throw Error(JSON.stringify({queue,stamps,numbers}));
+        const queue = g.supplies.queue;
+        if (tableIcons.length !== queue.length ||
+            queue.some((item,i)=>!tableIcons[i] || tableIcons[i]!==trayIcons[i] || numbers[i]!==item.number))
+          throw Error(JSON.stringify({queue,trayIcons,tableIcons,numbers}));
       }
       g.fever = g.inferno = false;
       verifyStock();
       for (let i=0;i<3;i++) {
         const held = g.supplies.held, stock = g.supplies.queue[i];
-        if (!g.trySwap(69+20*i,260) || g.supplies.held !== stock || g.supplies.queue[i] !== held)
+        if (!g.trySwap(slots[i][0],slots[i][1]-10) || g.supplies.held !== stock || g.supplies.queue[i] !== held)
           throw Error('Wrong table slot');
         verifyStock();
         if (!g.trySwap(50+72*i,42) || g.supplies.held !== held) throw Error('Tray swap failed');
@@ -674,7 +677,7 @@ async def check_tokyo_staff(browser):
       if (g.trySwap(150,270)) throw Error('Table extends onto road');
       const target = g.runners.find(r=>g.onScreen(r));
       g.tryThrow(g.runnerX(target), target.y);
-      if (!g.throwing || g.trySwap(69,288)) throw Error('Table input during flight');
+      if (!g.throwing || g.trySwap(86,271)) throw Error('Table input during flight');
       g.sceneTime += .42;
       g.tickThrow(.42);
       if (!g.throwing.reloaded) throw Error('Missing reload');

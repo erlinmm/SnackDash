@@ -2053,7 +2053,7 @@
       ctx.font="900 19px system-ui,-apple-system,sans-serif";
       const bw=Math.min(W-24,Math.max(84,Math.ceil(ctx.measureText(speech.text).width+26)));
       const height=38,x=clamp(f.x,bw/2+9,W-bw/2-9);
-      // Keep the whole rise of a reply clear of the Tokyo reserve labels.
+      // Keep replies clear of the sloping Tokyo tabletop.
       const nearTable = game.config.cityIndex === 0 && x-bw/2 < 135 && f.y >= 224 && f.y <= 354;
       if (nearTable && f.replyY == null) {
         const speaker = game.runners.find(r=>r.id===f.runnerId);
