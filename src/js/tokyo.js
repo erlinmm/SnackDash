@@ -138,7 +138,11 @@ function createTokyoRenderer({
 
   function tray(queue) {
     ctx.save();
+    ctx.shadowColor = '#211b4c66';
+    ctx.shadowBlur = 8;
+    ctx.shadowOffsetY = 4;
     roundedRect(7, 17, 230, 118, 11, '#602039', '#401d3a', 3);
+    ctx.shadowColor = 'transparent';
     roundedRect(11, 22, 222, 107, 8, '#bf4958', '#ffa36b', 2);
     for (let i = 0; i < 3; i++) {
       const x = 50 + i * 72;
@@ -163,19 +167,6 @@ function createTokyoRenderer({
 
   function staff(game) {
     const {throwing, swapCue, sceneTime, supplies} = game;
-    // The station projects out over the riverside promenade.
-    ctx.save();
-    for (const x of [12, 117]) {
-      roundedRect(x, 250, 9, 22, 3, '#7c3746', '#471e3c', 1.5);
-      roundedRect(x - 1, 260, 11, 4, 1, '#ffc26b', '#471e3c', 1);
-    }
-    roundedRect(-6, 245, 142, 15, 4, '#712e3d', '#471e3c', 2);
-    for (let i = 0; i < 4; i++) {
-      roundedRect(-5, 229 + i * 5, 147 - i * 2, 5, 1,
-        game.inferno ? '#aa6380' : '#e59663', '#8a4444', 1);
-    }
-    roundedRect(-8, 249, 145, 5, 2, '#ffcd80', null);
-    ctx.restore();
     const hand = volunteerHandPoint(0);
     const pulse = swapCue && !throwing ? Math.sin(Math.PI * swapCue.age / swapCue.duration) : 0;
     const celebrating = game.phase === 'celebrate';
@@ -186,10 +177,16 @@ function createTokyoRenderer({
     else if (pulse > .1) frame = 3;
     ctx.save();
     ctx.translate(hand.x, hand.y - lift);
-    ctx.fillStyle = '#452b6580';
-    ctx.beginPath();
-    ctx.ellipse(-32, 47 + lift, 32, 6, 0, 0, tau);
-    ctx.fill();
+    // Keep the contact shadow on the paving when the volunteer jumps.
+    ctx.save();
+    ctx.translate(-34, 47 + lift);
+    ctx.scale(1, .2);
+    const shadow = ctx.createRadialGradient(0, 0, 3, 0, 0, 33);
+    shadow.addColorStop(0, '#341c41a8');
+    shadow.addColorStop(1, '#341c4100');
+    ctx.fillStyle = shadow;
+    ctx.fillRect(-33, -33, 66, 66);
+    ctx.restore();
     const sway = reducedMotion() ? 0 : Math.sin(sceneTime * 3) * .018;
     ctx.save();
     ctx.translate(-34, 46);
