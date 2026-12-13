@@ -783,3 +783,43 @@ html:lang(zh-Hans) .city-name,html:lang(zh-Hans) .passport-title h3{letter-spaci
 @media(orientation:portrait) and (max-width:530px) and (max-height:600px){
   .app:not(.in-game) .language-setting{margin-bottom:2px}
 }
+
+/* Tokyo's festival palette keeps the V1 control sizes and portrait viewport. */
+.app.in-game:has(.game-screen.tokyo) {
+  background: linear-gradient(160deg, #23325c, #181831 65%, #362041);
+}
+.tokyo .scoreboard .small-btn,
+.tokyo .scoreboard .score-pill,
+.tokyo .game-control-strip,
+.tokyo .combo-panel:not(.fever) {
+  background: #29375c;
+  color: #fff7e9;
+  border-color: #4a5882;
+  box-shadow: none;
+}
+.tokyo .scoreboard .score-label,
+.tokyo .scoreboard small,
+.tokyo .combo-panel:not(.fever) small,
+.tokyo .combo-panel:not(.fever) .fever-status,
+.tokyo .hand-rule span {
+  color: #ccd9f6;
+}
+.tokyo .scoreboard .time-pill { background: #165569; border-color: #389699 }
+.tokyo .scoreboard .time-pill.warning { background: #8a4823; border-color: #ffb071 }
+.tokyo .scoreboard .time-pill.urgent { background: #ab2542; border-color: #ff99ac }
+.tokyo .scoreboard .total-pill { background: #66345a; border-color: #ad5b80 }
+.tokyo .total-pill strong, .tokyo .held-status strong { color: #ffe09b }
+.tokyo .scoreboard .goal-met { background: #17654e; border-color: #4ed2a1 }
+.tokyo .combo-meter { background: #182342; border-color: #516389 }
+.tokyo .combo-meter > div { background: linear-gradient(90deg, #ff709a, #ffcc75) }
+.tokyo .scene-shell:not(.fever-active) { border-color: #505881; box-shadow: none }
+.tokyo .held-status { border-color: #57648b }
+.tokyo .held-status small { color: #ffc8d2 }
+.tokyo .hand-rule strong { color: #fff8e8 }
+
+/* Keep the Tokyo passport and save notice in view on short portrait screens. */
+@media (orientation: portrait) and (max-width: 530px) and (min-height: 691px) and (max-height: 740px) {
+  .app:not(.in-game):has(#cityMap > .city-stop:first-child.chosen) {
+    padding-block: max(4px, env(safe-area-inset-top)) max(4px, env(safe-area-inset-bottom));
+  }
+}

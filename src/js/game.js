@@ -394,6 +394,9 @@
   const $=id=>document.getElementById(id);
   const canvas=$('scene'), ctx=canvas.getContext('2d',{alpha:false});
   const stage=$('sceneShell');
+  const tokyo = createTokyoRenderer({
+    ctx, roundedRect, label, runnerScale, runnerVisualOffset, volunteerHandPoint, reducedMotion
+  });
   const SKIN=['#f7d6ae','#e8b990','#d59a70','#bd7957','#986344','#6d4736','#f0c49c','#a66d4f'];
   const HAIR=['#302636','#533a2c','#221f2b','#85603b','#cc784c','#423c4b','#805045'];
   const SHIRTS=['#f0a942','#71c7d7','#e47688','#a2c792','#a9a0db','#ef8c64','#7baad8','#e5bf65','#c78eb2'];
@@ -963,7 +966,7 @@
           if(digit>0)audio.countdown(digit);
           this.lastCountdownDigit=digit;
         }
-        if(this.countdown<=0){this.phase='playing';this.goFlash=.8;audio.go();showMessage(tr('game.ready'),1100);}
+        if(this.countdown<=0){this.phase='playing';this.goFlash=.8;audio.go();if(this.config.cityIndex!==0)showMessage(tr('game.ready'),1100);}
         this.tickRunners(dt);
       }else if(this.phase==='playing'){
         this.remaining=Math.max(0,this.remaining-dt);
@@ -1446,11 +1449,16 @@
       }else if(stage.style.transform){stage.style.transform='';}
       ctx.setTransform(pixelRatio,0,0,pixelRatio,0,0);
       ctx.clearRect(0,0,W,H);
-      drawGround(this.sceneTime);
-      drawRoad(this.sceneTime);
-      drawScenery(this.sceneTime,this.config.cityIndex);
-      if(this.fever&&!this.inferno)drawFeverLights(this);
-      if(this.inferno)drawInfernoLights(this);
+      const illustrated = this.config.cityIndex === 0 && tokyo.ready();
+      if (illustrated) {
+        tokyo.street(this);
+      } else {
+        drawGround(this.sceneTime);
+        drawRoad(this.sceneTime);
+        drawScenery(this.sceneTime,this.config.cityIndex);
+        if(this.fever&&!this.inferno)drawFeverLights(this);
+        if(this.inferno)drawInfernoLights(this);
+      }
       // Distant runners are drawn first. A departing runner remains visible at
       // the bottom without participating in number matching.
       const sorted=[...this.runners,...this.departing].sort((a,b)=>
@@ -1458,10 +1466,16 @@
       for(const fx of this.effects){
         if(['hitBurst','feverEntry','hitRing','heavyImpact'].includes(fx.kind))drawEffect(fx);
       }
-      for(const r of sorted)drawRunner(r,this.sceneTime,this.runnerX(r));
-      drawTable(this.supplies.queue,this.sceneTime);
+      if (illustrated) {
+        tokyo.athletes(this, sorted);
+        tokyo.tray(this.supplies.queue);
+      } else {
+        for(const r of sorted)drawRunner(r,this.sceneTime,this.runnerX(r));
+        drawTable(this.supplies.queue,this.sceneTime);
+      }
       drawSwapCelebration(this.swapCue,this.sceneTime); // Large effects sit behind the hand and its readable digits.
-      drawVolunteer(this.sceneTime,this.throwing,this.phase,this.celebrationTime,this.supplies.held,this.config.level,this.fever,this.swapCue);
+      if (illustrated) tokyo.staff(this);
+      else drawVolunteer(this.sceneTime,this.throwing,this.phase,this.celebrationTime,this.supplies.held,this.config.level,this.fever,this.swapCue);
       if(this.phase==='celebrate' && this.config.level===100){
         // Special Level 10 gag: a heroic accidental water-bottle toss and catch.
         const time=this.celebrationTime;
@@ -1480,7 +1494,7 @@
       for(const fx of this.effects){
         if(!['hitBurst','feverEntry','hitRing','heavyImpact'].includes(fx.kind))drawEffect(fx);
       }
-      if(this.fever&&['playing','paused'].includes(this.phase)){
+      if(!illustrated&&this.fever&&['playing','paused'].includes(this.phase)){
         drawFeverFrame(this);
         if(this.inferno)drawInfernoOverlay(this);
         // Keep every partly edge-covered runner ABOVE the decorative speech
@@ -1919,10 +1933,17 @@
           fever?(i%2?'#ffd763':'#fff5c9'):'#fff9d9');
     }
     ctx.restore();
+    if (game.config.cityIndex === 0 && tokyo.ready()) {
+      tokyo.item(t.supply, x, y, t.feverAtRelease ? 46 : 38, f * TAU);
+      return;
+    }
     drawSupply(t.supply,x,y,t.feverAtRelease?27:20,f*TAU*(t.feverAtRelease?3:1.5),true);
   }
     function drawEffect(f){
-    const p=f.age/f.life,alpha=clamp(1-p*1.2,0,1);
+    // Give the points their own beat before the athlete speaks.
+    const delay = f.kind==='athleteReaction' && game.config.cityIndex===0 ? .44 : 0;
+    if(f.age < delay)return;
+    const p=(f.age-delay)/(f.life-delay),alpha=clamp(1-p*1.2,0,1);
     ctx.save();ctx.globalAlpha=alpha;
     if(f.kind==='score'){
       const y=f.y-p*40;
@@ -1932,7 +1953,7 @@
       ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
       ctx.strokeStyle=(game&&game.inferno)?'#302348':'#603b4d';ctx.lineWidth=5;
       ctx.strokeText(f.text,x,yy);
-      label(f.text,x,yy,size,f.color);ctx.shadowBlur=0;
+      label(f.text,x,yy,size,game.config.cityIndex===0 && f.text.startsWith('+') ? '#fff2a8' : f.color);ctx.shadowBlur=0;
     }else if(f.kind==='hitRing'){
       const r=10+p*(f.tier===3?34:f.tier===2?26:19);
       ctx.beginPath();ctx.arc(f.x,f.y,r,0,TAU);ctx.lineWidth=3*(1-p)+1;
@@ -2356,6 +2377,7 @@
     resetPasswordQueue();
     stage.style.transform='';selected=level;selectedCity=Math.floor((level-1)/10);savePrefs();lastHudText='';
     $('menuScreen').classList.add('hidden');$('gameScreen').classList.remove('hidden');$('app').classList.add('in-game');
+    $('gameScreen').classList.toggle('tokyo', selectedCity === 0);
     sizeScene();game=new Marathon(LEVELS[level-1],randSeed());
     requestAnimationFrame(sizeScene);
     $('matchHint').textContent=tr('hud.tapRunner');

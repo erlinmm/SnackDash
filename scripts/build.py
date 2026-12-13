@@ -2,6 +2,8 @@
 """Build one self-contained, offline Snack Dash HTML file using Python stdlib."""
 from pathlib import Path
 import argparse
+import base64
+import json
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,12 +17,23 @@ SOURCES = {
 }
 
 
+def tokyo_renderer() -> str:
+    renderer = (ROOT / 'src/js/tokyo.js').read_text(encoding='utf-8')
+    images = {}
+    for name in ('normal', 'fever', 'inferno', 'runners', 'station'):
+        data = (ROOT / 'assets/tokyo' / f'{name}.webp').read_bytes()
+        images[name] = 'data:image/webp;base64,' + base64.b64encode(data).decode('ascii')
+    return renderer.replace('/* TOKYO_IMAGES */ {}', json.dumps(images))
+
+
 def build(destination: Path) -> Path:
     page = (ROOT / 'src/index.template.html').read_text(encoding='utf-8')
     for marker, (filename, prefix, suffix) in SOURCES.items():
         if page.count(marker) != 1:
             raise RuntimeError(f'Expected exactly one {marker} in template')
         content = (ROOT / filename).read_text(encoding='utf-8')
+        if filename == 'src/js/game.js':
+            content = tokyo_renderer() + '\n' + content
         if filename.endswith('.js') and '</script' in content.lower():
             raise RuntimeError(f'{filename} contains an unsafe script-closing sequence')
         page = page.replace(marker, f'{prefix}{content}{suffix}')
