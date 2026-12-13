@@ -634,6 +634,51 @@ async def check_tokyo_staff(browser):
         if (expected.toDataURL() !== button.querySelector('canvas').toDataURL())
           throw Error('Portrait does not match the ready pose');
       }
+      // Compare the actual sprite crops and labels at both locations.
+      const stamps = [], numbers = [];
+      const paint = ctx.drawImage.bind(ctx), write = ctx.fillText.bind(ctx);
+      ctx.drawImage = (image,...args) => {
+        if (image === sheet && args[1] >= 1536 && args[0] < 600) {
+          // Ignore supplies in flight, in the hand or rebounding off a runner.
+          const t = ctx.getTransform(), k = ctx.canvas.width / 390;
+          const x = Math.round(t.e / k), y = Math.round(t.f / k);
+          if ((y === 48 && [50,122,194].includes(x)) ||
+              (y >= 258 && y <= 261 && [69,89,109].includes(x)))
+            stamps.push(args.slice(0,4).join());
+        }
+        paint(image,...args);
+      };
+      ctx.fillText = (value,x,y,...args) => {
+        if ((y === 16 && [50,122,194].includes(x)) || (y === 288 && [69,89,109].includes(x))) numbers.push(Number(value));
+        write(value,x,y,...args);
+      };
+      function verifyStock() {
+        stamps.length = numbers.length = 0;
+        g.draw();
+        const queue = g.supplies.queue.map(s=>s.number).join();
+        const n = g.supplies.queue.length;
+        if (stamps.length !== 2*n || stamps.slice(0,n).join() !== stamps.slice(n).join() ||
+            numbers.slice(0,n).join() !== queue || numbers.slice(n).join() !== queue)
+          throw Error(JSON.stringify({queue,stamps,numbers}));
+      }
+      g.fever = g.inferno = false;
+      verifyStock();
+      for (let i=0;i<3;i++) {
+        const held = g.supplies.held, stock = g.supplies.queue[i];
+        if (!g.trySwap(69+20*i,260) || g.supplies.held !== stock || g.supplies.queue[i] !== held)
+          throw Error('Wrong table slot');
+        verifyStock();
+        if (!g.trySwap(50+72*i,42) || g.supplies.held !== held) throw Error('Tray swap failed');
+        verifyStock();
+      }
+      if (g.trySwap(150,270)) throw Error('Table extends onto road');
+      const target = g.runners.find(r=>g.onScreen(r));
+      g.tryThrow(g.runnerX(target), target.y);
+      if (!g.throwing || g.trySwap(69,288)) throw Error('Table input during flight');
+      g.sceneTime += .42;
+      g.tickThrow(.42);
+      if (!g.throwing.reloaded) throw Error('Missing reload');
+      verifyStock();
     }""")
     assert not errors, errors
     await page.close()

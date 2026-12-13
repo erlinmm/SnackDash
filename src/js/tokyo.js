@@ -1,6 +1,6 @@
 // Portrait Tokyo uses V1 world coordinates throughout. All draws are cosmetic.
 function createTokyoRenderer({
-  ctx, roundedRect, label, runnerScale, runnerVisualOffset, volunteerHandPoint, reducedMotion
+  ctx, roundedRect, label, runnerScale, runnerVisualOffset, reducedMotion
 }) {
   const sources = /* TOKYO_IMAGES */ {};
   const images = {};
@@ -187,7 +187,7 @@ function createTokyoRenderer({
   }
 
   // Match the volunteer's ground plane without following the throwing hand.
-  const stationY = 252;
+  const stationX = 139, stationY = 252;
   function glance(game, r, scale) {
     const state = motion.get(r);
     const remaining = stationY - (r.y + 42 * scale);
@@ -432,6 +432,26 @@ function createTokyoRenderer({
     ctx.restore();
   }
 
+  // Physical copies of the three reserves. The table never owns stock.
+  const firstSlot = 69, slotWidth = 20, tableY = 269;
+  function tableSlot(x, y) {
+    if (y < tableY - 22 || y > tableY + 30) return -1;
+    const index = Math.floor((x - firstSlot + slotWidth / 2) / slotWidth);
+    return index >= 0 && index < 3 ? index : -1;
+  }
+  function table(queue) {
+    ctx.drawImage(images.table, firstSlot - 22, tableY - 22, 106, 83);
+    for (let i = 0; i < 3; i++) {
+      const supply = queue[i];
+      if (!supply) continue;
+      const x = firstSlot + slotWidth * i;
+      const tall = supply.type === 'water' || supply.type === 'juice';
+      const size = tall ? 21 : 17;
+      item(supply, x, tableY - size / 2, size);
+      label(supply.number, x, tableY + 19, supply.number >= 10 ? 12 : 14, '#fff5ce');
+    }
+  }
+
   // Match the V2 preference, independent of language and race progress.
   const preference = 'snackDashTokyoPreviewStaffV1';
   const choices = [...document.querySelectorAll('#tokyoStaff button')];
@@ -509,7 +529,7 @@ function createTokyoRenderer({
       }
       if (game.phase === 'celebrate') lift = Math.max(lift, 12 * Math.abs(Math.sin(game.sceneTime * 10)));
     }
-    const x = 121, y = stationY - lift;
+    const x = stationX, y = stationY - lift;
     const scale = row === 4 ? .46 : .405;
     const [u, v] = hands[row][frame];
     const dx = (u - 111) * scale, dy = (v - 231) * scale;
@@ -538,6 +558,7 @@ function createTokyoRenderer({
     }
     castShadow(x, stationY, .92, y < stationY - 1, paintStaff);
     paintStaff(ctx);
+    table(game.supplies.queue);
     // Keep the value stable while the hand moves through the exchange.
     if (elapsed < releaseTime || game.throwing?.hit || !game.throwing) {
       const supply = elapsed < releaseTime ? game.throwing.supply : game.supplies.held;
@@ -554,12 +575,11 @@ function createTokyoRenderer({
             grip.x - 16 * scale, grip.y + (row < 2 ? 5 * scale : 0), 32 * scale, 20 * scale);
         }
       }
-      const hand = volunteerHandPoint(0);
-      const cx = hand.x + 17, cy = hand.y - 41;
+      const cx = stationX + 36, cy = stationY - 104;
       roundedRect(cx - 21, cy - 17, 42, 34, 9, '#fff9dc', '#a62a4d', 2.6);
       label(supply.number, cx, cy, 28 + 2 * swap, ink);
     }
   }
 
-  return {ready: () => imageCount > 0 && loaded === imageCount, street, athletes, tray, trayHitY, staff, item, launch, reach, target, impact};
+  return {ready: () => imageCount > 0 && loaded === imageCount, street, athletes, tray, trayHitY, tableSlot, hand: game => staffPose(game, game.throwing?.elapsed ?? Infinity).grip, staff, item, launch, reach, target, impact};
 }

@@ -395,7 +395,7 @@
   const canvas=$('scene'), ctx=canvas.getContext('2d',{alpha:false});
   const stage=$('sceneShell');
   const tokyo = createTokyoRenderer({
-    ctx, roundedRect, label, runnerScale, runnerVisualOffset, volunteerHandPoint, reducedMotion
+    ctx, roundedRect, label, runnerScale, runnerVisualOffset, reducedMotion
   });
   const SKIN=['#f7d6ae','#e8b990','#d59a70','#bd7957','#986344','#6d4736','#f0c49c','#a66d4f'];
   const HAIR=['#302636','#533a2c','#221f2b','#85603b','#cc784c','#423c4b','#805045'];
@@ -1321,10 +1321,14 @@
       if(this.phase!=='playing'||this.throwing)return false;
       // Three tray hit areas. A tap exchanges the selected supply with the
       // one in the volunteer's hand, without consuming either item.
-      const inTray = this.config.cityIndex === 0 && tokyo.ready() ? tokyo.trayHitY(y) : y >= 40 && y <= 130;
-      if (!inTray || x < 17 || x > 230) return false;
-      const i=Math.round((x-50)/72);
-      if(i<0||i>2||Math.abs(x-(50+i*72))>34)return false;
+      const illustrated = this.config.cityIndex === 0 && tokyo.ready();
+      let i = illustrated ? tokyo.tableSlot(x, y) : -1;
+      if (i < 0) {
+        const inTray = illustrated ? tokyo.trayHitY(y) : y >= 40 && y <= 130;
+        if (!inTray || x < 17 || x > 230) return false;
+        i = Math.round((x - 50) / 72);
+        if (i < 0 || i > 2 || Math.abs(x - (50 + i * 72)) > 34) return false;
+      }
       if(!this.supplies.queue[i])return false;
       const previousHand=this.supplies.held.number;
       [this.supplies.held,this.supplies.queue[i]]=[this.supplies.queue[i],this.supplies.held];
@@ -1720,7 +1724,7 @@
     const fade=Math.pow(1-p,.75);
     const mode=cue.mode||'normal';
     // The swap cue follows the same city-specific held supply as the volunteer.
-    const hand=volunteerHandPoint(game?.config?.cityIndex||0);
+    const hand=game?.config?.cityIndex === 0 && tokyo.ready() ? tokyo.hand(game) : volunteerHandPoint(game?.config?.cityIndex||0);
     const cx=hand.x,cy=hand.y-5*pop;
     const cold=mode==='inferno',hot=mode==='fever';
     const starColors=cold?['#fff7a0','#ff7bbd','#76ebff','#dba0ff']:
@@ -2049,7 +2053,14 @@
       ctx.font="900 19px system-ui,-apple-system,sans-serif";
       const bw=Math.min(W-24,Math.max(84,Math.ceil(ctx.measureText(speech.text).width+26)));
       const height=38,x=clamp(f.x,bw/2+9,W-bw/2-9);
-      const y=clamp(f.y-p*20,158,H-height-8);
+      // Keep the whole rise of a reply clear of the Tokyo reserve labels.
+      const nearTable = game.config.cityIndex === 0 && x-bw/2 < 135 && f.y >= 224 && f.y <= 354;
+      if (nearTable && f.replyY == null) {
+        const speaker = game.runners.find(r=>r.id===f.runnerId);
+        const roomBelow = speaker && speaker.y + runnerVisualOffset(speaker) - 68*runnerScale(speaker) > 377;
+        f.replyY = roomBelow ? 354 : 111;
+      }
+      const y = nearTable ? f.replyY - p*20 : clamp(f.y-p*20,158,H-height-8);
       roundedRect(x-bw/2,y-height/2,bw,height,12,
         speech.event==='pain'?'#fff1df':'#fffbe7',
         speech.event==='pain'?'#bf6b51':'#4b7877',2.5);
