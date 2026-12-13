@@ -108,6 +108,19 @@ function createTokyoRenderer({
     illustrated: {...spec, actions}
   }));
 
+  // Palm centres in the six 180px rear-reception cells. The same point
+  // guides the projectile and the held object across the 410ms contact.
+  const rearHands = [[74, 91], [42, 82], [43, 74], [40, 64], [47, 74], [44, 85]];
+  function rearFrame(cel) {
+    switch (cel.frame.cell) {
+      case 25: return 0;
+      case 26: return cel.local < 230 ? 1 : 2;
+      case 27: return 3;
+      case 28: return cel.local < 558 ? 4 : 5;
+      default: return -1;
+    }
+  }
+
   function poseFor(game, r) {
     const state = motion.get(r);
     if (!state) return null;
@@ -150,14 +163,27 @@ function createTokyoRenderer({
     // V1 also lifts the whole target on high scores. Do not stack jumps.
     // The directional cycles already include compression and takeoff.
     // Keep the essential gait in reduced motion and never double the lift.
-    const lift = directional || reducedMotion() ? 0 : Math.max(0, cel.lift * s + runnerVisualOffset(r));
+    // Settle the final stride before the palm closes. Keep the powered
+    // jump intact so Inferno still takes the pass at the apex.
+    const settle = player.action?.rearSide && cel.frame.cell === 27
+      ? Math.max(0, (410 - cel.local) / 110) : 1;
+    const height = Math.max(cel.jump || 0, cel.lift * settle);
+    const lift = directional || reducedMotion() ? 0 : Math.max(0, height * s + runnerVisualOffset(r));
     const y = r.y + runnerVisualOffset(r) - lift;
+    const side = player.action?.rearSide || 0;
+    const rear = side ? rearFrame(cel) : -1;
+    const mirror = side === 1 && cel.frame.cell >= 24 && cel.frame.cell <= 31;
     // R13 source coordinates, registered to the centre of each 326×334 cel.
     function anchor(key) {
+      if (rear >= 0 && key === 'hand') {
+        const [hx, hy] = rearHands[rear];
+        return {x: cx + side * (90 - hx) * 336 / 180 * s,
+                y: y + (hy * 336 / 180 - 201) * s};
+      }
       const [u, v] = cel.frame[key] || [135, 95];
-      return {x: cx + (u - 163) * s, y: y + (v - 200) * s};
+      return {x: cx + (mirror ? -1 : 1) * (u - 163) * s, y: y + (v - 200) * s};
     }
-    return {row: state.row, camera, directional, x: cx, y, s, cel, anchor, lift};
+    return {row: state.row, camera, directional, x: cx, y, s, cel, anchor, lift, rear, mirror};
   }
 
   // Match the volunteer's ground plane without following the throwing hand.
@@ -180,7 +206,7 @@ function createTokyoRenderer({
     return t * t * (3 - 2 * t);
   }
 
-  function drawStride(game, r, pose, scale) {
+  function strideSprite(game, r, pose, scale) {
     const {camera, row, cel, x, y} = pose;
 
     const sheet = camera ? images.camera : row === 12 ? images.sakura : images['run' + row];
@@ -193,39 +219,81 @@ function createTokyoRenderer({
     // The farther lanes spend less time at the full turn.
     const stage = amount < .16 ? 0 : amount < [.58, .71, .83][r.laneIndex] ? 1 : 2;
     const strip = r.laneIndex + 3 * stage;
-    ctx.drawImage(sheet, cel.index * w, strip * h, w, h, dx, dy, 192 * z, 256 * z);
+    return [sheet, cel.index * w, strip * h, w, h, dx, dy, 192 * z, 256 * z];
   }
 
-  function drawAthlete(game, r, scale, bibWidth) {
-    const pose = poseFor(game, r);
-    const {camera, x, y, s, cel, anchor, lift} = pose;
+  function athleteSprite(game, r, pose, scale) {
+    const {camera, x, y, s, cel, rear} = pose;
     const frame = cel.frame.cell;
-    ctx.save();
-    const airborne = pose.directional ? cel.index % 4 >= 2 : lift > 1;
-    ctx.fillStyle = airborne ? 'rgba(35,28,66,.17)' : 'rgba(35,28,66,.26)';
-    ctx.beginPath();
-    const ground = pose.directional ? 42 * scale : camera && r.laneIndex !== 2 ? 40 * scale : (spec.groundY - 200) * s;
-    ctx.ellipse(x, r.y + ground, (airborne ? 14 : 16) * scale, 3 * scale, 0, 0, tau);
-    ctx.fill();
-    if (pose.directional || camera) {
-      drawStride(game, r, pose, scale);
-    } else if (pose.row) {
-      // Three athletes per page, seven rows of eight poses per athlete.
-      // Only action rows 1–5 are needed here. All interactions keep
-      // R13 wrist and forehead registration in the original 224px square.
+    if (pose.directional || camera) return strideSprite(game, r, pose, scale);
+    if (rear >= 0) return [images.rear, rear * 180, pose.row * 180, 180, 180,
+      x - 168 * s, y - 201 * s, 336 * s, 336 * s];
+    if (pose.row) {
       const index = pose.row - 1;
       const page = images['team' + Math.floor(index / 3)];
-      const cell = frame;
-      const col = cell % 8, line = (index % 3) * 7 + Math.floor(cell / 8);
-      ctx.drawImage(page, col * 136, line * 136, 136, 136,
-        x - 168 * s, y - 201 * s, 336 * s, 336 * s);
-    } else {
-      ctx.drawImage(images.blue, frame % 8 * 216, Math.floor(frame / 8) * 224,
-        216, 224, x - 163 * s, y - 201 * s, 326 * s, 336 * s);
+      const line = (index % 3) * 7 + Math.floor(frame / 8);
+      return [page, frame % 8 * 136, line * 136, 136, 136,
+        x - 168 * s, y - 201 * s, 336 * s, 336 * s];
     }
+    return [images.blue, frame % 8 * 216, Math.floor(frame / 8) * 224,
+      216, 224, x - 163 * s, y - 201 * s, 326 * s, 336 * s];
+  }
+
+  // Project the current silhouette onto the road from the planted foot.
+  // One small shared mask keeps the cost independent of phone pixel density.
+  const mask = document.createElement('canvas');
+  mask.width = 216;
+  mask.height = 100;
+  const shade = mask.getContext('2d');
+  function castShadow(x, ground, scale, airborne, paint) {
+    shade.clearRect(0, 0, mask.width, mask.height);
+    shade.save();
+    shade.translate(72, 24);
+    shade.scale(1.25 / scale, 1.25 / scale);
+    shade.transform(1, 0, -.39, -.20, 0, 0);
+    shade.translate(-x, -ground);
+    paint(shade);
+    shade.restore();
+    shade.save();
+    shade.globalCompositeOperation = 'source-in';
+    shade.fillStyle = '#211638';
+    shade.fillRect(0, 0, mask.width, mask.height);
+    shade.restore();
+
+    ctx.save();
+    ctx.translate(x, ground);
+    ctx.scale(scale, scale);
+    ctx.globalAlpha *= airborne ? .21 : .32;
+    ctx.drawImage(mask, -57.6, -19.2, 172.8, 80);
+    ctx.scale(1, .24);
+    const contact = ctx.createRadialGradient(0, 0, 1, 0, 0, 22);
+    contact.addColorStop(0, airborne ? '#25173c77' : '#25173cee');
+    contact.addColorStop(1, '#25173c00');
+    ctx.fillStyle = contact;
+    ctx.fillRect(-22, -22, 44, 44);
+    ctx.restore();
+  }
+
+  function paintRunner(c, pose) {
+    c.save();
+    if (pose.mirror) {
+      c.translate(2 * pose.x, 0);
+      c.scale(-1, 1);
+    }
+    c.drawImage(...pose.sprite);
+    c.restore();
+  }
+
+  function drawAthlete(pose, scale, bibWidth) {
+    const {x, y, cel, anchor, lift, mirror} = pose;
+    paintRunner(ctx, pose);
+    ctx.save();
     if (cel.held && cel.item) {
       const hand = anchor('hand'), size = Math.max(12, 19 * scale);
-      if (Math.abs(hand.y - y) < 20 * scale) hand.x = Math.min(hand.x, x - bibWidth / 2 - size * .35);
+      if (Math.abs(hand.y - y) < 20 * scale) {
+        const gap = bibWidth / 2 + size * .35;
+        hand.x = mirror ? Math.max(hand.x, x + gap) : Math.min(hand.x, x - gap);
+      }
       ctx.globalAlpha *= cel.heldAlpha;
       item(cel.item, hand.x, hand.y, size, -.18);
     }
@@ -237,8 +305,15 @@ function createTokyoRenderer({
   function reach(game, runner, correct) {
     castRunners(game.runners);
     const next = window.GameMath.resolveHit(game.combo, game.fever, runner.successes, correct);
-    motion.get(runner).player.reach(correct, game.sceneTime * 1000,
+    const player = motion.get(runner).player;
+    player.reach(correct, game.sceneTime * 1000,
       next.inferno ? 'inferno' : next.fever ? 'fever' : 'normal');
+    // Lock the receiving shoulder once. A lane change or crossing the
+    // volunteer's x coordinate mid-flight must not flip an extended arm.
+    const action = player.pendingReach?.action || player.action;
+    if (correct && runner.y + 42 * runnerScale(runner) > stationY) {
+      action.rearSide = game.runnerX(runner) < launch(game).hand.x ? 1 : -1;
+    }
   }
 
   function target(game, runner, correct) {
@@ -256,15 +331,10 @@ function createTokyoRenderer({
       rebounds.set(game, {...point, start: game.sceneTime, supply});
     }
     const mode = game.inferno ? 'inferno' : game.fever ? 'fever' : 'normal';
+    const side = (player.pendingReach?.action || player.action)?.rearSide;
     player.impact(correct, mode, game.sceneTime * 1000, supply);
+    if (correct && side) player.action.rearSide = side;
     return true;
-  }
-
-  // Eight 192×256 cells per row. Each gaze has three lane cycles including
-  // the front-facing main2 cycle. The final row is the volunteer.
-  function cameraCel(row, frame, x, y, scale) {
-    ctx.drawImage(images.camera, frame * 192, row * 256, 192, 256,
-      x, y, 192 * scale, 256 * scale);
   }
 
   function drawRebound(game) {
@@ -284,8 +354,19 @@ function createTokyoRenderer({
     castRunners(runners);
     const badges = [];
     ctx.save();
-    for (const runner of runners) {
-      const x = game.runnerX(runner);
+    // Draw all shadows before any bodies or bibs, even during overtakes.
+    const runnerPoses = runners.map(r => {
+      const pose = poseFor(game, r);
+      const scale = runnerScale(r);
+      pose.sprite = athleteSprite(game, r, pose, scale);
+      const airborne = pose.directional ? pose.cel.index % 4 >= 2 : pose.lift > 1;
+      const foot = pose.directional ? 42 * scale : pose.camera && r.laneIndex !== 2
+        ? 40 * scale : (spec.groundY - 200) * pose.s;
+      castShadow(pose.x, r.y + foot, scale, airborne, c => paintRunner(c, pose));
+      return pose;
+    });
+    for (const [i, runner] of runners.entries()) {
+      const x = runnerPoses[i].x;
       const y = runner.y + runnerVisualOffset(runner);
       const scale = runnerScale(runner);
       const text = String(runner.number);
@@ -294,7 +375,7 @@ function createTokyoRenderer({
       ctx.font = '1000 ' + font + 'px system-ui,-apple-system,sans-serif';
       const width = Math.max(36 * scale, ctx.measureText(text).width + 8, font * 1.55);
       const height = Math.max(29 * scale, font + 5);
-      const lift = drawAthlete(game, runner, scale, width);
+      const lift = drawAthlete(runnerPoses[i], scale, width);
       badges.push({x, y: y - lift, width, height, font, text, boosted: runner.successes > 0});
     }
     drawRebound(game);
@@ -447,22 +528,17 @@ function createTokyoRenderer({
     const elapsed = game.throwing?.elapsed ?? Infinity;
     const releaseTime = releaseFor(game);
     const {x, y, scale, row, foot, base, frame, tilt, dip, swap, grip} = staffPose(game, elapsed);
-    ctx.save();
-    ctx.translate(x, stationY);
-    ctx.scale(1, .21);
-    const shadow = ctx.createRadialGradient(0, 0, 3, 0, 0, 29);
-    shadow.addColorStop(0, '#341c41a8');
-    shadow.addColorStop(1, '#341c4100');
-    ctx.fillStyle = shadow;
-    ctx.fillRect(-29, -29, 58, 58);
-    ctx.restore();
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(tilt);
-    ctx.scale(scale, scale * (1 - dip));
-    if (row === 0) cameraCel(9, frame, -foot, -base, 1);
-    else ctx.drawImage(images.station, frame * 210, row * 228, 210, 228, -foot, -109, 105, 114);
-    ctx.restore();
+    function paintStaff(c) {
+      c.save();
+      c.translate(x, y);
+      c.rotate(tilt);
+      c.scale(scale, scale * (1 - dip));
+      if (row === 0) c.drawImage(images.camera, frame * 192, 9 * 256, 192, 256, -foot, -base, 192, 256);
+      else c.drawImage(images.station, frame * 210, row * 228, 210, 228, -foot, -109, 105, 114);
+      c.restore();
+    }
+    castShadow(x, stationY, .92, y < stationY - 1, paintStaff);
+    paintStaff(ctx);
     // Keep the value stable while the hand moves through the exchange.
     if (elapsed < releaseTime || game.throwing?.hit || !game.throwing) {
       const supply = elapsed < releaseTime ? game.throwing.supply : game.supplies.held;

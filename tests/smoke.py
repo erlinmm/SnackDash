@@ -727,6 +727,44 @@ async def check_tokyo_roster(browser):
         g.throwing=null;
         play(50);
       }
+      // Check both receiving shoulders, including powered catches. Keep
+      // the flight endpoint and the first held frame in the same palm.
+      const rearRows = new Set();
+      let projected = 0;
+      ctx.drawImage = (image, x, y, w) => {
+        if (image instanceof HTMLCanvasElement) projected++;
+        if (w === 180) rearRows.add(y / 180);
+      };
+      reduced = false;
+      for (const x of [70, 290]) {
+        for (const combo of [0, 4, 9]) {
+          const group = runners.map(r=>({...r, y:440, speed:32}));
+          const trial = {runners:group, combo, fever:combo>=5, sceneTime:0,
+                         runnerX:()=>x, throwing:{elapsed:0}};
+          for (const r of group) renderer.reach(trial, r, true);
+          const poses = [];
+          for (const t of [.08,.17,.25,.31,.409]) {
+            trial.sceneTime = trial.throwing.elapsed = t;
+            renderer.athletes(trial, group);
+            poses.push(renderer.target(trial, group[0], true));
+          }
+          const hand = poses.at(-1);
+          if (hand.y > 420 || (hand.x - x) * Math.sign(150 - x) < 28)
+            throw Error('Rear catch did not reach up on the incoming side');
+          trial.sceneTime = .41;
+          trial.fever = combo >= 4;
+          trial.inferno = combo === 9;
+          for (const r of group) {
+            const before = renderer.target(trial, r, true);
+            renderer.impact(trial, r, true, {type:'water',number:8});
+            const after = renderer.target(trial, r, true);
+            if (Math.hypot(before.x-after.x, before.y-after.y) > 1)
+              throw Error('Palm moved at contact');
+          }
+          renderer.athletes(trial, group);
+        }
+      }
+      if (rearRows.size !== 13 || !projected) throw Error('Missing rear catch or shadow');
       // Thirteen directional cycles and four pages of three actors x 40 action poses.
       return [...strides.values(), ...pages.values()].map(cells=>cells.size);
     }""")
