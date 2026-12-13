@@ -602,6 +602,50 @@ async def check_tokyo_staff(browser):
     await page.close()
 
 
+async def check_tokyo_camera(browser):
+    """The ordinary Tokyo stride and throw must use all eight authored cels."""
+    page = await browser.new_page(viewport={'width': 390, 'height': 844}, reduced_motion='no-preference')
+    await page.add_init_script("""window.requestAnimationFrame=()=>0;
+        Math.random=()=>.875; Date.now=()=>17290982012;""")
+    await page.goto(HTML.as_uri())
+    frames = await page.evaluate("""() => {
+      const ctx = document.querySelector('#scene').getContext('2d');
+      const draw = ctx.drawImage.bind(ctx);
+      const rows = [new Set(), new Set(), new Set(), new Set()];
+      ctx.drawImage = (image, ...args) => {
+        const [x, y, w, h] = args;
+        if (image.naturalWidth === 1536 && w === 192 && h === 256) {
+          rows[y / h].add(x / w);
+        }
+        draw(image, ...args);
+      };
+      document.querySelector('#startBtn').click();
+      const g = SnackDashDebug.getGame();
+      g.phase = 'playing';
+      const r = g.runners.slice().sort((a,b) => a.y - b.y)[0];
+      r.look.genderPresentation = 1;
+      for (let i = 0; i < 3; i++) {
+        r.laneIndex = r.targetLaneIndex = i;
+        r.lane = (i - 1) * .67;
+        for (let j = 0; j < 20; j++) {
+          g.sceneTime += .05;
+          g.draw();
+        }
+      }
+      r.number = g.supplies.held.number * 2;
+      g.tryThrow(g.runnerX(r), r.y);
+      for (let j = 0; j < 40; j++) {
+        g.sceneTime += 1/60;
+        g.tickThrow(1/60);
+        g.draw();
+      }
+      if (g.correct !== 1) throw Error('Camera throw did not complete');
+      return rows.map(row => [...row].sort());
+    }""")
+    assert frames == [list(range(8))] * 4, frames
+    await page.close()
+
+
 async def check_tokyo_runner_actions(browser):
     """Exercise the original V2 players through real portrait throw events."""
     page = await browser.new_page(viewport={'width': 390, 'height': 844})
@@ -652,6 +696,8 @@ async def main():
         for dims in [(568,320),(844,390),(914,411),(1024,768)]:
             await check_landscape_fallback(browser,*dims)
             print('Landscape fallback passed:',dims)
+        await check_tokyo_camera(browser)
+        print('Tokyo Blue stride and volunteer camera frames passed')
         await check_tokyo_runner_actions(browser)
         print('Tokyo runner reach, catch, miss, Fever and Inferno passed')
         await check_tokyo_staff(browser)

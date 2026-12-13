@@ -105,7 +105,7 @@ function createTokyoRenderer({
         choices[Math.floor(r.seed * 173.731 + r.id) % choices.length];
       used.add(row);
       const rig = specialized.get(row);
-      motion.set(r, rig ? {rig, player: new Pilot.Player(r.seed)} :
+      motion.set(r, rig ? {row, rig, player: new Pilot.Player(r.seed)} :
         {row, time, phase: (r.seed / tau + r.id * .381966) % 1, lean: 0});
     }
   }
@@ -122,6 +122,16 @@ function createTokyoRenderer({
     if (!game.throwing && player.action === 'reach') player.reach(false, now);
     const {action, elapsed, item} = player.current(now);
     const cel = art.pose(rig.id, phase, dir, action, elapsed, item);
+    // The camera study only replaces Blue's straight, normal-mode stride.
+    // Preserve the pilot's stride clock across lane changes and reactions.
+    if (rig.id === 'blue' && !dir && cel.action === 'run' && !game.fever && !game.inferno) {
+      const lane = r.laneIndex;
+      const front = lane === 2;
+      const s = runnerScale(r) * 112 / (front ? 194 : 236);
+      const x = game.runnerX(r) - 96 * s;
+      const y = r.y + runnerVisualOffset(r) - (front ? 141 : 159) * s;
+      return {x, y, s, cel, lane};
+    }
     const s = runnerScale(r) * 112 / rig.height;
     const [px, py] = cel.frame.pivot;
     const x = game.runnerX(r) - px * s;
@@ -142,6 +152,11 @@ function createTokyoRenderer({
     const pose = poseFor(game, runner);
     if (!pose) return null;
     const size = correct ? Math.max(12, 19 * runnerScale(runner)) : 35;
+    // A miss keeps the running pose until impact. A catch switches to reach.
+    if (pose.lane != null) {
+      const [u, v] = pose.lane === 2 ? [96, 74] : [80, 70];
+      return {x: pose.x + u * pose.s, y: pose.y + v * pose.s, size};
+    }
     return {...pose.anchor(correct ? 'hand' : 'forehead'), size};
   }
 
@@ -157,8 +172,28 @@ function createTokyoRenderer({
     return true;
   }
 
+  // Eight 192×256 cells per row. Left and centre are oblique, right is
+  // the front-facing main2 cycle. The final row is the volunteer.
+  function cameraCel(row, frame, x, y, scale) {
+    ctx.drawImage(images.camera, frame * 192, row * 256, 192, 256,
+      x, y, 192 * scale, 256 * scale);
+  }
+
   function drawPilot(game, runner, scale, bibWidth) {
-    const {x, y, s, cel, anchor} = poseFor(game, runner);
+    const {x, y, s, cel, anchor, lane} = poseFor(game, runner);
+    if (lane != null) {
+      const airborne = cel.index % 4 >= 2;
+      const ground = y + (lane === 2 ? 222 : 244) * s - runnerVisualOffset(runner);
+      ctx.save();
+      ctx.fillStyle = airborne ? 'rgba(35,28,66,.17)' : 'rgba(35,28,66,.26)';
+      ctx.beginPath();
+      ctx.ellipse(game.runnerX(runner) - (2 - lane) * 2 * scale, ground,
+        (airborne ? 14 : 16) * scale, 3 * scale, 0, 0, tau);
+      ctx.fill();
+      cameraCel(lane, cel.index, x, y, s);
+      ctx.restore();
+      return;
+    }
     const [w, h] = cel.frame.sourceSize;
     const cx = game.runnerX(runner), ground = y + cel.ground * s - runnerVisualOffset(runner);
     ctx.save();
@@ -407,33 +442,53 @@ function createTokyoRenderer({
     selectStaff(button.value);
     try { localStorage.setItem(preference, button.value); } catch (_) {}
   });
-  function portraits() {
-    for (const button of choices) {
-      const canvas = button.querySelector('canvas');
-      const crop = button.value === 'male' ? [65, 233, 108, 108] : [33, 8, 104, 104];
-      canvas.getContext('2d').drawImage(images.station, ...crop, 0, 0, canvas.width, canvas.height);
-    }
+  for (const button of choices) {
+    const canvas = button.querySelector('canvas');
+    const isMale = button.value === 'male';
+    const image = isMale ? images.station : images.camera;
+    const crop = isMale ? [65, 233, 108, 108] : [44, 770, 104, 104];
+    const paint = () => canvas.getContext('2d').drawImage(image, ...crop, 0, 0, canvas.width, canvas.height);
+    if (image.complete && image.naturalWidth) paint();
+    else image.addEventListener('load', paint, {once: true});
   }
-  if (images.station.complete && images.station.naturalWidth) portraits();
-  else images.station.addEventListener('load', portraits, {once: true});
 
   // Each costume has its own foot pivot and grip for ready, load, release,
   // follow-through and pickup. Coordinates are measured in half-size cels.
   const poses = [
-    [39, [72, -66], [24, -68], [89, -68], [95, -69], [64, -53]],
+    null, // Normal female uses the full-body camera row.
     [44, [96, -55], [88, -44], [90, -62], [96, -55], [87, -43]],
     [45, [71, -52], [71, -52], [98, -66], [98, -66], [71, -52]],
     [45, [90, -43], [90, -44], [90, -62], [90, -62], [90, -44]],
     [44, [99, -65], [82, -69], [99, -65], [99, -65], [82, -69]],
     [37, [99, -47], [91, -34], [93, -57], [98, -47], [89, -39]]
   ];
-  const releaseTime = .105;
+  // Frame 4 is the first open palm. Drawing and flight share this exact
+  // sample, including when the display skips over the release timestamp.
+  const throwTimes = [0, .03, .07, .11, .15, .215, .305, .43];
+  const palms = [[144,135], [89,139], [53,149], [144,149],
+                 [159,126], [160,120], [138,153], [127,148]];
+  const releaseFor = game => !male && !game.fever && !game.inferno ? throwTimes[4] : .105;
+  function volunteerPose(elapsed, swap, still, y) {
+    let frame = 0;
+    if (still) frame = elapsed >= throwTimes[4] && elapsed < .41 ? 4 : 0;
+    else if (elapsed < .61) {
+      while (frame + 1 < throwTimes.length && elapsed >= throwTimes[frame + 1]) frame++;
+    } else if (swap > .4) frame = 7;
+    const x = 121, scale = .37;
+    const foot = frame === 5 ? 87 : 85, base = frame === 5 ? 240 : 237;
+    const [u, v] = palms[frame];
+    return {x, y, scale, row: 0, foot, base, frame, tilt: 0, dip: 0, swap,
+      grip: {x: x + (u - foot) * scale + 1, y: y + (v - base) * scale - 6}};
+  }
   function staffPose(game, elapsed) {
     const row = (game.inferno ? 4 : game.fever ? 2 : 0) + Number(male);
-    const [foot, ...grips] = poses[row];
     const swap = game.swapCue && !game.throwing ?
       Math.sin(Math.PI * game.swapCue.age / game.swapCue.duration) : 0;
     const still = reducedMotion();
+    const lift = game.phase === 'celebrate' && !still ? 12 * Math.abs(Math.sin(game.sceneTime * 10)) : 0;
+    if (row === 0) return volunteerPose(elapsed, swap, still, 252 - lift);
+    const releaseTime = releaseFor(game);
+    const [foot, ...grips] = poses[row];
     let frame = 0, tilt = still ? 0 : .018 * Math.sin(game.sceneTime * 3), dip = 0;
     if (elapsed < releaseTime) {
       const p = elapsed / releaseTime;
@@ -451,7 +506,6 @@ function createTokyoRenderer({
       dip = (male ? .17 : .10) * bend;
     }
     if (still) { tilt = 0; dip = 0; }
-    const lift = game.phase === 'celebrate' && !still ? 12 * Math.abs(Math.sin(game.sceneTime * 10)) : 0;
     const x = 121, y = 252 - lift, scale = .80;
     const dx = (grips[frame][0] - foot) * scale, dy = grips[frame][1] * scale * (1 - dip);
     return {
@@ -462,12 +516,14 @@ function createTokyoRenderer({
   }
 
   function launch(game) {
-    return {time: releaseTime, hand: staffPose(game, releaseTime).grip};
+    const time = releaseFor(game);
+    return {time, hand: staffPose(game, time).grip};
   }
 
   function staff(game) {
     const elapsed = game.throwing?.elapsed ?? Infinity;
-    const {x, y, scale, row, foot, frame, tilt, dip, swap, grip} = staffPose(game, elapsed);
+    const releaseTime = releaseFor(game);
+    const {x, y, scale, row, foot, base, frame, tilt, dip, swap, grip} = staffPose(game, elapsed);
     ctx.save();
     ctx.translate(x, 252);
     ctx.scale(1, .21);
@@ -481,7 +537,8 @@ function createTokyoRenderer({
     ctx.translate(x, y);
     ctx.rotate(tilt);
     ctx.scale(scale, scale * (1 - dip));
-    ctx.drawImage(images.station, frame * 210, row * 228, 210, 228, -foot, -109, 105, 114);
+    if (row === 0) cameraCel(3, frame, -foot, -base, 1);
+    else ctx.drawImage(images.station, frame * 210, row * 228, 210, 228, -foot, -109, 105, 114);
     ctx.restore();
     // Keep the value stable while the hand moves through the exchange.
     if (elapsed < releaseTime || game.throwing?.hit || !game.throwing) {
