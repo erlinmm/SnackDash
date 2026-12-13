@@ -54,16 +54,6 @@ function createTokyoRenderer({
       }
       ctx.globalCompositeOperation = 'source-over';
     }
-    if (inferno || fever) {
-      // Keep the street lights behind the volunteer subdued.
-      const strength = inferno ? .63 : .32;
-      const shade = ctx.createRadialGradient(stationX, 202, 12, stationX, 202, 76);
-      shade.addColorStop(0, 'rgba(12,19,43,' + strength + ')');
-      shade.addColorStop(.5, 'rgba(14,22,48,' + strength * .8 + ')');
-      shade.addColorStop(1, 'rgba(14,22,48,0)');
-      ctx.fillStyle = shade;
-      ctx.fillRect(stationX - 76, 126, 152, 152);
-    }
     const count = inferno ? 80 : fever ? 54 : 19;
     for (let i = 0; i < count; i++) {
       const phase = i * 1.618 + time * 2;
@@ -578,21 +568,17 @@ function createTokyoRenderer({
     c.drawImage(images.station, frame * cellW, row * cellH, cellW, cellH, 0, 0, cellW, cellH);
     const pixels = c.getImageData(0, 0, cellW, cellH);
     const data = pixels.data;
-    // Lift midtones most on the face and chest. Preserve dark ink,
-    // skin highlights and the purple fabric's colour separation.
-    const power = row >= 4 ? 1.16 : .61;
-    for (let y = 0, i = 0; y < cellH; y++) {
-      const dy = ((y - 89) / 156) ** 2;
-      for (let x = 0; x < cellW; x++, i += 4) {
-        if (!data[i + 3]) continue;
-        const falloff = Math.max(0, 1 - dy - ((x - 119) / 137) ** 2);
-        const light = power * (.25 + .75 * falloff);
-        const value = Math.max(data[i], data[i+1], data[i+2]) / 255;
-        const gain = light * Math.min(1, value * value * 10) * (1 - value);
-        data[i] *= 1 + gain;
-        data[i+1] *= 1 + gain * .95;
-        data[i+2] *= 1 + gain * .86;
-      }
+    // Small diffuse fill on warm skin tones in the upper body.
+    // Keep the alpha channel, ink, fabric and existing highlights intact.
+    const fill = row >= 4 ? .32 : .19;
+    for (let i = 0; i < 158 * cellW * 4; i += 4) {
+      const r = data[i], g = data[i+1], b = data[i+2];
+      if (data[i+3] < 220 || r < 100 || r <= g || g <= b) continue;
+      const warmth = Math.min(1, (r-g) / 30, (g-b) / 22);
+      const lift = fill * warmth * (r - 100) * (255 - r) / 155;
+      data[i] += lift;
+      data[i+1] += lift;
+      data[i+2] += lift * .85;
     }
     c.putImageData(pixels, 0, 0);
     litPoses.set(key, cel);
@@ -610,8 +596,6 @@ function createTokyoRenderer({
       c.scale(scale, scale);
       if (row >= 2 && c === ctx) {
         const pose = frontLitPose(row, frame);
-        c.shadowColor = row >= 4 ? '#ffe099ef' : '#ffe8ab99';
-        c.shadowBlur = 2.4 * c.canvas.width / 390;
         c.drawImage(pose, -111, -231, cellW, cellH);
       } else {
         c.drawImage(images.station, frame * cellW, row * cellH, cellW, cellH,

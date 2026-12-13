@@ -612,6 +612,7 @@ async def check_tokyo_staff(browser):
         }
         if (this === ctx && (cells.has(image) || image === sheet && args[2] === 224)) {
           [strip, frame] = cells.get(image) || cells.get(this.canvas);
+          if (this.shadowBlur || this.shadowColor !== 'rgba(0, 0, 0, 0)') throw Error('Staff halo');
           if ((strip >= 2) !== cells.has(image)) throw Error('Wrong staff lighting');
         }
         paintCell.call(this,image,...args);
