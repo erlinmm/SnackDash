@@ -261,14 +261,22 @@ function createSeoulScene({ctx, images, firework, festivalTime, reducedMotion}) 
   const grips = [
     [[149,102],[70,99],[187,96]], [[148,102],[65,93],[191,96]],
     [[151,102],[81,101],[187,96]], [[151,102],[80,101],[187,96]],
-    [[146,101],[55,94],[184,91]], [[146,101],[53,91],[190,91]]
+    [[150,94],[54,93],[174,89],[168,151]], [[151,96],[54,91],[179,86],[167,151]]
   ];
   function palm(row,frame) {
     return grips[row][pose[frame]] || [166,139];
   }
   function volunteer(c,row,frame) {
     const sheet = costumes[Math.floor(row/2)];
-    const w=sheet.width/4, h=sheet.height/2;
+    const w = sheet.width/4;
+    if (row >= 4) {
+      // The gat extends above the halfway line. Split at the transparent
+      // gutter and anchor each costume to its own shoe baseline.
+      const [top, height, baseline] = row === 4 ? [0,432,427] : [432,455,444];
+      c.drawImage(sheet,pose[frame]*w,top,w,height,-w/4,-baseline/2,w/2,height/2);
+      return;
+    }
+    const h=sheet.height/2;
     c.drawImage(sheet,pose[frame]*w,(row%2)*h,w,h,-111,-215,222,222);
   }
   return {street, foreground, palm, volunteer};
