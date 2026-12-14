@@ -1030,7 +1030,7 @@
     // This keeps the game's solvability invariant aligned with visible targets.
     onScreen(r){
       const size=runnerScale(r),x=this.runnerX(r);
-      const y=r.y+runnerVisualOffset(r),top=y-68*size,bottom=y+56*size;
+      const y=this.runnerY(r)+runnerVisualOffset(r),top=y-68*size,bottom=y+56*size;
       return top<=H && bottom>=0 && x+29*size>=0 && x-29*size<=W;
     }
     visibleMatchCount(number){return this.runners.filter(r=>this.onScreen(r)&&matches(number,r.number)).length;}
@@ -1264,7 +1264,7 @@
         const runner=this.runners.find(r=>r.id===t.runnerId);
         if(!runner)throw Error('Throw target disappeared during flight');
         const yes=matches(t.supply.number,runner.number);
-        const fxX=this.runnerX(runner),fxY=runner.y+runnerVisualOffset(runner)-18*runnerScale(runner);
+        const fxX=this.runnerX(runner),fxY=this.runnerY(runner)+runnerVisualOffset(runner)-18*runnerScale(runner);
         const previousMode=this.inferno?'inferno':this.fever?'fever':'normal';
       const outcome=resolveHit(this.combo,this.fever,runner.successes,yes);
         this.score+=outcome.delta;
@@ -1351,7 +1351,14 @@
         this.assertReady();this.syncHUD();audio.grab();
       }
     }
-    runnerX(r){return roadCenter(r.y)+r.lane*roadHalfWidth(r.y)*.89+Math.sin(this.sceneTime*1.7+r.seed)*r.sway;}
+    // Keep race distances, spawn timing and speeds in world space. London
+    // reserves the view above the street for suspended lights in every mode.
+    runnerY(r){
+      return this.config.cityIndex===2 && tokyo.ready() ? tokyo.londonY(r.y) : r.y;
+    }
+    runnerX(r){
+      return runnerXAt(r,this.runnerY(r),r.lane)+Math.sin(this.sceneTime*1.7+r.seed)*r.sway;
+    }
     trySwap(x,y){
       if(this.phase!=='playing'||this.throwing)return false;
       // Three tray hit areas. A tap exchanges the selected supply with the
@@ -1385,11 +1392,12 @@
       // tapping the remaining hair/head at the bottom edge.
       for(const r of this.runners){
         if(!this.onScreen(r))continue;
-        const scale=runnerScale(r),dx=x-this.runnerX(r),dy=y-(r.y+runnerVisualOffset(r)-8*scale);
+        const baseY=this.runnerY(r),cy=baseY+runnerVisualOffset(r);
+        const scale=runnerScale(r),dx=x-this.runnerX(r),dy=y-(cy-8*scale);
         const ellipse=Math.pow(dx/Math.max(28,34*scale),2)+Math.pow(dy/Math.max(32,48*scale),2);
-        const hairTop=r.y+runnerVisualOffset(r)-68*scale;
-        const hairOnly=r.y>H-65 && Math.abs(dx)<Math.max(22,25*scale) &&
-          y>=Math.max(0,hairTop-12) && y<=Math.min(H,r.y+runnerVisualOffset(r)-24*scale+10);
+        const hairTop=cy-68*scale;
+        const hairOnly=baseY>H-65 && Math.abs(dx)<Math.max(22,25*scale) &&
+          y>=Math.max(0,hairTop-12) && y<=Math.min(H,cy-24*scale+10);
         const rank=hairOnly?Math.min(ellipse,.38+Math.abs(dx)/Math.max(40,50*scale)):ellipse;
         if((ellipse<1.38||hairOnly)&&rank<score){nearest=r;score=rank;}
       }
@@ -1963,7 +1971,7 @@
     const correct = matches(t.supply.number, runner.number);
     const contact = launch ? tokyo.target(game, runner, correct) : null;
     const endX = contact?.x ?? game.runnerX(runner);
-    const endY = contact?.y ?? runner.y + runnerVisualOffset(runner) + (correct ? -12 : -38) * runnerScale(runner);
+    const endY = contact?.y ?? game.runnerY(runner) + runnerVisualOffset(runner) + (correct ? -12 : -38) * runnerScale(runner);
     const inferno=t.feverAtRelease&&game.inferno,fever=t.feverAtRelease&&!inferno;
     const arc=t.feverAtRelease?108:68;
     const hand=launch?.hand ?? volunteerHandPoint(game.config.cityIndex);
@@ -2109,7 +2117,7 @@
       const nearTable = illustratedCity(game.config.cityIndex) && x-bw/2 < 135 && f.y >= 224 && f.y <= 354;
       if (nearTable && f.replyY == null) {
         const speaker = game.runners.find(r=>r.id===f.runnerId);
-        const roomBelow = speaker && speaker.y + runnerVisualOffset(speaker) - 68*runnerScale(speaker) > 377;
+        const roomBelow = speaker && game.runnerY(speaker) + runnerVisualOffset(speaker) - 68*runnerScale(speaker) > 377;
         f.replyY = roomBelow ? 354 : 111;
       }
       const y = nearTable ? f.replyY - p*20 : clamp(f.y-p*20,158,H-height-8);

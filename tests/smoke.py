@@ -397,27 +397,56 @@ async def check_london(browser):
           const draw=proto.drawImage, grad=c.createRadialGradient, text=c.fillText;
           const normalGestures=new Set(), flagSizes=new Set(), athletes=new Set();
           let poses, flags, lamps, fish, angel, front, fishLayer, layers, flightX;
+          const fabrics=new Set();
+          let staffHeight, neighbourHeight, frontFans, overTable;
+          const unit=c.canvas.width/390;
           const feverGestures=new Set();
           let feverFlags=0;
           proto.drawImage=function(img,...a){
             if(img.width===768 && img.height===768){
               poses.push(a[0]);
-              if(this!==c)front=this.canvas;
+              const m=this.getTransform();
+              if(this!==c){
+                front=this.canvas;
+                frontFans++;
+                if(m.e>this.canvas.width*.2)throw Error('Unexpected near right flag bearer');
+              } else if(m.f/unit>223 && m.f/unit<270) {
+                neighbourHeight=Math.hypot(m.c,m.d)*a[7]/unit;
+              }
             }
             if(img.width===240 && img.height===120){
-              flags.push(this.getTransform().b);
+              const m=this.getTransform();
+              flags.push(m.b);
+              fabrics.add(img);
+              if(this!==c){
+                // The foreground flag should cross the table apron.
+                const k=this.canvas.width/390;
+                const top=m.f/k, bottom=top+m.d*a[7]/k;
+                if(m.e/k>=75 && m.e/k<=108 && top<309 && bottom>286)overTable=true;
+              }
               flagSizes.add(Math.round(a[7]));
             }
             const span=()=>this.getTransform().a*img.width/this.canvas.width;
-            if(img.width===960 && img.height===320)angel=Math.max(angel,span());
-            if(img.width===600 && img.height<300){
+            if(img.width===960 && img.height===320 && this===c){
+              const m=this.getTransform();
+              if((m.f+m.d*img.height)/unit>108)throw Error('Angel outside sky');
+              angel=Math.max(angel,span());
+            }
+            if(img.width===600 && img.height<300 && this.canvas.width!==600){
               fishLayer=this.canvas;
+              const m=this.getTransform();
+              if(m.f*390/this.canvas.width<410)throw Error('Fish outside near field');
               fish=Math.max(fish,span());
             }
             if(this.canvas.width===216 && this.canvas.height===100 && img.width!==1152)
               athletes.add(img);
             if(this===c){
-              if(img.width===1152 && img.height===768)layers.push('staff');
+              if(img.width===1152 && img.height===768){
+                const m=c.getTransform();
+                if(!layers.includes('staff'))staffHeight=Math.hypot(m.c,m.d)*a[7]/unit;
+                layers.push('staff');
+              }
+              if(img.width===160 && img.height===256)layers.push('shaft');
               if(a[0]===58 && a[1]===235 && a[2]===92 && a[3]===101)layers.push('table');
               if(athletes.has(img))layers.push('runner');
               if(img.width===1792 && a[1]>=1536){
@@ -433,7 +462,10 @@ async def check_london(browser):
           };
           c.fillText=function(value,x,y,...args){
             if(value==='Layer check')layers.push('reply');
-            if(c.textBaseline==='alphabetic' && x===0 && /^[0-9]+$/.test(value))layers.push('bib');
+            if(c.textBaseline==='alphabetic' && x===0 && /^[0-9]+$/.test(value)){
+              if(c.getTransform().f/unit<110)throw Error('Bib above skyline');
+              layers.push('bib');
+            }
             text.call(c,value,x,y,...args);
           };
           c.createRadialGradient=function(...args){
@@ -445,11 +477,16 @@ async def check_london(browser):
               const samples=[], gestures=[];
               for(const dt of [.07,.36]){
                 g.sceneTime+=event===1 ? dt*2.5 : dt;
+                fabrics.clear();frontFans=0;overTable=false;staffHeight=neighbourHeight=0;
                 poses=[];flags=[];lamps=fish=angel=0;flagSizes.clear();layers=[];athletes.clear();
                 g.draw();
                 if(!poses.length || !!flags.length!==(k>=5) || !!fish!==(k>=10))
                   throw Error('Unexpected crowd, flags or lantern at '+k);
-                const order=['staff','table','runner',...(k>=5?['front']:[]),'bib'];
+                if(!neighbourHeight || Math.abs(staffHeight/neighbourHeight-1)>.21)
+                  throw Error('London staff scale '+staffHeight+'/'+neighbourHeight);
+                if(k>=5 && (frontFans!==1 || !overTable))
+                  throw Error('Foreground flag misses table '+frontFans+' '+overTable);
+                const order=['staff','table','runner',...(k===10?['shaft']:[]),...(k>=5?['front']:[]),'bib'];
                 if(order.some((name,i)=>!layers.includes(name) ||
                    (i && layers.lastIndexOf(order[i-1])>=layers.indexOf(name))))
                   throw Error('London layer order at '+k+' '+layers.join(','));
@@ -457,9 +494,9 @@ async def check_london(browser):
                 if(k===5 && normalGestures.size<3)throw Error('Static Normal spectators');
                 if(k===10 && fishLayer!==front)throw Error('Fish outside foreground');
                 if(k===10 && lamps<6)throw Error('Missing light pools');
-                if(k===10 && Math.min(fish,angel)<.8)
+                if(k===10 && (fish<.8 || angel<.5))
                   throw Error('Lanterns must span the street');
-                if(k===10 && flagSizes.size<7)throw Error('Uniform flag sizes');
+                if(k===10 && (fabrics.size<4 || flagSizes.size<7))throw Error('Uniform flag sizes');
                 if(k>=5 && k<10){
                   feverGestures.add(poses.join(','));
                   feverFlags=flags.length;
@@ -473,7 +510,7 @@ async def check_london(browser):
               if(k>=5 && samples[0]===samples[1])throw Error('Static flag cloth');
               if(k===10)break;
               const r=g.runners.find(r=>g.onScreen(r)&&GameMath.matches(g.supplies.held.number,r.number));
-              g.tryThrow(g.runnerX(r),r.y);
+              g.tryThrow(g.runnerX(r),g.runnerY(r));
               for(const dt of [.06,.13,.25,.47]){g.sceneTime+=dt;g.tickThrow(dt)}
               if(g.combo!==k+1)throw Error('London combo '+k);
             }
@@ -482,11 +519,11 @@ async def check_london(browser):
             const target=g.runners[0];
             Object.assign(target,{laneIndex:0,targetLaneIndex:0,lane:-.67,y:540,number:g.supplies.held.number});
             g.draw();
-            g.tryThrow(g.runnerX(target),target.y);
+            g.tryThrow(g.runnerX(target),g.runnerY(target));
             g.sceneTime+=.20;
             g.tickThrow(.20);
             g.effects.push({kind:'athleteReaction',reaction:{text:'Layer check',nativeLanguage:'en'},
-              x:g.runnerX(target),y:target.y,runnerId:target.id,age:.55,life:1.12});
+              x:g.runnerX(target),y:g.runnerY(target),runnerId:target.id,age:.55,life:1.12});
             layers=[];
             g.draw();
             if(layers.indexOf('flight')<=layers.lastIndexOf('runner') ||
@@ -1077,13 +1114,18 @@ async def check_illustrated_bibs(browser, city=0):
             g.sceneTime = frame / 12;
             g.runners.forEach((r,i)=>{
               r.number=values[(i+frame)%4];
-              r.y=95+158*i;
+              r.y=g.config.cityIndex===2 && i===0 ? 8 : 95+158*i;
               r.laneIndex=r.targetLaneIndex=(i+frame)%3;
               r.lane=(r.laneIndex-1)*.67;
             });
             seen.clear();
             g.draw();
             if (seen.size!==4) throw Error('Missing bib');
+            if (g.config.cityIndex===2) {
+              const entrant=g.runners[0], plate=seen.get(entrant.number);
+              if (plate.y<130 || Math.abs(plate.y-g.runnerY(entrant))>20)
+                throw Error('New entrant detached from road');
+            }
           }
           const target = g.runners[2], b = seen.get(target.number);
           g.tryThrow(b.x,b.y);
