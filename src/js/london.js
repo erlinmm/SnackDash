@@ -357,13 +357,35 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
     ctx.restore();
   }
 
+  // The painted fish is almost solid, including its gauze tail. Build the
+  // transmission map in fish coordinates once, independent of passing runners.
+  function fishMesh(art,frame) {
+    const {width,data}=frame;
+    for (let x=0;x<width;x++) {
+      // The mesh opens up at the narrow root of the tail.
+      const tail=Math.max(0,Math.min(1,(x/width-.44)/.14));
+      const head=Math.max(0,Math.min(1,(.24-x/width)/.12));
+      const base=.26+.12*head-.17*tail;
+      for (let i=x*4;i<data.length;i+=width*4) {
+        const light=data[i+1]+data[i+2]*.55;
+        const glow=Math.max(0,Math.min(1,(light-162-38*tail)/134));
+        // Leave the original feathered edges intact. Bright wire and LEDs
+        // can obscure a runner even where the surrounding silk is sheer.
+        data[i+3]*=base+(1-base)*glow*glow;
+      }
+    }
+    art.putImageData(frame,0,0);
+    return art.canvas;
+  }
+
   // Find actual illuminated wire and scale highlights on the transparent
   // artwork. Cache them as a low-resolution bloom and chasing LED banks.
   function wireLights(image) {
     const w=image.width, h=image.height;
     const art=surface(w,h);
     art.drawImage(image,0,0);
-    const pixels=art.getImageData(0,0,w,h).data;
+    const frame=art.getImageData(0,0,w,h);
+    const pixels=frame.data;
     const halo=surface(Math.ceil(w/8),Math.ceil(h/8));
     const banks=Array.from({length:6},()=>new Path2D());
     const spacing=image===fish ? 7 : 10;
@@ -388,23 +410,24 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
         halo.fill();
       }
     }
-    return {halo:halo.canvas,banks};
+    const texture=image===fish ? fishMesh(art,frame) : image;
+    return {texture,halo:halo.canvas,banks};
   }
 
   const lanterns=new Map();
   function lantern(ctx,image,x,y,w,h,t,hit) {
     if (!lanterns.has(image)) lanterns.set(image,wireLights(image));
-    const {halo,banks}=lanterns.get(image);
+    const {texture,halo,banks}=lanterns.get(image);
     ctx.save();
     ctx.translate(x,y);
     ctx.scale(w/image.width,h/image.height);
-    ctx.globalAlpha=image===fish ? .44 : .94;
-    ctx.drawImage(image,0,0);
+    ctx.globalAlpha=image===fish ? 1 : .94;
+    ctx.drawImage(texture,0,0);
     ctx.globalCompositeOperation='lighter';
     ctx.globalAlpha=.59+.11*sin(t*2)+.12*hit;
     ctx.drawImage(halo,0,0,image.width,image.height);
     ctx.globalAlpha=(image===fish ? .21 : .46)+.09*sin(t*2);
-    ctx.drawImage(image,0,0);
+    ctx.drawImage(texture,0,0);
     ctx.fillStyle='#fff8cb';
     banks.forEach((bank,i)=>{
       ctx.globalAlpha=.3+.7*(.5+.5*cos(t*4-i*PI/3))**3;
@@ -484,8 +507,8 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
     ctx.restore();
   }
 
-  // Isolate the near flag and fish from the light shafts. Only
-  // this layer can fade over an athlete. The road and runner stay opaque.
+  // Only the opaque flag needs clearance around faces. Finish its mask
+  // before painting the translucent lantern, then draw bibs above both.
   let front;
   function foreground(game,poses,aspect) {
     const {mode,t,amp,hit}=festival(game);
@@ -495,12 +518,10 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
     front.setTransform(2,0,0,2,0,0);
     front.clearRect(0,0,390,700);
     fan(front,crowd.length,leftFan,mode,t,amp,hit);
-    if (mode===2) goldfish(front,t,amp,hit);
 
     front.save();
     front.globalCompositeOperation='destination-out';
     for (const {x,y,scale} of poses) {
-      // Use the actual airborne pose, including overtakes and departures.
       front.save();
       // Shield the face and chest. Let the cloth actually sweep across
       // the shins so a runner cannot appear to be riding the flag.
@@ -516,6 +537,7 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
       front.restore();
     }
     front.restore();
+    if (mode===2) goldfish(front,t,amp,hit);
     ctx.drawImage(front.canvas,0,0,390,700);
   }
 

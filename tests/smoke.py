@@ -396,7 +396,7 @@ async def check_london(browser):
           const proto=CanvasRenderingContext2D.prototype;
           const draw=proto.drawImage, grad=c.createRadialGradient, text=c.fillText;
           const normalGestures=new Set(), flagSizes=new Set(), athletes=new Set();
-          let poses, flags, lamps, fish, angel, front, fishLayer, layers, flightX;
+          let poses, flags, lamps, fish, angel, front, fishLayer, mesh, layers, flightX;
           const fabrics=new Set();
           let staffHeight, neighbourHeight, frontFans, overTable;
           const unit=c.canvas.width/390;
@@ -434,6 +434,7 @@ async def check_london(browser):
             }
             if(img.width===600 && img.height<300 && this.canvas.width!==600){
               fishLayer=this.canvas;
+              mesh=img;
               const m=this.getTransform();
               if(m.f*390/this.canvas.width<410)throw Error('Fish outside near field');
               fish=Math.max(fish,span());
@@ -482,7 +483,7 @@ async def check_london(browser):
                 g.draw();
                 if(!poses.length || !!flags.length!==(k>=5) || !!fish!==(k>=10))
                   throw Error('Unexpected crowd, flags or lantern at '+k);
-                if(!neighbourHeight || Math.abs(staffHeight/neighbourHeight-1)>.21)
+                if(!neighbourHeight || staffHeight<neighbourHeight || staffHeight>1.21*neighbourHeight)
                   throw Error('London staff scale '+staffHeight+'/'+neighbourHeight);
                 if(k>=5 && (frontFans!==1 || !overTable))
                   throw Error('Foreground flag misses table '+frontFans+' '+overTable);
@@ -513,6 +514,37 @@ async def check_london(browser):
               g.tryThrow(g.runnerX(r),g.runnerY(r));
               for(const dt of [.06,.13,.25,.47]){g.sceneTime+=dt;g.tickThrow(dt)}
               if(g.combo!==k+1)throw Error('London combo '+k);
+            }
+            if(event===0){
+              // Sample the cached fish, avoiding its transparent outer border.
+              // The orange mesh should transmit more light towards the tail.
+              const tex=mesh.getContext('2d').getImageData(0,0,mesh.width,mesh.height).data;
+              const opacity=(left,right)=>{
+                const alpha=[];
+                for(let i=3;i<tex.length;i+=4){
+                  const x=Math.floor(i/4)%mesh.width;
+                  if(x>=left && x<right && tex[i])alpha.push(tex[i]);
+                }
+                alpha.sort((a,b)=>a-b);
+                if(alpha.length<500 || alpha.at(-1)<225)throw Error('Missing bright wire');
+                return alpha[Math.floor(alpha.length/2)];
+              };
+              const body=opacity(110,235), tail=opacity(360,540);
+              if(!(tail>0 && tail<body*.7 && body<125))throw Error('Fish opacity '+body+'/'+tail);
+
+              // Freeze the festival clock and move an athlete through the
+              // lamp. No pixels of the lamp should follow the runner's jump.
+              const runner=g.runners[0];
+              const sample=()=>front.getContext('2d').getImageData(420,780,330,370).data;
+              Object.assign(runner,{laneIndex:2,targetLaneIndex:2,lane:.67,y:455});
+              g.draw();
+              const grounded=sample();
+              runner.joyJumpTimer=.42;
+              runner.joyJumpHeight=54;
+              g.draw();
+              if(!grounded.some(v=>v) || sample().some((v,i)=>v!==grounded[i]))
+                throw Error('Jump changes foreground lantern');
+              runner.joyJumpTimer=0;
             }
             // A near left-lane throw must clear the face on its way out,
             // then travel under the flag and every number plate.

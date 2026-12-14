@@ -1054,8 +1054,8 @@ function createTokyoRenderer({
     const x = londonStation ? 109 : stationX;
     const y = stationY - lift;
     // Same scale for both volunteers and all three sets of clothes.
-    // The 231-unit master should stand about as tall as the nearby fans.
-    const scale = londonStation ? .282 : row === 4 ? .46 : .405;
+    // The station is just in front of the nearest cheering row.
+    const scale = londonStation ? .33 : row === 4 ? .46 : .405;
     const [u, v] = game.config?.cityIndex === 2 ? london.palm(row, frame) : game.config?.cityIndex === 1 ? seoul.palm(row, frame) : hands[row][frame];
     const dx = (u - 111) * scale, dy = (v - 231) * scale;
     return {x, y, scale, row, frame, tilt, swap,
@@ -1125,7 +1125,7 @@ function createTokyoRenderer({
     const jump = Math.min(1, (stationY - y) / 10);
     const grounded = row >= 4 ? .55 : row >= 2 ? .49 : .41;
     const inLondon = game.config?.cityIndex === 2;
-    castShadow(x, stationY, inLondon ? .66 : .92, jump > .1, paintStaff, grounded + (.22 - grounded) * jump);
+    castShadow(x, stationY, inLondon ? .77 : .92, jump > .1, paintStaff, grounded + (.22 - grounded) * jump);
     paintStaff(ctx);
     table(game.supplies.queue);
     // Keep the value stable while the hand moves through the exchange.
@@ -1133,7 +1133,7 @@ function createTokyoRenderer({
       const supply = elapsed < releaseTime ? game.throwing.supply : game.supplies.held;
       const pickup = game.throwing?.hit && !reducedMotion() ? Math.max(0, Math.min(1, (elapsed - .41) / .19)) : 1;
       const fruit = supply.type === 'orange' || supply.type === 'apple';
-      const size = ((fruit ? 19 : 22) + 3 * swap) * Math.sqrt(pickup) * (inLondon ? .77 : 1);
+      const size = ((fruit ? 19 : 22) + 3 * swap) * Math.sqrt(pickup) * (inLondon ? .86 : 1);
       if (size > 0) {
         item(supply, grip.x, grip.y + 9 * (1 - pickup), size, tilt - .12);
         // The original R15 fingers sit in front of the held supply.
@@ -1145,7 +1145,7 @@ function createTokyoRenderer({
         }
       }
       if (game.swapCue) glint(grip.x, grip.y, size, game.swapCue.age / game.swapCue.duration);
-      const cx = x + (inLondon ? 26 : 36), cy = stationY - (inLondon ? 75 : 104);
+      const cx = x + (inLondon ? 30 : 36), cy = stationY - (inLondon ? 86 : 104);
       const w = inLondon ? 17 : 21, h = inLondon ? 14 : 17;
       roundedRect(cx - w, cy - h, 2*w, 2*h, 9, '#fff9dc', '#a62a4d', 2.6);
       label(supply.number, cx, cy, (inLondon ? 22 : 28) + 2 * swap, ink);
