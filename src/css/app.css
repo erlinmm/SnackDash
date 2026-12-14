@@ -123,6 +123,7 @@ button{font:inherit;cursor:pointer}button:focus-visible{outline:3px solid #0d929
    The hero now always fits its two complete title lines. */
 .top-actions{display:flex;gap:7px;align-items:center}
 .debug-exit-btn{border:2px solid #b45363;border-radius:10px;background:#ffe3dc;color:#913746;font-size:10px;font-weight:1000;padding:9px 10px;white-space:nowrap}
+.debug-indicator select{margin-left:5px;padding:5px 6px;border:0;border-radius:6px;background:#ffe17b;color:#293c5d;font-size:12px;font-weight:800}
 .debug-indicator{background:#293c5d;color:#ffe59b;text-align:center;border-radius:9px;font-size:9px;font-weight:900;letter-spacing:.2px;padding:7px 3px;margin:0 0 5px}
 .app{position:relative}
 .app.in-game .debug-exit-btn{display:none!important}

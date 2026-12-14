@@ -225,17 +225,148 @@ async def check_fullscreen_flow(browser):
 def full_tour_fixture():
     """Keep exercising future-city gameplay and invitations separately."""
     source = HTML.read_text(encoding='utf-8')
-    assert source.count('const releasedCities = 1;') == 1
-    return source.replace('const releasedCities = 1;', 'const releasedCities = 10;')
+    assert source.count('const releasedCities = 2;') == 1
+    return source.replace('const releasedCities = 2;', 'const releasedCities = 10;')
 
 
-async def check_tokyo_release(browser):
+async def check_seoul(browser):
+    """Play all ten Seoul races with real matches on a nine-stamp Tokyo save."""
+    page = await browser.new_page(viewport={'width':420, 'height':912})
+    errors = []
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    page.on('console', lambda m: errors.append(m.text) if m.type=='error' else None)
+    await page.goto(HTML.as_uri())
+    await page.evaluate("""localStorage.setItem('snackDashSaveV2',JSON.stringify({
+        best:Object.fromEntries(Array.from({length:9},(_,i)=>[i+1,12])),sound:false
+    }))""")
+    await page.reload()
+    assert await page.locator('#cityInvitationName').inner_text()=='SEOUL'
+    await page.locator('#cityInvitationVisit').click()
+    # Sample both dashes before runners or UI can obscure the road.
+    await page.evaluate("""() => {
+      const ctx=document.createElement('canvas').getContext('2d');
+      ctx.canvas.width=780;ctx.canvas.height=1400;ctx.scale(2,2);
+      const plate=document.createElement('canvas');
+      plate.width=979;plate.height=1606;
+      const images={seoul_normal:plate,seoul_fever:plate,seoul_inferno:plate};
+      let bursts=0, reduced=false;
+      const scene=createSeoulScene({ctx,images,firework:()=>bursts++,festivalTime:g=>g.sceneTime||0,reducedMotion:()=>reduced});
+      const foreground=(combo,motion,seconds)=>{
+        ctx.clearRect(0,0,390,700);
+        scene.foreground({fever:combo>=5,inferno:combo>=10,sceneTime:seconds},motion,[]);
+        return ctx.canvas.toDataURL();
+      };
+      // A missing plate must leave the lights and fireworks independent
+      // of both the illustration and the generic city spotlights.
+      // Drifting envelopes cannot be tested at one fixed pixel.
+      const litBank=()=>ctx.getImageData(0,600,112,100).data.some((v,i)=>i%4===3 && v>90);
+      const degraded=createSeoulScene({ctx,images:{},firework:()=>bursts++,festivalTime:()=>1,reducedMotion:()=>false});
+      let roads=0;
+      degraded.street({inferno:true},()=>roads++);
+      if(roads!==1 || !bursts || !litBank())
+        throw Error('Missing Seoul fallback lights');
+      bursts=0;
+      const points=[];
+      // Track only glowing paper sprites, excluding the ferry and willow.
+      const draw=ctx.drawImage.bind(ctx);
+      ctx.drawImage=(image,...args)=>{
+        if(image.width===192 && ctx.globalCompositeOperation==='screen'){
+          const m=ctx.getTransform();
+          points.push([m.e/2,m.f/2]);
+        }
+        draw(image,...args);
+      };
+      const flights=time=>{
+        points.length=0;
+        scene.street({fever:true,sceneTime:time});
+        return points.slice(0,18);
+      };
+      const a=flights(0), b=flights(1);
+      for(let i=0;i<18;i+=6){
+        if(a.slice(i,i+6).filter((v,j)=>b[i+j][1]<v[1]-5).length<4)
+          throw Error('River lantern group did not rise');
+      }
+      ctx.drawImage=draw;
+      const clear=foreground(0,'full',0);
+      for (reduced of [false,true]) {
+        for (const mode of ['gentle','full','off']) {
+          for (const combo of [5,7,9]) {
+            if(foreground(combo,mode,0)!==clear || foreground(combo,mode,1)!==clear)
+              throw Error('Fever must keep the road clear');
+          }
+          const frame=foreground(10,mode,0);
+          if(mode==='off' ? frame!==clear : frame===clear || frame===foreground(10,mode,1))
+            throw Error('Wrong Inferno foreground for '+mode);
+        }
+      }
+      for (const combo of [0,5,10]) {
+        ctx.clearRect(0,0,390,700);
+        scene.street({combo,fever:combo>=5,inferno:combo>=10});
+        if((bursts>0)!==(combo>=10)) throw Error('Wrong firework mode');
+        const lamp=litBank();
+        if(lamp!==(combo>=5)) throw Error('Wrong riverside lantern mode');
+        for (let n=0;n<=20;n++){
+          const y=350*(3**(n/20)-1);
+          for(const [a,b] of [[316,44],[350,228]]){
+            const x=a+(b-a)*y/700;
+            const alpha=ctx.getImageData(Math.floor(x*2),Math.min(1399,Math.floor(y*2)),1,1).data[3];
+            if(alpha<100) throw Error('Missing divider at '+x+','+y);
+          }
+        }
+      }
+    }""")
+    await page.emulate_media(reduced_motion='reduce')
+    for event in range(1,11):
+        await page.locator('#tokyoStaff button').nth(event%2).click()
+        await page.locator('.level-tile').nth(event-1).click()
+        await page.locator('#startBtn').click()
+        if event == 1:
+            await page.locator('#pauseBtn').click()
+            assert await page.locator('#festivalMotion').inner_text() == 'Festival animation · Full'
+            await page.locator('#pauseBtn').click()
+            await page.emulate_media(reduced_motion='no-preference')
+        await page.evaluate("""event=>{
+          const g=SnackDashDebug.getGame();
+          if(g.config.level!==10+event) throw Error('Wrong Seoul race');
+          g.phase='playing'; g.draw();
+          if(event===1){
+            g.fever=g.inferno=true;
+            g.sceneTime=1; // First firework reaches its exact end phase (1.85).
+            g.draw();
+            g.fever=g.inferno=false;
+          }
+          const first=g.supplies.queue[0];
+          if(!g.trySwap(50,30)||g.supplies.held!==first)throw Error('Tray exchange');
+          for(let k=1;k<=11;k++){
+            const r=g.runners.find(r=>g.onScreen(r)&&GameMath.matches(g.supplies.held.number,r.number));
+            if(!r) throw Error('No match');
+            g.tryThrow(g.runnerX(r),r.y);
+            if(g.throwing?.runnerId!==r.id)throw Error('Missed target');
+            for(const dt of [.06,.13,.25,.47]){
+              g.sceneTime+=dt; g.tickThrow(dt); g.draw();
+            }
+            if(g.combo!==k || !!g.fever!==(k>=5) || !!g.inferno!==(k>=10))throw Error('Combo '+k);
+          }
+          g.finish();g.showResults(true);
+        }""",event)
+        assert await page.locator('#resultPrimary').get_attribute('data-next') == (str(11+event) if event<10 else '')
+        await page.locator('#backBtn').click()
+    await page.reload()
+    assert await page.evaluate('SnackDashDebug.getSelectedCity()') == 1
+    assert await page.locator('#progressBadge').inner_text()=='19 / 20'
+    assert await page.locator('.city-stop').nth(2).is_disabled()
+    assert await page.locator('#cityInvitationOverlay').is_hidden()
+    assert not errors,errors
+    await page.close()
+
+
+async def check_two_city_release(browser):
     page = await browser.new_page(viewport={'width':390,'height':844})
     await page.goto(HTML.as_uri())
     assert await page.locator('.city-stop:enabled').count()==1
-    assert await page.locator('.city-stop:disabled .city-status').all_text_contents()==['COMING SOON']*9
+    assert await page.locator('.city-stop.upcoming .city-status').all_text_contents()==['COMING SOON']*8
     await page.locator('#languageSelect').select_option('zh-Hans')
-    assert await page.locator('.city-stop:disabled .city-status').all_text_contents()==['即将开放']*9
+    assert await page.locator('.city-stop.upcoming .city-status').all_text_contents()==['即将开放']*8
     await page.evaluate("""() => {
       const best = {11:42};
       for (let n=1;n<=9;n++) best[n]=12;
@@ -245,23 +376,23 @@ async def check_tokyo_release(browser):
     }""")
     await page.reload()
     assert await page.locator('#cityInvitationOverlay').is_hidden()
-    assert await page.evaluate('SnackDashDebug.getSelectedCity()') == 0
-    assert await page.locator('#progressBadge').inner_text()=='9 / 10'
+    assert await page.evaluate('SnackDashDebug.getSelectedCity()') == 1
+    assert await page.locator('#progressBadge').inner_text()=='10 / 20'
     await page.locator('.level-tile').nth(9).click()
     await page.locator('#startBtn').click()
     await page.evaluate("""() => {
       const g=SnackDashDebug.getGame();
       g.score=12;g.finish();g.showResults(true);
     }""")
-    assert await page.locator('#resultPrimary').get_attribute('data-next')==''
+    assert await page.locator('#resultPrimary').get_attribute('data-next')=='12'
     await page.locator('#backBtn').click()
     assert await page.locator('#cityInvitationOverlay').is_hidden()
-    assert await page.locator('#progressBadge').inner_text()=='10 / 10'
+    assert await page.locator('#progressBadge').inner_text()=='11 / 20'
     saved = await page.evaluate("JSON.parse(localStorage.getItem('snackDashSaveV2'))")
     assert saved['best']['11']==42 and saved['unlockedCities']==5
     assert saved['invitationsAcknowledged']==[1]
     await page.evaluate('SnackDashDebug.setDebug(true)')
-    assert await page.locator('.city-stop:disabled').count()==9
+    assert await page.locator('.city-stop:disabled').count()==8
     await page.close()
 
 
@@ -353,15 +484,22 @@ async def check_city_mode_rendering(browser):
     errors=[]
     page.on('pageerror',lambda e: errors.append(str(e)))
     await page.set_content(full_tour_fixture(),wait_until='load')
+    mode_picker=page.locator('#debugModeSelect')
+    assert not await mode_picker.is_visible()
     # The built-in debug code opens all city choices without changing saves.
     for race in [1,9,8,6]:
         await page.locator('.level-tile').nth(race-1).click()
     assert await page.locator('.city-stop.open').count()==10
+    assert await mode_picker.is_visible()
+    assert await mode_picker.input_value()=='0'
     paints=[]
     for city in range(10):
+        combo=(5,10,0)[city%3]
+        await mode_picker.select_option(str(combo))
         await page.locator('.city-stop').nth(city).click()
-        assert await page.locator('#tokyoStaff').is_visible() == (city == 0)
+        assert await page.locator('#tokyoStaff').is_visible() == (city in (0, 1))
         await page.locator('#startBtn').click()
+        assert await page.evaluate("() => {const g=SnackDashDebug.getGame();return [g.combo,g.maxCombo,g.fever,g.inferno]}")==[combo,combo,combo>=5,combo>=10]
         result=await page.evaluate("""(city) => {
           const g=window.SnackDashDebug.getGame();
           if(g.config.cityIndex!==city)throw Error('Wrong city scene');
@@ -385,6 +523,9 @@ async def check_city_mode_rendering(browser):
         paints.append(tuple(result[0]))
         await page.locator('#levelsBtn').click()
     assert not errors,errors
+    await page.locator('#exitDebugBtn').click()
+    assert not await mode_picker.is_visible()
+    assert await mode_picker.input_value()=='0'
     # Verify city-specific character placements and distinct outfit palettes.
     actor_scenes=await page.evaluate("() => [...Array(10)].map((_,i)=>window.SnackDashDebug.getVolunteerScene(i))")
     assert len({c['shirt'] for c in actor_scenes})==10,actor_scenes
@@ -737,13 +878,15 @@ async def check_tokyo_staff(browser):
     await page.close()
 
 
-async def check_tokyo_bibs(browser):
+async def check_illustrated_bibs(browser, city=0):
     """Phone-scale legibility and the original full-body tap target."""
     for width,height in [(320,640),(390,844),(420,912)]:
         page = await browser.new_page(viewport={'width':width,'height':height},
                                      is_mobile=True,has_touch=True,device_scale_factor=2)
         await page.add_init_script("window.requestAnimationFrame=()=>0; Math.random=()=>.875;")
         await page.goto(HTML.as_uri())
+        if city == 1:
+            await page.evaluate("SnackDashDebug.setDebug(true);document.querySelectorAll('.city-stop')[1].click()")
         await page.evaluate("""() => {
           document.querySelector('#startBtn').click();
           const g = SnackDashDebug.getGame();
@@ -1133,7 +1276,8 @@ async def main():
             await check_tokyo_camera(browser, pref)
             await check_tokyo_festival(browser, pref)
         print('Tokyo Blue stride and volunteer camera frames passed')
-        await check_tokyo_bibs(browser)
+        await check_illustrated_bibs(browser)
+        await check_illustrated_bibs(browser, city=1)
         await check_tokyo_roster(browser)
         await check_tokyo_runner_actions(browser)
         print('Tokyo runner reach, catch, miss, Fever and Inferno passed')
@@ -1143,7 +1287,9 @@ async def main():
         print('Installed app passed: portrait lock, no fullscreen buttons, Restart/Pause width')
         await check_fullscreen_flow(browser)
         print('Fullscreen flow passed: auto Serve fullscreen, portrait lock, level return')
-        await check_tokyo_release(browser)
+        await check_two_city_release(browser)
+        await check_seoul(browser)
+        print('Seoul races 11–20, combos, outfits and saves passed')
         await check_city_invitation(browser)
         print('City invitations passed: 8/10, 9/10, restart, and acknowledgment')
         await check_athlete_reactions(browser)
