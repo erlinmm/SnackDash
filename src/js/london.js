@@ -1,6 +1,4 @@
 // Regent Street. All anchors are in the existing 390 x 700 race coordinates.
-// Render the festival before the athletes so even an entering four-digit bib
-// is opaque, with no dependency on the position of a flag or light.
 function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
   const {sin, cos, PI} = Math;
   const streetArt = images.london_street;
@@ -8,7 +6,7 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
   const fans = images.london_crowd;
   const fish = images.london_fish;
 
-  function line(x, y, u, v, color, width) {
+  function line(ctx,x, y, u, v, color, width) {
     ctx.beginPath();
     ctx.moveTo(x,y);
     ctx.lineTo(u,v);
@@ -88,17 +86,19 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
 
   // The pole and the fly have different periods. A shared breeze runs down
   // the street while each spectator chooses their own reach and cadence.
-  function flag(x,y,width,phase,amp,opacity,id,t) {
-    const pole = width*(.86+.21*cos(id*5.3));
-    const angle = .17+.36*sin(id*3.51)+amp*(.31*sin(phase)+.15*sin(phase*.63));
+  function flag(ctx,x,y,width,phase,amp,id,t) {
+    // The near poles have to clear the table and stay in the spectators' hands.
+    const pole = id===15 ? 44 : id===16 ? 118 : width*(.86+.21*cos(id*5.3));
+    const angle = id===15 ? .13+.19*amp*sin(phase*.83) :
+      id===16 ? .31+.28*amp*sin(phase*.84) :
+      .17+.36*sin(id*3.51)+amp*(.31*sin(phase)+.15*sin(phase*.63));
     const wind = phase*1.36+.53*sin(t*2.4-id*.34);
     const h = width*.51;
     ctx.save();
     ctx.translate(x,y);
-    ctx.globalAlpha=opacity;
     ctx.rotate(angle);
-    line(0,6,0,-pole,'#78401f',width*.029);
-    line(-.4,6,-.4,-pole,'#ffd88f',width*.014);
+    line(ctx,0,3,0,-pole,'#78401f',width*.029);
+    line(ctx,-.4,3,-.4,-pole,'#ffd88f',width*.014);
     ctx.translate(0,-pole);
     // Let the cloth trail the pole instead of rotating the entire flag.
     ctx.transform(1,-.56*sin(angle),0,1,0,0);
@@ -129,9 +129,9 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
     [237,75,35,1,21],[226,89,39,2,0],[219,107,41,0,43,true],
     [202,124,43,3,0],[196,141,50,1,26,true],[177,156,49,0,0],
     [158,169,51,2,38],[144,183,53,3,0,true],[122,199,58,1,81],
-    [103,211,62,0,0,true],[87,229,63,3,33],[69,242,70,1,0,true],
-    [45,266,73,0,94,true],[20,285,78,2,0],
-    [60,402,69,3,29,true],[16,471,94,2,88,true]
+    [92,207,60,0,0,true],[74,221,61,3,33],[59,242,67,1,0,true],
+    [39,266,73,0,77,true],[17,285,78,2,0],
+    [111,184,49,3,29,true]
   ];
   const backRow = [
     [215,94,34,3,13],[180,117,41,2,23],[158,136,46,1,61],
@@ -139,8 +139,15 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
     [44,227,58,1,22],[22,247,63,0,56]
   ];
 
+  // The booth is baked into the pavement. Leave its footprint empty.
+  // Interleave both rows by ground contact, independent of the jump cycle.
+  const leftFan=[21,475,89,2,72];
+  const rightFan=[373,735,136,1,134];
+  const rows = crowd.map((person,i)=>({person,i}))
+    .concat(backRow.map((person,j)=>({person,i:17+j})))
+    .sort((a,b)=>a.person[1]-b.person[1]);
   const feverFlags=new Set([4,8,12,14,15]);
-  function fan(i,person,mode,t,amp,hit,side=1,opacity=1) {
+  function fan(ctx,i,person,mode,t,amp,hit,side=1) {
     const [x,y,h,row,size] = person;
     const phase = t*(2.3+.64*cos(3.94*i))+i*2.39;
     const waving = mode===2 ? size>0 : mode===1 && feverFlags.has(i);
@@ -160,17 +167,24 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
       if (jump>.48) col=3;
     }
     if (waving) col=2;
-    const bounce = col===2 ? .043 : .024;
-    const feet = y-h*amp*(.11*jump+.05*hit+bounce*(.5+.5*sin(phase*2)));
-    const height = h*(1+.02*amp*cos(phase*2));
+    const feet = y-h*.105*jump;
+    const height = h*(1+amp*(.024*cos(phase*2)+.035*hit));
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.scale(h,h*.23);
+    ctx.fillStyle = 'rgba(28,14,41,'+(.38-.21*jump)+')';
+    ctx.beginPath();
+    ctx.arc(0,0,.19,0,2*PI);
+    ctx.fill();
+    ctx.restore();
     ctx.save();
     ctx.translate(x,feet);
     ctx.scale(side,1);
-    ctx.rotate(amp*(waving ? .13 : .075)*sin(phase));
+    ctx.rotate(amp*(i>=15 && i<=16 ? .055 : waving ? .13 : .075)*sin(phase));
     ctx.drawImage(fans,col*192+27,row*192,138,192,-height*.36,-height,height*.72,height*1.04);
     if (waving) {
       const width = mode===1 ? size*.76 : size;
-      flag(height*.18,-height*.91,width,phase,amp,opacity,i,t);
+      flag(ctx,height*.18,-height*.91,width,phase,amp,i,t);
     }
     ctx.restore();
   }
@@ -209,8 +223,11 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
     [410,300,241,565,'#18ebce'],[-8,386,131,640,'#f356fc']
   ];
   const beams=new Map();
+  // Use the same boundary as the backdrop scanlines.
+  const road = new Path2D('M284 0H390V700H0V557Z');
   function lights(t,amp,hit) {
     ctx.save();
+    ctx.clip(road);
     ctx.globalCompositeOperation='screen';
     lamps.forEach((lamp,i)=>{
       const [from,top,mx,my,color]=lamp;
@@ -283,18 +300,18 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
   }
 
   const lanterns=new Map();
-  function lantern(image,x,y,w,h,t,hit) {
+  function lantern(ctx,image,x,y,w,h,t,hit) {
     if (!lanterns.has(image)) lanterns.set(image,wireLights(image));
     const {halo,banks}=lanterns.get(image);
     ctx.save();
     ctx.translate(x,y);
     ctx.scale(w/image.width,h/image.height);
-    ctx.globalAlpha=image===fish ? .55 : .94;
+    ctx.globalAlpha=image===fish ? .36 : .94;
     ctx.drawImage(image,0,0);
     ctx.globalCompositeOperation='lighter';
     ctx.globalAlpha=.59+.11*sin(t*2)+.12*hit;
     ctx.drawImage(halo,0,0,image.width,image.height);
-    ctx.globalAlpha=(image===fish ? .24 : .46)+.09*sin(t*2);
+    ctx.globalAlpha=(image===fish ? .12 : .46)+.09*sin(t*2);
     ctx.drawImage(image,0,0);
     ctx.fillStyle='#fff8cb';
     banks.forEach((bank,i)=>{
@@ -304,7 +321,7 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
     ctx.restore();
   }
 
-  function canopy(t,amp,hit) {
+  function canopy(ctx,t,amp,hit) {
     ctx.save();
     const sway=amp*sin(t*1.35);
     const x=68+15*sway, y=395+amp*16*cos(t*1.11);
@@ -324,7 +341,7 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
         ctx.fill();
       }
     }
-    lantern(images.london_angel,45,47+2*sway,344,113,t,hit);
+    lantern(ctx,images.london_angel,45,35+2*sway,344,113,t,hit);
     for (let i=0;i<3;i++) {
       ctx.save();
       ctx.translate(256+i*50,24+6*sin(i*4+t));
@@ -342,13 +359,11 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
     }
 
     // The nearer, life-size wire sculpture swings gently on its anchors.
-    // Keep the fish and every light behind the entire runner layer.
     ctx.translate(x,y);
     ctx.rotate(-.28+.055*sway);
-    for (const [a,b] of [[74,43],[146,16],[295,22]]) {
-      line(a,b,a-140,-125,'#ffd99766',.65);
-    }
-    lantern(fish,0,0,383,163,t,hit);
+    line(ctx,74,43,-220,-245,'#ffd9973b',.65);
+    line(ctx,295,22,515,-74,'#ffd9973b',.65);
+    lantern(ctx,fish,0,0,383,163,t,hit);
     ctx.restore();
   }
 
@@ -363,37 +378,67 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
     ctx.restore();
   }
 
-  function street(game) {
+  function festival(game) {
     const mode=game.inferno?2:game.fever?1:0;
     const motion=festivalMotion();
     const amp=motion==='off' ? 0 : (motion==='gentle' ? .36 : 1);
     const t=amp ? festivalTime(game) : 0;
     const hit=amp*Math.min(1,(game.cheerFlash||0)*1.4);
+    return {mode,t,amp,hit};
+  }
+
+  function street(game) {
+    const {mode,t,amp,hit}=festival(game);
     ctx.save();
     backdrop(mode);
     if (mode===2) lights(t,amp,hit);
-    if (mode===2) backRow.forEach((person,j)=>fan(17+j,person,mode,t,amp,hit));
-    crowd.forEach((person,i)=>{
-      if (mode || person[5]) fan(i,person,mode,t,amp,hit);
-    });
-    if (mode && amp) flecks(mode,t);
-    if (mode===2) {
-      canopy(t,amp,hit);
-      // Preserve the body silhouette when a runner enters the near flag.
-      let opacity=1;
-      for (const runner of game.runners) {
-        const distance=Math.hypot((game.runnerX(runner)-285)*.8,runner.y-476);
-        opacity=Math.min(opacity,Math.max(.32,(distance-40)/90));
-      }
-      fan(16,[376,720,129,1,134],mode,t,amp,hit,-1,opacity);
+    for (const {person,i} of rows) {
+      if (mode===2 || (i<crowd.length && (mode || person[5]))) fan(ctx,i,person,mode,t,amp,hit);
     }
+    if (!mode) fan(ctx,15,leftFan,mode,t,amp,hit);
+    if (mode && amp) flecks(mode,t);
     ctx.restore();
+  }
+
+  // Isolate the suspended lights and the two kerbside flag bearers. Only
+  // this layer can fade over an athlete. The road and runner stay opaque.
+  let front;
+  function foreground(game,poses,aspect) {
+    const {mode,t,amp,hit}=festival(game);
+    if (!mode) return;
+    if (!front) front=surface(780,1400);
+    front.setTransform(2,0,0,2,0,0);
+    front.clearRect(0,0,390,700);
+    if (mode===2) canopy(front,t,amp,hit);
+    fan(front,15,leftFan,mode,t,amp,hit);
+    if (mode===2) fan(front,16,rightFan,mode,t,amp,hit,-1);
+
+    front.save();
+    front.globalCompositeOperation='destination-out';
+    for (const {x,y,scale} of poses) {
+      // Use the actual airborne pose, including overtakes and departures.
+      front.save();
+      // Shield the face and chest. Let the cloth actually sweep across
+      // the shins so a runner cannot appear to be riding the flag.
+      front.translate(x,y-28*scale);
+      front.scale(53*scale*aspect+9,61*scale+10);
+      const fade=front.createRadialGradient(0,0,0,0,0,1);
+      fade.addColorStop(0,'#000');
+      fade.addColorStop(.48,'#000');
+      fade.addColorStop(.73,'#0008');
+      fade.addColorStop(1,'#0000');
+      front.fillStyle=fade;
+      front.fillRect(-1,-1,2,2);
+      front.restore();
+    }
+    front.restore();
+    ctx.drawImage(front.canvas,0,0,390,700);
   }
 
   // Atlas source is 75% of the painted 1536x1024 master. Crop each
   // extended forearm separately and rotate it at the elbow. The held
   // supply follows the very same rotation through the release frame.
-  const turn = [0,-.22,-.64,-.38,.19,.33,.14,0];
+  const turn = [0,-.12,-.28,-.16,.19,.33,.14,0];
   function palm(row,frame) {
     const a=turn[frame];
     const dx = row%2 ? 17 : 16;
@@ -424,5 +469,5 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
     }
     c.restore();
   }
-  return {street,volunteer,palm};
+  return {street,foreground,volunteer,palm};
 }

@@ -1,6 +1,6 @@
 // Portrait Tokyo uses V1 world coordinates throughout. All draws are cosmetic.
 function createTokyoRenderer({
-  ctx, roundedRect, label, runnerScale, runnerVisualOffset, reducedMotion, festivalMotion
+  ctx, roundedRect, label, runnerScale, runnerVisualOffset, reducedMotion, festivalMotion, drawThrownSupply, drawFeedback
 }) {
   const sources = /* TOKYO_IMAGES */ {};
   const images = {};
@@ -830,6 +830,7 @@ function createTokyoRenderer({
     const runnerPoses = runners.map(r => {
       const pose = poseFor(game, r);
       const scale = runnerScale(r);
+      pose.scale = scale;
       pose.sprite = athleteSprite(game, r, pose, scale);
       const airborne = pose.directional ? pose.cel.index % 4 >= 2 : pose.lift > 1;
       const foot = pose.directional ? 42 * scale : pose.camera && r.laneIndex !== 2
@@ -837,9 +838,11 @@ function createTokyoRenderer({
       castShadow(pose.x, r.y + foot, scale, airborne, c => paintRunner(c, pose));
       return pose;
     });
+    // The London supply station sits on the far pavement, behind the lanes.
+    if (game.config?.cityIndex === 2) staff(game);
     for (const [i, runner] of runners.entries()) {
       const pose = runnerPoses[i];
-      const scale = runnerScale(runner);
+      const scale = pose.scale;
       const [dx,dy] = chest(pose,runner);
       const text = String(runner.number);
       const base = text.length >= 4 ? 19 : text.length === 3 ? 22 : 24;
@@ -863,7 +866,12 @@ function createTokyoRenderer({
     }
     drawRebound(game);
     // Foreground effects pass in front of bodies but behind every bib.
-    if (game.config?.cityIndex === 1) {
+    if (game.config?.cityIndex === 2) {
+      if (game.throwing) drawThrownSupply(game.throwing, game.runners, game);
+      london.foreground(game, runnerPoses, aspectCorrection);
+      // A passing score or speech bubble must never hide a tap target.
+      drawFeedback(game);
+    } else if (game.config?.cityIndex === 1) {
       seoul.foreground(game, festivalMotion(), badges);
     } else if (game.config?.cityIndex === 0 && game.inferno && festivalMotion() !== 'off') {
       overhead(festivalTime(game), festivalMotion() === 'gentle', false);
@@ -1036,16 +1044,19 @@ function createTokyoRenderer({
         frame = beat < .15 ? 7 : beat < .34 ? 1 : beat < .52 ? 2 :
           beat < .68 ? 1 : beat < .90 ? 0 : beat < 1.06 ? 6 : 7;
         const t = Math.max(0, Math.min(1, (beat - .16) / .46));
-        lift = 10 * 4 * t * (1 - t);
+        lift = (game.config?.cityIndex === 2 ? 1.5 : 10) * 4 * t * (1 - t);
         tilt = -.055 * Math.sin(tau * beat / 1.2);
       }
       if (game.phase === 'celebrate') lift = Math.max(lift, 12 * Math.abs(Math.sin(game.sceneTime * 10)));
     }
-    const x = stationX, y = stationY - lift;
+    const londonStation = game.config?.cityIndex === 2;
+    const x = londonStation ? 101 : stationX;
+    const ground = londonStation ? 271 : stationY;
+    const y = ground - lift;
     const scale = row === 4 ? .46 : .405;
     const [u, v] = game.config?.cityIndex === 2 ? london.palm(row, frame) : game.config?.cityIndex === 1 ? seoul.palm(row, frame) : hands[row][frame];
     const dx = (u - 111) * scale, dy = (v - 231) * scale;
-    return {x, y, scale, row, frame, tilt, swap,
+    return {x, y, ground, scale, row, frame, tilt, swap,
       grip: {x: x + aspectCorrection * (dx * Math.cos(tilt) - dy * Math.sin(tilt)),
              y: y + dx * Math.sin(tilt) + dy * Math.cos(tilt)}};
   }
@@ -1088,7 +1099,7 @@ function createTokyoRenderer({
   function staff(game) {
     const elapsed = game.throwing?.elapsed ?? Infinity;
     const releaseTime = releaseFor(game);
-    const {x, y, scale, row, frame, tilt, swap, grip} = staffPose(game, elapsed);
+    const {x, y, ground, scale, row, frame, tilt, swap, grip} = staffPose(game, elapsed);
     function paintStaff(c) {
       c.save();
       c.translate(x, y);
@@ -1109,9 +1120,9 @@ function createTokyoRenderer({
       c.restore();
     }
     // Keep the shadow on the pavement and soften it through the jump.
-    const jump = Math.min(1, (stationY - y) / 10);
+    const jump = Math.min(1, (ground - y) / 10);
     const grounded = row >= 4 ? .55 : row >= 2 ? .49 : .41;
-    castShadow(x, stationY, .92, jump > .1, paintStaff, grounded + (.22 - grounded) * jump);
+    castShadow(x, ground, .92, jump > .1, paintStaff, grounded + (.22 - grounded) * jump);
     paintStaff(ctx);
     table(game.supplies.queue);
     // Keep the value stable while the hand moves through the exchange.
@@ -1131,7 +1142,7 @@ function createTokyoRenderer({
         }
       }
       if (game.swapCue) glint(grip.x, grip.y, size, game.swapCue.age / game.swapCue.duration);
-      const cx = stationX + 36, cy = stationY - 104;
+      const cx = x + (game.config?.cityIndex === 2 ? 42 : 36), cy = ground - 104;
       roundedRect(cx - 21, cy - 17, 42, 34, 9, '#fff9dc', '#a62a4d', 2.6);
       label(supply.number, cx, cy, 28 + 2 * swap, ink);
     }

@@ -395,7 +395,7 @@
   const canvas=$('scene'), ctx=canvas.getContext('2d',{alpha:false});
   const stage=$('sceneShell');
   const tokyo = createTokyoRenderer({
-    ctx, roundedRect, label, runnerScale, runnerVisualOffset, reducedMotion, festivalMotion
+    ctx, roundedRect, label, runnerScale, runnerVisualOffset, reducedMotion, festivalMotion, drawThrownSupply, drawFeedback
   });
   const SKIN=['#f7d6ae','#e8b990','#d59a70','#bd7957','#986344','#6d4736','#f0c49c','#a66d4f'];
   const HAIR=['#302636','#533a2c','#221f2b','#85603b','#cc784c','#423c4b','#805045'];
@@ -1495,6 +1495,7 @@
       ctx.setTransform(pixelRatio,0,0,pixelRatio,0,0);
       ctx.clearRect(0,0,W,H);
       const illustrated = illustratedCity(this.config.cityIndex) && tokyo.ready();
+      const londonScene = illustrated && this.config.cityIndex===2;
       if (illustrated) {
         tokyo.street(this);
       } else if (this.config.cityIndex === 1) {
@@ -1520,13 +1521,14 @@
       if (illustrated) {
         tokyo.athletes(this, sorted);
         tokyo.tray(this.supplies.queue);
+        // London paints the station and flight inside the street depth order.
+        if (!londonScene) tokyo.staff(this);
       } else {
         for(const r of sorted)drawRunner(r,this.sceneTime,this.runnerX(r));
         drawTable(this.supplies.queue,this.sceneTime);
+        drawSwapCelebration(this.swapCue,this.sceneTime);
+        drawVolunteer(this.sceneTime,this.throwing,this.phase,this.celebrationTime,this.supplies.held,this.config.level,this.fever,this.swapCue);
       }
-      if (!illustrated) drawSwapCelebration(this.swapCue,this.sceneTime);
-      if (illustrated) tokyo.staff(this);
-      else drawVolunteer(this.sceneTime,this.throwing,this.phase,this.celebrationTime,this.supplies.held,this.config.level,this.fever,this.swapCue);
       if(this.phase==='celebrate' && this.config.level===100){
         // Special Level 10 gag: a heroic accidental water-bottle toss and catch.
         const time=this.celebrationTime;
@@ -1539,11 +1541,9 @@
           if(p>.87)fitLabel(tr('celebration.specialCatch'),hand.x,304,12,180,'#1b7c78');
         }
       }
-      if(this.throwing)drawThrownSupply(this.throwing,this.runners,this);
-      // Do not flash over numbers.
-      // No opaque hit flash over runners and supplies.
-      for(const fx of this.effects){
-        if(!['hitBurst','feverEntry','hitRing','heavyImpact'].includes(fx.kind))drawEffect(fx);
+      if (!londonScene) {
+        if (this.throwing) drawThrownSupply(this.throwing,this.runners,this);
+        drawFeedback(this);
       }
       if(!illustrated&&this.config.cityIndex!==1&&this.fever&&['playing','paused'].includes(this.phase)){
         drawFeverFrame(this);
@@ -1967,7 +1967,10 @@
     const inferno=t.feverAtRelease&&game.inferno,fever=t.feverAtRelease&&!inferno;
     const arc=t.feverAtRelease?108:68;
     const hand=launch?.hand ?? volunteerHandPoint(game.config.cityIndex);
-    const point=q=>[mix(hand.x,endX,q),mix(hand.y,endY,q)-Math.sin(q*Math.PI)*arc];
+    // A throw back down the left lane first clears the London volunteer's
+    // face. The lateral offset vanishes at release and at hand contact.
+    const sweep=launch && game.config.cityIndex===2 ? clamp((hand.x+75-endX)*.5,0,90) : 0;
+    const point=q=>[mix(hand.x,endX,q)+sweep*Math.sin(q*Math.PI),mix(hand.y,endY,q)-Math.sin(q*Math.PI)*arc];
     const [x,y]=point(f);
     ctx.save();ctx.globalCompositeOperation='screen';ctx.lineCap='round';
     if(t.feverAtRelease){
@@ -1998,7 +2001,12 @@
     }
     drawSupply(t.supply,x,y,t.feverAtRelease?27:20,f*TAU*(t.feverAtRelease?3:1.5),true);
   }
-    function drawEffect(f){
+  function drawFeedback(game){
+    for(const fx of game.effects){
+      if(!['hitBurst','feverEntry','hitRing','heavyImpact'].includes(fx.kind))drawEffect(fx);
+    }
+  }
+  function drawEffect(f){
     // Give the points their own beat before the athlete speaks.
     const delay = f.kind==='athleteReaction' && illustratedCity(game.config.cityIndex) ? .44 : 0;
     if(f.age < delay)return;

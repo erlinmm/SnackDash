@@ -391,22 +391,50 @@ async def check_london(browser):
           if(g.config.level!==21+event)throw Error('London race selection');
           g.phase='playing';g.goFlash=0;
           const c=document.querySelector('#scene').getContext('2d');
-          const draw=c.drawImage, grad=c.createRadialGradient;
-          const normalGestures=new Set(), flagSizes=new Set();
-          let poses, flags, lamps, fish, angel;
+          // Inspect the foreground canvas as well as the final screen. A
+          // runner sprite also appears in the shadow mask before its body.
+          const proto=CanvasRenderingContext2D.prototype;
+          const draw=proto.drawImage, grad=c.createRadialGradient, text=c.fillText;
+          const normalGestures=new Set(), flagSizes=new Set(), athletes=new Set();
+          let poses, flags, lamps, fish, angel, front, fishLayer, layers, flightX;
           const feverGestures=new Set();
           let feverFlags=0;
-          c.drawImage=function(img,...a){
-            if(img.width===768 && img.height===768)poses.push(a[0]);
+          proto.drawImage=function(img,...a){
+            if(img.width===768 && img.height===768){
+              poses.push(a[0]);
+              if(this!==c)front=this.canvas;
+            }
             if(img.width===240 && img.height===120){
-              flags.push(c.getTransform().b);
+              flags.push(this.getTransform().b);
               flagSizes.add(Math.round(a[7]));
             }
-            if(img.width===960 && img.height===320)
-              angel=Math.max(angel,c.getTransform().a*img.width);
-
-            if(img.width===600 && img.height<300)fish=Math.max(fish,c.getTransform().a*img.width);
-            draw.call(c,img,...a);
+            const span=()=>this.getTransform().a*img.width/this.canvas.width;
+            if(img.width===960 && img.height===320)angel=Math.max(angel,span());
+            if(img.width===600 && img.height<300){
+              fishLayer=this.canvas;
+              fish=Math.max(fish,span());
+            }
+            if(this.canvas.width===216 && this.canvas.height===100 && img.width!==1152)
+              athletes.add(img);
+            if(this===c){
+              if(img.width===1152 && img.height===768)layers.push('staff');
+              if(a[0]===58 && a[1]===235 && a[2]===92 && a[3]===101)layers.push('table');
+              if(athletes.has(img))layers.push('runner');
+              if(img.width===1792 && a[1]>=1536){
+                const m=c.getTransform(), unit=c.canvas.width/390;
+                if(Math.hypot(m.a,m.b)*Math.max(a[2],a[3])/unit>40){
+                  layers.push('flight');
+                  flightX=m.e/unit;
+                }
+              }
+              if(img===front)layers.push('front');
+            }
+            draw.call(this,img,...a);
+          };
+          c.fillText=function(value,x,y,...args){
+            if(value==='Layer check')layers.push('reply');
+            if(c.textBaseline==='alphabetic' && x===0 && /^[0-9]+$/.test(value))layers.push('bib');
+            text.call(c,value,x,y,...args);
           };
           c.createRadialGradient=function(...args){
             if(args[5]>30 && args[5]<90)lamps++;
@@ -417,14 +445,19 @@ async def check_london(browser):
               const samples=[], gestures=[];
               for(const dt of [.07,.36]){
                 g.sceneTime+=event===1 ? dt*2.5 : dt;
-                poses=[];flags=[];lamps=fish=angel=0;flagSizes.clear();
+                poses=[];flags=[];lamps=fish=angel=0;flagSizes.clear();layers=[];athletes.clear();
                 g.draw();
                 if(!poses.length || !!flags.length!==(k>=5) || !!fish!==(k>=10))
                   throw Error('Unexpected crowd, flags or lantern at '+k);
+                const order=['staff','table','runner',...(k>=5?['front']:[]),'bib'];
+                if(order.some((name,i)=>!layers.includes(name) ||
+                   (i && layers.lastIndexOf(order[i-1])>=layers.indexOf(name))))
+                  throw Error('London layer order at '+k+' '+layers.join(','));
                 if(k<5)normalGestures.add(poses.join(','));
                 if(k===5 && normalGestures.size<3)throw Error('Static Normal spectators');
+                if(k===10 && fishLayer!==front)throw Error('Fish outside foreground');
                 if(k===10 && lamps<6)throw Error('Missing light pools');
-                if(k===10 && Math.min(fish,angel)<c.canvas.width*.8)
+                if(k===10 && Math.min(fish,angel)<.8)
                   throw Error('Lanterns must span the street');
                 if(k===10 && flagSizes.size<7)throw Error('Uniform flag sizes');
                 if(k>=5 && k<10){
@@ -444,7 +477,24 @@ async def check_london(browser):
               for(const dt of [.06,.13,.25,.47]){g.sceneTime+=dt;g.tickThrow(dt)}
               if(g.combo!==k+1)throw Error('London combo '+k);
             }
-          } finally {c.drawImage=draw;c.createRadialGradient=grad}
+            // A near left-lane throw must clear the face on its way out,
+            // then travel under the flag and every number plate.
+            const target=g.runners[0];
+            Object.assign(target,{laneIndex:0,targetLaneIndex:0,lane:-.67,y:540,number:g.supplies.held.number});
+            g.draw();
+            g.tryThrow(g.runnerX(target),target.y);
+            g.sceneTime+=.20;
+            g.tickThrow(.20);
+            g.effects.push({kind:'athleteReaction',reaction:{text:'Layer check',nativeLanguage:'en'},
+              x:g.runnerX(target),y:target.y,runnerId:target.id,age:.55,life:1.12});
+            layers=[];
+            g.draw();
+            if(layers.indexOf('flight')<=layers.lastIndexOf('runner') ||
+               layers.lastIndexOf('flight')>=layers.indexOf('front') || flightX<137)
+              throw Error('London flight '+flightX+' '+layers.join(','));
+            if(layers.indexOf('reply')<0 || layers.indexOf('reply')>=layers.indexOf('bib'))
+              throw Error('Speech over bib '+layers.join(','));
+          } finally {proto.drawImage=draw;c.fillText=text;c.createRadialGradient=grad}
           document.querySelector('#levelsBtn').click();
         }""",event)
     await page.close()
