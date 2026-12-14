@@ -258,12 +258,35 @@ async def check_seoul(browser):
       };
       // A missing plate must leave the lights and fireworks independent
       // of both the illustration and the generic city spotlights.
+      // Drifting envelopes cannot be tested at one fixed pixel.
+      const litBank=()=>ctx.getImageData(0,600,112,100).data.some((v,i)=>i%4===3 && v>90);
       const degraded=createSeoulScene({ctx,images:{},firework:()=>bursts++,festivalTime:()=>1,reducedMotion:()=>false});
       let roads=0;
       degraded.street({inferno:true},()=>roads++);
-      if(roads!==1 || !bursts || !ctx.getImageData(28,620,1,1).data[3])
+      if(roads!==1 || !bursts || !litBank())
         throw Error('Missing Seoul fallback lights');
       bursts=0;
+      const points=[];
+      // Track only glowing paper sprites, excluding the ferry and willow.
+      const draw=ctx.drawImage.bind(ctx);
+      ctx.drawImage=(image,...args)=>{
+        if(image.width===192 && ctx.globalCompositeOperation==='screen'){
+          const m=ctx.getTransform();
+          points.push([m.e/2,m.f/2]);
+        }
+        draw(image,...args);
+      };
+      const flights=time=>{
+        points.length=0;
+        scene.street({fever:true,sceneTime:time});
+        return points.slice(0,18);
+      };
+      const a=flights(0), b=flights(1);
+      for(let i=0;i<18;i+=6){
+        if(a.slice(i,i+6).filter((v,j)=>b[i+j][1]<v[1]-5).length<4)
+          throw Error('River lantern group did not rise');
+      }
+      ctx.drawImage=draw;
       const clear=foreground(0,'full',0);
       const dusk=foreground(5,'full',0);
       if(dusk===clear || dusk===foreground(5,'full',1) || foreground(10,'full',0)===clear)
@@ -275,8 +298,8 @@ async def check_seoul(browser):
         ctx.clearRect(0,0,390,700);
         scene.street({combo,fever:combo>=5,inferno:combo>=10});
         if((bursts>0)!==(combo>=10)) throw Error('Wrong firework mode');
-        const lamp=ctx.getImageData(28,620,1,1).data[3];
-        if((lamp>0)!==(combo>=5)) throw Error('Wrong riverside lantern mode');
+        const lamp=litBank();
+        if(lamp!==(combo>=5)) throw Error('Wrong riverside lantern mode');
         for (let n=0;n<=20;n++){
           const y=350*(3**(n/20)-1);
           for(const [a,b] of [[316,44],[350,228]]){

@@ -41,125 +41,130 @@ function createSeoulScene({ctx, images, firework, festivalTime, reducedMotion}) 
     ctx.restore();
   }
 
-  // Paint the silk, brass frame and halo once at double resolution.
-  let silk, bloom;
+  // Six hand-painted hanji envelopes on a transparent 3 by 2 sheet.
+  const paper = images.seoul_lanterns;
+  const bloom = document.createElement('canvas');
+  bloom.width = bloom.height = 192;
+  const lightCtx = bloom.getContext('2d');
+  const halo = lightCtx.createRadialGradient(96,96,0,96,96,96);
+  halo.addColorStop(0,'#fff9c7');
+  halo.addColorStop(.24,'#ffdc67ee');
+  halo.addColorStop(.40,'#ff942f99');
+  halo.addColorStop(.7,'#ff521734');
+  halo.addColorStop(1,'#ff390000');
+  lightCtx.fillStyle = halo;
+  lightCtx.fillRect(0,0,192,192);
+
   function pulse(t, seed) {
     return .77 + .17*Math.sin(3.7*t+seed) + .06*Math.sin(8.5*t+seed*2);
   }
-  function lantern(x, y, scale, tilt, light, alpha = 1) {
-    if (!silk) {
-      silk = document.createElement('canvas');
-      silk.width = silk.height = 256;
-      const c = silk.getContext('2d');
-      c.setTransform(2,0,0,2,128,128);
-      bloom = document.createElement('canvas');
-      bloom.width = bloom.height = 192;
-      const lightCtx = bloom.getContext('2d');
-      const halo = lightCtx.createRadialGradient(96,96,0,96,96,96);
-      halo.addColorStop(0,'#fff9c7');
-      halo.addColorStop(.24,'#ffdc67f5');
-      halo.addColorStop(.40,'#ff942fac');
-      halo.addColorStop(.7,'#ff521742');
-      halo.addColorStop(1,'#ff390000');
-      lightCtx.fillStyle = halo;
-      lightCtx.fillRect(0,0,192,192);
-      function fabric(d, colors) {
-        const g = c.createLinearGradient(-20,0,20,0);
-        colors.forEach((color,i)=>g.addColorStop(i/(colors.length-1),color));
-        c.fillStyle = g;
-        c.fill(new Path2D(d));
-      }
-      c.strokeStyle='#ffdc87';
-      c.lineWidth=1.6;
-      c.stroke(new Path2D('M-9 -24Q0 -43 9 -24'));
-      fabric('M-15 -23H15Q21 -17 20 -7Q0 -3 -20 -7Q-21 -17 -15 -23Z',
-        ['#192e7f','#298bc9','#86ecff','#298bc9','#192e7f']);
-      fabric('M-20 -7Q0 -3 20 -7Q22 12 15 23Q0 27 -15 23Q-22 12 -20 -7Z',
-        ['#ae123f','#ff413a','#ffac41','#fff4a1','#ffac41','#ff413a','#ae123f']);
-      c.lineWidth=.8;
-      c.strokeStyle='#fff5bd99';
-      c.stroke(new Path2D('M-10 -22Q-17 0 -10 23M10 -22Q17 0 10 23M0 -22V24M-20 -7Q0 -3 20 -7'));
-      for (const y of [-25,22]) {
-        c.fillStyle='#762644';
-        c.fillRect(-16,y,32,5);
-        c.fillStyle='#ffde76';
-        c.fillRect(-15,y+1,30,2);
-      }
-      c.fillStyle='#ffbd45';
-      c.fill(new Path2D('M0 26L4 31L1 35L5 48L-5 48L-1 35L-4 31Z'));
-      c.fillStyle='#eb3944';
-      c.fillRect(-2,36,4,13);
-    }
+
+  function lantern(x,y,size,tilt,variant,light,alpha=1) {
     ctx.save();
     ctx.translate(x,y);
     ctx.rotate(tilt);
+    ctx.scale(size,size);
     ctx.globalAlpha *= alpha;
-    ctx.scale(scale,scale);
     ctx.save();
     ctx.globalCompositeOperation = 'screen';
     ctx.globalAlpha *= light;
-    const r = 64 + 32*light;
-    ctx.drawImage(bloom,-r,4-r,r*2,r*2);
+    const r = 1.18 + .45*light;
+    ctx.drawImage(bloom,-r,.15-r,2*r,2*r);
     ctx.restore();
-    ctx.drawImage(silk,-64,-64,128,128);
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha *= .64*light;
-    ctx.drawImage(bloom,-23,-17,46,48);
+    if (paper?.naturalWidth) {
+      const w=paper.naturalWidth/3, h=paper.naturalHeight/2;
+      ctx.drawImage(paper,variant%3*w,Math.floor(variant/3)*h,w,h,-.5,-.5,1,1);
+    } else {
+      ctx.fillStyle='#ff9646';
+      ctx.beginPath();
+      ctx.ellipse(0,0,.39,.46,0,0,2*Math.PI);
+      ctx.fill();
+    }
+    ctx.globalCompositeOperation='lighter';
+    ctx.globalAlpha *= .54*light;
+    ctx.drawImage(bloom,-.36,-.05,.72,.76);
     ctx.restore();
   }
 
-  const rail = [[14,310,.62],[46,258,.52],[76,212,.43],[103,174,.35],
-    [128,142,.29],[150,114,.24],[169,90,.2],[185,70,.16]];
+  // Three launches beyond the promenade. Group members share the wind
+  // but leave at different times and separate as they rise.
+  const launches = [[12,191,8.8,0],[66,182,10.1,3.6],[99,173,7.7,5.3]];
+  const air = new Path2D('M0 63H188L74 226H0Z');
+  function riverFlights(t,night) {
+    ctx.save();
+    ctx.clip(air);
+    launches.forEach(([x,y,period,offset],group)=>{
+      for (let i=0;i<(night?9:6);i++) {
+        const seed = group*17+i*7;
+        const age = ((t+offset+period*2-i*.55-.33*Math.sin(seed))%period)/period;
+        const wind = (13+group*4)*age + 4*Math.sin(t*.8+group);
+        const dx = wind + (9+age*14)*Math.sin(seed*2.5)+3*Math.sin(seed+age*5);
+        const height = age*(y-57+9*Math.sin(seed*3));
+        const fade = Math.min(1,age*14,(1-age)*5);
+        lantern(x+dx,y-height,(11+3*Math.cos(seed))*(1-.43*age),
+          .18*Math.sin(t+seed), (i+group)%6,pulse(t,seed),fade);
+      }
+    });
+    ctx.restore();
+  }
+
   function riverside(t) {
-    for (const [x,y,s] of rail) {
-      lantern(x,y,s,.12*Math.sin(t*1.7+x),pulse(t,x));
+    // Small loose groups lifting out of the trees and above the water.
+    for (const [x,y,d,phase,kind] of [[18,340,31,.21,3],[38,302,16,.05,1],
+      [8,263,19,.78,5],[68,240,24,.6,2],[50,226,13,.28,4],[115,171,14,.51,0]]) {
+      const p=(t/(6+d*.15)+phase)%1;
+      lantern(x+10*p+7*Math.sin(4*p+kind),y-p*87,d*(1-.44*p),
+        .17*Math.sin(t*.92+kind),kind,pulse(t,x),Math.min(1,p*7,(1-p)*6));
     }
   }
 
   function reflections(t) {
     ctx.save();
     ctx.globalCompositeOperation = 'screen';
-    for(const [x,y] of rail.slice(2,5)) {
+    for(const [x,y] of launches) {
       const light = pulse(t,x);
       for(let j=0;j<14;j++) {
         const w = (15-j)*(.44+.3*Math.sin(4*t+j*3+x));
         ctx.globalAlpha = light*(1-j/14);
         ctx.fillStyle = j%3 ? '#ffb333' : '#fff8b5';
-        ctx.fillRect(x-18+Math.sin(j+3*t)*3-w/2,Math.max(170,y+5)+1.6*j,w,1);
+        ctx.fillRect(x+Math.sin(j+3*t)*3-w/2,y+1.6*j,w,1);
       }
     }
     ctx.restore();
   }
 
-  // Each pair rises at a different depth, with a warm trail of drifting sparks.
+  // Near passes start below the camera and drift out through opposite
+  // margins. Keep the large paper silhouette visible even near a bib.
   function foreground(game, motion, badges) {
     if (!(game.fever || game.inferno) || motion==='off' || reducedMotion()) return;
     const t = festivalTime(game);
     const gentle = motion==='gentle';
-    const count = gentle ? 3 : game.inferno ? 8 : 6;
+    const count = gentle ? 3 : game.inferno ? 7 : 5;
     for (let i=0;i<count;i++) {
+      const close = i<2 && !gentle;
       const left = i%2===0;
-      const p = (t/(5.1+i*.48) + [.16,.39,.54,.78,.86,.06,.35,.61][i])%1;
-      const y = 775 - p*705;
-      const swing = Math.sin(t*1.5+i*4);
-      const inset = 35 + 17*swing + (i<2 ? 22 : 6)*Math.sin(p*Math.PI);
+      const cycle = t/(close ? 5.6 : 6.4+.46*i) + [.25,.75,.64,.35,.03,.94,.47][i];
+      const p = cycle%1;
+      const y = 810 - p*770;
+      const swing = Math.sin(t*1.1+i*4);
+      const inset = close ? 52 + 46*Math.sin(p*5.2) + 20*swing : 37+19*swing+18*Math.sin(p*4);
       const x = left ? inset : 390-inset;
-      const scale = (i<2 ? 1.52 : i<4 ? 1.08 : .74)*(1-.52*p);
-      const alpha = Math.min(1,(1-p)*8,p*14)*(gentle ? .7 : .98);
+      const size = close ? 154-94*p : (i<4 ? 65 : 44)*(1-.56*p);
+      const alpha = Math.min(1,(1-p)*7,p*12)*(gentle ? .72 : .96);
       let clearance = 1;
-      for (const badge of badges) {
-        const d = Math.hypot(x-badge.x, (y-badge.y-8)*.72);
-        clearance = Math.min(clearance, Math.max(.16, (d-28)/40));
+      for(const badge of badges) {
+        const distance = Math.hypot(x-badge.x, (y-badge.y-8)*.85);
+        clearance = Math.min(clearance,Math.max(close ? .43 : .24,(distance-size*.33)/44));
       }
-      const light = pulse(t,i*7);
-      lantern(x,y,scale,.16*swing,light,alpha*clearance);
-      if (gentle) continue;
+      const kind = (i+3+Math.floor(cycle)*2)%6;
+      lantern(x,y,size,.22*swing+.07*Math.sin(t*2+i),kind,pulse(t,i*7),alpha*clearance);
+      if(gentle) continue;
       ctx.save();
       ctx.globalCompositeOperation = 'screen';
-      for (let j=0;j<7;j++) {
+      for(let j=0;j<7;j++) {
         const age = (t*.92+j/7)%1;
         const dx = (11+age*23)*Math.sin(j*13+i+t);
-        const dy = (29+age*77)*scale;
+        const dy = .36*size + age*68;
         const r = (1-age)*6+2;
         ctx.globalAlpha = alpha*clearance*(1-age)*.9;
         ctx.drawImage(bloom,x+dx-r,y+dy-r,2*r,2*r);
@@ -223,7 +228,10 @@ function createSeoulScene({ctx, images, firework, festivalTime, reducedMotion}) 
       }
       ctx.restore();
     }
-    if (mode) riverside(t);
+    if (mode) {
+      riverFlights(t,mode===2);
+      riverside(t);
+    }
     ctx.fillStyle = ['#fffef6','#ffefd9','#f5eaff'][mode];
     if (available) ctx.fill(marks);
     ctx.restore();
