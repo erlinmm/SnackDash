@@ -293,7 +293,14 @@ async def check_seoul(browser):
         throw Error('Missing moving Seoul lanterns');
       if(foreground(10,'off',1)!==clear) throw Error('Festival off still moves lanterns');
       reduced=true;
-      if(foreground(5,'full',1)!==clear) throw Error('Reduced motion still moves lanterns');
+      for(const combo of [5,10]){
+        for(const mode of ['gentle','full']){
+          const frame=foreground(combo,mode,0);
+          if(frame===clear || frame===foreground(combo,mode,1))
+            throw Error('System reduced motion hid '+mode+' lanterns');
+        }
+        if(foreground(combo,'off',0)!==clear) throw Error('Off must hide flying lanterns');
+      }
       for (const combo of [0,5,10]) {
         ctx.clearRect(0,0,390,700);
         scene.street({combo,fever:combo>=5,inferno:combo>=10});

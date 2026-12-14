@@ -136,20 +136,23 @@ function createSeoulScene({ctx, images, firework, festivalTime, reducedMotion}) 
   // Near passes start below the camera and drift out through opposite
   // margins. Keep the large paper silhouette visible even near a bib.
   function foreground(game, motion, badges) {
-    if (!(game.fever || game.inferno) || motion==='off' || reducedMotion()) return;
+    // festivalMotion() already resolves the user's choice and defaults to
+    // gentle for reduced motion. Keep that choice consistent with the river.
+    if (!(game.fever || game.inferno) || motion==='off') return;
     const t = festivalTime(game);
     const gentle = motion==='gentle';
     const count = gentle ? 3 : game.inferno ? 7 : 5;
     for (let i=0;i<count;i++) {
-      const close = i<2 && !gentle;
+      const close = i<2;
       const left = i%2===0;
       const cycle = t/(close ? 5.6 : 6.4+.46*i) + [.25,.75,.64,.35,.03,.94,.47][i];
       const p = cycle%1;
       const y = 810 - p*770;
-      const swing = Math.sin(t*1.1+i*4);
+      const swing = Math.sin(t*1.1+i*4)*(gentle ? .4 : 1);
       const inset = close ? 52 + 46*Math.sin(p*5.2) + 20*swing : 37+19*swing+18*Math.sin(p*4);
       const x = left ? inset : 390-inset;
-      const size = close ? 154-94*p : (i<4 ? 65 : 44)*(1-.56*p);
+      const nearSize = gentle ? 102-52*p : 154-94*p;
+      const size = close ? nearSize : (i<4 ? 65 : 44)*(1-.56*p);
       const alpha = Math.min(1,(1-p)*7,p*12)*(gentle ? .72 : .96);
       let clearance = 1;
       for(const badge of badges) {
