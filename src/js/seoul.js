@@ -42,19 +42,27 @@ function createSeoulScene({ctx, images, firework, festivalTime, reducedMotion}) 
   }
 
   // Paint the silk, brass frame and halo once at double resolution.
-  let silk;
-  function lantern(x, y, scale, tilt, alpha = 1) {
+  let silk, bloom;
+  function pulse(t, seed) {
+    return .77 + .17*Math.sin(3.7*t+seed) + .06*Math.sin(8.5*t+seed*2);
+  }
+  function lantern(x, y, scale, tilt, light, alpha = 1) {
     if (!silk) {
       silk = document.createElement('canvas');
       silk.width = silk.height = 256;
       const c = silk.getContext('2d');
       c.setTransform(2,0,0,2,128,128);
-      const halo = c.createRadialGradient(0,0,6,0,0,63);
-      halo.addColorStop(0,'#fff3abef');
-      halo.addColorStop(.45,'#ff9e4880');
-      halo.addColorStop(1,'#ff674000');
-      c.fillStyle = halo;
-      c.fillRect(-64,-64,128,128);
+      bloom = document.createElement('canvas');
+      bloom.width = bloom.height = 192;
+      const lightCtx = bloom.getContext('2d');
+      const halo = lightCtx.createRadialGradient(96,96,0,96,96,96);
+      halo.addColorStop(0,'#fff9c7');
+      halo.addColorStop(.24,'#ffdc67f5');
+      halo.addColorStop(.40,'#ff942fac');
+      halo.addColorStop(.7,'#ff521742');
+      halo.addColorStop(1,'#ff390000');
+      lightCtx.fillStyle = halo;
+      lightCtx.fillRect(0,0,192,192);
       function fabric(d, colors) {
         const g = c.createLinearGradient(-20,0,20,0);
         colors.forEach((color,i)=>g.addColorStop(i/(colors.length-1),color));
@@ -86,50 +94,93 @@ function createSeoulScene({ctx, images, firework, festivalTime, reducedMotion}) 
     ctx.translate(x,y);
     ctx.rotate(tilt);
     ctx.globalAlpha *= alpha;
-    ctx.drawImage(silk,-64*scale,-64*scale,128*scale,128*scale);
+    ctx.scale(scale,scale);
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    ctx.globalAlpha *= light;
+    const r = 64 + 32*light;
+    ctx.drawImage(bloom,-r,4-r,r*2,r*2);
+    ctx.restore();
+    ctx.drawImage(silk,-64,-64,128,128);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha *= .64*light;
+    ctx.drawImage(bloom,-23,-17,46,48);
     ctx.restore();
   }
 
+  const rail = [[14,310,.62],[46,258,.52],[76,212,.43],[103,174,.35],
+    [128,142,.29],[150,114,.24],[169,90,.2],[185,70,.16]];
   function riverside(t) {
-    // The row follows the railing, with the nearest lamp below the ferry.
-    for (const [x,y,s] of [[14,310,.62],[46,258,.52],[76,212,.43],
-      [103,174,.35],[128,142,.29],[150,114,.24],[169,90,.2],[185,70,.16]]) {
-      lantern(x,y,s,.1*Math.sin(t*1.7+x));
+    for (const [x,y,s] of rail) {
+      lantern(x,y,s,.12*Math.sin(t*1.7+x),pulse(t,x));
     }
   }
 
+  function reflections(t) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    for(const [x,y] of rail.slice(2,5)) {
+      const light = pulse(t,x);
+      for(let j=0;j<14;j++) {
+        const w = (15-j)*(.44+.3*Math.sin(4*t+j*3+x));
+        ctx.globalAlpha = light*(1-j/14);
+        ctx.fillStyle = j%3 ? '#ffb333' : '#fff8b5';
+        ctx.fillRect(x-18+Math.sin(j+3*t)*3-w/2,Math.max(170,y+5)+1.6*j,w,1);
+      }
+    }
+    ctx.restore();
+  }
+
+  // Each pair rises at a different depth, with a warm trail of drifting sparks.
   function foreground(game, motion, badges) {
     if (!(game.fever || game.inferno) || motion==='off' || reducedMotion()) return;
     const t = festivalTime(game);
-    const count = motion==='gentle' ? 2 : game.inferno ? 6 : 4;
+    const gentle = motion==='gentle';
+    const count = gentle ? 3 : game.inferno ? 8 : 6;
     for (let i=0;i<count;i++) {
       const left = i%2===0;
-      const p = (t/(8+i*.75) + [.19,.43,.66,.07,.88,.72][i])%1;
-      const y = 762 - p*700;
-      const swing = Math.sin(t*1.3+i*4);
-      const inset = 13 + 13*swing + 8*Math.sin(p*Math.PI);
-      // Stay outside the volunteer and tray. Fade at the distant entrance.
-      const alpha = Math.min(1,(1-p)*6,p*12)*(motion === 'gentle' ? .56 : .91);
+      const p = (t/(5.1+i*.48) + [.16,.39,.54,.78,.86,.06,.35,.61][i])%1;
+      const y = 775 - p*705;
+      const swing = Math.sin(t*1.5+i*4);
+      const inset = 35 + 17*swing + (i<2 ? 22 : 6)*Math.sin(p*Math.PI);
       const x = left ? inset : 390-inset;
+      const scale = (i<2 ? 1.52 : i<4 ? 1.08 : .74)*(1-.52*p);
+      const alpha = Math.min(1,(1-p)*8,p*14)*(gentle ? .7 : .98);
       let clearance = 1;
       for (const badge of badges) {
         const d = Math.hypot(x-badge.x, (y-badge.y-8)*.72);
-        clearance = Math.min(clearance, Math.max(.12, (d-35)/44));
+        clearance = Math.min(clearance, Math.max(.16, (d-28)/40));
       }
-      lantern(x,y,(i<2 ? 1.4 : .88)*(1-.48*p),.18*swing,alpha*clearance);
+      const light = pulse(t,i*7);
+      lantern(x,y,scale,.16*swing,light,alpha*clearance);
+      if (gentle) continue;
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      for (let j=0;j<7;j++) {
+        const age = (t*.92+j/7)%1;
+        const dx = (11+age*23)*Math.sin(j*13+i+t);
+        const dy = (29+age*77)*scale;
+        const r = (1-age)*6+2;
+        ctx.globalAlpha = alpha*clearance*(1-age)*.9;
+        ctx.drawImage(bloom,x+dx-r,y+dy-r,2*r,2*r);
+      }
+      ctx.restore();
     }
   }
 
-  function street(game) {
+  function street(game, fallback) {
     const mode = game.inferno ? 2 : game.fever ? 1 : 0;
     const t = mode ? festivalTime(game) : reducedMotion() ? 0 : game.sceneTime;
     ctx.save();
-    ctx.drawImage(plates[mode],0,0,390,700);
+    const plate = plates[mode];
+    const available = plate && (plate.naturalWidth ?? plate.width) > 0 && plate.complete !== false;
+    if (available) ctx.drawImage(plate,0,0,390,700);
+    else fallback();
     // Keep the crown below the fixed tray. Only remap the skyline above
     // the bridge, leaving the road and rail at their original coordinates.
     ctx.save();
     ctx.clip(sky);
-    ctx.drawImage(plates[mode],0,0,plates[mode].width,298,0,55,390,75);
+    if (available) ctx.drawImage(plate,0,0,plate.width,298,0,55,390,75);
     if (mode===2) {
       ctx.fillStyle = '#8cefff';
       ctx.fillRect(44, 75 + (t*16)%48, 7, 1.2);
@@ -150,7 +201,8 @@ function createSeoulScene({ctx, images, firework, festivalTime, reducedMotion}) 
       ctx.fillRect(i*43%122+Math.sin(t+i)*2,169+i*17%54,1+i%6,.6);
     }
     ctx.globalAlpha = 1;
-    ferry(t,mode===2);
+    if (mode) reflections(t);
+    if (available) ferry(t,mode===2);
     ctx.restore();
     // Slender foreground willow shoots, anchored at the left edge.
     for(let i=0;i<5;i++) {
@@ -173,7 +225,7 @@ function createSeoulScene({ctx, images, firework, festivalTime, reducedMotion}) 
     }
     if (mode) riverside(t);
     ctx.fillStyle = ['#fffef6','#ffefd9','#f5eaff'][mode];
-    ctx.fill(marks);
+    if (available) ctx.fill(marks);
     ctx.restore();
   }
 

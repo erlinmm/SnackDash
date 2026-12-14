@@ -1131,5 +1131,11 @@ function createTokyoRenderer({
     }
   }
 
-  return {previewStaff, bibAt, ready: () => imageCount > 0 && loaded === imageCount, street, athletes, tray, trayHitY, tableSlot, hand: game => staffPose(game, game.throwing?.elapsed ?? Infinity).grip, staff, item, launch, reach, target, impact};
+  function seoulFallback(game, road) {
+    seoul.street(game, road);
+    // The simplified runners are painted afterwards, above all lights.
+    seoul.foreground(game, festivalMotion(), []);
+  }
+
+  return {seoulFallback, previewStaff, bibAt, ready: () => imageCount > 0 && loaded === imageCount, street, athletes, tray, trayHitY, tableSlot, hand: game => staffPose(game, game.throwing?.elapsed ?? Infinity).grip, staff, item, launch, reach, target, impact};
 }

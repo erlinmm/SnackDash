@@ -256,6 +256,14 @@ async def check_seoul(browser):
         scene.foreground({fever:combo>=5,inferno:combo>=10,sceneTime:seconds},motion,[]);
         return ctx.canvas.toDataURL();
       };
+      // A missing plate must leave the lights and fireworks independent
+      // of both the illustration and the generic city spotlights.
+      const degraded=createSeoulScene({ctx,images:{},firework:()=>bursts++,festivalTime:()=>1,reducedMotion:()=>false});
+      let roads=0;
+      degraded.street({inferno:true},()=>roads++);
+      if(roads!==1 || !bursts || !ctx.getImageData(28,620,1,1).data[3])
+        throw Error('Missing Seoul fallback lights');
+      bursts=0;
       const clear=foreground(0,'full',0);
       const dusk=foreground(5,'full',0);
       if(dusk===clear || dusk===foreground(5,'full',1) || foreground(10,'full',0)===clear)

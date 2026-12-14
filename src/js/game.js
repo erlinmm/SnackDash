@@ -1492,6 +1492,12 @@
       const illustrated = illustratedCity(this.config.cityIndex) && tokyo.ready();
       if (illustrated) {
         tokyo.street(this);
+      } else if (this.config.cityIndex === 1) {
+        tokyo.seoulFallback(this, () => {
+          drawGround(this.sceneTime);
+          drawRoad(this.sceneTime);
+          drawScenery(this.sceneTime,1);
+        });
       } else {
         drawGround(this.sceneTime);
         drawRoad(this.sceneTime);
@@ -1534,7 +1540,7 @@
       for(const fx of this.effects){
         if(!['hitBurst','feverEntry','hitRing','heavyImpact'].includes(fx.kind))drawEffect(fx);
       }
-      if(!illustrated&&this.fever&&['playing','paused'].includes(this.phase)){
+      if(!illustrated&&this.config.cityIndex!==1&&this.fever&&['playing','paused'].includes(this.phase)){
         drawFeverFrame(this);
         if(this.inferno)drawInfernoOverlay(this);
         // Keep every partly edge-covered runner ABOVE the decorative speech
