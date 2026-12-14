@@ -108,6 +108,21 @@ function createSeoulScene({ctx, images, firework, festivalTime, reducedMotion}) 
     ctx.restore();
   }
 
+  // A staggered middle layer between the distant releases and the promenade.
+  const midRiver = [[16,216,25,.14,5],[46,221,30,.52,3],[78,205,23,.83,2]];
+  function riverLanterns(t) {
+    ctx.save();
+    ctx.clip(air);
+    for (const [x,y,size,phase,kind] of midRiver) {
+      const rise = (t/8.6+phase)%1;
+      const drift = 5*Math.sin(.86*t+kind)+7*rise;
+      const alpha = Math.min(1,rise*9,(1-rise)*6);
+      lantern(x+drift,y-51*rise,size*(1-.22*rise),.14*Math.sin(t+phase*9),
+        kind,pulse(t,x),alpha);
+    }
+    ctx.restore();
+  }
+
   function riverside(t) {
     // Small loose groups lifting out of the trees and above the water.
     for (const [x,y,d,phase,kind] of [[18,340,31,.21,3],[38,302,16,.05,1],
@@ -232,6 +247,7 @@ function createSeoulScene({ctx, images, firework, festivalTime, reducedMotion}) 
     }
     if (mode) {
       riverFlights(t,mode===2);
+      riverLanterns(t);
       riverside(t);
     }
     ctx.fillStyle = ['#fffef6','#ffefd9','#f5eaff'][mode];
