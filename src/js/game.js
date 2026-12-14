@@ -412,8 +412,8 @@
   const rr=(r,a,b)=>a+r()*(b-a);
   const randSeed=()=>((Date.now() ^ (Math.random()*0xFFFFFFFF))>>>0);
   // Release availability is independent of saved tour progress and debug mode.
-  const releasedCities = 2;
-  const illustratedCity = index => index === 0 || index === 1;
+  const releasedCities = 3;
+  const illustratedCity = index => index === 0 || index === 1 || index === 2;
   const festivalModes = ['gentle', 'full', 'off'];
   let prefs=loadPrefs(), unlockedCities=prefs.unlockedCities, selectedCity=0, selected=1;
   let invitationOpenIndex=null;

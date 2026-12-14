@@ -417,7 +417,9 @@ function createTokyoRenderer({
   }
 
   const seoul = createSeoulScene({ctx, images, firework, festivalTime, reducedMotion});
+  const london = createLondonScene({ctx, images, festivalMotion, festivalTime, reducedMotion});
   function street(game) {
+    if (game.config?.cityIndex === 2) return london.street(game);
     if (game.config?.cityIndex === 1) return seoul.street(game);
     const {inferno, fever, sceneTime} = game;
     const plate = inferno ? images.inferno : fever ? images.fever : images.normal;
@@ -863,7 +865,7 @@ function createTokyoRenderer({
     // Foreground effects pass in front of bodies but behind every bib.
     if (game.config?.cityIndex === 1) {
       seoul.foreground(game, festivalMotion(), badges);
-    } else if (game.inferno && festivalMotion() !== 'off') {
+    } else if (game.config?.cityIndex === 0 && game.inferno && festivalMotion() !== 'off') {
       overhead(festivalTime(game), festivalMotion() === 'gentle', false);
     }
     // Resolve crowded arrivals in screen space. A bib stays within its runner's tap area.
@@ -873,7 +875,9 @@ function createTokyoRenderer({
       if (y < 0 || y > 700 + height / 2 || x < -width / 2 || x > 390 + width / 2) continue;
       const margin = width / 2 + 2;
       const inset = Math.max(margin, Math.min(390 - margin, x));
-      const cx = x + Math.max(-15, Math.min(15, inset - x));
+      // A four-digit plate near the right kerb can require more than
+      // 15 world units on narrow screens. bibAt uses the final centre.
+      const cx = game.config?.cityIndex === 2 ? inset : x + Math.max(-15, Math.min(15, inset - x));
       const cy = Math.max(height / 2 + 2, y);
       const offset = Math.min(26, height + 3);
       const candidates = [cy, cy - offset, cy + offset];
@@ -969,7 +973,7 @@ function createTokyoRenderer({
   function previewStaff(city) {
     if (previewCity === city) return;
     previewCity = city;
-    const sheet = city === 1 ? images.seoul_summer : images.station;
+    const sheet = city === 2 ? images.london_team : city === 1 ? images.seoul_summer : images.station;
     for (const button of choices) {
       const canvas = button.querySelector('canvas');
       const row = Number(button.value === 'male');
@@ -977,7 +981,7 @@ function createTokyoRenderer({
         if (previewCity !== city) return;
         const c = canvas.getContext('2d');
         c.clearRect(0, 0, canvas.width, canvas.height);
-        const source = city === 1 ? [116, row*444+6, 216, 216] : [52, row*cellH+12, 106, 106];
+        const source = city === 2 ? [132, row*384+6, 160, 160] : city === 1 ? [116, row*444+6, 216, 216] : [52, row*cellH+12, 106, 106];
         c.drawImage(sheet, ...source, 0, 0, canvas.width, canvas.height);
       };
       if (sheet.complete && sheet.naturalWidth) paint();
@@ -1039,7 +1043,7 @@ function createTokyoRenderer({
     }
     const x = stationX, y = stationY - lift;
     const scale = row === 4 ? .46 : .405;
-    const [u, v] = game.config?.cityIndex === 1 ? seoul.palm(row, frame) : hands[row][frame];
+    const [u, v] = game.config?.cityIndex === 2 ? london.palm(row, frame) : game.config?.cityIndex === 1 ? seoul.palm(row, frame) : hands[row][frame];
     const dx = (u - 111) * scale, dy = (v - 231) * scale;
     return {x, y, scale, row, frame, tilt, swap,
       grip: {x: x + aspectCorrection * (dx * Math.cos(tilt) - dy * Math.sin(tilt)),
@@ -1091,7 +1095,9 @@ function createTokyoRenderer({
       c.scale(aspectCorrection, 1);
       c.rotate(tilt);
       c.scale(scale, scale);
-      if (game.config?.cityIndex === 1) {
+      if (game.config?.cityIndex === 2) {
+        london.volunteer(c, row, frame);
+      } else if (game.config?.cityIndex === 1) {
         seoul.volunteer(c, row, frame);
       } else if (row >= 2 && c === ctx) {
         const pose = frontLitPose(row, frame);
@@ -1117,7 +1123,7 @@ function createTokyoRenderer({
       if (size > 0) {
         item(supply, grip.x, grip.y + 9 * (1 - pickup), size, tilt - .12);
         // The original R15 fingers sit in front of the held supply.
-        if (game.config?.cityIndex !== 1 && row < 4 && (frame < 4 || frame >= 6) && pickup > .65) {
+        if (game.config?.cityIndex === 0 && row < 4 && (frame < 4 || frame >= 6) && pickup > .65) {
           // The two recovery poses return to the same cupped grip.
           const fingers = frame >= 6 ? 0 : frame;
           ctx.drawImage(images.station, 600 + fingers * 64, 6 * cellH + row * 40, 64, 40,

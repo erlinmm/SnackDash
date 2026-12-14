@@ -225,8 +225,8 @@ async def check_fullscreen_flow(browser):
 def full_tour_fixture():
     """Keep exercising future-city gameplay and invitations separately."""
     source = HTML.read_text(encoding='utf-8')
-    assert source.count('const releasedCities = 2;') == 1
-    return source.replace('const releasedCities = 2;', 'const releasedCities = 10;')
+    assert source.count('const releasedCities = 3;') == 1
+    return source.replace('const releasedCities = 3;', 'const releasedCities = 10;')
 
 
 async def check_seoul(browser):
@@ -349,35 +349,111 @@ async def check_seoul(browser):
           }
           g.finish();g.showResults(true);
         }""",event)
-        assert await page.locator('#resultPrimary').get_attribute('data-next') == (str(11+event) if event<10 else '')
+        assert await page.locator('#resultPrimary').get_attribute('data-next') == str(11+event)
         await page.locator('#backBtn').click()
+        if event == 9:
+            assert await page.locator('#cityInvitationName').inner_text()=='LONDON'
+            await page.locator('#cityInvitationVisit').click()
+            await page.locator('.city-stop').nth(1).click()
     await page.reload()
     assert await page.evaluate('SnackDashDebug.getSelectedCity()') == 1
-    assert await page.locator('#progressBadge').inner_text()=='19 / 20'
-    assert await page.locator('.city-stop').nth(2).is_disabled()
+    assert await page.locator('#progressBadge').inner_text()=='19 / 30'
+    assert await page.locator('.city-stop').nth(2).is_enabled()
     assert await page.locator('#cityInvitationOverlay').is_hidden()
     assert not errors,errors
     await page.close()
 
 
-async def check_two_city_release(browser):
+async def check_london(browser):
+    """A real 9+9 save opens Regent Street. Exercise cels, cloth and spotlights."""
+    page=await browser.new_page(viewport={'width':390,'height':844})
+    await page.add_init_script("window.requestAnimationFrame=()=>0")
+    await page.goto(HTML.as_uri())
+    await page.evaluate("""() => {
+      const best={};
+      for(let i=1;i<=9;i++) best[i]=best[i+10]=20;
+      localStorage.setItem('snackDashSaveV2',JSON.stringify({
+        best, invitationsAcknowledged:[1], sound:false
+      }));
+    }""")
+    await page.reload()
+    assert await page.locator('#cityInvitationName').inner_text()=='LONDON'
+    await page.evaluate("document.querySelector('#cityInvitationVisit').click()")
+    for event in range(10):
+        await page.evaluate("""event=>{
+          document.querySelectorAll('#tokyoStaff button')[event%2].click();
+          document.querySelectorAll('.level-tile')[event].click();
+          document.querySelector('#startBtn').click();
+          const g=SnackDashDebug.getGame();
+          if(g.config.level!==21+event)throw Error('London race selection');
+          g.phase='playing';g.goFlash=0;
+          const c=document.querySelector('#scene').getContext('2d');
+          const draw=c.drawImage, grad=c.createRadialGradient;
+          let poses, flags, lamps, fish;
+          const feverGestures=new Set();
+          let feverFlags=0;
+          c.drawImage=function(img,...a){
+            if(img.width===768 && img.height===768)poses.push(a[0]);
+            if(img.width===240 && img.height===120)flags.push(c.getTransform().b);
+            if(img.width===600 && img.height<300)fish++;
+            draw.call(c,img,...a);
+          };
+          c.createRadialGradient=function(...args){
+            if(args[5]>30 && args[5]<90)lamps++;
+            return grad.apply(c,args);
+          };
+          try {
+            for(let k=0;k<=10;k++){
+              const samples=[], gestures=[];
+              for(const dt of [.07,.36]){
+                g.sceneTime+=dt;
+                poses=[];flags=[];lamps=fish=0;
+                g.draw();
+                if(!poses.length || !!flags.length!==(k>=5) || !!fish!==(k>=10))
+                  throw Error('Unexpected crowd, flags or lantern at '+k);
+                if(k===10 && lamps<6)throw Error('Missing light pools');
+                if(k>=5 && k<10){
+                  feverGestures.add(poses.join(','));
+                  feverFlags=flags.length;
+                }
+                if(k===10 && (flags.length<=feverFlags || feverGestures.size<2))
+                  throw Error('Missing flag escalation or static Fever spectators');
+                gestures.push(poses.join(','));
+                samples.push(JSON.stringify(flags));
+              }
+              if(k===10 && gestures[0]===gestures[1])throw Error('Static crowd');
+              if(k>=5 && samples[0]===samples[1])throw Error('Static flag cloth');
+              if(k===10)break;
+              const r=g.runners.find(r=>g.onScreen(r)&&GameMath.matches(g.supplies.held.number,r.number));
+              g.tryThrow(g.runnerX(r),r.y);
+              for(const dt of [.06,.13,.25,.47]){g.sceneTime+=dt;g.tickThrow(dt)}
+              if(g.combo!==k+1)throw Error('London combo '+k);
+            }
+          } finally {c.drawImage=draw;c.createRadialGradient=grad}
+          document.querySelector('#levelsBtn').click();
+        }""",event)
+    await page.close()
+
+
+async def check_three_city_release(browser):
     page = await browser.new_page(viewport={'width':390,'height':844})
     await page.goto(HTML.as_uri())
     assert await page.locator('.city-stop:enabled').count()==1
-    assert await page.locator('.city-stop.upcoming .city-status').all_text_contents()==['COMING SOON']*8
+    assert await page.locator('.city-stop.upcoming .city-status').all_text_contents()==['COMING SOON']*7
     await page.locator('#languageSelect').select_option('zh-Hans')
-    assert await page.locator('.city-stop.upcoming .city-status').all_text_contents()==['即将开放']*8
+    assert await page.locator('.city-stop.upcoming .city-status').all_text_contents()==['即将开放']*7
     await page.evaluate("""() => {
       const best = {11:42};
       for (let n=1;n<=9;n++) best[n]=12;
       localStorage.setItem('snackDashSaveV2', JSON.stringify({
-        selectedCity:4,unlockedCities:5,best,invitationsAcknowledged:[1]
+        selectedCity:4,unlockedCities:5,best,invitationsAcknowledged:[1,2]
       }));
     }""")
     await page.reload()
     assert await page.locator('#cityInvitationOverlay').is_hidden()
-    assert await page.evaluate('SnackDashDebug.getSelectedCity()') == 1
-    assert await page.locator('#progressBadge').inner_text()=='10 / 20'
+    assert await page.evaluate('SnackDashDebug.getSelectedCity()') == 2
+    await page.locator('.city-stop').nth(1).click()
+    assert await page.locator('#progressBadge').inner_text()=='10 / 30'
     await page.locator('.level-tile').nth(9).click()
     await page.locator('#startBtn').click()
     await page.evaluate("""() => {
@@ -387,12 +463,12 @@ async def check_two_city_release(browser):
     assert await page.locator('#resultPrimary').get_attribute('data-next')=='12'
     await page.locator('#backBtn').click()
     assert await page.locator('#cityInvitationOverlay').is_hidden()
-    assert await page.locator('#progressBadge').inner_text()=='11 / 20'
+    assert await page.locator('#progressBadge').inner_text()=='11 / 30'
     saved = await page.evaluate("JSON.parse(localStorage.getItem('snackDashSaveV2'))")
     assert saved['best']['11']==42 and saved['unlockedCities']==5
-    assert saved['invitationsAcknowledged']==[1]
+    assert saved['invitationsAcknowledged']==[1,2]
     await page.evaluate('SnackDashDebug.setDebug(true)')
-    assert await page.locator('.city-stop:disabled').count()==8
+    assert await page.locator('.city-stop:disabled').count()==7
     await page.close()
 
 
@@ -497,7 +573,7 @@ async def check_city_mode_rendering(browser):
         combo=(5,10,0)[city%3]
         await mode_picker.select_option(str(combo))
         await page.locator('.city-stop').nth(city).click()
-        assert await page.locator('#tokyoStaff').is_visible() == (city in (0, 1))
+        assert await page.locator('#tokyoStaff').is_visible() == (city in (0, 1, 2))
         await page.locator('#startBtn').click()
         assert await page.evaluate("() => {const g=SnackDashDebug.getGame();return [g.combo,g.maxCombo,g.fever,g.inferno]}")==[combo,combo,combo>=5,combo>=10]
         result=await page.evaluate("""(city) => {
@@ -885,8 +961,8 @@ async def check_illustrated_bibs(browser, city=0):
                                      is_mobile=True,has_touch=True,device_scale_factor=2)
         await page.add_init_script("window.requestAnimationFrame=()=>0; Math.random=()=>.875;")
         await page.goto(HTML.as_uri())
-        if city == 1:
-            await page.evaluate("SnackDashDebug.setDebug(true);document.querySelectorAll('.city-stop')[1].click()")
+        if city:
+            await page.evaluate("i=>{SnackDashDebug.setDebug(true);document.querySelectorAll('.city-stop')[i].click()}", city)
         await page.evaluate("""() => {
           document.querySelector('#startBtn').click();
           const g = SnackDashDebug.getGame();
@@ -918,6 +994,8 @@ async def check_illustrated_bibs(browser, city=0):
                   y - ink.actualBoundingBoxAscent < box.y ||
                   y + ink.actualBoundingBoxDescent > box.y + box.h)
                 throw Error('Clipped or small number ' + value);
+              if (g.config.cityIndex===2 && (m.e/k<box.w/2 || m.e/k+box.w/2>390))
+                throw Error('London bib outside viewport');
               seen.set(Number(value),{x:m.e/k,y:m.f/k});
             }
             draw(value,x,y,...args);
@@ -1278,6 +1356,7 @@ async def main():
         print('Tokyo Blue stride and volunteer camera frames passed')
         await check_illustrated_bibs(browser)
         await check_illustrated_bibs(browser, city=1)
+        await check_illustrated_bibs(browser, city=2)
         await check_tokyo_roster(browser)
         await check_tokyo_runner_actions(browser)
         print('Tokyo runner reach, catch, miss, Fever and Inferno passed')
@@ -1287,7 +1366,9 @@ async def main():
         print('Installed app passed: portrait lock, no fullscreen buttons, Restart/Pause width')
         await check_fullscreen_flow(browser)
         print('Fullscreen flow passed: auto Serve fullscreen, portrait lock, level return')
-        await check_two_city_release(browser)
+        await check_three_city_release(browser)
+        await check_london(browser)
+        print('London 21–30, combos, flags and festive lights passed')
         await check_seoul(browser)
         print('Seoul races 11–20, combos, outfits and saves passed')
         await check_city_invitation(browser)
