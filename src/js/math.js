@@ -72,7 +72,7 @@
   });
   const CITIES = [
     {id:'tokyo',name:'TOKYO',country:'Japan',icon:'🌸',landmark:'TOKYO TOWER',color:'#f68f97',sky:'#ffe1e2',subtitle:'Cherry Blossom Sprint'},
-    {id:'seoul',name:'SEOUL',country:'South Korea',icon:'🎏',landmark:'NAMSAN TOWER',color:'#8d9fe5',sky:'#e7e8ff',subtitle:'City Lights Dash'},
+    {id:'seoul',name:'SEOUL',country:'South Korea',icon:'🌉',landmark:'LOTTE WORLD TOWER',color:'#279eaa',sky:'#c2f5ef',subtitle:'Summer on the Han'},
     {id:'london',name:'LONDON',country:'United Kingdom',icon:'👑',landmark:'BIG BEN',color:'#e7a85a',sky:'#fff0d3',subtitle:'Royal Refreshments'},
     {id:'berlin',name:'BERLIN',country:'Germany',icon:'🐻',landmark:'BRANDENBURG GATE',color:'#97be80',sky:'#e5f2d5',subtitle:'Bear-y Fast Run'},
     {id:'amsterdam',name:'AMSTERDAM',country:'Netherlands',icon:'🌷',landmark:'CANAL BRIDGE',color:'#ed9a7c',sky:'#ffead9',subtitle:'Canal-side Snacks'},

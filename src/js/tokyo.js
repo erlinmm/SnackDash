@@ -416,7 +416,9 @@ function createTokyoRenderer({
     return mode === 'off' ? 0 : game.sceneTime * (mode === 'gentle' ? .4 : 1);
   }
 
+  const seoul = createSeoulScene({ctx, images, firework, festivalTime, reducedMotion});
   function street(game) {
+    if (game.config?.cityIndex === 1) return seoul.street(game);
     const {inferno, fever, sceneTime} = game;
     const plate = inferno ? images.inferno : fever ? images.fever : images.normal;
     ctx.drawImage(plate, 0, 0, 390, 700);
@@ -961,14 +963,26 @@ function createTokyoRenderer({
   // R15 rows alternate female/male in Normal, Fever and Inferno order.
   // The menu samples the same ready cel as the race, independently of Blue.
   const cellW = 224, cellH = 256;
-  for (const button of choices) {
-    const canvas = button.querySelector('canvas');
-    const row = Number(button.value === 'male');
-    const paint = () => canvas.getContext('2d').drawImage(images.station,
-      52, row * cellH + 12, 106, 106, 0, 0, canvas.width, canvas.height);
-    if (images.station.complete && images.station.naturalWidth) paint();
-    else images.station.addEventListener('load', paint, {once: true});
+  let previewCity;
+  function previewStaff(city) {
+    if (previewCity === city) return;
+    previewCity = city;
+    const sheet = city === 1 ? images.seoul_summer : images.station;
+    for (const button of choices) {
+      const canvas = button.querySelector('canvas');
+      const row = Number(button.value === 'male');
+      const paint = () => {
+        if (previewCity !== city) return;
+        const c = canvas.getContext('2d');
+        c.clearRect(0, 0, canvas.width, canvas.height);
+        const source = city === 1 ? [116, row*444+6, 216, 216] : [52, row*cellH+12, 106, 106];
+        c.drawImage(sheet, ...source, 0, 0, canvas.width, canvas.height);
+      };
+      if (sheet.complete && sheet.naturalWidth) paint();
+      else sheet.addEventListener('load', paint, {once: true});
+    }
   }
+  previewStaff(0);
 
   // Palm centres at half resolution. All costumes share the foot pivot
   // (111,231). Leave clearance between a large fruit and the face.
@@ -1023,7 +1037,7 @@ function createTokyoRenderer({
     }
     const x = stationX, y = stationY - lift;
     const scale = row === 4 ? .46 : .405;
-    const [u, v] = hands[row][frame];
+    const [u, v] = game.config?.cityIndex === 1 ? seoul.palm(row, frame) : hands[row][frame];
     const dx = (u - 111) * scale, dy = (v - 231) * scale;
     return {x, y, scale, row, frame, tilt, swap,
       grip: {x: x + aspectCorrection * (dx * Math.cos(tilt) - dy * Math.sin(tilt)),
@@ -1075,7 +1089,9 @@ function createTokyoRenderer({
       c.scale(aspectCorrection, 1);
       c.rotate(tilt);
       c.scale(scale, scale);
-      if (row >= 2 && c === ctx) {
+      if (game.config?.cityIndex === 1) {
+        seoul.volunteer(c, row, frame);
+      } else if (row >= 2 && c === ctx) {
         const pose = frontLitPose(row, frame);
         c.drawImage(pose, -111, -231, cellW, cellH);
       } else {
@@ -1099,7 +1115,7 @@ function createTokyoRenderer({
       if (size > 0) {
         item(supply, grip.x, grip.y + 9 * (1 - pickup), size, tilt - .12);
         // The original R15 fingers sit in front of the held supply.
-        if (row < 4 && (frame < 4 || frame >= 6) && pickup > .65) {
+        if (game.config?.cityIndex !== 1 && row < 4 && (frame < 4 || frame >= 6) && pickup > .65) {
           // The two recovery poses return to the same cupped grip.
           const fingers = frame >= 6 ? 0 : frame;
           ctx.drawImage(images.station, 600 + fingers * 64, 6 * cellH + row * 40, 64, 40,
@@ -1113,5 +1129,5 @@ function createTokyoRenderer({
     }
   }
 
-  return {bibAt, ready: () => imageCount > 0 && loaded === imageCount, street, athletes, tray, trayHitY, tableSlot, hand: game => staffPose(game, game.throwing?.elapsed ?? Infinity).grip, staff, item, launch, reach, target, impact};
+  return {previewStaff, bibAt, ready: () => imageCount > 0 && loaded === imageCount, street, athletes, tray, trayHitY, tableSlot, hand: game => staffPose(game, game.throwing?.elapsed ?? Infinity).grip, staff, item, launch, reach, target, impact};
 }

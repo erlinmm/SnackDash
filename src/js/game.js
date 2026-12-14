@@ -412,7 +412,8 @@
   const rr=(r,a,b)=>a+r()*(b-a);
   const randSeed=()=>((Date.now() ^ (Math.random()*0xFFFFFFFF))>>>0);
   // Release availability is independent of saved tour progress and debug mode.
-  const releasedCities = 1;
+  const releasedCities = 2;
+  const illustratedCity = index => index === 0 || index === 1;
   const festivalModes = ['gentle', 'full', 'off'];
   let prefs=loadPrefs(), unlockedCities=prefs.unlockedCities, selectedCity=0, selected=1;
   let invitationOpenIndex=null;
@@ -448,7 +449,7 @@
   let game=null, prevFrame=0, lastHudText='';
   let toastTimeout=null;
 
-  // A local override applies only to the Tokyo skyline, never runner motion.
+  // A local override applies only to the illustrated skyline, never runner motion.
   function festivalMotion(){
     return prefs.festivalMotion ?? (reducedMotion() ? 'gentle' : 'full');
   }
@@ -459,7 +460,7 @@
   motionButton.style.cssText = 'position:absolute;top:63%;left:50%;transform:translateX(-50%);width:75%;min-height:44px';
   stage.appendChild(motionButton);
   function updateMotionButton(){
-    const show = selectedCity === 0 && game?.phase === 'paused';
+    const show = illustratedCity(selectedCity) && game?.phase === 'paused';
     motionButton.classList.toggle('hidden', !show);
     if (show) motionButton.textContent = tr('tokyo.motion.' + festivalMotion());
   }
@@ -995,7 +996,7 @@
           if(digit>0)audio.countdown(digit);
           this.lastCountdownDigit=digit;
         }
-        if(this.countdown<=0){this.phase='playing';this.goFlash=.8;audio.go();if(this.config.cityIndex!==0)showMessage(tr('game.ready'),1100);}
+        if(this.countdown<=0){this.phase='playing';this.goFlash=.8;audio.go();if(!illustratedCity(this.config.cityIndex))showMessage(tr('game.ready'),1100);}
         this.tickRunners(dt);
       }else if(this.phase==='playing'){
         this.remaining=Math.max(0,this.remaining-dt);
@@ -1263,7 +1264,7 @@
       const outcome=resolveHit(this.combo,this.fever,runner.successes,yes);
         this.score+=outcome.delta;
         this.combo=outcome.combo;this.fever=outcome.fever;this.inferno=outcome.inferno;
-        const animatedHit = this.config.cityIndex === 0 && tokyo.impact(this, runner, yes, t.supply);
+        const animatedHit = illustratedCity(this.config.cityIndex) && tokyo.impact(this, runner, yes, t.supply);
         this.maxCombo=Math.max(this.maxCombo,this.combo);
         if(yes){
           const oldRunnerNumber=runner.number;
@@ -1350,7 +1351,7 @@
       if(this.phase!=='playing'||this.throwing)return false;
       // Three tray hit areas. A tap exchanges the selected supply with the
       // one in the volunteer's hand, without consuming either item.
-      const illustrated = this.config.cityIndex === 0 && tokyo.ready();
+      const illustrated = illustratedCity(this.config.cityIndex) && tokyo.ready();
       let i = illustrated ? tokyo.tableSlot(x, y) : -1;
       if (i < 0) {
         const inTray = illustrated ? tokyo.trayHitY(y) : y >= 40 && y <= 130;
@@ -1371,7 +1372,7 @@
     }
     tryThrow(x,y){
       if(this.phase!=='playing'||this.throwing||this.pendingSupply)return;
-      const bib=this.config.cityIndex===0 && tokyo.bibAt(x,y);
+      const bib=illustratedCity(this.config.cityIndex) && tokyo.bibAt(x,y);
       let nearest=this.runners.includes(bib) && this.onScreen(bib) ? bib : null;
       let score=nearest ? -1 : Infinity;
       // Tap the entire on-screen silhouette. In particular, an athlete whose
@@ -1390,7 +1391,7 @@
       if(!nearest){showMessage(tr('game.tapRunner'),650);return;}
       this.swapCue=null; // A throw cancels the cue; the new supply is already active.
       this.throwing={runnerId:nearest.id,supply:this.supplies.held,elapsed:0,hit:false,reloaded:false,feverAtRelease:this.fever};
-      if (this.config.cityIndex === 0) tokyo.reach(this, nearest, matches(this.throwing.supply.number, nearest.number));
+      if (illustratedCity(this.config.cityIndex)) tokyo.reach(this, nearest, matches(this.throwing.supply.number, nearest.number));
       audio.throw();
     }
     popEffect(fx){this.effects.push({age:0,...fx});}
@@ -1488,7 +1489,7 @@
       }else if(stage.style.transform){stage.style.transform='';}
       ctx.setTransform(pixelRatio,0,0,pixelRatio,0,0);
       ctx.clearRect(0,0,W,H);
-      const illustrated = this.config.cityIndex === 0 && tokyo.ready();
+      const illustrated = illustratedCity(this.config.cityIndex) && tokyo.ready();
       if (illustrated) {
         tokyo.street(this);
       } else {
@@ -1756,7 +1757,7 @@
     const fade=Math.pow(1-p,.75);
     const mode=cue.mode||'normal';
     // The swap cue follows the same city-specific held supply as the volunteer.
-    const hand=game?.config?.cityIndex === 0 && tokyo.ready() ? tokyo.hand(game) : volunteerHandPoint(game?.config?.cityIndex||0);
+    const hand=illustratedCity(game?.config?.cityIndex) && tokyo.ready() ? tokyo.hand(game) : volunteerHandPoint(game?.config?.cityIndex||0);
     const cx=hand.x,cy=hand.y-5*pop;
     const cold=mode==='inferno',hot=mode==='fever';
     const starColors=cold?['#fff7a0','#ff7bbd','#76ebff','#dba0ff']:
@@ -1944,7 +1945,7 @@
   function drawThrownSupply(t,runners,game){
     if(t.elapsed>.41)return;
     const runner=runners.find(r=>r.id===t.runnerId);if(!runner)return;
-    const launch = game.config.cityIndex === 0 && tokyo.ready() ? tokyo.launch(game) : null;
+    const launch = illustratedCity(game.config.cityIndex) && tokyo.ready() ? tokyo.launch(game) : null;
     const release = launch?.time ?? 0;
     if (t.elapsed < release) return;
     const f=clamp((t.elapsed-release)/(.41-release),0,1);
@@ -1988,7 +1989,7 @@
   }
     function drawEffect(f){
     // Give the points their own beat before the athlete speaks.
-    const delay = f.kind==='athleteReaction' && game.config.cityIndex===0 ? .44 : 0;
+    const delay = f.kind==='athleteReaction' && illustratedCity(game.config.cityIndex) ? .44 : 0;
     if(f.age < delay)return;
     const p=(f.age-delay)/(f.life-delay),alpha=clamp(1-p*1.2,0,1);
     ctx.save();ctx.globalAlpha=alpha;
@@ -2000,7 +2001,7 @@
       ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
       ctx.strokeStyle=(game&&game.inferno)?'#302348':'#603b4d';ctx.lineWidth=5;
       ctx.strokeText(f.text,x,yy);
-      label(f.text,x,yy,size,game.config.cityIndex===0 && f.text.startsWith('+') ? '#fff2a8' : f.color);ctx.shadowBlur=0;
+      label(f.text,x,yy,size,illustratedCity(game.config.cityIndex) && f.text.startsWith('+') ? '#fff2a8' : f.color);ctx.shadowBlur=0;
     }else if(f.kind==='hitRing'){
       const r=10+p*(f.tier===3?34:f.tier===2?26:19);
       ctx.beginPath();ctx.arc(f.x,f.y,r,0,TAU);ctx.lineWidth=3*(1-p)+1;
@@ -2086,7 +2087,7 @@
       const bw=Math.min(W-24,Math.max(84,Math.ceil(ctx.measureText(speech.text).width+26)));
       const height=38,x=clamp(f.x,bw/2+9,W-bw/2-9);
       // Keep replies clear of the sloping Tokyo tabletop.
-      const nearTable = game.config.cityIndex === 0 && x-bw/2 < 135 && f.y >= 224 && f.y <= 354;
+      const nearTable = illustratedCity(game.config.cityIndex) && x-bw/2 < 135 && f.y >= 224 && f.y <= 354;
       if (nearTable && f.replyY == null) {
         const speaker = game.runners.find(r=>r.id===f.runnerId);
         const roomBelow = speaker && speaker.y + runnerVisualOffset(speaker) - 68*runnerScale(speaker) > 377;
@@ -2324,7 +2325,8 @@
     const city=CITIES[selectedCity],stamps=cityCleared(prefs.best,selectedCity);
     $('cityDetail').style.setProperty('--city-color',city.color);
     $('cityDetail').style.setProperty('--city-sky',city.sky);
-    $('cityDetail').classList.toggle('tokyo', selectedCity === 0);
+    tokyo.previewStaff(selectedCity);
+    $('cityDetail').classList.toggle('tokyo', illustratedCity(selectedCity));
     $('citySymbol').textContent=city.icon;
     $('cityCaption').textContent=tr('city.chapter',{index:String(selectedCity+1).padStart(2,'0'),country:cityText(city,'country')});
     $('cityTitle').textContent=cityText(city,'name');
@@ -2437,7 +2439,7 @@
     resetPasswordQueue();
     stage.style.transform='';selected=level;selectedCity=Math.floor((level-1)/10);savePrefs();lastHudText='';
     $('menuScreen').classList.add('hidden');$('gameScreen').classList.remove('hidden');$('app').classList.add('in-game');
-    $('gameScreen').classList.toggle('tokyo', selectedCity === 0);
+    $('gameScreen').classList.toggle('tokyo', illustratedCity(selectedCity));
     sizeScene();game=new Marathon(LEVELS[level-1],randSeed());
     updateMotionButton();
     requestAnimationFrame(sizeScene);
