@@ -288,18 +288,16 @@ async def check_seoul(browser):
       }
       ctx.drawImage=draw;
       const clear=foreground(0,'full',0);
-      const dusk=foreground(5,'full',0);
-      if(dusk===clear || dusk===foreground(5,'full',1) || foreground(10,'full',0)===clear)
-        throw Error('Missing moving Seoul lanterns');
-      if(foreground(10,'off',1)!==clear) throw Error('Festival off still moves lanterns');
-      reduced=true;
-      for(const combo of [5,10]){
-        for(const mode of ['gentle','full']){
-          const frame=foreground(combo,mode,0);
-          if(frame===clear || frame===foreground(combo,mode,1))
-            throw Error('System reduced motion hid '+mode+' lanterns');
+      for (reduced of [false,true]) {
+        for (const mode of ['gentle','full','off']) {
+          for (const combo of [5,7,9]) {
+            if(foreground(combo,mode,0)!==clear || foreground(combo,mode,1)!==clear)
+              throw Error('Fever must keep the road clear');
+          }
+          const frame=foreground(10,mode,0);
+          if(mode==='off' ? frame!==clear : frame===clear || frame===foreground(10,mode,1))
+            throw Error('Wrong Inferno foreground for '+mode);
         }
-        if(foreground(combo,'off',0)!==clear) throw Error('Off must hide flying lanterns');
       }
       for (const combo of [0,5,10]) {
         ctx.clearRect(0,0,390,700);

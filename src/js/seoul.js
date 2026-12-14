@@ -151,11 +151,11 @@ function createSeoulScene({ctx, images, firework, festivalTime, reducedMotion}) 
   // Near passes start below the camera and drift out through opposite
   // margins. Keep the large paper silhouette visible even near a bib.
   function foreground(game, motion, badges) {
-    // The foreground and river share the same festival preference.
-    if (!(game.fever || game.inferno) || motion==='off') return;
+    // Keep the road clear during Fever. Only Inferno gets near passes.
+    if (!game.inferno || motion==='off') return;
     const t = festivalTime(game);
     const gentle = motion==='gentle';
-    const count = gentle ? 3 : game.inferno ? 7 : 5;
+    const count = gentle ? 3 : 7;
     for (let i=0;i<count;i++) {
       const close = i<2;
       const left = i%2===0;
