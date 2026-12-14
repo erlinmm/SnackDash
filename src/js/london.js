@@ -26,56 +26,31 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
     if (skylines[mode]) return skylines[mode];
     const c=surface(780,340);
     c.scale(2,2);
-    const sky=c.createLinearGradient(0,0,0,160);
-    sky.addColorStop(0,['#4d87b4','#382344','#080e29'][mode]);
-    sky.addColorStop(.78,['#fde6c6','#ef945d','#362458'][mode]);
-    sky.addColorStop(1,'#906cad00');
-    c.fillStyle=sky;
+    // The bend meets the playable road just below the distant shopfronts.
     c.beginPath();
     c.moveTo(169,0);
     c.bezierCurveTo(198,36,222,87,219,115);
     c.lineTo(198,160);
     c.lineTo(390,160);
     c.lineTo(390,0);
-    c.fill();
-    // Reuse the painted stone, windows and shop lights at a diminishing
-    // scale around the bend. The horizon is lit by a receding line of lamps.
-    c.save();
     c.clip();
-    const haze=['#f7dfc7','#b86764','#151337'][mode];
-    for (let x=205;x<390;x+=.5) {
-      const d=Math.abs(309-x)/99;
-      const h=12+d*d*63+4*sin(x*.18)+1.4*sin(x*.48);
-      const u=16+(Math.sqrt(d)*720)%192;
-      c.drawImage(streetArt,u,0,3,490-.62*u,x,horizon-h,.6,h);
-      c.fillStyle=haze;
-      c.globalAlpha=Math.max(.26,(mode===2 ? .91 : .83)-d*.45);
-      c.fillRect(x,horizon-h,.6,h+1);
-      c.globalAlpha=1;
+    c.drawImage(images.london_quadrant,169,0,270,168);
+    if (mode) {
+      // Leave the warm display windows lit below the darker rooftops.
+      const dusk=c.createLinearGradient(0,0,0,140);
+      dusk.addColorStop(0,mode===2?'#070b2df5':'#50254eaf');
+      dusk.addColorStop(.65,mode===2?'#17113bcc':'#df60535a');
+      dusk.addColorStop(.79,mode===2?'#30144b60':'#ef782531');
+      dusk.addColorStop(1,mode===2?'#141039b0':'#64294466');
+      c.fillStyle=dusk;
+      c.fillRect(0,0,390,160);
     }
-    const mist=c.createLinearGradient(0,90,0,157);
-    mist.addColorStop(0,haze+'00');
-    mist.addColorStop(.54,haze+'b0');
-    mist.addColorStop(1,haze+'00');
-    c.fillStyle=mist;
-    c.fillRect(205,90,185,67);
-    for (let i=-15;i<=14;i++) {
-      if (Math.abs(i)<4) continue;
-      const d=Math.abs(i)/15;
-      const x=307+i*(2.1+4.7*d), y=horizon-3-21*d*d+1.4*sin(i*13.6);
-      const r=.44+d*.91;
-      line(c,x,y,x,horizon,'#26193799',r*.7);
-      const glow=c.createRadialGradient(x,y,0,x,y,7*r);
-      glow.addColorStop(0,'#ffb55188');
-      glow.addColorStop(1,'#f55d2200');
-      c.fillStyle=glow;
-      c.fillRect(x-7*r,y-7*r,14*r,14*r);
-      c.beginPath();
-      c.arc(x,y,r,0,2*PI);
-      c.fillStyle='#fff4c1';
-      c.fill();
-    }
-    c.restore();
+    c.globalCompositeOperation='destination-in';
+    const fade=c.createLinearGradient(0,124,0,151);
+    fade.addColorStop(0,'black');
+    fade.addColorStop(1,'transparent');
+    c.fillStyle=fade;
+    c.fillRect(0,0,390,170);
     skylines[mode]=c.canvas;
     return c.canvas;
   }
@@ -222,7 +197,7 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
     [184,145,32,3,0],[176,150,35,1,23,true],[165,156,40,0,0],
     [151,165,43,2,34],[140,174,47,3,0,true],[119,186,51,1,57],
     [91,203,54,0,0,true],[74,220,60,3,33],[60,238,63,1,0,true],
-    [42,261,69,0,72,true],[17,285,78,2,0],
+    [42,261,69,0,72,true],[17,285,78,3,0],
     [104,192,51,3,32,true]
   ];
   const backRow = [
@@ -242,8 +217,16 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
     const [x,y,h,row,size] = person;
     const phase = t*(2.3+.64*cos(3.94*i))+i*2.39;
     const waving = mode===2 ? size>0 : mode===1 && (person===leftFan || feverFlags.has(i));
-    const beat = (t*(.88+.06*sin(i*4))-y*.002+2)%2;
-    const jump = mode===2 && amp && person!==leftFan ? Math.max(0,sin(PI*Math.min(1,beat*2))) : 0;
+    // Independent bursts, with a planted pause between hops.
+    const period=1.31+.53*sin(19.3*i+1);
+    const air=.255+.034*cos(8.2*i);
+    let elapsed=(t+period*(.5+.49*sin(73.7*i+4)))%period;
+    if (i%3===1 && elapsed>air+.13) elapsed-=air+.13;
+    const active=mode===2 && person!==leftFan && i%5!==3;
+    const u=active ? Math.min(1,elapsed/air) : 1;
+    const jump=amp*4*u*(1-u);
+    const land=active && elapsed>=air && elapsed<air+.08 ?
+      sin(PI*(elapsed-air)/.08) : 0;
     const cheer = hit>.1+(i%5)*.13;
     const clap = sin(phase*2.4);
     // Hands down -> clap -> arms up -> clap. Avoid a static row of
@@ -258,8 +241,8 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
       if (jump>.48) col=3;
     }
     if (waving) col=2;
-    const feet = y-h*.105*jump;
-    const height = h*(1+amp*(.024*cos(phase*2)+.035*hit));
+    const feet = y-h*(.103+.023*sin(i*5))*jump;
+    const height = h*(1+amp*(.012*cos(phase*2)-.042*land));
     ctx.save();
     ctx.translate(x,y);
     ctx.scale(h,h*.23);

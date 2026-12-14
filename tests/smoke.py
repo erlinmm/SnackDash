@@ -398,6 +398,7 @@ async def check_london(browser):
           const normalGestures=new Set(), flagSizes=new Set(), athletes=new Set();
           let poses, flags, lamps, fish, angel, front, fishLayer, mesh, layers, flightX;
           const fabrics=new Set();
+          const footTracks=new Map([[42,[]],[60,[]],[74,[]]]);
           let staffHeight, neighbourHeight, frontFans, overTable;
           const unit=c.canvas.width/390;
           const feverGestures=new Set();
@@ -406,6 +407,10 @@ async def check_london(browser):
             if(img.width===768 && img.height===768){
               poses.push(a[0]);
               const m=this.getTransform();
+              if(this===c){
+                if(a[1]===384 && m.f/unit>220 && m.f/unit<400)throw Error('Duplicate purple spectator near booth');
+                footTracks.get(Math.round(m.e/unit))?.push(m.f/unit);
+              }
               if(this!==c){
                 front=this.canvas;
                 frontFans++;
@@ -516,6 +521,23 @@ async def check_london(browser):
               if(g.combo!==k+1)throw Error('London combo '+k);
             }
             if(event===0){
+              // Track independent hops in the nearest three active spectators.
+              for(const track of footTracks.values())track.length=0;
+              const savedTime=g.sceneTime;
+              for(let frame=0;frame<48;frame++){
+                g.sceneTime=savedTime+frame/20;
+                g.draw();
+              }
+              g.sceneTime=savedTime;
+              const starts=new Set();
+              for(const track of footTracks.values()){
+                const floor=Math.max(...track);
+                const hops=track.map(y=>floor-y>.3?'1':'0').join('');
+                if(track.length!==48 || !/01{3,6}0/.test(hops) || hops.includes('1111111'))
+                  throw Error('Unexpected hop timing '+hops);
+                starts.add(hops.indexOf('01'));
+              }
+              if(starts.size<2)throw Error('Synchronized crowd');
               // Sample the cached fish, avoiding its transparent outer border.
               // The orange mesh should transmit more light towards the tail.
               const tex=mesh.getContext('2d').getImageData(0,0,mesh.width,mesh.height).data;
