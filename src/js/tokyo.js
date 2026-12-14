@@ -102,7 +102,7 @@ function createTokyoRenderer({
 
   // Expand and slow each trail independently, then let the embers fall.
   function firework(x, y, radius, color, phase) {
-    if (phase > 1.85) return;
+    if (phase >= 1.85) return;
     ctx.save();
     ctx.globalCompositeOperation = 'screen';
     if (phase < .4) {
@@ -860,8 +860,10 @@ function createTokyoRenderer({
       badges.push(badge);
     }
     drawRebound(game);
-    // The beam crosses the road and bodies, below every number plate.
-    if (game.inferno && festivalMotion() !== 'off') {
+    // Foreground effects pass in front of bodies but behind every bib.
+    if (game.config?.cityIndex === 1) {
+      seoul.foreground(game, festivalMotion(), badges);
+    } else if (game.inferno && festivalMotion() !== 'off') {
       overhead(festivalTime(game), festivalMotion() === 'gentle', false);
     }
     // Resolve crowded arrivals in screen space. A bib stays within its runner's tap area.

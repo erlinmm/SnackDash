@@ -249,10 +249,26 @@ async def check_seoul(browser):
       const plate=document.createElement('canvas');
       plate.width=979;plate.height=1606;
       const images={seoul_normal:plate,seoul_fever:plate,seoul_inferno:plate};
-      const scene=createSeoulScene({ctx,images,firework:()=>{},festivalTime:()=>0,reducedMotion:()=>true});
+      let bursts=0, reduced=false;
+      const scene=createSeoulScene({ctx,images,firework:()=>bursts++,festivalTime:g=>g.sceneTime||0,reducedMotion:()=>reduced});
+      const foreground=(combo,motion,seconds)=>{
+        ctx.clearRect(0,0,390,700);
+        scene.foreground({fever:combo>=5,inferno:combo>=10,sceneTime:seconds},motion,[]);
+        return ctx.canvas.toDataURL();
+      };
+      const clear=foreground(0,'full',0);
+      const dusk=foreground(5,'full',0);
+      if(dusk===clear || dusk===foreground(5,'full',1) || foreground(10,'full',0)===clear)
+        throw Error('Missing moving Seoul lanterns');
+      if(foreground(10,'off',1)!==clear) throw Error('Festival off still moves lanterns');
+      reduced=true;
+      if(foreground(5,'full',1)!==clear) throw Error('Reduced motion still moves lanterns');
       for (const combo of [0,5,10]) {
         ctx.clearRect(0,0,390,700);
         scene.street({combo,fever:combo>=5,inferno:combo>=10});
+        if((bursts>0)!==(combo>=10)) throw Error('Wrong firework mode');
+        const lamp=ctx.getImageData(28,620,1,1).data[3];
+        if((lamp>0)!==(combo>=5)) throw Error('Wrong riverside lantern mode');
         for (let n=0;n<=20;n++){
           const y=350*(3**(n/20)-1);
           for(const [a,b] of [[316,44],[350,228]]){
@@ -271,6 +287,12 @@ async def check_seoul(browser):
           const g=SnackDashDebug.getGame();
           if(g.config.level!==10+event) throw Error('Wrong Seoul race');
           g.phase='playing'; g.draw();
+          if(event===1){
+            g.fever=g.inferno=true;
+            g.sceneTime=1; // First firework reaches its exact end phase (1.85).
+            g.draw();
+            g.fever=g.inferno=false;
+          }
           const first=g.supplies.queue[0];
           if(!g.trySwap(50,30)||g.supplies.held!==first)throw Error('Tray exchange');
           for(let k=1;k<=11;k++){

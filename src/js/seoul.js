@@ -41,6 +41,85 @@ function createSeoulScene({ctx, images, firework, festivalTime, reducedMotion}) 
     ctx.restore();
   }
 
+  // Paint the silk, brass frame and halo once at double resolution.
+  let silk;
+  function lantern(x, y, scale, tilt, alpha = 1) {
+    if (!silk) {
+      silk = document.createElement('canvas');
+      silk.width = silk.height = 256;
+      const c = silk.getContext('2d');
+      c.setTransform(2,0,0,2,128,128);
+      const halo = c.createRadialGradient(0,0,6,0,0,63);
+      halo.addColorStop(0,'#fff3abef');
+      halo.addColorStop(.45,'#ff9e4880');
+      halo.addColorStop(1,'#ff674000');
+      c.fillStyle = halo;
+      c.fillRect(-64,-64,128,128);
+      function fabric(d, colors) {
+        const g = c.createLinearGradient(-20,0,20,0);
+        colors.forEach((color,i)=>g.addColorStop(i/(colors.length-1),color));
+        c.fillStyle = g;
+        c.fill(new Path2D(d));
+      }
+      c.strokeStyle='#ffdc87';
+      c.lineWidth=1.6;
+      c.stroke(new Path2D('M-9 -24Q0 -43 9 -24'));
+      fabric('M-15 -23H15Q21 -17 20 -7Q0 -3 -20 -7Q-21 -17 -15 -23Z',
+        ['#192e7f','#298bc9','#86ecff','#298bc9','#192e7f']);
+      fabric('M-20 -7Q0 -3 20 -7Q22 12 15 23Q0 27 -15 23Q-22 12 -20 -7Z',
+        ['#ae123f','#ff413a','#ffac41','#fff4a1','#ffac41','#ff413a','#ae123f']);
+      c.lineWidth=.8;
+      c.strokeStyle='#fff5bd99';
+      c.stroke(new Path2D('M-10 -22Q-17 0 -10 23M10 -22Q17 0 10 23M0 -22V24M-20 -7Q0 -3 20 -7'));
+      for (const y of [-25,22]) {
+        c.fillStyle='#762644';
+        c.fillRect(-16,y,32,5);
+        c.fillStyle='#ffde76';
+        c.fillRect(-15,y+1,30,2);
+      }
+      c.fillStyle='#ffbd45';
+      c.fill(new Path2D('M0 26L4 31L1 35L5 48L-5 48L-1 35L-4 31Z'));
+      c.fillStyle='#eb3944';
+      c.fillRect(-2,36,4,13);
+    }
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.rotate(tilt);
+    ctx.globalAlpha *= alpha;
+    ctx.drawImage(silk,-64*scale,-64*scale,128*scale,128*scale);
+    ctx.restore();
+  }
+
+  function riverside(t) {
+    // The row follows the railing, with the nearest lamp below the ferry.
+    for (const [x,y,s] of [[14,310,.62],[46,258,.52],[76,212,.43],
+      [103,174,.35],[128,142,.29],[150,114,.24],[169,90,.2],[185,70,.16]]) {
+      lantern(x,y,s,.1*Math.sin(t*1.7+x));
+    }
+  }
+
+  function foreground(game, motion, badges) {
+    if (!(game.fever || game.inferno) || motion==='off' || reducedMotion()) return;
+    const t = festivalTime(game);
+    const count = motion==='gentle' ? 2 : game.inferno ? 6 : 4;
+    for (let i=0;i<count;i++) {
+      const left = i%2===0;
+      const p = (t/(8+i*.75) + [.19,.43,.66,.07,.88,.72][i])%1;
+      const y = 762 - p*700;
+      const swing = Math.sin(t*1.3+i*4);
+      const inset = 13 + 13*swing + 8*Math.sin(p*Math.PI);
+      // Stay outside the volunteer and tray. Fade at the distant entrance.
+      const alpha = Math.min(1,(1-p)*6,p*12)*(motion === 'gentle' ? .56 : .91);
+      const x = left ? inset : 390-inset;
+      let clearance = 1;
+      for (const badge of badges) {
+        const d = Math.hypot(x-badge.x, (y-badge.y-8)*.72);
+        clearance = Math.min(clearance, Math.max(.12, (d-35)/44));
+      }
+      lantern(x,y,(i<2 ? 1.4 : .88)*(1-.48*p),.18*swing,alpha*clearance);
+    }
+  }
+
   function street(game) {
     const mode = game.inferno ? 2 : game.fever ? 1 : 0;
     const t = mode ? festivalTime(game) : reducedMotion() ? 0 : game.sceneTime;
@@ -92,6 +171,7 @@ function createSeoulScene({ctx, images, firework, festivalTime, reducedMotion}) 
       }
       ctx.restore();
     }
+    if (mode) riverside(t);
     ctx.fillStyle = ['#fffef6','#ffefd9','#f5eaff'][mode];
     ctx.fill(marks);
     ctx.restore();
@@ -113,5 +193,5 @@ function createSeoulScene({ctx, images, firework, festivalTime, reducedMotion}) 
     const w=sheet.width/4, h=sheet.height/2;
     c.drawImage(sheet,pose[frame]*w,(row%2)*h,w,h,-111,-215,222,222);
   }
-  return {street, palm, volunteer};
+  return {street, foreground, palm, volunteer};
 }
