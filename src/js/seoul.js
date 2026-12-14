@@ -136,8 +136,7 @@ function createSeoulScene({ctx, images, firework, festivalTime, reducedMotion}) 
   // Near passes start below the camera and drift out through opposite
   // margins. Keep the large paper silhouette visible even near a bib.
   function foreground(game, motion, badges) {
-    // festivalMotion() already resolves the user's choice and defaults to
-    // gentle for reduced motion. Keep that choice consistent with the river.
+    // The foreground and river share the same festival preference.
     if (!(game.fever || game.inferno) || motion==='off') return;
     const t = festivalTime(game);
     const gentle = motion==='gentle';
@@ -195,7 +194,7 @@ function createSeoulScene({ctx, images, firework, festivalTime, reducedMotion}) 
       firework(115,88,29,'#ffbd58',(t+.85)%2.45);
       firework(22,97,15,'#ff5987',(t+1.34)%2.6);
       firework(155,78,15,'#67ffed',(t+1.04)%2.3);
-      if (game.feverImpact > 0 && t > 0 && !reducedMotion()) {
+      if (game.feverImpact > 0 && t > 0) {
         firework(game.combo % 2 ? 80 : 140, 96, 16, "#ff83ca", .4 + (.68-game.feverImpact)*2.12);
       }
     }

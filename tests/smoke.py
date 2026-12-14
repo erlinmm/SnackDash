@@ -317,10 +317,16 @@ async def check_seoul(browser):
         }
       }
     }""")
+    await page.emulate_media(reduced_motion='reduce')
     for event in range(1,11):
         await page.locator('#tokyoStaff button').nth(event%2).click()
         await page.locator('.level-tile').nth(event-1).click()
         await page.locator('#startBtn').click()
+        if event == 1:
+            await page.locator('#pauseBtn').click()
+            assert await page.locator('#festivalMotion').inner_text() == 'Festival animation · Full'
+            await page.locator('#pauseBtn').click()
+            await page.emulate_media(reduced_motion='no-preference')
         await page.evaluate("""event=>{
           const g=SnackDashDebug.getGame();
           if(g.config.level!==10+event) throw Error('Wrong Seoul race');

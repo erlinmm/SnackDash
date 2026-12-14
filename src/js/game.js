@@ -451,7 +451,9 @@
 
   // A local override applies only to the illustrated skyline, never runner motion.
   function festivalMotion(){
-    return prefs.festivalMotion ?? (reducedMotion() ? 'gentle' : 'full');
+    if (prefs.festivalMotion) return prefs.festivalMotion;
+    if (selectedCity === 1) return 'full';
+    return reducedMotion() ? 'gentle' : 'full';
   }
   const motionButton = document.createElement('button');
   motionButton.id = 'festivalMotion';
