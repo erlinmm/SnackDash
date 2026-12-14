@@ -417,7 +417,7 @@ function createTokyoRenderer({
   }
 
   const seoul = createSeoulScene({ctx, images, firework, festivalTime, reducedMotion});
-  const london = createLondonScene({ctx, images, festivalMotion, festivalTime, reducedMotion});
+  const london = createLondonScene({ctx, images, festivalMotion, festivalTime});
   function street(game) {
     if (game.config?.cityIndex === 2) return london.street(game);
     if (game.config?.cityIndex === 1) return seoul.street(game);

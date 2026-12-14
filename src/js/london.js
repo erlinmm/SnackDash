@@ -1,7 +1,7 @@
 // Regent Street. All anchors are in the existing 390 x 700 race coordinates.
 // Render the festival before the athletes so even an entering four-digit bib
 // is opaque, with no dependency on the position of a flag or light.
-function createLondonScene({ctx, images, festivalMotion, festivalTime, reducedMotion}) {
+function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
   const {sin, cos, PI} = Math;
   const streetArt = images.london_street;
   const team = images.london_team;
@@ -86,26 +86,30 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime, reducedMo
     f.fillRect(0,60-w,240,2*w);
   }
 
-  // Rotate about the spectator's fist. Each strip responds later than
-  // the preceding one. The free edge travels further than the hoist.
-  function flag(x,y,length,phase,amplitude,side,opacity) {
+  // The pole and the fly have different periods. A shared breeze runs down
+  // the street while each spectator chooses their own reach and cadence.
+  function flag(x,y,width,phase,amp,opacity,id,t) {
+    const pole = width*(.86+.21*cos(id*5.3));
+    const angle = .17+.36*sin(id*3.51)+amp*(.31*sin(phase)+.15*sin(phase*.63));
+    const wind = phase*1.36+.53*sin(t*2.4-id*.34);
+    const h = width*.51;
     ctx.save();
     ctx.translate(x,y);
-    ctx.scale(side,1);
-    ctx.rotate(.16 + .32*amplitude*sin(phase));
-    const h = length*.5;
-    line(0,7,0,-length,'#774223',length*.036);
-    line(-.4,7,-.4,-length,'#ffd583',length*.019);
-    ctx.translate(0,-length);
     ctx.globalAlpha=opacity;
-    const count = length>65 ? 26 : 14;
-    const span = length*(.84+.14*amplitude*cos(phase-.8));
+    ctx.rotate(angle);
+    line(0,6,0,-pole,'#78401f',width*.029);
+    line(-.4,6,-.4,-pole,'#ffd88f',width*.014);
+    ctx.translate(0,-pole);
+    // Let the cloth trail the pole instead of rotating the entire flag.
+    ctx.transform(1,-.56*sin(angle),0,1,0,0);
+    const count = width>70 ? 32 : 15;
+    const span = width*(.85+.13*amp*cos(phase-.8));
     const dx = span/count;
-    const heightAt = u => h*u*(.13+amplitude*(.23*sin(phase*1.65-u*7.8)+.39*sin(phase-u*2)));
+    const heightAt = u => h*u*(.12+amp*(.26*sin(wind-u*7.8)+.42*sin(phase-u*2)));
     let dy = 0;
     for (let i=0; i<count; i++) {
       const u = i/count;
-      const p = phase*1.65-u*7.8;
+      const p = wind-u*7.8;
       const next = heightAt((i+1)/count);
       ctx.save();
       ctx.transform(1,(next-dy)/dx,0,1,i*dx,dy);
@@ -119,103 +123,211 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime, reducedMo
     ctx.restore();
   }
 
-  // [feet x, feet y, height, spectator row, flag length]. The booth,
-  // table and staff each have a gap in the line of spectators.
+  // [feet x, feet y, height, atlas row, cloth width, arrives in Normal].
+  // Deliberate gaps keep the phone box, staff's palm and table visible.
   const crowd = [
-    [237,75,35,1,28],[225,91,38,2,0],[216,106,41,0,32],
-    [207,122,44,3,0],[195,137,47,1,44],[183,155,50,0,0],
-    [166,170,51,2,30],[149,181,51,3,0],[129,195,58,1,50],
-    [110,210,60,0,0],[90,227,63,3,51],[69,242,68,1,0],
-    [48,261,72,0,67],[23,282,78,2,0],[61,390,68,3,47],
-    [15,464,92,2,79]
+    [237,75,35,1,21],[226,89,39,2,0],[219,107,41,0,43,true],
+    [202,124,43,3,0],[196,141,50,1,26,true],[177,156,49,0,0],
+    [158,169,51,2,38],[144,183,53,3,0,true],[122,199,58,1,81],
+    [103,211,62,0,0,true],[87,229,63,3,33],[69,242,70,1,0,true],
+    [45,266,73,0,94,true],[20,285,78,2,0],
+    [60,402,69,3,29,true],[16,471,94,2,88,true]
   ];
-  function fan(i,x,y,h,row,size,mode,t,amp,hit,side=1,opacity=1) {
-    const phase = t*(2.6+(i%5)*.23)+i*2.39;
-    const waving = mode===2 ? size>0 : mode===1 && size>=50 && i%3!==1;
-    const wave = (t*1.1-i*.055+2)%2;
-    const jump = mode===2 && amp ? Math.max(0,sin(PI*Math.min(1,wave*2))) : 0;
-    const cheering = hit>.08+(i%5)*.14 && (mode ? sin(phase)>0 : i%4===1);
-    const clap = sin(phase*2.7);
-    let col = mode===0 ? (clap>.84?1:0) : (clap>.15?2:1);
-    if (cheering || waving) col=2;
-    if (jump>.48 && !waving) col=3;
-    const feet = y-h*amp*(.1*jump+.025*hit+.014*(1+sin(phase)));
-    const lean = h*amp*.038*sin(phase);
-    const height = h*(1+.028*amp*cos(phase*2));
-    const cx = x+lean;
-    ctx.save();
-    ctx.translate(cx,feet);
-    ctx.scale(side,1);
-    ctx.drawImage(fans,col*192+27,row*192,138,192,-height*.36,-height,height*.72,height*1.04);
-    ctx.restore();
-    if (waving) {
-      const grip = cx+side*height*.18;
-      flag(grip,feet-height*.91,size,phase,amp,side,opacity);
+  const backRow = [
+    [215,94,34,3,13],[180,117,41,2,23],[158,136,46,1,61],
+    [136,161,48,0,0],[99,177,52,3,31],[73,196,60,2,68],
+    [44,227,58,1,22],[22,247,63,0,56]
+  ];
+
+  const feverFlags=new Set([4,8,12,14,15]);
+  function fan(i,person,mode,t,amp,hit,side=1,opacity=1) {
+    const [x,y,h,row,size] = person;
+    const phase = t*(2.3+.64*cos(3.94*i))+i*2.39;
+    const waving = mode===2 ? size>0 : mode===1 && feverFlags.has(i);
+    const beat = (t*(.88+.06*sin(i*4))-y*.002+2)%2;
+    const jump = mode===2 && amp ? Math.max(0,sin(PI*Math.min(1,beat*2))) : 0;
+    const cheer = hit>.1+(i%5)*.13;
+    const clap = sin(phase*2.4);
+    // Hands down -> clap -> arms up -> clap. Avoid a static row of
+    // raised arms during a long combo, including on reduced-motion phones.
+    const cycle=(t*(.77+.19*cos(i*4.1))+i*1.63)%4;
+    let col;
+    if (!mode) {
+      col = cycle<.84 ? 0 : cycle<2.2 ? (clap>-.42?1:0) : cycle<3.1 ? 2 : 1;
+      if (cheer && i%3!==0) col=2;
+    } else {
+      col = clap>.18 || (cheer && sin(phase)>0) ? 2 : 1;
+      if (jump>.48) col=3;
     }
+    if (waving) col=2;
+    const bounce = col===2 ? .043 : .024;
+    const feet = y-h*amp*(.11*jump+.05*hit+bounce*(.5+.5*sin(phase*2)));
+    const height = h*(1+.02*amp*cos(phase*2));
+    ctx.save();
+    ctx.translate(x,feet);
+    ctx.scale(side,1);
+    ctx.rotate(amp*(waving ? .13 : .075)*sin(phase));
+    ctx.drawImage(fans,col*192+27,row*192,138,192,-height*.36,-height,height*.72,height*1.04);
+    if (waving) {
+      const width = mode===1 ? size*.76 : size;
+      flag(height*.18,-height*.91,width,phase,amp,opacity,i,t);
+    }
+    ctx.restore();
   }
 
+  function surface(w,h) {
+    const canvas=document.createElement('canvas');
+    canvas.width=w;
+    canvas.height=h;
+    return canvas.getContext('2d');
+  }
+
+  // Bake a soft transverse falloff into each shaft once. Both ends also
+  // fade along its length so the shaft merges into the pool without a seam.
+  function shaft(color) {
+    const c=surface(160,256);
+    for (let y=0;y<256;y++) {
+      const v=y/256;
+      const r=4+76*v;
+      const g=c.createLinearGradient(80-r,0,80+r,0);
+      g.addColorStop(0,color+'00');
+      g.addColorStop(.22,color+'49');
+      g.addColorStop(.5,color+'ed');
+      g.addColorStop(.78,color+'49');
+      g.addColorStop(1,color+'00');
+      c.fillStyle=g;
+      c.globalAlpha=(1-.62*v)*Math.min(1,v*25,(1-v)*6);
+      c.fillRect(0,y,160,1);
+    }
+    return c.canvas;
+  }
+
+  // Brackets are fixed on the façades. Only the illuminated footprint moves.
+  const lamps=[
+    [398,65,257,198,'#4de2ff'],[25,108,218,287,'#ff4d97'],
+    [402,176,197,382,'#ffbc63'],[-5,225,166,478,'#897aff'],
+    [410,300,241,565,'#18ebce'],[-8,386,131,640,'#f356fc']
+  ];
+  const beams=new Map();
   function lights(t,amp,hit) {
     ctx.save();
     ctx.globalCompositeOperation='screen';
-    const colors=['#26d5ff','#ff269c','#ffb235','#5b47ff','#11e9b8','#ec43ff'];
-    colors.forEach((color,i)=>{
-      const p = t*(1.1+i*.09)+i*2.6;
-      const y = 140+93*i+amp*48*sin(p);
-      const x = 332-.29*y+amp*(32+y*.16)*cos(p*.83);
-      const from = i%2 ? 404 : Math.max(-8,159-.37*y);
-      const top = y-168;
-      const r = 32+y*.068;
-      const beam = ctx.createLinearGradient(from,top,x,y);
-      beam.addColorStop(0,color+'b0');
-      beam.addColorStop(1,color+'14');
-      ctx.fillStyle=beam;
-      ctx.beginPath();
-      ctx.moveTo(from-2,top);
-      ctx.lineTo(from+2,top);
-      ctx.lineTo(x+r,y);
-      ctx.lineTo(x-r,y);
-      ctx.fill();
+    lamps.forEach((lamp,i)=>{
+      const [from,top,mx,my,color]=lamp;
+      const p=t*(.79+i*.062)+i*2.6;
+      const x=mx+amp*(32+my*.096)*cos(p);
+      const y=my+amp*50*sin(p*1.41);
+      const r=42+my*.069;
+      const distance=Math.hypot(x-from,y-top);
+      const intensity=.82+.1*sin(p)+.08*hit;
+      ctx.save();
+      ctx.translate(from,top);
+      ctx.rotate(Math.atan2(from-x,y-top));
+      ctx.globalAlpha=.69*intensity;
+      if (!beams.has(color)) beams.set(color,shaft(color));
+      ctx.drawImage(beams.get(color),-r,0,r*2,distance);
+      ctx.restore();
+
       ctx.save();
       ctx.translate(x,y);
-      ctx.scale(1,.28+amp*.09*sin(p));
-      const pool = ctx.createRadialGradient(0,0,0,0,0,r);
-      pool.addColorStop(0,color+'ed');
-      pool.addColorStop(.73,color+'99');
+      ctx.rotate(.12*amp*sin(p));
+      ctx.scale(1,.34+amp*.08*sin(p));
+      const pool=ctx.createRadialGradient(0,0,0,0,0,r);
+      pool.addColorStop(0,color+'fa');
+      pool.addColorStop(.33,color+'c4');
+      pool.addColorStop(.63,color+'55');
       pool.addColorStop(1,color+'00');
-      ctx.globalAlpha=.72+.25*hit;
+      ctx.globalAlpha=intensity;
       ctx.fillStyle=pool;
+      ctx.fillRect(-r,-r,2*r,2*r);
+      ctx.globalAlpha=.24*intensity;
+      ctx.scale(1.45,2.2);
       ctx.fillRect(-r,-r,2*r,2*r);
       ctx.restore();
     });
     ctx.restore();
   }
 
-  // Suspended wire angels and stained-glass butterflies above the far lane.
-  function ornaments(t) {
-    ctx.save();
-    ctx.translate(315,19);
-    ctx.fillStyle='#fff3be';
-    ctx.beginPath();
-    ctx.arc(0,-5,3,0,2*PI);
-    ctx.fill();
-    for (const side of [-1,1]) {
-      ctx.scale(-1,1);
-      for (let n=0;n<5;n++) {
-        ctx.beginPath();
-        ctx.moveTo(0,0);
-        ctx.bezierCurveTo(19,-10+n*4,39,12+n*3,68-n*6,-12+n*4);
-        ctx.strokeStyle=n%2?'#ffb043':'#fff1b7';
-        ctx.lineWidth=1;
-        ctx.setLineDash([1.8,1.2]);
-        ctx.stroke();
+  // Find actual illuminated wire and scale highlights on the transparent
+  // artwork. Cache them as a low-resolution bloom and chasing LED banks.
+  function wireLights(image) {
+    const w=image.width, h=image.height;
+    const art=surface(w,h);
+    art.drawImage(image,0,0);
+    const pixels=art.getImageData(0,0,w,h).data;
+    const halo=surface(Math.ceil(w/8),Math.ceil(h/8));
+    const banks=Array.from({length:6},()=>new Path2D());
+    const spacing=image===fish ? 7 : 10;
+    for (let y=0;y<h;y+=spacing) {
+      for (let x=0;x<w;x+=spacing) {
+        let best=0, sx=0, sy=0;
+        for (let b=y;b<Math.min(y+spacing,h);b++) {
+          for (let a=x;a<Math.min(x+spacing,w);a++) {
+            const i=(b*w+a)*4;
+            const value=(pixels[i+1]+pixels[i+2]*.55)*pixels[i+3]/255;
+            if (value>best) {best=value;sx=a;sy=b;}
+          }
+        }
+        if (best<286) continue;
+        const bank=banks[Math.floor((image===fish?sx:Math.abs(sx-w/2))/34)%6];
+        const radius=spacing*(best>365 ? .23 : .147);
+        bank.moveTo(sx+radius,sy);
+        bank.arc(sx,sy,radius,0,2*PI);
+        halo.fillStyle='#ff7d1522';
+        halo.beginPath();
+        halo.arc(sx/8,sy/8,1.65,0,2*PI);
+        halo.fill();
       }
-      line(0,0,4,15,'#ffe696',3);
-      ctx.setLineDash([]);
     }
+    return {halo:halo.canvas,banks};
+  }
+
+  const lanterns=new Map();
+  function lantern(image,x,y,w,h,t,hit) {
+    if (!lanterns.has(image)) lanterns.set(image,wireLights(image));
+    const {halo,banks}=lanterns.get(image);
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.scale(w/image.width,h/image.height);
+    ctx.globalAlpha=image===fish ? .55 : .94;
+    ctx.drawImage(image,0,0);
+    ctx.globalCompositeOperation='lighter';
+    ctx.globalAlpha=.59+.11*sin(t*2)+.12*hit;
+    ctx.drawImage(halo,0,0,image.width,image.height);
+    ctx.globalAlpha=(image===fish ? .24 : .46)+.09*sin(t*2);
+    ctx.drawImage(image,0,0);
+    ctx.fillStyle='#fff8cb';
+    banks.forEach((bank,i)=>{
+      ctx.globalAlpha=.3+.7*(.5+.5*cos(t*4-i*PI/3))**3;
+      ctx.fill(bank);
+    });
     ctx.restore();
+  }
+
+  function canopy(t,amp,hit) {
+    ctx.save();
+    const sway=amp*sin(t*1.35);
+    const x=68+15*sway, y=395+amp*16*cos(t*1.11);
+    // Warm festoons and the angel occupy the far end of Regent Street.
+    for (const start of [58,87]) {
+      ctx.beginPath();
+      ctx.moveTo(0,start);
+      ctx.quadraticCurveTo(180,start+37,390,start-37);
+      ctx.strokeStyle='#efbb7888';
+      ctx.lineWidth=.8;
+      ctx.stroke();
+      for(let j=0;j<=46;j++) {
+        const u=j/46;
+        ctx.fillStyle=sin(t*3-j*.5)>.3?'#fff5ba':'#ffad4b';
+        ctx.beginPath();
+        ctx.arc(360*u+30*u*u,start+74*u-111*u*u,1.2,0,2*PI);
+        ctx.fill();
+      }
+    }
+    lantern(images.london_angel,45,47+2*sway,344,113,t,hit);
     for (let i=0;i<3;i++) {
       ctx.save();
-      ctx.translate(250+i*53,48+5*sin(i*4+t));
+      ctx.translate(256+i*50,24+6*sin(i*4+t));
       ctx.rotate(.45*sin(t+i));
       ctx.scale(.78+.21*cos(3*t+i),1);
       ctx.fillStyle=['#ff68ad','#65ecff','#ffa643'][i];
@@ -228,6 +340,16 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime, reducedMo
       }
       ctx.restore();
     }
+
+    // The nearer, life-size wire sculpture swings gently on its anchors.
+    // Keep the fish and every light behind the entire runner layer.
+    ctx.translate(x,y);
+    ctx.rotate(-.28+.055*sway);
+    for (const [a,b] of [[74,43],[146,16],[295,22]]) {
+      line(a,b,a-140,-125,'#ffd99766',.65);
+    }
+    lantern(fish,0,0,383,163,t,hit);
+    ctx.restore();
   }
 
   function flecks(mode,t) {
@@ -241,52 +363,18 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime, reducedMo
     ctx.restore();
   }
 
-  function canopy(t,amp,hit) {
-    const y = 54+amp*3*sin(t*1.7);
-    ctx.save();
-    ctx.globalCompositeOperation='screen';
-    ornaments(t);
-    for (let i=0;i<2;i++) {
-      const a=32+i*34;
-      line(0,a,390,a-20,'#f5c18785',.7);
-      for (let x=8;x<390;x+=10) {
-        ctx.fillStyle = sin(x*.2-t*4)>.1?'#ffe594':'#ffb335';
-        ctx.fillRect(x,a-x/19.5,2,2);
-      }
-    }
-    for (const x of [201,259,332]) line(x,66-x/19.5,x,y+32,'#ffe2a7a0',.65);
-    ctx.globalAlpha=.94+.06*hit;
-    ctx.drawImage(fish,174,y,212,90);
-    // A moving chase of amber lights along the rig.
-    for (let j=0;j<28;j++) {
-      const x=182+j*7;
-      const r=1.1+.7*sin(j*.64-5*t);
-      ctx.fillStyle='#ffe3a2';
-      ctx.beginPath();
-      ctx.arc(x,y+5+6*sin(j*PI/27),r,0,2*PI);
-      ctx.fill();
-    }
-    ctx.restore();
-  }
-
   function street(game) {
     const mode=game.inferno?2:game.fever?1:0;
     const motion=festivalMotion();
-    const amp=motion==='off'||(!mode && reducedMotion()) ? 0 : motion==='gentle' ? .36 : 1;
+    const amp=motion==='off' ? 0 : (motion==='gentle' ? .36 : 1);
     const t=amp ? festivalTime(game) : 0;
     const hit=amp*Math.min(1,(game.cheerFlash||0)*1.4);
     ctx.save();
     backdrop(mode);
     if (mode===2) lights(t,amp,hit);
-    // Stagger the second rank to keep the cheer wave out of lockstep.
-    if (mode===2) {
-      for (let j=0;j<8;j++) {
-        const y=100+18*j;
-        fan(24-j,237-y*.85,y,35+j*3,j%4,28+j*3,mode,t,amp,hit);
-      }
-    }
-    crowd.forEach(([x,y,h,row,size],i)=>{
-      if (mode || i%3===0 || i===15) fan(i,x,y,h,row,size,mode,t,amp,hit);
+    if (mode===2) backRow.forEach((person,j)=>fan(17+j,person,mode,t,amp,hit));
+    crowd.forEach((person,i)=>{
+      if (mode || person[5]) fan(i,person,mode,t,amp,hit);
     });
     if (mode && amp) flecks(mode,t);
     if (mode===2) {
@@ -297,7 +385,7 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime, reducedMo
         const distance=Math.hypot((game.runnerX(runner)-285)*.8,runner.y-476);
         opacity=Math.min(opacity,Math.max(.32,(distance-40)/90));
       }
-      fan(16,375,711,138,1,116,mode,t,amp,hit,-1,opacity);
+      fan(16,[376,720,129,1,134],mode,t,amp,hit,-1,opacity);
     }
     ctx.restore();
   }

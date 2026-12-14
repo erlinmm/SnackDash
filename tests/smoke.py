@@ -380,6 +380,9 @@ async def check_london(browser):
     assert await page.locator('#cityInvitationName').inner_text()=='LONDON'
     await page.evaluate("document.querySelector('#cityInvitationVisit').click()")
     for event in range(10):
+        # System reduce selects gentle motion. The explicit Off control
+        # remains available for players who need a fully still background.
+        await page.emulate_media(reduced_motion='reduce' if event==1 else 'no-preference')
         await page.evaluate("""event=>{
           document.querySelectorAll('#tokyoStaff button')[event%2].click();
           document.querySelectorAll('.level-tile')[event].click();
@@ -389,13 +392,20 @@ async def check_london(browser):
           g.phase='playing';g.goFlash=0;
           const c=document.querySelector('#scene').getContext('2d');
           const draw=c.drawImage, grad=c.createRadialGradient;
-          let poses, flags, lamps, fish;
+          const normalGestures=new Set(), flagSizes=new Set();
+          let poses, flags, lamps, fish, angel;
           const feverGestures=new Set();
           let feverFlags=0;
           c.drawImage=function(img,...a){
             if(img.width===768 && img.height===768)poses.push(a[0]);
-            if(img.width===240 && img.height===120)flags.push(c.getTransform().b);
-            if(img.width===600 && img.height<300)fish++;
+            if(img.width===240 && img.height===120){
+              flags.push(c.getTransform().b);
+              flagSizes.add(Math.round(a[7]));
+            }
+            if(img.width===960 && img.height===320)
+              angel=Math.max(angel,c.getTransform().a*img.width);
+
+            if(img.width===600 && img.height<300)fish=Math.max(fish,c.getTransform().a*img.width);
             draw.call(c,img,...a);
           };
           c.createRadialGradient=function(...args){
@@ -406,12 +416,17 @@ async def check_london(browser):
             for(let k=0;k<=10;k++){
               const samples=[], gestures=[];
               for(const dt of [.07,.36]){
-                g.sceneTime+=dt;
-                poses=[];flags=[];lamps=fish=0;
+                g.sceneTime+=event===1 ? dt*2.5 : dt;
+                poses=[];flags=[];lamps=fish=angel=0;flagSizes.clear();
                 g.draw();
                 if(!poses.length || !!flags.length!==(k>=5) || !!fish!==(k>=10))
                   throw Error('Unexpected crowd, flags or lantern at '+k);
+                if(k<5)normalGestures.add(poses.join(','));
+                if(k===5 && normalGestures.size<3)throw Error('Static Normal spectators');
                 if(k===10 && lamps<6)throw Error('Missing light pools');
+                if(k===10 && Math.min(fish,angel)<c.canvas.width*.8)
+                  throw Error('Lanterns must span the street');
+                if(k===10 && flagSizes.size<7)throw Error('Uniform flag sizes');
                 if(k>=5 && k<10){
                   feverGestures.add(poses.join(','));
                   feverFlags=flags.length;
