@@ -856,7 +856,10 @@
       const {numbers,held}=this.director.createLineup();
       this.supplies=this.director.createSupplies(numbers,held);
       this.runners=[];this.departing=[];this.nextId=1;this.score=0;this.correct=0;this.wrong=0;
-      this.combo=0;this.fever=false;this.inferno=false;this.maxCombo=0;this.feverImpact=0;this.feverHits=0;this.usedSupplies=[];
+      // Debug only seeds the opening streak. Hits and misses follow normal rules.
+      this.combo=debugMode?Number($('debugModeSelect').value):0;
+      this.fever=this.combo>=5;this.inferno=this.combo>=10;this.maxCombo=this.combo;
+      this.feverImpact=0;this.feverHits=0;this.usedSupplies=[];
       this.hitstopRemaining=0;this.shakeRemaining=0;this.shakePower=0;this.impactClock=0;this.impactFlash=0;
       this.remaining=config.seconds;this.sceneTime=0;this.phase='countdown';this.countdown=1.5;
       this.lastCountdownDigit=4;this.throwing=null;this.swapCue=null;this.effects=[];this.confetti=[];
@@ -2469,6 +2472,7 @@
   }
   function setDebugMode(enabled){
     debugMode=Boolean(enabled);
+    $('debugModeSelect').value='0';
     resetPasswordQueue();
     if(!debugMode){
       selectedCity=clamp(selectedCity,0,availableCities()-1);

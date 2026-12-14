@@ -33,7 +33,14 @@
           <option value="zh-Hans">简体中文</option>
         </select>
       </div>
-      <div class="debug-indicator hidden" id="debugIndicator" data-i18n="debug.indicator">🛠 DEBUG MODE · RESULTS NOT SAVED</div>
+      <div class="debug-indicator hidden" id="debugIndicator">
+        <span data-i18n="debug.indicator">🛠 DEBUG MODE · RESULTS NOT SAVED</span>
+        <select id="debugModeSelect" aria-label="Starting mode" data-i18n-aria-label="debug.startMode" autocomplete="off">
+          <option value="0" data-i18n="debug.normal">Normal</option>
+          <option value="5">Fever</option>
+          <option value="10">Inferno</option>
+        </select>
+      </div>
       <div class="intro-card">
         <div class="intro-copy">
           <span class="eyebrow" data-i18n="intro.kicker">THE BIGGEST LITTLE SNACK TOUR</span>

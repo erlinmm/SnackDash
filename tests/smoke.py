@@ -484,15 +484,22 @@ async def check_city_mode_rendering(browser):
     errors=[]
     page.on('pageerror',lambda e: errors.append(str(e)))
     await page.set_content(full_tour_fixture(),wait_until='load')
+    mode_picker=page.locator('#debugModeSelect')
+    assert not await mode_picker.is_visible()
     # The built-in debug code opens all city choices without changing saves.
     for race in [1,9,8,6]:
         await page.locator('.level-tile').nth(race-1).click()
     assert await page.locator('.city-stop.open').count()==10
+    assert await mode_picker.is_visible()
+    assert await mode_picker.input_value()=='0'
     paints=[]
     for city in range(10):
+        combo=(5,10,0)[city%3]
+        await mode_picker.select_option(str(combo))
         await page.locator('.city-stop').nth(city).click()
         assert await page.locator('#tokyoStaff').is_visible() == (city in (0, 1))
         await page.locator('#startBtn').click()
+        assert await page.evaluate("() => {const g=SnackDashDebug.getGame();return [g.combo,g.maxCombo,g.fever,g.inferno]}")==[combo,combo,combo>=5,combo>=10]
         result=await page.evaluate("""(city) => {
           const g=window.SnackDashDebug.getGame();
           if(g.config.cityIndex!==city)throw Error('Wrong city scene');
@@ -516,6 +523,9 @@ async def check_city_mode_rendering(browser):
         paints.append(tuple(result[0]))
         await page.locator('#levelsBtn').click()
     assert not errors,errors
+    await page.locator('#exitDebugBtn').click()
+    assert not await mode_picker.is_visible()
+    assert await mode_picker.input_value()=='0'
     # Verify city-specific character placements and distinct outfit palettes.
     actor_scenes=await page.evaluate("() => [...Array(10)].map((_,i)=>window.SnackDashDebug.getVolunteerScene(i))")
     assert len({c['shirt'] for c in actor_scenes})==10,actor_scenes
