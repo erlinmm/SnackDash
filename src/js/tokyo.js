@@ -1051,7 +1051,8 @@ function createTokyoRenderer({
       if (game.phase === 'celebrate') lift = Math.max(lift, 12 * Math.abs(Math.sin(game.sceneTime * 10)));
     }
     const londonStation = game.config?.cityIndex === 2;
-    const x = londonStation ? 109 : stationX;
+    // Leave a narrow gap between the leading shoe and the painted kerb.
+    const x = londonStation ? london.projectX(stationY, -1) - 2 - 13 * aspectCorrection : stationX;
     const y = stationY - lift;
     // Same scale for both volunteers and all three sets of clothes.
     // The station is just in front of the nearest cheering row.
