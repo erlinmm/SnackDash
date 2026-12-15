@@ -2,12 +2,12 @@
 (function(root) {
   'use strict';
 
-  // Race number controls endurance. The city controls all arithmetic rules.
+  // Field size and pace still progress within each one-minute city tour.
   const RACE_FORMATS = [
-    {runners:6,seconds:40,raceBand:'QUARTER MARATHON'},
-    {runners:7,seconds:60,raceBand:'HALF MARATHON'},
-    {runners:8,seconds:90,raceBand:'FULL MARATHON'},
-    {runners:8,seconds:120,raceBand:'ULTRA MARATHON'}
+    {runners:6,raceBand:'QUARTER MARATHON'},
+    {runners:7,raceBand:'HALF MARATHON'},
+    {runners:8,raceBand:'FULL MARATHON'},
+    {runners:8,raceBand:'ULTRA MARATHON'}
   ];
   const SUPPLY_MIN = 2, SUPPLY_MAX = 12, BOSS_SUPPLY_MAX = 13;
   // Cities 1–9: the six remaining numbers split 77% equally.
@@ -32,13 +32,17 @@
     [1,0,0], [.8,.2,0], [.7,.2,.1], [.6,.3,.1], [.5,.3,.2],
     [.4,.3,.3], [.3,.4,.3], [.2,.4,.4], [.1,.5,.4], [.1,.4,.5]
   ]);
-  function runnerPoolProbabilities(difficulty){return CITY_GROUP_TARGETS[difficulty-1].slice();}
+  function interpolate(table,difficulty){
+    const lo=Math.floor(difficulty), fraction=difficulty-lo;
+    return table[lo-1].map((x,i)=>fraction ? x+(table[lo][i]-x)*fraction : x);
+  }
+  function runnerPoolProbabilities(difficulty){return interpolate(CITY_GROUP_TARGETS,difficulty);}
 
   // Randomized cumulative rounding keeps the total exact and preserves each
-  // group's expected count for any field size. Targets are in tenths.
+  // group's expected count for any field size. Ninety slots cover tenths split across nine transitions.
   function rosterCounts(config,offset){
     const [basic,medium]=runnerPoolProbabilities(config.difficulty);
-    const count=p=>Math.floor((Math.round(10*p)*config.runners+offset)/10);
+    const count=p=>Math.floor((Math.round(90*p)*config.runners+offset)/90);
     const a=count(basic), ab=count(basic+medium);
     return [a,ab-a,config.runners-ab];
   }
@@ -47,61 +51,66 @@
   // of same-group replacements diversify the actual opening lineup.
   const ROSTER_SEEDS = {
     1:{
-      "0,3,3":[[104,125,132,160,320,378],[98,100,125,288,208,700],[105,120,144,225,832,396],[91,105,98,660,450,448]],
-      "1,2,3":[[22,130,110,484,495,360],[4,144,84,792,450,728],[56,105,140,784,441,286],[30,125,143,352,375,625]],
-      "0,3,4":[[135,132,117,756,825,880,605],[108,121,99,468,735,330,384],[99,100,135,972,495,231,507],[120,128,91,875,550,675,704]],
-      "1,2,4":[[65,108,110,784,243,500,400],[10,112,90,750,351,900,275],[70,128,135,195,198,250,240],[28,112,135,468,162,990,525]],
-      "1,3,3":[[25,112,91,140,486,625,605],[16,105,135,144,189,273,891],[8,99,120,117,525,784,490],[70,98,135,117,243,252,231]],
-      "0,4,4":[[125,98,130,96,800,784,350,280],[99,84,90,117,704,594,154,385],[98,125,99,130,525,160,882,750],[120,105,84,108,378,572,625,972]],
-      "1,3,4":[[63,105,130,112,363,900,294,567],[12,96,130,125,378,675,198,432],[5,91,100,140,693,525,675,576],[77,110,125,105,1000,875,729,338]]
+      "0,3,3":[[130,144,100,320,896,490],[128,90,144,308,975,891],[100,90,135,936,330,175],[84,117,98,486,224,245]],
+      "1,2,3":[[81,112,143,180,486,528],[60,135,117,315,192,220],[81,98,91,420,675,1000],[32,88,121,484,260,210]],
+      "0,3,4":[[135,121,100,288,484,182,256],[84,88,135,189,364,693,392],[90,128,100,800,196,256,312],[99,84,125,700,676,225,363]],
+      "1,2,4":[[66,135,84,507,800,297,972],[36,100,117,440,675,196,315],[16,112,88,455,225,245,200],[39,120,88,405,363,675,616]],
+      "1,3,3":[[63,125,88,143,396,165,385],[64,100,121,135,630,486,650],[77,143,99,84,308,875,960],[45,88,121,135,704,832,660]],
+      "0,4,4":[[126,100,112,125,196,242,308,624],[125,98,128,126,693,280,234,384],[105,140,144,135,385,896,176,507],[121,130,110,100,896,840,352,729]],
+      "1,3,4":[[28,112,121,120,286,308,396,224],[56,132,110,130,160,385,693,400],[63,110,121,88,320,286,192,176],[50,91,84,88,405,154,352,625]]
     },
     2:{
-      "1,3,2":[[11,84,100,96,560,486],[32,126,110,84,242,448],[28,84,128,99,693,500],[44,99,98,140,750,224]],
-      "2,2,2":[[32,70,108,128,252,176],[49,50,128,132,770,968],[5,63,121,88,560,756],[25,64,105,125,726,660]],
-      "2,3,1":[[9,7,84,110,98,315],[24,75,121,144,110,154],[22,32,120,105,98,216],[75,27,144,105,121,630]],
-      "2,2,3":[[48,54,121,125,448,490,150],[50,49,120,132,189,297,294],[77,3,105,98,980,864,147],[8,45,125,96,440,640,154]],
-      "2,3,2":[[66,14,90,135,144,891,168],[49,35,110,144,98,968,462],[7,28,99,125,108,245,224],[16,25,125,121,99,378,784]],
-      "3,2,2":[[22,3,7,140,98,162,528],[49,15,6,125,128,256,495],[49,22,63,110,84,243,200],[36,9,25,110,112,686,891]],
-      "2,3,3":[[6,45,98,99,135,512,320,162],[81,66,96,90,99,486,280,294],[10,22,105,144,125,605,175,242],[32,5,99,84,140,588,448,196]],
-      "2,4,2":[[8,15,144,135,100,121,484,490],[64,16,88,98,135,108,896,500],[22,64,100,125,90,121,875,729],[33,75,108,120,135,125,250,242]],
-      "3,3,2":[[2,20,14,140,125,135,880,675],[35,28,12,135,110,125,800,392],[25,56,50,125,140,99,324,880],[9,44,63,105,126,110,189,288]],
-      "1,2,3":[[24,88,140,729,588,675],[50,98,132,500,256,768],[7,88,125,165,147,400],[21,99,125,165,825,648]],
-      "1,3,3":[[12,135,110,98,147,242,400],[7,125,120,121,484,275,540],[15,121,110,88,693,336,375],[25,88,126,132,704,243,770]],
-      "1,3,4":[[30,135,105,99,252,225,375,400],[22,90,144,121,729,686,1000,243],[50,112,100,121,540,400,250,825],[24,135,125,100,525,594,308,640]],
-      "1,4,3":[[22,105,135,96,110,196,972,250],[55,135,105,110,125,480,686,500],[33,105,121,144,135,405,165,440],[21,125,135,100,96,175,594,770]],
-      "0,3,3":[[112,100,110,576,147,648],[144,88,112,567,160,875],[98,121,100,324,576,245],[121,98,128,875,270,198]],
-      "0,4,3":[[121,135,128,110,385,198,770],[90,98,128,105,165,480,735],[112,108,99,110,875,672,147],[100,125,121,140,216,825,945]],
-      "1,4,2":[[50,99,121,126,90,729,288],[27,90,126,121,132,810,256],[7,121,105,125,96,864,405],[44,140,125,135,84,220,256]],
-      "0,4,4":[[100,108,135,112,250,968,875,704],[88,110,105,121,726,363,405,660],[125,105,99,100,324,605,392,800],[98,88,125,100,225,672,825,324]]
+      "1,3,2":[[33,90,125,105,704,420],[40,110,98,135,378,825],[54,84,110,100,243,392],[44,96,126,98,192,250]],
+      "2,2,2":[[54,21,98,132,250,980],[14,63,121,128,700,216],[49,32,100,88,315,462],[80,64,120,121,756,896]],
+      "2,3,1":[[32,80,121,110,132,594],[14,49,112,99,98,270],[75,28,110,98,144,486],[36,32,125,112,105,605]],
+      "2,2,3":[[64,60,105,88,484,189,450],[35,25,96,110,198,196,640],[44,27,125,128,726,625,350],[18,63,96,100,231,825,375]],
+      "2,3,2":[[27,64,96,140,125,385,256],[32,33,98,99,126,225,320],[36,81,121,84,105,350,352],[22,77,112,132,128,490,882]],
+      "3,2,2":[[72,33,70,128,108,640,352],[22,54,33,120,98,363,504],[64,63,42,108,140,220,231],[18,75,14,121,96,810,462]],
+      "2,3,3":[[28,80,96,121,128,729,616,192],[21,55,99,84,98,567,250,352],[42,15,112,84,98,363,189,686],[22,35,135,108,88,330,625,275]],
+      "2,4,2":[[35,75,121,120,98,135,605,675],[25,28,90,121,128,98,675,440],[49,16,121,100,108,140,243,175],[14,64,88,126,125,128,275,768]],
+      "3,3,2":[[50,15,33,90,105,112,363,600],[64,21,77,140,98,132,504,405],[80,14,66,108,98,99,500,256],[33,14,18,121,140,108,392,500]],
+      "1,2,3":[[35,99,100,168,210,495],[24,144,99,490,200,147],[63,128,121,588,500,150],[22,135,88,700,162,768]],
+      "1,3,3":[[33,88,98,135,165,363,972],[15,98,126,140,375,154,432],[44,110,99,132,512,700,216],[27,128,140,121,360,175,308]],
+      "1,3,4":[[50,125,105,112,840,605,686,675],[20,135,121,125,432,605,200,700],[40,125,108,88,800,882,512,686],[16,108,140,125,528,405,220,196]],
+      "1,4,3":[[56,128,88,135,96,896,700,392],[21,100,98,126,128,660,224,693],[18,125,140,128,132,512,594,294],[20,126,100,128,121,700,480,275]],
+      "0,3,3":[[120,88,121,990,448,196],[100,84,99,175,192,176],[108,98,126,600,198,162],[108,98,88,891,900,567]],
+      "0,4,3":[[100,88,125,112,792,625,588],[121,88,100,125,875,810,294],[99,98,125,144,330,162,567],[112,125,99,135,270,576,375]],
+      "1,4,2":[[21,128,90,108,121,405,378],[24,90,144,98,125,726,245],[25,126,99,98,120,154,363],[32,128,84,140,135,242,512]],
+      "0,4,4":[[99,128,100,121,176,448,400,972],[110,121,98,128,270,968,605,875],[84,98,108,112,243,147,176,550],[110,84,128,96,242,500,686,162]]
     },
     3:{
-      "6,0,0":[[42,40,56,30,44,14],[25,3,60,70,2,27],[25,60,11,66,3,16],[9,2,40,63,35,81]],
-      "7,0,0":[[2,18,49,21,10,72,15],[4,44,80,45,30,7,36],[55,14,72,4,27,30,2],[48,20,30,81,36,63,35]],
-      "8,0,0":[[8,56,80,36,7,20,16,3],[10,18,70,42,36,55,7,4],[22,77,72,2,15,33,3,27],[49,77,20,60,32,35,36,11]],
-      "4,2,0":[[9,36,49,56,105,144],[14,25,48,64,96,105],[60,35,36,56,120,112],[64,63,3,55,84,96]],
-      "5,1,0":[[48,81,30,20,63,112],[72,33,25,45,50,144],[7,11,3,60,72,128],[20,36,55,7,48,110]],
-      "5,2,0":[[66,56,20,60,4,125,132],[33,63,6,55,72,96,125],[44,42,77,27,50,140,96],[16,24,75,45,70,108,98]],
-      "6,1,0":[[55,50,45,2,80,72,110],[49,40,42,27,12,50,88],[16,70,60,63,72,30,98],[56,64,2,20,14,60,108]],
-      "6,2,0":[[3,55,50,77,70,16,120,121],[22,9,21,40,33,70,84,144],[63,2,12,16,33,70,100,108],[27,11,55,75,5,70,128,112]],
-      "7,1,0":[[60,27,45,28,77,8,80,121],[22,3,20,75,21,60,12,99],[80,7,33,25,14,30,48,98],[44,60,20,15,49,2,77,144]],
-      "4,1,1":[[55,63,7,54,144,784],[35,45,28,77,99,288],[30,63,20,56,108,600],[3,36,44,28,96,616]],
-      "4,2,1":[[10,77,16,7,125,108,990],[4,27,30,28,110,144,168],[11,36,64,14,120,110,385],[63,54,80,49,100,144,245]],
-      "5,1,1":[[72,70,9,35,64,100,264],[56,33,50,24,48,88,490],[70,24,81,21,40,112,270],[22,7,25,2,4,108,165]],
-      "5,2,1":[[20,9,2,80,63,112,121,420],[44,49,6,40,7,112,110,396],[56,35,22,14,45,88,108,495],[35,40,10,8,18,98,126,864]],
-      "6,1,1":[[3,63,55,20,22,14,84,320],[63,54,20,24,18,40,88,924],[11,14,36,20,7,50,132,250],[63,48,11,6,70,77,112,320]],
-      "3,2,1":[[10,3,60,98,135,756],[10,11,25,99,84,980],[27,72,7,100,132,640],[20,9,63,120,84,896]],
-      "4,3,0":[[63,77,10,6,132,121,90],[25,24,63,5,105,126,88],[36,12,81,28,90,110,105],[15,18,70,2,84,99,121]],
-      "4,3,1":[[42,48,32,63,121,140,144,220],[8,14,33,35,108,84,121,440],[42,70,9,44,121,90,144,160],[60,72,25,32,140,112,108,490]],
-      "5,3,0":[[20,15,24,27,70,105,120,126],[8,2,35,45,9,96,140,99],[66,50,10,55,56,112,98,90],[24,10,56,25,22,121,84,140]],
-      "3,1,2":[[32,10,3,110,720,196],[50,12,56,120,363,462],[80,30,20,144,275,792],[10,2,33,128,528,945]],
-      "3,2,2":[[75,63,80,108,105,192,375],[81,35,70,98,100,648,672],[20,35,49,110,144,600,315],[60,80,11,98,126,600,378]],
-      "3,3,1":[[20,72,6,96,110,105,770],[55,56,36,88,121,126,240],[5,44,60,135,99,84,375],[42,8,63,132,90,99,350]],
-      "4,2,2":[[12,10,9,70,132,126,896,594],[3,77,32,80,99,98,180,968],[25,16,42,56,121,120,242,405],[16,14,45,36,88,140,726,216]],
-      "2,2,2":[[3,44,144,84,224,968],[45,81,84,88,660,1000],[55,35,120,132,180,154],[54,2,105,140,1000,891]],
-      "2,2,3":[[50,54,132,144,800,378,875],[3,33,105,126,168,275,616],[27,5,125,84,252,735,486],[24,2,88,121,231,500,540]],
-      "2,3,2":[[4,32,108,125,110,810,220],[9,40,112,140,96,432,440],[4,33,121,132,140,750,200],[2,49,108,128,125,245,405]],
-      "3,2,3":[[56,49,10,105,132,648,300,495],[20,44,18,135,96,462,384,980],[50,25,35,96,132,175,704,525],[75,15,77,144,126,225,256,242]],
-      "3,3,2":[[21,11,40,98,100,121,672,825],[40,36,21,112,90,108,165,686],[49,64,14,125,100,108,490,288],[6,80,60,132,112,88,308,770]]
+      "tokyo1":[[81,25,30,63,48,50],[11,35,60,72,9,70],[75,28,40,80,21,27],[33,21,50,9,44,60]],
+      "tokyo2":[[7,33,11,80,30,14],[6,27,80,7,50,77],[9,40,60,24,11,7],[27,16,49,80,60,55]],
+      "tokyo3":[[45,63,70,20,4,27],[30,70,49,40,9,7],[60,49,15,32,80,81],[63,35,50,60,28,21]],
+      "tokyo4":[[21,30,70,55,36,77,7],[42,81,60,49,50,77,11],[70,30,49,11,48,7,27],[80,42,77,21,55,7,30]],
+      "tokyo5":[[7,60,20,81,49,24,35],[77,11,7,60,54,21,40],[49,63,24,7,70,35,60],[60,24,80,55,11,77,21]],
+      "tokyo6":[[25,77,30,49,63,72,40],[45,30,80,77,7,36,11],[49,27,36,40,11,30,25],[80,77,25,11,54,60,27]],
+      "tokyo7":[[42,50,80,11,55,54,64,27],[24,50,64,45,70,49,22,18],[35,55,56,81,25,54,11,48],[27,36,56,54,70,80,22,7]],
+      "8,0,0":[[16,18,42,81,77,55,72,75],[70,75,18,30,16,48,56,27],[49,22,32,25,33,16,21,45],[18,25,50,30,72,21,63,64]],
+      "7,1,0":[[80,22,81,36,48,35,25,88],[21,80,18,30,27,15,72,112],[66,35,75,21,16,48,63,135],[36,70,24,50,75,15,14,144]],
+      "6,2,0":[[33,21,48,22,70,72,140,100],[64,54,48,33,55,36,121,135],[21,56,50,15,35,36,132,99],[66,72,42,21,60,24,99,100]],
+      "4,2,0":[[45,77,48,80,90,144],[48,20,21,32,110,132],[22,81,27,24,100,120],[49,30,56,16,90,99]],
+      "5,1,0":[[48,22,25,77,56,96],[63,50,40,54,80,126],[36,22,54,55,50,100],[70,64,33,80,42,108]],
+      "4,1,1":[[81,21,22,36,132,525],[80,49,50,24,121,385],[21,72,33,15,96,180],[60,63,21,48,88,675]],
+      "5,1,1":[[36,66,55,22,16,140,840],[80,35,27,54,72,88,242],[33,80,64,49,42,126,500],[49,80,66,33,63,100,360]],
+      "5,2,0":[[25,72,14,44,80,132,98],[20,22,72,21,16,126,100],[56,21,80,14,81,99,121],[33,16,20,64,80,84,132]],
+      "6,1,0":[[60,35,49,45,25,80,132],[60,81,56,27,35,32,125],[32,35,24,33,66,50,110],[54,72,42,25,22,49,88]],
+      "5,2,1":[[44,22,72,21,32,110,108,784],[56,72,28,81,77,144,121,550],[48,66,72,60,27,110,105,294],[36,28,35,45,54,110,98,968]],
+      "6,1,1":[[55,33,16,27,45,49,88,175],[44,70,45,28,48,72,120,462],[33,30,25,50,72,28,121,352],[70,25,35,81,16,40,99,945]],
+      "4,2,1":[[63,21,44,40,135,88,675],[42,22,36,21,144,100,280],[32,54,30,28,99,110,700],[45,56,49,44,144,120,176]],
+      "5,3,0":[[32,20,80,22,42,132,140,84],[50,40,36,28,14,135,121,126],[70,63,24,27,22,88,84,99],[28,56,20,22,36,144,140,90]],
+      "4,3,1":[[24,50,64,36,132,100,110,896],[80,21,77,14,144,88,108,625],[80,48,77,22,99,108,90,363],[22,56,28,77,99,100,108,720]],
+      "3,2,1":[[16,70,54,120,121,576],[75,24,49,108,90,840],[80,24,77,90,126,385],[22,35,60,108,112,288]],
+      "4,3,0":[[33,40,81,27,84,96,90],[77,25,33,14,126,120,96],[20,33,22,70,96,112,120],[16,80,21,54,120,126,121]],
+      "3,1,2":[[14,20,63,126,512,640],[24,14,70,90,880,784],[15,56,49,99,880,1000],[44,77,55,96,264,693]],
+      "3,2,2":[[44,66,48,120,112,512,350],[32,18,25,125,112,275,693],[20,22,45,110,128,648,990],[22,64,80,99,98,198,250]],
+      "3,3,1":[[55,45,24,105,112,108,315],[50,54,60,88,90,96,231],[33,60,28,96,88,105,550],[56,44,24,132,125,112,735]],
+      "4,2,2":[[28,33,80,54,108,140,225,336],[54,14,28,44,98,99,1000,720],[27,42,44,35,100,121,216,968],[27,75,33,21,88,120,270,180]],
+      "2,2,2":[[49,33,96,98,500,528],[55,77,120,98,756,280],[50,49,100,96,484,672],[75,30,98,108,840,896]],
+      "2,2,3":[[49,56,135,90,550,792,770],[30,28,88,84,196,200,924],[18,35,99,128,784,432,490],[42,33,96,88,175,720,980]],
+      "2,3,2":[[48,72,121,140,90,605,968],[20,60,121,125,105,945,360],[27,66,125,126,140,616,440],[49,18,121,144,125,576,880]],
+      "3,2,3":[[22,63,32,99,132,770,528,625],[44,22,72,90,128,900,175,168],[22,63,77,132,121,675,147,240],[28,24,40,128,99,385,588,250]],
+      "3,3,2":[[77,66,72,98,88,90,198,420],[75,48,27,132,98,140,704,216],[70,32,77,90,99,128,441,432],[40,66,32,121,125,90,686,392]]
     }
   };
   const SUPPLY_PROBABILITIES = Object.freeze({
@@ -126,26 +135,41 @@
     {id:'newyork',name:'NEW YORK',country:'USA',icon:'🗽',landmark:'CITY SKYLINE',color:'#e7b45e',sky:'#fff0d1',subtitle:'Big Apple Bonanza'},
     {id:'sydney',name:'SYDNEY',country:'Australia',icon:'🦘',landmark:'OPERA HOUSE',color:'#76b9aa',sky:'#def7ed',subtitle:'Harbour-side Hero'}
   ];
+  const TOKYO_SUPPLIES=[
+    [2,5,10], [2,3,5,10], [2,3,5,10], [2,3,5,6,10],
+    [2,3,4,5,6,10], [2,3,4,5,6,9,10], [2,3,4,5,6,8,9,10]
+  ];
+  function raceDifficulty(cityIndex,event){
+    if(cityIndex===0)return event<=8 ? 1 : event===9 ? 1.5 : 2;
+    if(cityIndex<=2)return cityIndex+1+(event-1)/9;
+    return cityIndex+1;
+  }
   const LEVELS=Array.from({length:100},(_,idx)=>{
     const level=idx+1,cityIndex=Math.floor(idx/10),event=idx%10+1;
-    const difficulty=cityIndex+1;
+    const difficulty=raceDifficulty(cityIndex,event);
+    const lesson=cityIndex===0 && TOKYO_SUPPLIES[event-1];
+    const supplyMax=difficulty===10?BOSS_SUPPLY_MAX:SUPPLY_MAX;
+    const allowed=lesson || Array.from({length:supplyMax-1},(_,i)=>i+2);
+    const slots=Math.min(4,allowed.length);
     return {
       level,cityIndex,event,difficulty,
       ...RACE_FORMATS[Math.floor((event-1)/3)],
-      supplyMax:difficulty===10?BOSS_SUPPLY_MAX:SUPPLY_MAX,
-      runnerMax:difficulty===1?81:1000,
+      seconds:60,supplyMax:Math.max(...allowed),allowed,slots,
+      openingChoices:difficulty===10?4:Math.min(7,allowed.length),
+      seedKey:lesson?'tokyo'+event:null,
+      runnerMax:difficulty===1?81:difficulty<=2?144:1000,
       minMatches:difficulty<=6?2:1,
       maxMatches:difficulty<=6?3:difficulty===10?1:2,
       pace:1+(event-1)*.01
     };
   });
   // A city's marathon committee invites the player to the next city after
-  // ANY nine of its ten races have been won. The tenth race stays playable.
+  // all ten races have been won. Existing unlocks are retained.
   // This computes eligibility only: the UI commits unlocks on menu entry.
-  function cityUnlockedCount(best){
-    let count=1;
-    for(let i=0;i<CITIES.length-1;i++){
-      if(cityCleared(best,i)<9)break;
+  function cityUnlockedCount(best,unlocked=1){
+    let count=unlocked;
+    for(let i=unlocked-1;i<CITIES.length-1;i++){
+      if(cityCleared(best,i)<10)break;
       count++;
     }
     return count;
@@ -309,9 +333,9 @@ function easiestDifficultyForSupply(s,numbers){
   }
   return best;
 }
-function lineupDifficultyHistogram(numbers,supplyMax){
+function lineupDifficultyHistogram(numbers,allowed){
   const hist=[0,0,0,0,0];
-  for(let s=SUPPLY_MIN;s<=supplyMax;s++){
+  for(const s of allowed){
     const best=easiestDifficultyForSupply(s,numbers);
     if(best)hist[best.level-1]++;
   }
@@ -327,8 +351,7 @@ function difficultyDistance(hist,target){
   for(let i=0;i<5;i++)sum+=Math.abs((norm[i]||0)-(target[i]||0));
   return sum;
 }
-function supplyDifficultyWeight(difficulty,level){
-  const target=CITY_PAIR_DIFFICULTY_TARGETS[difficulty-1]||CITY_PAIR_DIFFICULTY_TARGETS[0];
+function supplyDifficultyWeight(target,level){
   return (target[level-1]||0) + 1e-6;
 }
 
@@ -337,7 +360,13 @@ function supplyDifficultyWeight(difficulty,level){
       this.config = config;
       this.rng = rng;
       this.supplyMax = config.supplyMax;
+      this.pairTargets=interpolate(CITY_PAIR_DIFFICULTY_TARGETS,config.difficulty);
       this.probabilities = config.difficulty===10 ? BOSS_SUPPLY_PROBABILITIES : SUPPLY_PROBABILITIES;
+      if(config.seedKey){
+        const weights=config.allowed.map(n=>config.event===3 && n===3 ? 2 : 1);
+        const sum=weights.reduce((a,b)=>a+b,0);
+        this.probabilities=Object.fromEntries(config.allowed.map((n,i)=>[n,weights[i]/sum]));
+      }
       this.recentSupplies = []; // Last three issued supplies (rolling four exclusion)
       this.issuedCounts = Object.fromEntries(
         Array.from({length:this.supplyMax-SUPPLY_MIN+1},(_,i)=>[i+SUPPLY_MIN,0])
@@ -353,7 +382,10 @@ function supplyDifficultyWeight(difficulty,level){
 
     validSupplies(numbers) {
       const c=this.config,available=[];
-      for(let s=SUPPLY_MIN;s<=this.supplyMax;s++) {
+      for(const s of c.allowed) {
+        // Keep small bibs in the full pool but never issue an equal
+        // number at the start. A later catch may change a bib to any value.
+        if(!this.dynamicMode && numbers.includes(s))continue;
         const n=countMatches(s,numbers);
         if(this.dynamicMode ? n>=1 : n>=c.minMatches&&n<=c.maxMatches)available.push(s);
       }
@@ -362,8 +394,8 @@ function supplyDifficultyWeight(difficulty,level){
 
     createLineup() {
       const c=this.config,rng=this.rng;
-      const counts=rosterCounts(c,randInt(rng,0,9));
-      const key=counts.join(',');
+      const counts=rosterCounts(c,randInt(rng,0,89));
+      const key=c.seedKey || counts.join(',');
       const rosterPool=ROSTER_SEEDS[c.maxMatches][key];
       if(!rosterPool?.length)throw Error(`Missing solvable roster for difficulty ${c.difficulty}, groups ${key}`);
       const numbers=shuffle(rng,pick(rng,rosterPool).slice());
@@ -378,7 +410,7 @@ function supplyDifficultyWeight(difficulty,level){
         }
       }
       this.recentBibs=numbers.slice();
-      if(this.validSupplies(numbers).length<(c.difficulty===10?4:7))throw new Error('Runner mix has too few viable supplies');
+      if(this.validSupplies(numbers).length<c.openingChoices)throw new Error('Runner mix has too few viable supplies');
       if(c.difficulty===10&&!this.validSupplies(numbers).includes(13))throw new Error('Sydney must offer a matching supply 13');
       this.recentSupplies=[];this.issuedTotal=0;
       for(const n in this.issuedCounts)this.issuedCounts[n]=0;
@@ -399,11 +431,10 @@ function supplyDifficultyWeight(difficulty,level){
     }
 
     chooseSupply(numbers, excluded=[], ignoreIssuedHistory=false) {
-      // Eligible numbers must both match the runners and not appear in the
-      // previous THREE supplies. This makes every FOUR adjacent supplies unique.
+      // Keep the hand and every displayed table slot distinct.
       const valid=this.validSupplies(numbers);
       const candidates=valid.filter(n=>!excluded.includes(n) && (ignoreIssuedHistory || !this.recentSupplies.includes(n)));
-      if(!candidates.length)throw new Error('No legal next supply: four-value guarantee broken');
+      if(!candidates.length)throw new Error('No distinct playable supply for the next slot');
       // Adaptive weighted lottery: user-requested percentages are long-run
       // targets. The adjustment corrects systematic bias caused by forbidding
       // repeats and by temporarily unavailable divisibility matches.
@@ -412,7 +443,7 @@ function supplyDifficultyWeight(difficulty,level){
         const debt=(this.issuedTotal+1)*this.probabilities[n]-this.issuedCounts[n];
         const base=this.probabilities[n]*Math.exp(Math.max(-12,Math.min(12,1.65*debt)));
         const best=easiestDifficultyForSupply(n,numbers);
-        const diffWeight=best ? supplyDifficultyWeight(this.config.difficulty,best.level) : 1e-6;
+        const diffWeight=best ? supplyDifficultyWeight(this.pairTargets,best.level) : 1e-6;
         const w=base*(0.42+5.1*diffWeight);
         total+=w;
         return w;
@@ -425,13 +456,13 @@ function supplyDifficultyWeight(difficulty,level){
       this.issuedCounts[chosen]++;
       this.issuedTotal++;
       this.recentSupplies.push(chosen);
-      if(this.recentSupplies.length>3)this.recentSupplies.shift();
+      if(this.recentSupplies.length>=this.config.slots)this.recentSupplies.shift();
       return this.makeSupply(chosen);
     }
 
     createSupplies(numbers, initialHeld) {
       const held=this.makeSupply(initialHeld),queue=[];
-      for(let i=0;i<3;i++)queue.push(this.chooseSupply(numbers));
+      for(let i=1;i<this.config.slots;i++)queue.push(this.chooseSupply(numbers));
       return {held,queue};
     }
 
@@ -454,9 +485,10 @@ function supplyDifficultyWeight(difficulty,level){
       const candidates=[];
       for(const n of pool){
         if(n===oldNumber||otherNumbers.includes(n))continue;
+        if((this.dynamicMode || supplied.length || c.seedKey) && c.allowed.includes(n))continue;
         const lineup=otherNumbers.concat(n);
         const nextValid=this.validSupplies(lineup);
-        if(nextValid.length<(this.dynamicMode||c.difficulty===10?4:7))continue;
+        if(nextValid.length<(this.dynamicMode?c.slots:c.openingChoices))continue;
         // Preserve the 13 supply in a Sydney race's starting roster while
         // replacing numbers. The real-time transformed-bib mode is exempt.
         if(c.difficulty===10&&!this.dynamicMode&&!nextValid.includes(13))continue;
@@ -469,18 +501,18 @@ function supplyDifficultyWeight(difficulty,level){
         const complexityPenalty=Math.exp(-(Math.max(0,factorCount-1))*factorBias);
         const repetitionPenalty=Math.exp(-repetitions*1.65);
         const antiSticky=(n===72||n===77)?0.72:1;
-        const hist=lineupDifficultyHistogram(lineup,this.supplyMax);
-        const diffFit=Math.exp(-2.3*difficultyDistance(hist,CITY_PAIR_DIFFICULTY_TARGETS[c.difficulty-1]));
+        const hist=lineupDifficultyHistogram(lineup,c.allowed);
+        const diffFit=Math.exp(-2.3*difficultyDistance(hist,this.pairTargets));
         let localFit=1;
         let matchCount=0;
-        for(let s=SUPPLY_MIN;s<=this.supplyMax;s++){
+        for(const s of this.config.allowed){
           if(!matches(s,n))continue;
           matchCount++;
           const lvl=pairDifficultyScore(s,n).level;
-          localFit+=supplyDifficultyWeight(c.difficulty,lvl)*2.2;
+          localFit+=supplyDifficultyWeight(this.pairTargets,lvl)*2.2;
         }
         if(matchCount===0)localFit*=0.05;
-        const weight=(groupTargets[group]||.001)*complexityPenalty*repetitionPenalty*antiSticky*diffFit*localFit;
+        const weight=(c.allowed.includes(n) ? .08 : 1)*(groupTargets[group]||.001)*complexityPenalty*repetitionPenalty*antiSticky*diffFit*localFit;
         candidates.push({n,weight});
       }
       let chosen=oldNumber;
@@ -505,13 +537,13 @@ function supplyDifficultyWeight(difficulty,level){
 
     check(numbers,supplies) {
       const c=this.config;
-      const allMatch=supplies.every(s=>s.number>=SUPPLY_MIN&&s.number<=this.supplyMax&&
+      const allMatch=supplies.every(s=>c.allowed.includes(s.number)&&
         (this.dynamicMode ? countMatches(s.number,numbers)>=1 :
           countMatches(s.number,numbers)>=c.minMatches && countMatches(s.number,numbers)<=c.maxMatches));
       return allMatch &&
         new Set(supplies.map(s=>s.number)).size===supplies.length &&
         numbers.every(n=>this.dynamicMode ? Number.isSafeInteger(n)&&n>=2 : legalBib(n,c))&&
-        this.validSupplies(numbers).length>=(this.dynamicMode||c.difficulty===10?4:7);
+        this.validSupplies(numbers).length>=(this.dynamicMode?c.slots:c.openingChoices);
     }
   }
 

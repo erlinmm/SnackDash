@@ -13,13 +13,13 @@ test('all 100 races generate selectable legal supplies and runner bibs', () => {
     assert.ok(numbers.every(n => math.legalBib(n,cfg)), `bibs: ${cfg.level}`);
     assert.ok(director.check(numbers,[supplies.held,...supplies.queue]), `supplies: ${cfg.level}`);
     assert.ok(numbers.some(n => math.matches(n,supplies.held.number)), `held: ${cfg.level}`);
-    assert.equal(cfg.supplyMax,cfg.cityIndex===9?13:12);
+    assert.equal(cfg.supplyMax,Math.max(...cfg.allowed));
   }
 });
 
-test('race lengths are 40 / 60 / 90 / 120 seconds', () => {
+test('all races last one minute', () => {
   for (const cfg of math.LEVELS) {
-    assert.equal(cfg.seconds, cfg.event<=3?40:cfg.event<=6?60:cfg.event<=9?90:120);
+    assert.equal(cfg.seconds, 60);
   }
 });
 
@@ -81,30 +81,43 @@ test('Normal, Fever and Inferno apply the agreed Combo and repeat-hit multiplier
   assert.equal(math.resolveHit(12,true,3,false).combo,0);
 });
 
-test('each next city becomes eligible after 9 wins, not 8 or all 10', () => {
+test('ten wins unlock a city, retaining previously earned unlocks', () => {
   const best={};
-  for(let i=1;i<=8;i++)best[i]=10;
-  assert.equal(math.cityCleared(best,0),8);
+  for(let level=1;level<=100;level++){
+    best[level]=10;
+    assert.equal(math.cityUnlockedCount(best),Math.min(10,1+Math.floor(level/10)));
+  }
+  delete best[10];
   assert.equal(math.cityUnlockedCount(best),1);
-  best[9]=10;
-  assert.equal(math.cityCleared(best,0),9);
-  assert.equal(math.cityUnlockedCount(best),2);
-  assert.equal(best[10],undefined,'10th race is still not won');
-  for(let i=11;i<=19;i++)best[i]=10;
-  assert.equal(math.cityUnlockedCount(best),3);
-  // The final chapter cannot unlock beyond the tenth city.
-  for(let i=21;i<=100;i++)best[i]=10;
-  assert.equal(math.cityUnlockedCount(best),10);
+  assert.equal(math.cityUnlockedCount(best,2),10);
 });
 
-test('city sets arithmetic, race sets field size and pace', () => {
+test('Tokyo lessons and adjacent city endpoints', () => {
+  const lessons=[[2,5,10],[2,3,5,10],[2,3,5,10],[2,3,5,6,10],
+    [2,3,4,5,6,10],[2,3,4,5,6,9,10],[2,3,4,5,6,8,9,10]];
+  lessons.forEach((values,i)=>assert.deepEqual(math.LEVELS[i].allowed,values));
+  assert.deepEqual(math.LEVELS[7].allowed,[2,3,4,5,6,7,8,9,10,11,12]);
+  assert.equal(math.LEVELS[7].runnerMax,81);
+  assert.ok(new math.NumberDirector(math.LEVELS[2]).probabilities[3]>
+            new math.NumberDirector(math.LEVELS[1]).probabilities[3]);
+  for(const index of [10,20,30]){
+    const a=math.LEVELS[index-1],b=math.LEVELS[index];
+    for(const k of ['difficulty','allowed','runnerMax','minMatches','maxMatches'])
+      assert.deepEqual(a[k],b[k]);
+    assert.deepEqual(new math.NumberDirector(a).pairTargets,new math.NumberDirector(b).pairTargets);
+  }
+});
+
+test('race progression and arithmetic interpolation across all cities', () => {
   for (const c of math.LEVELS) {
     const city = Math.ceil(c.level/10), race = (c.level-1)%10+1;
-    assert.equal(c.difficulty, city);
+    const expected=city===1 ? (race<=8?1:race===9?1.5:2) :
+      city<=3 ? city+(race-1)/9 : city;
+    assert.equal(c.difficulty,expected);
     assert.equal(c.event, race);
     assert.equal(c.runners, race<=3 ? 6 : race<=6 ? 7 : 8);
     assert.equal(c.pace, 1+(race-1)*.01);
-    assert.equal(c.runnerMax, city===1 ? 81 : 1000);
+    assert.equal(c.runnerMax, expected===1 ? 81 : expected<=2 ? 144 : 1000);
     assert.equal(math.legalBib(13,c), city===10);
     assert.equal(math.legalBib(143,c), city===10);
     assert.equal(math.legalBib(119,c), false);
@@ -116,23 +129,28 @@ test('city sets arithmetic, race sets field size and pace', () => {
 });
 
 test('every rounding offset preserves city mix and playable supplies', () => {
-  const tenths = [[10,0,0],[8,2,0],[7,2,1],[6,3,1],[5,3,2],
-                  [4,3,3],[3,4,3],[2,4,4],[1,5,4],[1,4,5]];
   for (const c of math.LEVELS) {
-    const totals=[0,0,0];
-    for(let offset=0;offset<10;offset++){
+    const totals=[0,0,0], seen=new Set();
+    for(let offset=0;offset<90;offset++){
+      const counts=math.rosterCounts(c,offset);
+      counts.forEach((x,i)=>totals[i]+=x);
+      if(seen.has(counts.join()))continue;
+      seen.add(counts.join());
       const rng=math.seededRandom(10*c.level+offset);
       let first=true;
       const director=new math.NumberDirector(c,()=>{
         if(!first)return rng();
         first=false;
-        return (offset+.5)/10;
+        return (offset+.5)/90;
       });
       const {numbers,held,valid}=director.createLineup();
       assert.equal(numbers.length,c.runners);
-      for(const n of numbers)totals[math.bibGroup(n)]++;
+      assert.deepEqual([0,1,2].map(k=>numbers.filter(n=>math.bibGroup(n)===k).length),counts);
+      assert.ok(valid.every(n=>!numbers.includes(n)));
+      assert.ok(valid.every(n=>c.allowed.includes(n)));
       const supply=director.createSupplies(numbers,held);
       const items=[supply.held,...supply.queue];
+      assert.equal(items.length,c.level===1?3:4);
       assert.ok(director.check(numbers,items), 'invalid opening at '+c.level);
       if(c.cityIndex===9)assert.ok(valid.includes(13));
       for(const item of items){
@@ -144,6 +162,22 @@ test('every rounding offset preserves city mix and playable supplies', () => {
       assert.ok(math.legalBib(fresh,c));
       assert.equal(math.bibGroup(fresh),math.bibGroup(numbers[0]));
     }
-    assert.deepEqual(totals,tenths[c.cityIndex].map(x=>x*c.runners));
+    const lo=Math.floor(c.difficulty),fraction=c.difficulty-lo;
+    const targets=math.CITY_GROUP_TARGETS[lo-1].map((x,i)=>
+      fraction ? x*(1-fraction)+fraction*math.CITY_GROUP_TARGETS[lo][i] : x);
+    assert.deepEqual(totals,targets.map(x=>Math.round(x*90*c.runners)));
+  }
+});
+
+test('Tokyo 9 bridges the basic pool and Seoul, then each step is linear', () => {
+  const close=(x,y)=>assert.ok(Math.abs(x-y)<1e-10);
+  const pool=c=>math.runnerPoolProbabilities(c.difficulty);
+  pool(math.LEVELS[8]).forEach((p,i)=>close(p,[.9,.1,0][i]));
+  for(const start of [10,20]){
+    const profile=c=>[...pool(c),...new math.NumberDirector(c).pairTargets];
+    const a=profile(math.LEVELS[start]),b=profile(math.LEVELS[start+10]);
+    for(let j=0;j<10;j++)profile(math.LEVELS[start+j]).forEach((value,k)=>{
+      close(value,a[k]+(b[k]-a[k])*j/9);
+    });
   }
 });

@@ -783,11 +783,11 @@
       this.successThisRace++;
       // Keep a small, readable record of the actual multiplication fact.
       for(const practiceSupply of [7,11,12,13]){
-        if(practiceSupply>this.game.config.supplyMax)continue;
+        if(!this.game.config.allowed.includes(practiceSupply))continue;
         let q=null;
         if(s===practiceSupply && previous%practiceSupply===0)q=previous/practiceSupply;
         else if(s>=2 && s<=this.game.config.supplyMax && previous===practiceSupply*s)q=s;
-        if(!Number.isInteger(q)||q<2||q>this.game.config.supplyMax||q===practiceSupply)continue;
+        if(!Number.isInteger(q)||!this.game.config.allowed.includes(q)||q===practiceSupply)continue;
         const key=`${practiceSupply}x${q}`;
         const old=this.history.facts[key]||{successes:0,lastSuccessLevel:-20,lastOfferedLevel:-20};
         old.successes=Math.min(999,(old.successes||0)+1);
@@ -813,7 +813,7 @@
       const valid=new Set(possible),newSupply=new Set(fresh);
       const entries=[];
       for(const [s,q] of PRACTICE_PAIRS){
-        if(s>g.config.supplyMax||q>g.config.supplyMax||s===q)continue;
+        if(!g.config.allowed.includes(s)||!g.config.allowed.includes(q)||s===q)continue;
         const r=s*q;
         if(!legalBib(r,g.config))continue;
         if(!valid.has(s)||!valid.has(q))continue;
@@ -890,7 +890,7 @@
       if(this.runners.length!==this.config.runners||this.runners.length<6||this.runners.length>8)
         throw Error('Runner count invariant failed');
       const listed=this.suppliesList();
-      if(!listed.every(s=>s&&s.number>=2&&s.number<=this.config.supplyMax))
+      if(!listed.every(s=>s&&this.config.allowed.includes(s.number)))
         throw Error('Supply outside range');
       if(new Set(listed.map(s=>s.number)).size!==listed.length)
         throw Error('Duplicated supply numbers');
@@ -1076,21 +1076,26 @@
         }else if(this.supplies.queue.some(item=>this.visibleMatchCount(item.number)===0)){
           this.reconcileSuppliesAfterRosterChange();
           this.syncHUD();
-        }else if(this.supplies.queue.length<3)this.refillPendingSlots();
+        }else if(this.supplies.queue.length<this.config.slots-1)this.refillPendingSlots();
       }
     }
     matchableSupplyNumbers(){
       // One source of truth: ONLY visible, tappable runners count.
       const visible=this.runners.filter(r=>this.onScreen(r)).map(r=>r.number);
       const out=[];
-      for(let n=2;n<=this.config.supplyMax;n++){
+      for(const n of this.config.allowed){
         if(visible.some(bib=>matches(n,bib)))out.push(n);
       }
       return out;
     }
+    preferUnequal(choices){
+      // Transformed bibs may equal an allowed supply. Keep a fallback
+      // when every remaining playable choice appears on a bib.
+      const preferred=choices.filter(n=>!this.runners.some(r=>r.number===n&&this.onScreen(r)));
+      return preferred.length ? preferred : choices;
+    }
     playableSupplyNumbers(){
-      // The 4-number window applies to NEW deliveries, not to an already
-      // issued supply. Never invalidate a held number only because it is old.
+      // Recent throws constrain automatic hand selection, never manual swaps.
       const recent=new Set(this.usedSupplies);
       return this.matchableSupplyNumbers().filter(n=>!recent.has(n));
     }
@@ -1098,6 +1103,7 @@
       // Weighted draw from a precomputed VALID list. Does not rerun the
       // old per-level exact match-count constraints after bibs have changed.
       if(!choices.length)throw Error('No matchable supply numbers to issue');
+      choices=this.preferUnequal(choices);
       const director=this.director;
       const weights=choices.map(n=>{
         const prior=director.probabilities[n]||.001;
@@ -1114,7 +1120,7 @@
       director.issuedCounts[number]=(director.issuedCounts[number]||0)+1;
       director.issuedTotal++;
       director.recentSupplies.push(number);
-      if(director.recentSupplies.length>3)director.recentSupplies.shift();
+      if(director.recentSupplies.length>=this.config.slots)director.recentSupplies.shift();
       return director.makeSupply(number);
     }
     reconcileSuppliesAfterRosterChange(){
@@ -1135,10 +1141,11 @@
       this.refillPendingSlots();
     }
     refillPendingSlots(){
-      const fresh=this.playableSupplyNumbers();
+      // Small lesson pools cannot fill the table from unused numbers alone.
+      const fresh=this.config.seedKey ? this.matchableSupplyNumbers() : this.playableSupplyNumbers();
       const used=new Set([this.supplies.held.number,
         ...this.supplies.queue.map(s=>s.number)]);
-      while(this.supplies.queue.length<3){
+      while(this.supplies.queue.length<this.config.slots-1){
         const candidates=fresh.filter(n=>!used.has(n));
         if(!candidates.length)break;
         const item=this.issueFromChoices(candidates);
@@ -1151,12 +1158,11 @@
       // divisor relationship with the allowed supplies. Ordinary refilling
       // never changes the roster. Here a runner near the exit is replaced
       // with a fresh entrant so the game stays playable.
-      const unused=[];
-      for(let s=2;s<=this.config.supplyMax;s++)if(!this.usedSupplies.includes(s))unused.push(s);
-      const available=unused.length?unused:Array.from({length:this.config.supplyMax-1},(_,i)=>i+2);
+      const unused=this.config.allowed.filter(s=>!this.usedSupplies.includes(s));
+      const available=unused.length?unused:this.config.allowed;
       const eligible=[];
       for(let n=2;n<=this.config.runnerMax;n++){
-        if(!legalBib(n,this.config))continue;
+        if(!legalBib(n,this.config)||this.config.allowed.includes(n))continue;
         const covers=available.reduce((total,s)=>total+(matches(s,n)?1:0),0);
         if(covers)eligible.push({number:n,covers});
       }
@@ -1204,7 +1210,13 @@
       }
       // Never pick an invalid held supply, even if the tray is temporarily
       // sparse, and never use the previous-3 rule to hide a real valid match.
-      const fresh=this.playableSupplyNumbers();
+      const preferred=this.preferUnequal(possible);
+      const fresh=this.playableSupplyNumbers().filter(n=>preferred.includes(n));
+      // With four values in a four-item window, weighting alone only
+      // changes the order. Give 3 an extra opportunity after two other throws.
+      const practiceThree=this.config.level===3 && preferred.includes(3) &&
+        !this.usedSupplies.slice(-2).includes(3) && this.random()<.8;
+      if(practiceThree && !fresh.includes(3))fresh.unshift(3);
       // One optional multiplication chain per race. It must exist among
       // actual visible runners. Reserve the follow-up supply on the table
       // only when legal; no item in the player's hand is forcibly swapped.
@@ -1219,14 +1231,14 @@
         else next=this.issueFromChoices([lesson.first]);
       }
       if(!next){
-        next=kept.find(x=>fresh.includes(x.number));
-        if(next)kept.splice(kept.indexOf(next),1);
-        else if(fresh.length)next=this.issueFromChoices(fresh);
+        if(practiceThree)next=kept.find(x=>x.number===3) || this.issueFromChoices([3]);
+        if(!next)next=kept.find(x=>fresh.includes(x.number));
+        if(!next && fresh.length)next=this.issueFromChoices(fresh);
       }
       if(!next){
         // Rare mathematical conflict: all valid numbers were recently used.
         // Preserve solvability over rolling-four; reuse oldest matchable.
-        const ranked=possible.slice().sort((a,b)=>{
+        const ranked=this.preferUnequal(possible).slice().sort((a,b)=>{
           const ai=this.usedSupplies.indexOf(a),bi=this.usedSupplies.indexOf(b);
           return (ai<0?-10:ai)-(bi<0?-10:bi);
         });
@@ -1239,10 +1251,10 @@
       this.supplies.queue=kept.filter(x=>x.number!==next.number);
       if(lesson && lesson.second!==next.number){
         const hasFollowup=this.supplies.queue.some(x=>x.number===lesson.second);
-        if(!hasFollowup && this.supplies.queue.length<3 &&
+        if(!hasFollowup && this.supplies.queue.length<this.config.slots-1 &&
             this.playableSupplyNumbers().includes(lesson.second)){
           this.supplies.queue.push(this.issueFromChoices([lesson.second]));
-        }else if(!hasFollowup && this.supplies.queue.length>=3 &&
+        }else if(!hasFollowup && this.supplies.queue.length>=this.config.slots-1 &&
             this.playableSupplyNumbers().includes(lesson.second)){
           // Replace an *unheld* item, keeping the original three-item table.
           this.supplies.queue.pop();
@@ -1348,7 +1360,7 @@
         // The consumed-number rolling window is based on actual throws, even
         // when the player has manually swapped the held item with a table item.
         this.usedSupplies.push(t.supply.number);
-        if(this.usedSupplies.length>3)this.usedSupplies.shift();
+        if(this.usedSupplies.length>=this.config.slots)this.usedSupplies.shift();
         this.rebuildSupplyTray();
         t.reloaded=true;
         this.assertReady();this.syncHUD();
@@ -1536,7 +1548,7 @@
       }
       if (illustrated) {
         tokyo.athletes(this, sorted);
-        tokyo.tray(this.supplies.queue);
+        tokyo.tray(this.supplies.queue,this.config.slots-1);
         // London paints the station and flight inside the street depth order.
         if (!londonScene) tokyo.staff(this);
       } else {
@@ -2256,7 +2268,7 @@
   // invitations. If the app closes before acknowledgement, the dialog returns.
   function reconcileCityUnlocks(){
     if(debugMode)return;
-    const eligible=Math.min(releasedCities,cityUnlockedCount(prefs.best));
+    const eligible=Math.min(releasedCities,cityUnlockedCount(prefs.best,unlockedCities));
     if(eligible>unlockedCities){
       unlockedCities=eligible;
       savePrefs();
@@ -2390,7 +2402,7 @@
     const cfg=LEVELS[selected-1];
     $('selectedTitle').textContent=tr('race.eventTitle',{event:String(cfg.event).padStart(2,'0'),city:cityText(CITIES[cfg.cityIndex],'name')});
     const matchesCount=cfg.minMatches===cfg.maxMatches?cfg.minMatches:`${cfg.minMatches}–${cfg.maxMatches}`;
-    $('selectedMeta').textContent=tr('race.meta',{band:raceBandLabel(cfg.event),runners:cfg.runners,seconds:cfg.seconds,matches:matchesCount,max:cfg.supplyMax});
+    $('selectedMeta').textContent=tr('race.meta',{band:raceBandLabel(cfg.event),runners:cfg.runners,seconds:cfg.seconds,matches:matchesCount,numbers:cfg.seedKey?cfg.allowed.join('/'):'2–'+cfg.supplyMax});
   }
   function sizeScene(){
     const screen=$('gameScreen'), app=$('app');
