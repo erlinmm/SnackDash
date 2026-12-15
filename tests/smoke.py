@@ -230,14 +230,14 @@ def full_tour_fixture():
 
 
 async def check_seoul(browser):
-    """Play all ten Seoul races with real matches on a nine-stamp Tokyo save."""
+    """Play all ten Seoul races with real matches on a ten-stamp Tokyo save."""
     page = await browser.new_page(viewport={'width':420, 'height':912})
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.on('console', lambda m: errors.append(m.text) if m.type=='error' else None)
     await page.goto(HTML.as_uri())
     await page.evaluate("""localStorage.setItem('snackDashSaveV2',JSON.stringify({
-        best:Object.fromEntries(Array.from({length:9},(_,i)=>[i+1,12])),sound:false
+        best:Object.fromEntries(Array.from({length:10},(_,i)=>[i+1,12])),sound:false
     }))""")
     await page.reload()
     assert await page.locator('#cityInvitationName').inner_text()=='SEOUL'
@@ -349,15 +349,17 @@ async def check_seoul(browser):
           }
           g.finish();g.showResults(true);
         }""",event)
-        assert await page.locator('#resultPrimary').get_attribute('data-next') == str(11+event)
+        assert await page.locator('#resultPrimary').get_attribute('data-next') == (str(11+event) if event<10 else '')
         await page.locator('#backBtn').click()
         if event == 9:
+            assert await page.locator('#cityInvitationOverlay').is_hidden()
+        if event == 10:
             assert await page.locator('#cityInvitationName').inner_text()=='LONDON'
             await page.locator('#cityInvitationVisit').click()
             await page.locator('.city-stop').nth(1).click()
     await page.reload()
     assert await page.evaluate('SnackDashDebug.getSelectedCity()') == 1
-    assert await page.locator('#progressBadge').inner_text()=='19 / 30'
+    assert await page.locator('#progressBadge').inner_text()=='20 / 30'
     assert await page.locator('.city-stop').nth(2).is_enabled()
     assert await page.locator('#cityInvitationOverlay').is_hidden()
     assert not errors,errors
@@ -365,13 +367,13 @@ async def check_seoul(browser):
 
 
 async def check_london(browser):
-    """A real 9+9 save opens Regent Street. Exercise cels, cloth and spotlights."""
+    """A real 10+10 save opens Regent Street. Exercise cels, cloth and spotlights."""
     page=await browser.new_page(viewport={'width':390,'height':844})
     await page.add_init_script("window.requestAnimationFrame=()=>0")
     await page.goto(HTML.as_uri())
     await page.evaluate("""() => {
       const best={};
-      for(let i=1;i<=9;i++) best[i]=best[i+10]=20;
+      for(let i=1;i<=10;i++) best[i]=best[i+10]=20;
       localStorage.setItem('snackDashSaveV2',JSON.stringify({
         best, invitationsAcknowledged:[1], sound:false
       }));
@@ -640,16 +642,16 @@ async def check_city_invitation(browser):
     await page.goto('https://snackdash.example/')
     assert await page.locator('#cityInvitationOverlay').is_hidden()
 
-    # Eight wins should never make the next city available.
+    # Nine wins should never make the next city available.
     await page.evaluate("""() => {
       const saved=window.SnackDashDebug.getPrefs();
-      for(let i=2;i<=9;i++)saved.best[i]=10;
+      for(let i=2;i<=10;i++)saved.best[i]=10;
       window.SnackDashDebug.reconcileCityUnlocks();
     }""")
     assert await page.evaluate('window.SnackDashDebug.getUnlockedCities()')==1
     assert await page.locator('#cityInvitationOverlay').is_hidden()
 
-    # The ninth win is recorded during gameplay, but the result is about the
+    # The tenth win is recorded during gameplay, but the result is about the
     # race alone. The new city is committed and announced on menu entry.
     await page.locator('#startBtn').click()
     await page.evaluate("""() => {
@@ -671,7 +673,7 @@ async def check_city_invitation(browser):
     assert await page.evaluate('window.SnackDashDebug.getUnlockedCities()')==2
     state=await page.evaluate("""() => JSON.parse(localStorage.getItem('snackDashSaveV2'))""")
     assert state['unlockedCities']==2 and 1 in state['invitationsAcknowledged'],state
-    assert '10' not in state['best'],'the tenth Tokyo race must remain unfinished'
+    assert all(state['best'][str(i)]>=10 for i in range(1,11))
 
     # Reload keeps the city unlocked but does not repeat a read postcard.
     await page.reload()
@@ -679,14 +681,14 @@ async def check_city_invitation(browser):
     assert await page.evaluate('window.SnackDashDebug.getUnlockedCities()')==2
     await page.close()
 
-    # A player who wins the ninth race and quits without returning to levels
+    # A player who wins the tenth race and quits without returning to levels
     # receives the invitation on the next launch.
     page=await context.new_page()
     await page.add_init_script("""(() => {
       if(sessionStorage.getItem('invitationTestSeeded'))return;
       sessionStorage.setItem('invitationTestSeeded','1');
       const best={};
-      for(let i=11;i<=19;i++)best[i]=10;
+      for(let i=11;i<=20;i++)best[i]=10;
       localStorage.setItem('snackDashSaveV2',JSON.stringify({
         best:{...JSON.parse(localStorage.getItem('snackDashSaveV2')||'{}').best,...best},
         selectedCity:1,sound:true,unlockedCities:2,
@@ -1089,7 +1091,7 @@ async def check_tokyo_staff(browser):
       }
       g.fever = g.inferno = false;
       verifyStock();
-      for (let i=0;i<3;i++) {
+      for (let i=0;i<g.supplies.queue.length;i++) {
         const held = g.supplies.held, stock = g.supplies.queue[i];
         if (!g.trySwap(slots[i][0],slots[i][1]-10) || g.supplies.held !== stock || g.supplies.queue[i] !== held)
           throw Error('Wrong table slot');
@@ -1237,7 +1239,7 @@ async def check_tokyo_festival(browser, preference):
         g.draw();
         const crop = (x,y,w,h) => ctx.getImageData(x*k,y*k,w*k,h*k).data;
         return [crop(70,75,66,21), crop(72,123,35,31),
-                crop(120,115,5,32), crop(20,10,198,48)];
+                crop(120,115,5,32), crop(20,10,72*(g.config.slots-1)-18,48)];
       }
       function moving(night) {
         g.fever = true;
@@ -1546,7 +1548,7 @@ async def main():
         await check_seoul(browser)
         print('Seoul races 11–20, combos, outfits and saves passed')
         await check_city_invitation(browser)
-        print('City invitations passed: 8/10, 9/10, restart, and acknowledgment')
+        print('City invitations passed: 9/10, 10/10, restart, and acknowledgment')
         await check_athlete_reactions(browser)
         print('Athlete native thanks and pain reactions without translations passed')
         await check_localized_canvas(browser)

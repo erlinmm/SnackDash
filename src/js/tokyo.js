@@ -907,15 +907,15 @@ function createTokyoRenderer({
     return y >= trayTop - 3 && y <= trayTop + trayHeight + 25;
   }
 
-  function tray(queue) {
+  function tray(queue, slots=3) {
     ctx.save();
     ctx.translate(0, trayTop);
     ctx.shadowColor = '#22153377';
     ctx.shadowBlur = 6;
     ctx.shadowOffsetY = 3;
-    roundedRect(13, 0, 218, trayHeight, 10, '#922643', '#60213b', 2);
+    roundedRect(13, 0, 2+72*slots, trayHeight, 10, '#922643', '#60213b', 2);
     ctx.shadowColor = 'transparent';
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < slots; i++) {
       const x = 50 + i * 72;
       const supply = queue[i];
       roundedRect(x - 33, 3, 66, trayHeight - 7, 7,
