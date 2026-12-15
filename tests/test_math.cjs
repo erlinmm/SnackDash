@@ -13,7 +13,7 @@ test('all 100 races generate selectable legal supplies and runner bibs', () => {
     assert.ok(numbers.every(n => math.legalBib(n,cfg)), `bibs: ${cfg.level}`);
     assert.ok(director.check(numbers,[supplies.held,...supplies.queue]), `supplies: ${cfg.level}`);
     assert.ok(numbers.some(n => math.matches(n,supplies.held.number)), `held: ${cfg.level}`);
-    if (cfg.event === 10) assert.equal(cfg.supplyMax,13);
+    assert.equal(cfg.supplyMax,cfg.cityIndex===9?13:12);
   }
 });
 
@@ -95,4 +95,55 @@ test('each next city becomes eligible after 9 wins, not 8 or all 10', () => {
   // The final chapter cannot unlock beyond the tenth city.
   for(let i=21;i<=100;i++)best[i]=10;
   assert.equal(math.cityUnlockedCount(best),10);
+});
+
+test('city sets arithmetic, race sets field size and pace', () => {
+  for (const c of math.LEVELS) {
+    const city = Math.ceil(c.level/10), race = (c.level-1)%10+1;
+    assert.equal(c.difficulty, city);
+    assert.equal(c.event, race);
+    assert.equal(c.runners, race<=3 ? 6 : race<=6 ? 7 : 8);
+    assert.equal(c.pace, 1+(race-1)*.01);
+    assert.equal(c.runnerMax, city===1 ? 81 : 1000);
+    assert.equal(math.legalBib(13,c), city===10);
+    assert.equal(math.legalBib(143,c), city===10);
+    assert.equal(math.legalBib(119,c), false);
+    assert.equal(c.minMatches, city<=6 ? 2 : 1);
+    assert.equal(c.maxMatches, city<=6 ? 3 : city<=9 ? 2 : 1);
+    const director = new math.NumberDirector(c);
+    assert.equal(director.probabilities[13], city===10 ? .05 : undefined);
+  }
+});
+
+test('every rounding offset preserves city mix and playable supplies', () => {
+  const tenths = [[10,0,0],[8,2,0],[7,2,1],[6,3,1],[5,3,2],
+                  [4,3,3],[3,4,3],[2,4,4],[1,5,4],[1,4,5]];
+  for (const c of math.LEVELS) {
+    const totals=[0,0,0];
+    for(let offset=0;offset<10;offset++){
+      const rng=math.seededRandom(10*c.level+offset);
+      let first=true;
+      const director=new math.NumberDirector(c,()=>{
+        if(!first)return rng();
+        first=false;
+        return (offset+.5)/10;
+      });
+      const {numbers,held,valid}=director.createLineup();
+      assert.equal(numbers.length,c.runners);
+      for(const n of numbers)totals[math.bibGroup(n)]++;
+      const supply=director.createSupplies(numbers,held);
+      const items=[supply.held,...supply.queue];
+      assert.ok(director.check(numbers,items), 'invalid opening at '+c.level);
+      if(c.cityIndex===9)assert.ok(valid.includes(13));
+      for(const item of items){
+        const count=math.countMatches(item.number,numbers);
+        assert.ok(count>=c.minMatches && count<=c.maxMatches);
+      }
+      director.dynamicMode=true;
+      const fresh=director.replacement(numbers[0],numbers.slice(1),items);
+      assert.ok(math.legalBib(fresh,c));
+      assert.equal(math.bibGroup(fresh),math.bibGroup(numbers[0]));
+    }
+    assert.deepEqual(totals,tenths[c.cityIndex].map(x=>x*c.runners));
+  }
 });

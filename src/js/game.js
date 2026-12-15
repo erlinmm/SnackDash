@@ -829,7 +829,7 @@
         if(!newSupply.has(first))continue;
         if(!newSupply.has(second) && !candidatesAlreadyOnTable.includes(second))continue;
         const pair=window.GameMath.pairDifficultyScore(first,r);
-        if(g.config.event<=7 && pair.level>3)continue;
+        if(g.config.difficulty<=7 && pair.level>3)continue;
         // Prioritize natural, easy entries. A remembered fact sometimes
         // returns later in reverse order to encourage retrieval.
         let weight=1.0+(review?1.8:0)+(pair.level<=2?.9:0);
@@ -905,7 +905,7 @@
       }
     }
     makeRunner(number,y,lane){
-      const speed=this.rand(this.config.level>65?23:26,this.config.level>65?32:37)*this.config.pace;
+      const speed=this.rand(26,37)*this.config.pace;
       const laneIndex=LANES.reduce((best,_,i)=>Math.abs(LANES[i]-lane)<Math.abs(LANES[best]-lane)?i:best,0);
       const jitter=this.rand(-.026,.026);
       return {id:this.nextId++,london:this.config.cityIndex===2,number,spawnNumber:number,y,lane:LANES[laneIndex]+jitter,
