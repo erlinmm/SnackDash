@@ -2,7 +2,7 @@
    No libraries, backend, external fonts, or network requests required. */
 (function(){
   'use strict';
-  const {LEVELS,CITIES,cityUnlockedCount,cityCleared,seededRandom,randInt,pick,matches,transformRunnerNumber,resolveHit,NumberDirector,legalBib}=window.GameMath;
+  const {GOAL,LEVELS,CITIES,cityUnlockedCount,cityCleared,seededRandom,randInt,pick,matches,transformRunnerNumber,resolveHit,NumberDirector,legalBib}=window.GameMath;
   const I18n=window.GameI18n;
   const Reactions=window.GameReactions;
   const tr=(key,params)=>I18n.t(key,params);
@@ -390,7 +390,7 @@
     ctx.restore();
   }
 
-  const W=390,H=700,GOAL=10,TAU=Math.PI*2;
+  const W=390,H=700,TAU=Math.PI*2;
   const $=id=>document.getElementById(id);
   const canvas=$('scene'), ctx=canvas.getContext('2d',{alpha:false});
   const stage=$('sceneShell');

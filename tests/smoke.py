@@ -237,7 +237,7 @@ async def check_seoul(browser):
     page.on('console', lambda m: errors.append(m.text) if m.type=='error' else None)
     await page.goto(HTML.as_uri())
     await page.evaluate("""localStorage.setItem('snackDashSaveV2',JSON.stringify({
-        best:Object.fromEntries(Array.from({length:10},(_,i)=>[i+1,12])),sound:false
+        best:Object.fromEntries(Array.from({length:10},(_,i)=>[i+1,1000])),sound:false
     }))""")
     await page.reload()
     assert await page.locator('#cityInvitationName').inner_text()=='SEOUL'
@@ -337,7 +337,7 @@ async def check_seoul(browser):
           }
           const first=g.supplies.queue[0];
           if(!g.trySwap(50,30)||g.supplies.held!==first)throw Error('Tray exchange');
-          for(let k=1;k<=11;k++){
+          for(let k=1;k<=12;k++){
             const r=g.runners.find(r=>g.onScreen(r)&&GameMath.matches(g.supplies.held.number,r.number));
             if(!r) throw Error('No match');
             g.tryThrow(g.runnerX(r),r.y);
@@ -373,7 +373,7 @@ async def check_london(browser):
     await page.goto(HTML.as_uri())
     await page.evaluate("""() => {
       const best={};
-      for(let i=1;i<=10;i++) best[i]=best[i+10]=20;
+      for(let i=1;i<=10;i++) best[i]=best[i+10]=1000;
       localStorage.setItem('snackDashSaveV2',JSON.stringify({
         best, invitationsAcknowledged:[1], sound:false
       }));
@@ -601,8 +601,8 @@ async def check_three_city_release(browser):
     await page.locator('#languageSelect').select_option('zh-Hans')
     assert await page.locator('.city-stop.upcoming .city-status').all_text_contents()==['即将开放']*7
     await page.evaluate("""() => {
-      const best = {11:42};
-      for (let n=1;n<=9;n++) best[n]=12;
+      const best = {11:1042};
+      for (let n=1;n<=9;n++) best[n]=1000;
       localStorage.setItem('snackDashSaveV2', JSON.stringify({
         selectedCity:4,unlockedCities:5,best,invitationsAcknowledged:[1,2]
       }));
@@ -616,14 +616,14 @@ async def check_three_city_release(browser):
     await page.locator('#startBtn').click()
     await page.evaluate("""() => {
       const g=SnackDashDebug.getGame();
-      g.score=12;g.finish();g.showResults(true);
+      g.score=1000;g.finish();g.showResults(true);
     }""")
     assert await page.locator('#resultPrimary').get_attribute('data-next')=='12'
     await page.locator('#backBtn').click()
     assert await page.locator('#cityInvitationOverlay').is_hidden()
     assert await page.locator('#progressBadge').inner_text()=='11 / 30'
     saved = await page.evaluate("JSON.parse(localStorage.getItem('snackDashSaveV2'))")
-    assert saved['best']['11']==42 and saved['unlockedCities']==5
+    assert saved['best']['11']==1042 and saved['unlockedCities']==5
     assert saved['invitationsAcknowledged']==[1,2]
     await page.evaluate('SnackDashDebug.setDebug(true)')
     assert await page.locator('.city-stop:disabled').count()==7
@@ -645,7 +645,7 @@ async def check_city_invitation(browser):
     # Nine wins should never make the next city available.
     await page.evaluate("""() => {
       const saved=window.SnackDashDebug.getPrefs();
-      for(let i=2;i<=10;i++)saved.best[i]=10;
+      for(let i=2;i<=10;i++)saved.best[i]=1000;
       window.SnackDashDebug.reconcileCityUnlocks();
     }""")
     assert await page.evaluate('window.SnackDashDebug.getUnlockedCities()')==1
@@ -656,7 +656,7 @@ async def check_city_invitation(browser):
     await page.locator('#startBtn').click()
     await page.evaluate("""() => {
       const g=window.SnackDashDebug.getGame();
-      g.score=12;
+      g.score=1000;
       g.finish();
       g.showResults(true);
     }""")
@@ -673,7 +673,7 @@ async def check_city_invitation(browser):
     assert await page.evaluate('window.SnackDashDebug.getUnlockedCities()')==2
     state=await page.evaluate("""() => JSON.parse(localStorage.getItem('snackDashSaveV2'))""")
     assert state['unlockedCities']==2 and 1 in state['invitationsAcknowledged'],state
-    assert all(state['best'][str(i)]>=10 for i in range(1,11))
+    assert all(state['best'][str(i)]>=1000 for i in range(1,11))
 
     # Reload keeps the city unlocked but does not repeat a read postcard.
     await page.reload()
@@ -688,7 +688,7 @@ async def check_city_invitation(browser):
       if(sessionStorage.getItem('invitationTestSeeded'))return;
       sessionStorage.setItem('invitationTestSeeded','1');
       const best={};
-      for(let i=11;i<=20;i++)best[i]=10;
+      for(let i=11;i<=20;i++)best[i]=1000;
       localStorage.setItem('snackDashSaveV2',JSON.stringify({
         best:{...JSON.parse(localStorage.getItem('snackDashSaveV2')||'{}').best,...best},
         selectedCity:1,sound:true,unlockedCities:2,
@@ -866,7 +866,7 @@ async def check_localized_canvas(browser):
       const inferno=render(()=>g.draw());
       g.effects=[];g.phase='celebrate';g.celebrationTime=.8;
       const celebration=render(()=>g.draw());
-      g.score=12;g.showResults(true);
+      g.score=1000;g.showResults(true);
       return {go,fever:fever.map(v=>v.text),inferno:inferno.map(v=>v.text),
         celebration:celebration.map(v=>v.text),
         result:document.querySelector('#resultKicker').textContent,

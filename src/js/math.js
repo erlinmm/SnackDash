@@ -9,6 +9,7 @@
     {runners:8,raceBand:'FULL MARATHON'},
     {runners:8,raceBand:'ULTRA MARATHON'}
   ];
+  const GOAL=1000;
   const SUPPLY_MIN = 2, SUPPLY_MAX = 12, BOSS_SUPPLY_MAX = 13;
   // Cities 1–9: the six remaining numbers split 77% equally.
   // Sydney: add 13 at 5%; the same six numbers split 72% equally.
@@ -175,7 +176,7 @@
     return count;
   }
   function cityCleared(best,index){
-    return Array.from({length:10},(_,j)=>index*10+j+1).filter(level=>(best?.[level]??-Infinity)>=10).length;
+    return Array.from({length:10},(_,j)=>index*10+j+1).filter(level=>(best?.[level]??-Infinity)>=GOAL).length;
   }
   const TYPES = ['water','banana','apple','orange','bar','juice'];
 
@@ -547,7 +548,7 @@ function supplyDifficultyWeight(target,level){
     }
   }
 
-  const api={ LEVELS, CITIES, RACE_FORMATS, CITY_GROUP_TARGETS, rosterCounts, runnerPoolProbabilities, bibGroup, SUPPLY_PROBABILITIES, BOSS_SUPPLY_PROBABILITIES, SUPPLY_MIN, SUPPLY_MAX, BOSS_SUPPLY_MAX, cityUnlockedCount, cityCleared, legalBib, primeFactorsAllowed, upperSetEligible, TYPES, seededRandom, randInt, pick, matches, countMatches, transformRunnerNumber, resolveHit, primeFactorCount, pairDifficultyScore, easiestDifficultyForSupply, lineupDifficultyHistogram, CITY_PAIR_DIFFICULTY_TARGETS, NumberDirector };
+  const api={ GOAL, LEVELS, CITIES, RACE_FORMATS, CITY_GROUP_TARGETS, rosterCounts, runnerPoolProbabilities, bibGroup, SUPPLY_PROBABILITIES, BOSS_SUPPLY_PROBABILITIES, SUPPLY_MIN, SUPPLY_MAX, BOSS_SUPPLY_MAX, cityUnlockedCount, cityCleared, legalBib, primeFactorsAllowed, upperSetEligible, TYPES, seededRandom, randInt, pick, matches, countMatches, transformRunnerNumber, resolveHit, primeFactorCount, pairDifficultyScore, easiestDifficultyForSupply, lineupDifficultyHistogram, CITY_PAIR_DIFFICULTY_TARGETS, NumberDirector };
   if(typeof module!=='undefined' && module.exports) module.exports=api;
   root.GameMath=api;
 })(typeof globalThis!=='undefined' ? globalThis : this);

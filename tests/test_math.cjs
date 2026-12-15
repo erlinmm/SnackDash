@@ -84,7 +84,10 @@ test('Normal, Fever and Inferno apply the agreed Combo and repeat-hit multiplier
 test('ten wins unlock a city, retaining previously earned unlocks', () => {
   const best={};
   for(let level=1;level<=100;level++){
-    best[level]=10;
+    best[level]=999;
+    assert.equal(math.cityUnlockedCount(best),Math.min(10,1+Math.floor((level-1)/10)));
+    assert.equal(math.cityCleared(best,Math.floor((level-1)/10)),(level-1)%10);
+    best[level]=1000;
     assert.equal(math.cityUnlockedCount(best),Math.min(10,1+Math.floor(level/10)));
   }
   delete best[10];
