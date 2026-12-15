@@ -395,7 +395,7 @@
   const canvas=$('scene'), ctx=canvas.getContext('2d',{alpha:false});
   const stage=$('sceneShell');
   const tokyo = createTokyoRenderer({
-    ctx, roundedRect, label, runnerScale, runnerVisualOffset, reducedMotion, festivalMotion
+    ctx, roundedRect, label, runnerScale, runnerVisualOffset, reducedMotion, festivalMotion, drawThrownSupply, drawFeedback
   });
   const SKIN=['#f7d6ae','#e8b990','#d59a70','#bd7957','#986344','#6d4736','#f0c49c','#a66d4f'];
   const HAIR=['#302636','#533a2c','#221f2b','#85603b','#cc784c','#423c4b','#805045'];
@@ -412,8 +412,8 @@
   const rr=(r,a,b)=>a+r()*(b-a);
   const randSeed=()=>((Date.now() ^ (Math.random()*0xFFFFFFFF))>>>0);
   // Release availability is independent of saved tour progress and debug mode.
-  const releasedCities = 2;
-  const illustratedCity = index => index === 0 || index === 1;
+  const releasedCities = 3;
+  const illustratedCity = index => index === 0 || index === 1 || index === 2;
   const festivalModes = ['gentle', 'full', 'off'];
   let prefs=loadPrefs(), unlockedCities=prefs.unlockedCities, selectedCity=0, selected=1;
   let invitationOpenIndex=null;
@@ -614,13 +614,20 @@
   const TRAFFIC_REPLAN_INTERVAL=.10;
   const EXIT_LANE_LOCK_Y=H-165; // avoid needless late sideways motion
 
-  function runnerXAt(r,y,lane){return roadCenter(y)+lane*roadHalfWidth(y)*.89;}
+  function runnerYAt(r,y){
+    return r.london && tokyo.ready() ? tokyo.londonY(y) : y;
+  }
+  function runnerXAt(r,y,lane){
+    return r.london && tokyo.ready() ? tokyo.londonX(tokyo.londonY(y),lane)
+      : roadCenter(y)+lane*roadHalfWidth(y)*.89;
+  }
   function runnerFootprint(r,y=r.y,lane=r.lane){
     // Purely diagnostic outline; never blocks movement.
     const s=runnerScale(r,y,false);
     // Bounding boxes include hair, shoes, broad cartoon arms, lateral sway,
     // and extra clearance so bibs remain individually readable/tappable.
     const x=runnerXAt(r,y,lane);
+    y=runnerYAt(r,y);
     // Off-screen arms and legs must not form invisible traffic barriers.
     // Only the silhouette still visible within the canvas blocks a lane.
     const left=Math.max(0,x-32*s-3),right=Math.min(W,x+32*s+3);
@@ -672,7 +679,7 @@
           const otherY=other.y+otherSpeed*t;
           if(myY>H+70||otherY>H+70)continue;
           const xGap=Math.abs(runnerXAt(r,myY,targetLane)-runnerXAt(other,otherY,otherLane));
-          const yGap=Math.abs(myY-otherY);
+          const yGap=Math.abs(runnerYAt(r,myY)-runnerYAt(other,otherY));
           const scale=Math.max(.5,(runnerScale(r,myY,false)+runnerScale(other,otherY,false))*.5);
           const horizontal=Math.max(0,1-xGap/(69*scale+11));
           const vertical=Math.max(0,1-yGap/(95*scale+18));
@@ -901,7 +908,7 @@
       const speed=this.rand(this.config.level>65?23:26,this.config.level>65?32:37)*this.config.pace;
       const laneIndex=LANES.reduce((best,_,i)=>Math.abs(LANES[i]-lane)<Math.abs(LANES[best]-lane)?i:best,0);
       const jitter=this.rand(-.026,.026);
-      return {id:this.nextId++,number,spawnNumber:number,y,lane:LANES[laneIndex]+jitter,
+      return {id:this.nextId++,london:this.config.cityIndex===2,number,spawnNumber:number,y,lane:LANES[laneIndex]+jitter,
         laneJitter:jitter,laneIndex,targetLaneIndex:laneIndex,laneChangeCooldown:0,
         lateralVelocity:0,speed,baseSpeed:speed,sizeBoost:0,
         seed:this.rand(0,TAU),sway:this.rand(1.1,3.2),look:createLook(this.rng),
@@ -1030,7 +1037,7 @@
     // This keeps the game's solvability invariant aligned with visible targets.
     onScreen(r){
       const size=runnerScale(r),x=this.runnerX(r);
-      const y=r.y+runnerVisualOffset(r),top=y-68*size,bottom=y+56*size;
+      const y=this.runnerY(r)+runnerVisualOffset(r),top=y-68*size,bottom=y+56*size;
       return top<=H && bottom>=0 && x+29*size>=0 && x-29*size<=W;
     }
     visibleMatchCount(number){return this.runners.filter(r=>this.onScreen(r)&&matches(number,r.number)).length;}
@@ -1264,7 +1271,7 @@
         const runner=this.runners.find(r=>r.id===t.runnerId);
         if(!runner)throw Error('Throw target disappeared during flight');
         const yes=matches(t.supply.number,runner.number);
-        const fxX=this.runnerX(runner),fxY=runner.y+runnerVisualOffset(runner)-18*runnerScale(runner);
+        const fxX=this.runnerX(runner),fxY=this.runnerY(runner)+runnerVisualOffset(runner)-18*runnerScale(runner);
         const previousMode=this.inferno?'inferno':this.fever?'fever':'normal';
       const outcome=resolveHit(this.combo,this.fever,runner.successes,yes);
         this.score+=outcome.delta;
@@ -1351,7 +1358,15 @@
         this.assertReady();this.syncHUD();audio.grab();
       }
     }
-    runnerX(r){return roadCenter(r.y)+r.lane*roadHalfWidth(r.y)*.89+Math.sin(this.sceneTime*1.7+r.seed)*r.sway;}
+    // Keep race distances, spawn timing and speeds in world space. London
+    // reserves the view above the street for suspended lights in every mode.
+    runnerY(r){
+      return runnerYAt(r,r.y);
+    }
+    runnerX(r){
+      const x=runnerXAt(r,r.y,r.lane);
+      return x+Math.sin(this.sceneTime*1.7+r.seed)*r.sway;
+    }
     trySwap(x,y){
       if(this.phase!=='playing'||this.throwing)return false;
       // Three tray hit areas. A tap exchanges the selected supply with the
@@ -1385,11 +1400,12 @@
       // tapping the remaining hair/head at the bottom edge.
       for(const r of this.runners){
         if(!this.onScreen(r))continue;
-        const scale=runnerScale(r),dx=x-this.runnerX(r),dy=y-(r.y+runnerVisualOffset(r)-8*scale);
+        const baseY=this.runnerY(r),cy=baseY+runnerVisualOffset(r);
+        const scale=runnerScale(r),dx=x-this.runnerX(r),dy=y-(cy-8*scale);
         const ellipse=Math.pow(dx/Math.max(28,34*scale),2)+Math.pow(dy/Math.max(32,48*scale),2);
-        const hairTop=r.y+runnerVisualOffset(r)-68*scale;
-        const hairOnly=r.y>H-65 && Math.abs(dx)<Math.max(22,25*scale) &&
-          y>=Math.max(0,hairTop-12) && y<=Math.min(H,r.y+runnerVisualOffset(r)-24*scale+10);
+        const hairTop=cy-68*scale;
+        const hairOnly=baseY>H-65 && Math.abs(dx)<Math.max(22,25*scale) &&
+          y>=Math.max(0,hairTop-12) && y<=Math.min(H,cy-24*scale+10);
         const rank=hairOnly?Math.min(ellipse,.38+Math.abs(dx)/Math.max(40,50*scale)):ellipse;
         if((ellipse<1.38||hairOnly)&&rank<score){nearest=r;score=rank;}
       }
@@ -1495,6 +1511,7 @@
       ctx.setTransform(pixelRatio,0,0,pixelRatio,0,0);
       ctx.clearRect(0,0,W,H);
       const illustrated = illustratedCity(this.config.cityIndex) && tokyo.ready();
+      const londonScene = illustrated && this.config.cityIndex===2;
       if (illustrated) {
         tokyo.street(this);
       } else if (this.config.cityIndex === 1) {
@@ -1520,13 +1537,14 @@
       if (illustrated) {
         tokyo.athletes(this, sorted);
         tokyo.tray(this.supplies.queue);
+        // London paints the station and flight inside the street depth order.
+        if (!londonScene) tokyo.staff(this);
       } else {
         for(const r of sorted)drawRunner(r,this.sceneTime,this.runnerX(r));
         drawTable(this.supplies.queue,this.sceneTime);
+        drawSwapCelebration(this.swapCue,this.sceneTime);
+        drawVolunteer(this.sceneTime,this.throwing,this.phase,this.celebrationTime,this.supplies.held,this.config.level,this.fever,this.swapCue);
       }
-      if (!illustrated) drawSwapCelebration(this.swapCue,this.sceneTime);
-      if (illustrated) tokyo.staff(this);
-      else drawVolunteer(this.sceneTime,this.throwing,this.phase,this.celebrationTime,this.supplies.held,this.config.level,this.fever,this.swapCue);
       if(this.phase==='celebrate' && this.config.level===100){
         // Special Level 10 gag: a heroic accidental water-bottle toss and catch.
         const time=this.celebrationTime;
@@ -1539,11 +1557,9 @@
           if(p>.87)fitLabel(tr('celebration.specialCatch'),hand.x,304,12,180,'#1b7c78');
         }
       }
-      if(this.throwing)drawThrownSupply(this.throwing,this.runners,this);
-      // Do not flash over numbers.
-      // No opaque hit flash over runners and supplies.
-      for(const fx of this.effects){
-        if(!['hitBurst','feverEntry','hitRing','heavyImpact'].includes(fx.kind))drawEffect(fx);
+      if (!londonScene) {
+        if (this.throwing) drawThrownSupply(this.throwing,this.runners,this);
+        drawFeedback(this);
       }
       if(!illustrated&&this.config.cityIndex!==1&&this.fever&&['playing','paused'].includes(this.phase)){
         drawFeverFrame(this);
@@ -1963,11 +1979,14 @@
     const correct = matches(t.supply.number, runner.number);
     const contact = launch ? tokyo.target(game, runner, correct) : null;
     const endX = contact?.x ?? game.runnerX(runner);
-    const endY = contact?.y ?? runner.y + runnerVisualOffset(runner) + (correct ? -12 : -38) * runnerScale(runner);
+    const endY = contact?.y ?? game.runnerY(runner) + runnerVisualOffset(runner) + (correct ? -12 : -38) * runnerScale(runner);
     const inferno=t.feverAtRelease&&game.inferno,fever=t.feverAtRelease&&!inferno;
     const arc=t.feverAtRelease?108:68;
     const hand=launch?.hand ?? volunteerHandPoint(game.config.cityIndex);
-    const point=q=>[mix(hand.x,endX,q),mix(hand.y,endY,q)-Math.sin(q*Math.PI)*arc];
+    // A throw back down the left lane first clears the London volunteer's
+    // face. The lateral offset vanishes at release and at hand contact.
+    const sweep=launch && game.config.cityIndex===2 ? clamp((hand.x+75-endX)*.5,0,90) : 0;
+    const point=q=>[mix(hand.x,endX,q)+sweep*Math.sin(q*Math.PI),mix(hand.y,endY,q)-Math.sin(q*Math.PI)*arc];
     const [x,y]=point(f);
     ctx.save();ctx.globalCompositeOperation='screen';ctx.lineCap='round';
     if(t.feverAtRelease){
@@ -1998,7 +2017,12 @@
     }
     drawSupply(t.supply,x,y,t.feverAtRelease?27:20,f*TAU*(t.feverAtRelease?3:1.5),true);
   }
-    function drawEffect(f){
+  function drawFeedback(game){
+    for(const fx of game.effects){
+      if(!['hitBurst','feverEntry','hitRing','heavyImpact'].includes(fx.kind))drawEffect(fx);
+    }
+  }
+  function drawEffect(f){
     // Give the points their own beat before the athlete speaks.
     const delay = f.kind==='athleteReaction' && illustratedCity(game.config.cityIndex) ? .44 : 0;
     if(f.age < delay)return;
@@ -2101,7 +2125,7 @@
       const nearTable = illustratedCity(game.config.cityIndex) && x-bw/2 < 135 && f.y >= 224 && f.y <= 354;
       if (nearTable && f.replyY == null) {
         const speaker = game.runners.find(r=>r.id===f.runnerId);
-        const roomBelow = speaker && speaker.y + runnerVisualOffset(speaker) - 68*runnerScale(speaker) > 377;
+        const roomBelow = speaker && game.runnerY(speaker) + runnerVisualOffset(speaker) - 68*runnerScale(speaker) > 377;
         f.replyY = roomBelow ? 354 : 111;
       }
       const y = nearTable ? f.replyY - p*20 : clamp(f.y-p*20,158,H-height-8);

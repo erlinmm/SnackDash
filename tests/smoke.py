@@ -225,8 +225,8 @@ async def check_fullscreen_flow(browser):
 def full_tour_fixture():
     """Keep exercising future-city gameplay and invitations separately."""
     source = HTML.read_text(encoding='utf-8')
-    assert source.count('const releasedCities = 2;') == 1
-    return source.replace('const releasedCities = 2;', 'const releasedCities = 10;')
+    assert source.count('const releasedCities = 3;') == 1
+    return source.replace('const releasedCities = 3;', 'const releasedCities = 10;')
 
 
 async def check_seoul(browser):
@@ -349,35 +349,267 @@ async def check_seoul(browser):
           }
           g.finish();g.showResults(true);
         }""",event)
-        assert await page.locator('#resultPrimary').get_attribute('data-next') == (str(11+event) if event<10 else '')
+        assert await page.locator('#resultPrimary').get_attribute('data-next') == str(11+event)
         await page.locator('#backBtn').click()
+        if event == 9:
+            assert await page.locator('#cityInvitationName').inner_text()=='LONDON'
+            await page.locator('#cityInvitationVisit').click()
+            await page.locator('.city-stop').nth(1).click()
     await page.reload()
     assert await page.evaluate('SnackDashDebug.getSelectedCity()') == 1
-    assert await page.locator('#progressBadge').inner_text()=='19 / 20'
-    assert await page.locator('.city-stop').nth(2).is_disabled()
+    assert await page.locator('#progressBadge').inner_text()=='19 / 30'
+    assert await page.locator('.city-stop').nth(2).is_enabled()
     assert await page.locator('#cityInvitationOverlay').is_hidden()
     assert not errors,errors
     await page.close()
 
 
-async def check_two_city_release(browser):
+async def check_london(browser):
+    """A real 9+9 save opens Regent Street. Exercise cels, cloth and spotlights."""
+    page=await browser.new_page(viewport={'width':390,'height':844})
+    await page.add_init_script("window.requestAnimationFrame=()=>0")
+    await page.goto(HTML.as_uri())
+    await page.evaluate("""() => {
+      const best={};
+      for(let i=1;i<=9;i++) best[i]=best[i+10]=20;
+      localStorage.setItem('snackDashSaveV2',JSON.stringify({
+        best, invitationsAcknowledged:[1], sound:false
+      }));
+    }""")
+    await page.reload()
+    assert await page.locator('#cityInvitationName').inner_text()=='LONDON'
+    await page.evaluate("document.querySelector('#cityInvitationVisit').click()")
+    for event in range(10):
+        # System reduce selects gentle motion. The explicit Off control
+        # remains available for players who need a fully still background.
+        await page.emulate_media(reduced_motion='reduce' if event==1 else 'no-preference')
+        await page.evaluate("""event=>{
+          document.querySelectorAll('#tokyoStaff button')[event%2].click();
+          document.querySelectorAll('.level-tile')[event].click();
+          document.querySelector('#startBtn').click();
+          const g=SnackDashDebug.getGame();
+          if(g.config.level!==21+event)throw Error('London race selection');
+          g.phase='playing';g.goFlash=0;
+          const c=document.querySelector('#scene').getContext('2d');
+          // Inspect the foreground canvas as well as the final screen. A
+          // runner sprite also appears in the shadow mask before its body.
+          const proto=CanvasRenderingContext2D.prototype;
+          const draw=proto.drawImage, grad=c.createRadialGradient, text=c.fillText;
+          const normalGestures=new Set(), flagSizes=new Set(), athletes=new Set();
+          let poses, flags, lamps, fish, angel, front, fishLayer, mesh, layers, flightX;
+          const fabrics=new Set();
+          const footTracks=new Map([[42,[]],[60,[]],[74,[]]]);
+          let staffHeight, neighbourHeight, frontFans, overTable;
+          const unit=c.canvas.width/390;
+          const feverGestures=new Set();
+          let feverFlags=0;
+          proto.drawImage=function(img,...a){
+            if(img.width===768 && img.height===768){
+              poses.push(a[0]);
+              const m=this.getTransform();
+              if(this===c){
+                if(a[1]===384 && m.f/unit>220 && m.f/unit<400)throw Error('Duplicate purple spectator near booth');
+                footTracks.get(Math.round(m.e/unit))?.push(m.f/unit);
+              }
+              if(this!==c){
+                front=this.canvas;
+                frontFans++;
+                if(m.e>this.canvas.width*.2)throw Error('Unexpected near right flag bearer');
+              } else if(m.f/unit>223 && m.f/unit<270) {
+                neighbourHeight=Math.hypot(m.c,m.d)*a[7]/unit;
+              }
+            }
+            if(img.width===240 && img.height===120){
+              const m=this.getTransform();
+              flags.push(m.b);
+              fabrics.add(img);
+              if(this!==c){
+                // The foreground flag should cross the table apron.
+                const k=this.canvas.width/390;
+                const top=m.f/k, bottom=top+m.d*a[7]/k;
+                if(m.e/k>=75 && m.e/k<=108 && top<309 && bottom>286)overTable=true;
+              }
+              flagSizes.add(Math.round(a[7]));
+            }
+            const span=()=>this.getTransform().a*img.width/this.canvas.width;
+            if(img.width===960 && img.height===320 && this===c){
+              const m=this.getTransform();
+              if((m.f+m.d*img.height)/unit>108)throw Error('Angel outside sky');
+              angel=Math.max(angel,span());
+            }
+            if(img.width===600 && img.height<300 && this.canvas.width!==600){
+              fishLayer=this.canvas;
+              mesh=img;
+              const m=this.getTransform();
+              if(m.f*390/this.canvas.width<410)throw Error('Fish outside near field');
+              fish=Math.max(fish,span());
+            }
+            if(this.canvas.width===216 && this.canvas.height===100 && img.width!==1152)
+              athletes.add(img);
+            if(this===c){
+              if(img.width===1152 && img.height===768){
+                const m=c.getTransform();
+                if(!layers.includes('staff'))staffHeight=Math.hypot(m.c,m.d)*a[7]/unit;
+                layers.push('staff');
+              }
+              if(img.width===160 && img.height===256)layers.push('shaft');
+              if(a[0]===58 && a[1]===235 && a[2]===92 && a[3]===101)layers.push('table');
+              if(athletes.has(img))layers.push('runner');
+              if(img.width===1792 && a[1]>=1536){
+                const m=c.getTransform(), unit=c.canvas.width/390;
+                if(Math.hypot(m.a,m.b)*Math.max(a[2],a[3])/unit>40){
+                  layers.push('flight');
+                  flightX=m.e/unit;
+                }
+              }
+              if(img===front)layers.push('front');
+            }
+            draw.call(this,img,...a);
+          };
+          c.fillText=function(value,x,y,...args){
+            if(value==='Layer check')layers.push('reply');
+            if(c.textBaseline==='alphabetic' && x===0 && /^[0-9]+$/.test(value)){
+              if(c.getTransform().f/unit<110)throw Error('Bib above skyline');
+              layers.push('bib');
+            }
+            text.call(c,value,x,y,...args);
+          };
+          c.createRadialGradient=function(...args){
+            if(args[5]>30 && args[5]<90)lamps++;
+            return grad.apply(c,args);
+          };
+          try {
+            for(let k=0;k<=10;k++){
+              const samples=[], gestures=[];
+              for(const dt of [.07,.36]){
+                g.sceneTime+=event===1 ? dt*2.5 : dt;
+                fabrics.clear();frontFans=0;overTable=false;staffHeight=neighbourHeight=0;
+                poses=[];flags=[];lamps=fish=angel=0;flagSizes.clear();layers=[];athletes.clear();
+                g.draw();
+                if(!poses.length || !!flags.length!==(k>=5) || !!fish!==(k>=10))
+                  throw Error('Unexpected crowd, flags or lantern at '+k);
+                if(!neighbourHeight || staffHeight<neighbourHeight || staffHeight>1.21*neighbourHeight)
+                  throw Error('London staff scale '+staffHeight+'/'+neighbourHeight);
+                if(k>=5 && (frontFans!==1 || !overTable))
+                  throw Error('Foreground flag misses table '+frontFans+' '+overTable);
+                const order=['staff','table','runner',...(k===10?['shaft']:[]),...(k>=5?['front']:[]),'bib'];
+                if(order.some((name,i)=>!layers.includes(name) ||
+                   (i && layers.lastIndexOf(order[i-1])>=layers.indexOf(name))))
+                  throw Error('London layer order at '+k+' '+layers.join(','));
+                if(k<5)normalGestures.add(poses.join(','));
+                if(k===5 && normalGestures.size<3)throw Error('Static Normal spectators');
+                if(k===10 && fishLayer!==front)throw Error('Fish outside foreground');
+                if(k===10 && lamps<6)throw Error('Missing light pools');
+                if(k===10 && (fish<.8 || angel<.5))
+                  throw Error('Lanterns must span the street');
+                if(k===10 && (fabrics.size<4 || flagSizes.size<7))throw Error('Uniform flag sizes');
+                if(k>=5 && k<10){
+                  feverGestures.add(poses.join(','));
+                  feverFlags=flags.length;
+                }
+                if(k===10 && (flags.length<=feverFlags || feverGestures.size<2))
+                  throw Error('Missing flag escalation or static Fever spectators');
+                gestures.push(poses.join(','));
+                samples.push(JSON.stringify(flags));
+              }
+              if(k===10 && gestures[0]===gestures[1])throw Error('Static crowd');
+              if(k>=5 && samples[0]===samples[1])throw Error('Static flag cloth');
+              if(k===10)break;
+              const r=g.runners.find(r=>g.onScreen(r)&&GameMath.matches(g.supplies.held.number,r.number));
+              g.tryThrow(g.runnerX(r),g.runnerY(r));
+              for(const dt of [.06,.13,.25,.47]){g.sceneTime+=dt;g.tickThrow(dt)}
+              if(g.combo!==k+1)throw Error('London combo '+k);
+            }
+            if(event===0){
+              // Track independent hops in the nearest three active spectators.
+              for(const track of footTracks.values())track.length=0;
+              const savedTime=g.sceneTime;
+              for(let frame=0;frame<48;frame++){
+                g.sceneTime=savedTime+frame/20;
+                g.draw();
+              }
+              g.sceneTime=savedTime;
+              const starts=new Set();
+              for(const track of footTracks.values()){
+                const floor=Math.max(...track);
+                const hops=track.map(y=>floor-y>.3?'1':'0').join('');
+                if(track.length!==48 || !/01{3,6}0/.test(hops) || hops.includes('1111111'))
+                  throw Error('Unexpected hop timing '+hops);
+                starts.add(hops.indexOf('01'));
+              }
+              if(starts.size<2)throw Error('Synchronized crowd');
+              // Sample the cached fish, avoiding its transparent outer border.
+              // The orange mesh should transmit more light towards the tail.
+              const tex=mesh.getContext('2d').getImageData(0,0,mesh.width,mesh.height).data;
+              const opacity=(left,right)=>{
+                const alpha=[];
+                for(let i=3;i<tex.length;i+=4){
+                  const x=Math.floor(i/4)%mesh.width;
+                  if(x>=left && x<right && tex[i])alpha.push(tex[i]);
+                }
+                alpha.sort((a,b)=>a-b);
+                if(alpha.length<500 || alpha.at(-1)<225)throw Error('Missing bright wire');
+                return alpha[Math.floor(alpha.length/2)];
+              };
+              const body=opacity(110,235), tail=opacity(360,540);
+              if(!(tail>0 && tail<body*.7 && body<125))throw Error('Fish opacity '+body+'/'+tail);
+
+              // Freeze the festival clock and move an athlete through the
+              // lamp. No pixels of the lamp should follow the runner's jump.
+              const runner=g.runners[0];
+              const sample=()=>front.getContext('2d').getImageData(420,780,330,370).data;
+              Object.assign(runner,{laneIndex:2,targetLaneIndex:2,lane:.67,y:455});
+              g.draw();
+              const grounded=sample();
+              runner.joyJumpTimer=.42;
+              runner.joyJumpHeight=54;
+              g.draw();
+              if(!grounded.some(v=>v) || sample().some((v,i)=>v!==grounded[i]))
+                throw Error('Jump changes foreground lantern');
+              runner.joyJumpTimer=0;
+            }
+            // A near left-lane throw must clear the face on its way out,
+            // then travel under the flag and every number plate.
+            const target=g.runners[0];
+            Object.assign(target,{laneIndex:0,targetLaneIndex:0,lane:-.67,y:540,number:g.supplies.held.number});
+            g.draw();
+            g.tryThrow(g.runnerX(target),g.runnerY(target));
+            g.sceneTime+=.20;
+            g.tickThrow(.20);
+            g.effects.push({kind:'athleteReaction',reaction:{text:'Layer check',nativeLanguage:'en'},
+              x:g.runnerX(target),y:g.runnerY(target),runnerId:target.id,age:.55,life:1.12});
+            layers=[];
+            g.draw();
+            if(layers.indexOf('flight')<=layers.lastIndexOf('runner') ||
+               layers.lastIndexOf('flight')>=layers.indexOf('front') || flightX<137)
+              throw Error('London flight '+flightX+' '+layers.join(','));
+            if(layers.indexOf('reply')<0 || layers.indexOf('reply')>=layers.indexOf('bib'))
+              throw Error('Speech over bib '+layers.join(','));
+          } finally {proto.drawImage=draw;c.fillText=text;c.createRadialGradient=grad}
+          document.querySelector('#levelsBtn').click();
+        }""",event)
+    await page.close()
+
+
+async def check_three_city_release(browser):
     page = await browser.new_page(viewport={'width':390,'height':844})
     await page.goto(HTML.as_uri())
     assert await page.locator('.city-stop:enabled').count()==1
-    assert await page.locator('.city-stop.upcoming .city-status').all_text_contents()==['COMING SOON']*8
+    assert await page.locator('.city-stop.upcoming .city-status').all_text_contents()==['COMING SOON']*7
     await page.locator('#languageSelect').select_option('zh-Hans')
-    assert await page.locator('.city-stop.upcoming .city-status').all_text_contents()==['即将开放']*8
+    assert await page.locator('.city-stop.upcoming .city-status').all_text_contents()==['即将开放']*7
     await page.evaluate("""() => {
       const best = {11:42};
       for (let n=1;n<=9;n++) best[n]=12;
       localStorage.setItem('snackDashSaveV2', JSON.stringify({
-        selectedCity:4,unlockedCities:5,best,invitationsAcknowledged:[1]
+        selectedCity:4,unlockedCities:5,best,invitationsAcknowledged:[1,2]
       }));
     }""")
     await page.reload()
     assert await page.locator('#cityInvitationOverlay').is_hidden()
-    assert await page.evaluate('SnackDashDebug.getSelectedCity()') == 1
-    assert await page.locator('#progressBadge').inner_text()=='10 / 20'
+    assert await page.evaluate('SnackDashDebug.getSelectedCity()') == 2
+    await page.locator('.city-stop').nth(1).click()
+    assert await page.locator('#progressBadge').inner_text()=='10 / 30'
     await page.locator('.level-tile').nth(9).click()
     await page.locator('#startBtn').click()
     await page.evaluate("""() => {
@@ -387,12 +619,12 @@ async def check_two_city_release(browser):
     assert await page.locator('#resultPrimary').get_attribute('data-next')=='12'
     await page.locator('#backBtn').click()
     assert await page.locator('#cityInvitationOverlay').is_hidden()
-    assert await page.locator('#progressBadge').inner_text()=='11 / 20'
+    assert await page.locator('#progressBadge').inner_text()=='11 / 30'
     saved = await page.evaluate("JSON.parse(localStorage.getItem('snackDashSaveV2'))")
     assert saved['best']['11']==42 and saved['unlockedCities']==5
-    assert saved['invitationsAcknowledged']==[1]
+    assert saved['invitationsAcknowledged']==[1,2]
     await page.evaluate('SnackDashDebug.setDebug(true)')
-    assert await page.locator('.city-stop:disabled').count()==8
+    assert await page.locator('.city-stop:disabled').count()==7
     await page.close()
 
 
@@ -497,7 +729,7 @@ async def check_city_mode_rendering(browser):
         combo=(5,10,0)[city%3]
         await mode_picker.select_option(str(combo))
         await page.locator('.city-stop').nth(city).click()
-        assert await page.locator('#tokyoStaff').is_visible() == (city in (0, 1))
+        assert await page.locator('#tokyoStaff').is_visible() == (city in (0, 1, 2))
         await page.locator('#startBtn').click()
         assert await page.evaluate("() => {const g=SnackDashDebug.getGame();return [g.combo,g.maxCombo,g.fever,g.inferno]}")==[combo,combo,combo>=5,combo>=10]
         result=await page.evaluate("""(city) => {
@@ -885,8 +1117,8 @@ async def check_illustrated_bibs(browser, city=0):
                                      is_mobile=True,has_touch=True,device_scale_factor=2)
         await page.add_init_script("window.requestAnimationFrame=()=>0; Math.random=()=>.875;")
         await page.goto(HTML.as_uri())
-        if city == 1:
-            await page.evaluate("SnackDashDebug.setDebug(true);document.querySelectorAll('.city-stop')[1].click()")
+        if city:
+            await page.evaluate("i=>{SnackDashDebug.setDebug(true);document.querySelectorAll('.city-stop')[i].click()}", city)
         await page.evaluate("""() => {
           document.querySelector('#startBtn').click();
           const g = SnackDashDebug.getGame();
@@ -900,6 +1132,19 @@ async def check_illustrated_bibs(browser, city=0):
           }
           const road = ctx.canvas.getBoundingClientRect();
           if (road.width < innerWidth - 11) throw Error('Portrait road has side bars');
+          if(g.config.cityIndex===2){
+            // Sample all three lines against measured kerbs in the painted plate.
+            const probe={...g.runners[0],sway:0};
+            for(const [y,left,right] of [[145,199,371],[200,159,368],[295,123,370],[445,60,374]]){
+              probe.y=(y-132)*700/568;
+              for(const lane of [-.67,0,.67]){
+                probe.lane=lane;
+                const expected=left+(right-left)*(1+lane)/2;
+                if(Math.abs(g.runnerX(probe)-expected)>3 || Math.abs(g.runnerY(probe)-y)>1)
+                  throw Error('Runner left the painted London bend '+lane+' at '+y);
+              }
+            }
+          }
           const css = ctx.canvas.clientHeight / 700;
           const draw = ctx.fillText.bind(ctx);
           const seen = new Map();
@@ -918,6 +1163,8 @@ async def check_illustrated_bibs(browser, city=0):
                   y - ink.actualBoundingBoxAscent < box.y ||
                   y + ink.actualBoundingBoxDescent > box.y + box.h)
                 throw Error('Clipped or small number ' + value);
+              if (g.config.cityIndex===2 && (m.e/k<box.w/2 || m.e/k+box.w/2>390))
+                throw Error('London bib outside viewport');
               seen.set(Number(value),{x:m.e/k,y:m.f/k});
             }
             draw(value,x,y,...args);
@@ -934,15 +1181,20 @@ async def check_illustrated_bibs(browser, city=0):
             g.sceneTime = frame / 12;
             g.runners.forEach((r,i)=>{
               r.number=values[(i+frame)%4];
-              r.y=95+158*i;
+              r.y=g.config.cityIndex===2 && i===0 ? 8 : 95+158*i;
               r.laneIndex=r.targetLaneIndex=(i+frame)%3;
               r.lane=(r.laneIndex-1)*.67;
             });
             seen.clear();
             g.draw();
             if (seen.size!==4) throw Error('Missing bib');
+            if (g.config.cityIndex===2) {
+              const entrant=g.runners[0], plate=seen.get(entrant.number);
+              if (plate.y<130 || Math.abs(plate.y-g.runnerY(entrant))>20)
+                throw Error('New entrant detached from road');
+            }
           }
-          const target = g.runners[2], b = seen.get(target.number);
+          const target = g.runners[g.config.cityIndex===2 && innerWidth===390 ? 0 : 2], b = seen.get(target.number);
           g.tryThrow(b.x,b.y);
           if (g.throwing?.runnerId!==target.id) throw Error('Bib tap missed its runner');
         }""")
@@ -1278,6 +1530,7 @@ async def main():
         print('Tokyo Blue stride and volunteer camera frames passed')
         await check_illustrated_bibs(browser)
         await check_illustrated_bibs(browser, city=1)
+        await check_illustrated_bibs(browser, city=2)
         await check_tokyo_roster(browser)
         await check_tokyo_runner_actions(browser)
         print('Tokyo runner reach, catch, miss, Fever and Inferno passed')
@@ -1287,7 +1540,9 @@ async def main():
         print('Installed app passed: portrait lock, no fullscreen buttons, Restart/Pause width')
         await check_fullscreen_flow(browser)
         print('Fullscreen flow passed: auto Serve fullscreen, portrait lock, level return')
-        await check_two_city_release(browser)
+        await check_three_city_release(browser)
+        await check_london(browser)
+        print('London 21–30, combos, flags and festive lights passed')
         await check_seoul(browser)
         print('Seoul races 11–20, combos, outfits and saves passed')
         await check_city_invitation(browser)
