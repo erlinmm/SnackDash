@@ -1239,7 +1239,7 @@ async def check_tokyo_festival(browser, preference):
         g.draw();
         const crop = (x,y,w,h) => ctx.getImageData(x*k,y*k,w*k,h*k).data;
         return [crop(70,75,66,21), crop(72,123,35,31),
-                crop(120,115,5,32), crop(20,10,198,48)];
+                crop(120,115,5,32), crop(20,10,72*(g.config.slots-1)-18,48)];
       }
       function moving(night) {
         g.fever = true;
