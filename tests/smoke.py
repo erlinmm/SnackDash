@@ -1132,6 +1132,19 @@ async def check_illustrated_bibs(browser, city=0):
           }
           const road = ctx.canvas.getBoundingClientRect();
           if (road.width < innerWidth - 11) throw Error('Portrait road has side bars');
+          if(g.config.cityIndex===2){
+            // Sample all three lines against measured kerbs in the painted plate.
+            const probe={...g.runners[0],sway:0};
+            for(const [y,left,right] of [[145,199,371],[200,159,368],[295,123,370],[445,60,374]]){
+              probe.y=(y-132)*700/568;
+              for(const lane of [-.67,0,.67]){
+                probe.lane=lane;
+                const expected=left+(right-left)*(1+lane)/2;
+                if(Math.abs(g.runnerX(probe)-expected)>3 || Math.abs(g.runnerY(probe)-y)>1)
+                  throw Error('Runner left the painted London bend '+lane+' at '+y);
+              }
+            }
+          }
           const css = ctx.canvas.clientHeight / 700;
           const draw = ctx.fillText.bind(ctx);
           const seen = new Map();
@@ -1181,7 +1194,7 @@ async def check_illustrated_bibs(browser, city=0):
                 throw Error('New entrant detached from road');
             }
           }
-          const target = g.runners[2], b = seen.get(target.number);
+          const target = g.runners[g.config.cityIndex===2 && innerWidth===390 ? 0 : 2], b = seen.get(target.number);
           g.tryThrow(b.x,b.y);
           if (g.throwing?.runnerId!==target.id) throw Error('Bib tap missed its runner');
         }""")

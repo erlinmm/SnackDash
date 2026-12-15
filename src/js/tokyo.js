@@ -1158,5 +1158,5 @@ function createTokyoRenderer({
     seoul.foreground(game, festivalMotion(), []);
   }
 
-  return {londonY:london.projectY, seoulFallback, previewStaff, bibAt, ready: () => imageCount > 0 && loaded === imageCount, street, athletes, tray, trayHitY, tableSlot, hand: game => staffPose(game, game.throwing?.elapsed ?? Infinity).grip, staff, item, launch, reach, target, impact};
+  return {londonX:london.projectX, londonY:london.projectY, seoulFallback, previewStaff, bibAt, ready: () => imageCount > 0 && loaded === imageCount, street, athletes, tray, trayHitY, tableSlot, hand: game => staffPose(game, game.throwing?.elapsed ?? Infinity).grip, staff, item, launch, reach, target, impact};
 }

@@ -28,7 +28,7 @@ def tokyo_renderer() -> str:
         data = (ROOT / 'assets/seoul' / f'{name}.webp').read_bytes()
         images['seoul_' + name] = 'data:image/webp;base64,' + base64.b64encode(data).decode('ascii')
     renderer = (ROOT / 'src/js/seoul.js').read_text(encoding='utf-8') + '\n' + renderer
-    for name in ('street', 'team', 'crowd', 'fish', 'angel', 'quadrant'):
+    for name in ('street', 'team', 'crowd', 'fish', 'angel'):
         data = (ROOT / 'assets/london' / f'{name}.webp').read_bytes()
         images['london_' + name] = 'data:image/webp;base64,' + base64.b64encode(data).decode('ascii')
     renderer = (ROOT / 'src/js/london.js').read_text(encoding='utf-8') + '\n' + renderer

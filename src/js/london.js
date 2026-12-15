@@ -15,62 +15,38 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
     ctx.stroke();
   }
 
-  // In the 390 x 700 portrait view the street crests below the angel.
-  // Let the last stride continue past the edge at the regular exit speed.
-  const horizon=130;
-  const projectY=y=>y+(horizon+22)*Math.max(0,1-y/700);
-
-  // Cache just the skyline. The angel and bulbs animate independently.
-  const skylines=[];
-  function skyline(mode) {
-    if (skylines[mode]) return skylines[mode];
-    const c=surface(780,340);
-    c.scale(2,2);
-    // The bend meets the playable road just below the distant shopfronts.
-    c.beginPath();
-    c.moveTo(169,0);
-    c.bezierCurveTo(198,36,222,87,219,115);
-    c.lineTo(198,160);
-    c.lineTo(390,160);
-    c.lineTo(390,0);
-    c.clip();
-    c.drawImage(images.london_quadrant,169,0,270,168);
-    if (mode) {
-      // Leave the warm display windows lit below the darker rooftops.
-      const dusk=c.createLinearGradient(0,0,0,140);
-      dusk.addColorStop(0,mode===2?'#070b2df5':'#50254eaf');
-      dusk.addColorStop(.65,mode===2?'#17113bcc':'#df60535a');
-      dusk.addColorStop(.79,mode===2?'#30144b60':'#ef782531');
-      dusk.addColorStop(1,mode===2?'#141039b0':'#64294466');
-      c.fillStyle=dusk;
-      c.fillRect(0,0,390,160);
-    }
-    c.globalCompositeOperation='destination-in';
-    const fade=c.createLinearGradient(0,124,0,151);
-    fade.addColorStop(0,'black');
-    fade.addColorStop(1,'transparent');
-    c.fillStyle=fade;
-    c.fillRect(0,0,390,170);
-    skylines[mode]=c.canvas;
-    return c.canvas;
+  // Regent Street plate, cropped to the playable portion of the portrait.
+  // Survey points [screen y, left kerb, right kerb]. Continue the left
+  // edge beyond the frame so runners can leave through the lower left.
+  const kerbs=[
+    [90,352,390],[94,308,386],[101,272,381],[112,244,377],
+    [125,222,374],[145,199,371],[168,180,369],[200,159,368],
+    [245,139,368],[295,123,370],[340,110,371],[390,89,373],
+    [445,60,374],[500,30,375],[550,0,376],[700,-82,379]
+  ];
+  const horizon=kerbs[0][0];
+  const projectY=y=>y+132*Math.max(0,1-y/700);
+  // Cubic interpolation shares a tangent at each join. Sample at quarter
+  // pixels once for the lane markings, moving targets and light masks.
+  function edge(y,k) {
+    let i=0;
+    while(i<kerbs.length-2 && y>kerbs[i+1][0])i++;
+    const a=kerbs[i], b=kerbs[i+1], prev=kerbs[i-1]||a, next=kerbs[i+2]||b;
+    const dy=b[0]-a[0], u=(y-a[0])/dy;
+    const start=(b[k]-prev[k])/(b[0]-prev[0]);
+    const end=(next[k]-a[k])/(next[0]-a[0]);
+    return a[k]+(b[k]-a[k])*u*u*(3-2*u)+dy*u*(1-u)*((1-u)*start-u*end);
   }
-
-  // Register the painted kerb to the lanes once, not on every frame.
-  let pavement;
+  const samples=Array.from({length:2801},(_,i)=>{
+    const y=Math.max(horizon,i/4);
+    return [edge(y,1),edge(y,2)];
+  });
+  function projectX(y,lane) {
+    const [left,right]=samples[Math.max(0,Math.min(2800,Math.round(y*4)))];
+    return left+(right-left)*(.5+lane*.5);
+  }
   function backdrop(mode) {
-    if (!pavement) {
-      pavement = document.createElement('canvas');
-      pavement.width = 780;
-      pavement.height = 1400;
-      const c = pavement.getContext('2d');
-      for (let y=0; y<1400; y++) {
-        const edge = Math.max(0, Math.round(720 - y * .68));
-        const kerb = Math.max(0, Math.round(568 - y * .51));
-        if (kerb) c.drawImage(streetArt,0,y,Math.max(1,edge),1,0,y,kerb,1);
-        c.drawImage(streetArt,edge,y,780-edge,1,kerb,y,780-kerb,1);
-      }
-    }
-    ctx.drawImage(pavement,0,0,390,700);
+    ctx.drawImage(streetArt,0,235,841,1475,0,0,390,700);
     ctx.fillStyle = ['#d2edff1f','#fa657226','#08073498'][mode];
     ctx.fillRect(0,0,390,700);
     if (mode) {
@@ -80,23 +56,32 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
       ctx.fillStyle = wash;
       ctx.fillRect(0,0,390,540);
     }
-    ctx.drawImage(skyline(mode),0,0,390,170);
+    if(mode) {
+      const sky=ctx.createLinearGradient(0,0,0,132);
+      sky.addColorStop(0,mode===2?'#080b2dea':'#54245094');
+      sky.addColorStop(1,'transparent');
+      ctx.fillStyle=sky;
+      ctx.fillRect(0,0,390,132);
+    }
     ctx.fillStyle = '#fff7eb';
     ctx.fill(dashes);
   }
 
   const dashes = new Path2D();
-  for (const [a,b] of [[316,44],[350,228]]) {
-    const depth = i => 350*(3**(i/20)-1);
-    for (let n=0; n<=20; n++) {
-      const y = depth(n-.24), z = depth(n+.24);
-      if (y<horizon) continue;
-      const x = a+(b-a)*y/700, u = a+(b-a)*z/700;
-      const w = .72+y/590;
-      dashes.moveTo(x-w,y);
-      dashes.lineTo(x+w,y);
-      dashes.lineTo(u+w,z);
-      dashes.lineTo(u-w,z);
+  for(const lane of [-1/3,1/3]) {
+    const depth=n=>horizon+79*(Math.pow(1.115,n)-1);
+    for(let n=1;depth(n-.23)<700;n++) {
+      const y=depth(n-.23), z=depth(n+.23);
+      const w=.48+Math.sqrt((y-horizon)/610)*1.25;
+      dashes.moveTo(projectX(y,lane)-w,y);
+      for(let j=1;j<=6;j++){
+        const v=y+(z-y)*j/6;
+        dashes.lineTo(projectX(v,lane)-w,v);
+      }
+      for(let j=6;j>=0;j--){
+        const v=y+(z-y)*j/6;
+        dashes.lineTo(projectX(v,lane)+w,v);
+      }
       dashes.closePath();
     }
   }
@@ -297,7 +282,10 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
   ];
   const beams=new Map();
   // Use the same boundary as the backdrop scanlines.
-  const road = new Path2D('M'+(284-.51*horizon)+' '+horizon+'H390V700H0V557Z');
+  const road=new Path2D();
+  for(let y=horizon;y<=700;y++)road.lineTo(projectX(y,-1),y);
+  for(let y=700;y>=horizon;y--)road.lineTo(projectX(y,1),y);
+  road.closePath();
   function lights(t,amp,hit,shafts) {
     ctx.save();
     if (!shafts) ctx.clip(road);
@@ -458,7 +446,7 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
     ctx.save();
     for (let i=0; i<(mode===2?68:28); i++) {
       const y=(i*59+t*(27+i%7*5))%640;
-      const x=280-.51*y+(i%5)*12+12*sin(t*2+i);
+      const x=projectX(y,-1)-4+(i%5)*12+12*sin(t*2+i);
       ctx.fillStyle=mode===2 ? (i%2?'#ffda74':'#fffefa') : ['#e82845','#ffcf67','#3ae3ef'][i%3];
       ctx.fillRect(x,y,1.8,mode===2?1.8:3.8*cos(i+t*5));
     }
@@ -558,5 +546,5 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
     }
     c.restore();
   }
-  return {street,foreground,volunteer,palm,projectY};
+  return {street,foreground,volunteer,palm,projectY,projectX};
 }

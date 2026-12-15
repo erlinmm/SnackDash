@@ -614,13 +614,20 @@
   const TRAFFIC_REPLAN_INTERVAL=.10;
   const EXIT_LANE_LOCK_Y=H-165; // avoid needless late sideways motion
 
-  function runnerXAt(r,y,lane){return roadCenter(y)+lane*roadHalfWidth(y)*.89;}
+  function runnerYAt(r,y){
+    return r.london && tokyo.ready() ? tokyo.londonY(y) : y;
+  }
+  function runnerXAt(r,y,lane){
+    return r.london && tokyo.ready() ? tokyo.londonX(tokyo.londonY(y),lane)
+      : roadCenter(y)+lane*roadHalfWidth(y)*.89;
+  }
   function runnerFootprint(r,y=r.y,lane=r.lane){
     // Purely diagnostic outline; never blocks movement.
     const s=runnerScale(r,y,false);
     // Bounding boxes include hair, shoes, broad cartoon arms, lateral sway,
     // and extra clearance so bibs remain individually readable/tappable.
     const x=runnerXAt(r,y,lane);
+    y=runnerYAt(r,y);
     // Off-screen arms and legs must not form invisible traffic barriers.
     // Only the silhouette still visible within the canvas blocks a lane.
     const left=Math.max(0,x-32*s-3),right=Math.min(W,x+32*s+3);
@@ -672,7 +679,7 @@
           const otherY=other.y+otherSpeed*t;
           if(myY>H+70||otherY>H+70)continue;
           const xGap=Math.abs(runnerXAt(r,myY,targetLane)-runnerXAt(other,otherY,otherLane));
-          const yGap=Math.abs(myY-otherY);
+          const yGap=Math.abs(runnerYAt(r,myY)-runnerYAt(other,otherY));
           const scale=Math.max(.5,(runnerScale(r,myY,false)+runnerScale(other,otherY,false))*.5);
           const horizontal=Math.max(0,1-xGap/(69*scale+11));
           const vertical=Math.max(0,1-yGap/(95*scale+18));
@@ -901,7 +908,7 @@
       const speed=this.rand(this.config.level>65?23:26,this.config.level>65?32:37)*this.config.pace;
       const laneIndex=LANES.reduce((best,_,i)=>Math.abs(LANES[i]-lane)<Math.abs(LANES[best]-lane)?i:best,0);
       const jitter=this.rand(-.026,.026);
-      return {id:this.nextId++,number,spawnNumber:number,y,lane:LANES[laneIndex]+jitter,
+      return {id:this.nextId++,london:this.config.cityIndex===2,number,spawnNumber:number,y,lane:LANES[laneIndex]+jitter,
         laneJitter:jitter,laneIndex,targetLaneIndex:laneIndex,laneChangeCooldown:0,
         lateralVelocity:0,speed,baseSpeed:speed,sizeBoost:0,
         seed:this.rand(0,TAU),sway:this.rand(1.1,3.2),look:createLook(this.rng),
@@ -1354,10 +1361,11 @@
     // Keep race distances, spawn timing and speeds in world space. London
     // reserves the view above the street for suspended lights in every mode.
     runnerY(r){
-      return this.config.cityIndex===2 && tokyo.ready() ? tokyo.londonY(r.y) : r.y;
+      return runnerYAt(r,r.y);
     }
     runnerX(r){
-      return runnerXAt(r,this.runnerY(r),r.lane)+Math.sin(this.sceneTime*1.7+r.seed)*r.sway;
+      const x=runnerXAt(r,r.y,r.lane);
+      return x+Math.sin(this.sceneTime*1.7+r.seed)*r.sway;
     }
     trySwap(x,y){
       if(this.phase!=='playing'||this.throwing)return false;
