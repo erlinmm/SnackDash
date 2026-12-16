@@ -3,6 +3,18 @@ function createBerlinScene({ctx:c, images, festivalMotion, festivalTime, firewor
   const {sin,cos,PI}=Math;
   const clamp=x=>Math.max(0,Math.min(1,x));
   const projectY=y=>y+246*Math.max(0,1-y/700);
+  // The ground track is independent of character height, catches and jumps.
+  function bodyScale(y){
+    const d=clamp(y/700);
+    return (.66+.48*d)*(2/3+d/3)*(1+.20*clamp(1-d/.8));
+  }
+  const groundY=y=>projectY(y)+42*bodyScale(y);
+  const desk={x:12,scale:.46*.77,ground:371};
+  desk.top=desk.ground-303*desk.scale;
+  function bend(ground,lane){
+    const slope=(projectX(ground+14,lane)-projectX(ground-14,lane))/28;
+    return Math.tanh(slope*1.7);
+  }
   // Screen y, inside curb, outer playable limit. The last lane stays in view.
   const curve=[[238,104,273],[251,143,323],[270,163,365],[302,171,389],
     [345,161,392],[393,130,396],[450,85,400],[515,39,401],[560,7,403],[700,-24,405]];
@@ -392,15 +404,18 @@ function createBerlinScene({ctx:c, images, festivalMotion, festivalTime, firewor
     const tilt=festivalMotion()==='off'?0:elapsed<release ? .32*sin(PI*elapsed/release) :
       elapsed<.41?-.35*sin(PI*(elapsed-release)/(.41-release)):.035*sin(t*3)-.14*swap;
     const [x,y]=palms[row],dx=x-194,dy=y-136;
-    return {row,swap,tilt,grip:{x:-5+.46*(194+dx*cos(tilt)-dy*sin(tilt)),
-      y:215+.46*(136+dy*cos(tilt)+dx*sin(tilt))-9}};
+    return {row,swap,tilt,grip:{x:desk.x+desk.scale*(194+dx*cos(tilt)-dy*sin(tilt)),
+      y:desk.top+desk.scale*(136+dy*cos(tilt)+dx*sin(tilt))-8}};
   }
   function paint(g,row,tilt){
-    c.save();c.translate(-5,215);c.scale(.46,.46);
+    c.save();c.translate(desk.x,desk.top);c.scale(desk.scale,desk.scale);
+    pool(158,298,156,36,'#211438',g.inferno?.68:.42,.025);
+    for(const [x,y] of [[73,305],[244,305],[38,297],[281,297]])
+      pool(x,y,26,9,'#201230',.74);
     const draw=()=>c.drawImage(images.berlin_team,Math.floor(row/2)*320,(row%2)*320,320,320,0,0,320,320);
     c.save();c.beginPath();c.rect(0,0,320,320);c.rect(193,75,127,81);c.clip('evenodd');draw();c.restore();
     c.translate(194,136);c.rotate(tilt);c.translate(-194,-136);
     c.beginPath();c.rect(192,75,128,81);c.clip();draw();c.restore();
   }
-  return {projectX,projectY,street,footlights,station,paint,reward};
+  return {projectX,projectY,bodyScale,groundY,bend,desk,street,footlights,station,paint,reward};
 }

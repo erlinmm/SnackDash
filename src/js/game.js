@@ -606,6 +606,10 @@
     // to keep four-digit bibs readable when many runners are on screen.
     const catchBoost=1+Math.min(.48,(r.sizeBoost??r.successes)*.12);
     const feverBounce=includeCheer&&r.feverCheerTimer>0?.11*Math.sin((1-r.feverCheerTimer/1.45)*Math.PI):0;
+    if(r.berlin && tokyo.ready()){
+      const growth=1+Math.min(.25,(r.sizeBoost??r.successes)*.075);
+      return r.look.height*tokyo.berlin.bodyScale(y)*(growth+feverBounce);
+    }
     return r.look.height*depthSize*(catchBoost+feverBounce);
   }
   // Fixed perspective lanes; changing lanes is visual, not a passing gate.
@@ -614,12 +618,12 @@
   const TRAFFIC_REPLAN_INTERVAL=.10;
   const EXIT_LANE_LOCK_Y=H-165; // avoid needless late sideways motion
 
-  function runnerYAt(r,y){
-    if (r.berlin && tokyo.ready()) return tokyo.berlin.projectY(y);
+  function runnerYAt(r,y,includeCheer=true){
+    if (r.berlin && tokyo.ready()) return tokyo.berlin.groundY(y)-42*runnerScale(r,y,includeCheer);
     return r.london && tokyo.ready() ? tokyo.londonY(y) : y;
   }
   function runnerXAt(r,y,lane){
-    if (r.berlin && tokyo.ready()) return tokyo.berlin.projectX(tokyo.berlin.projectY(y),lane);
+    if (r.berlin && tokyo.ready()) return tokyo.berlin.projectX(tokyo.berlin.groundY(y),lane);
     return r.london && tokyo.ready() ? tokyo.londonX(tokyo.londonY(y),lane)
       : roadCenter(y)+lane*roadHalfWidth(y)*.89;
   }
@@ -629,7 +633,7 @@
     // Bounding boxes include hair, shoes, broad cartoon arms, lateral sway,
     // and extra clearance so bibs remain individually readable/tappable.
     const x=runnerXAt(r,y,lane);
-    y=runnerYAt(r,y);
+    y=runnerYAt(r,y,false);
     // Off-screen arms and legs must not form invisible traffic barriers.
     // Only the silhouette still visible within the canvas blocks a lane.
     const left=Math.max(0,x-32*s-3),right=Math.min(W,x+32*s+3);
@@ -940,6 +944,19 @@
           r.y=y;r.laneIndex=lane;r.targetLaneIndex=lane;
           r.lane=LANES[lane]+r.laneJitter;
           if(this.runners.every(other=>!runnerFootprintsClash(r,r.y,r.lane,other,other.y,other.lane,9)))found=true;
+        }
+        if(!found && r.berlin && tokyo.ready()){
+          // A crowded random layout can exhaust the available gaps. Keep
+          // every runner and bib, and stagger the outer lanes around a free middle.
+          const group=[...this.runners,r];
+          group.forEach((athlete,j)=>{
+            const lane=2*(j%2);
+            athlete.y=[44,208,398,618][j>>1]+(j%2)*26;
+            athlete.laneIndex=athlete.targetLaneIndex=lane;
+            athlete.lane=LANES[lane]+athlete.laneJitter;
+          });
+          found=group.every((a,j)=>group.slice(0,j).every(b=>
+            !runnerFootprintsClash(a,a.y,a.lane,b,b.y,b.lane,9)));
         }
         if(!found)throw new Error('Cannot safely place starting runners');
         this.runners.push(r);
@@ -2024,7 +2041,7 @@
     }
     ctx.restore();
     if (launch) {
-      const flightSize = mix(26, t.feverAtRelease ? 46 : 38, Math.min(1, f * 4));
+      const flightSize = mix(game.config.cityIndex===3 ? (t.supply.type==='orange'||t.supply.type==='apple'?19:22)*.86 : 26, t.feverAtRelease ? 46 : 38, Math.min(1, f * 4));
       const size = contact ? mix(flightSize, contact.size, clamp((f - .74) / .26, 0, 1)) : flightSize;
       tokyo.item(t.supply, x, y, size, f * TAU - .075);
       return;

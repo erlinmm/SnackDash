@@ -570,7 +570,7 @@ function createTokyoRenderer({
     }
     const scale = runnerScale(r), cx = game.runnerX(r);
     const running = cel.name === 'run' || cel.name === 'fast_run';
-    const camera = running && state.row === 0 && mode === 'normal';
+    const camera = running && state.row === 0 && (mode === 'normal' || r.berlin);
     const directional = running && state.row !== 0;
     const s = scale * 112 / 296;
     // V1 also lifts the whole target on high scores. Do not stack jumps.
@@ -602,9 +602,10 @@ function createTokyoRenderer({
 
   // Match the volunteer's ground plane without following the throwing hand.
   const stationX = 139, stationY = 252;
+  const stationGround=game=>game.config?.cityIndex===3?berlin.desk.ground:stationY;
   function glance(game, r, scale) {
     const state = motion.get(r);
-    const remaining = stationY - ((game.runnerY?.(r) ?? r.y) + 42 * scale);
+    const remaining = stationGround(game) - ((game.runnerY?.(r) ?? r.y) + 42 * scale);
     if (remaining <= 0 || reducedMotion()) return 0;
     if (state.glanceStart == null) {
       const duration = [.72, .64, .56][r.laneIndex];
@@ -625,14 +626,21 @@ function createTokyoRenderer({
 
     const sheet = camera ? images.camera : row === 12 ? images.sakura : images['run' + row];
     const w = sheet.naturalWidth / 8, h = w * 4 / 3;
-    const front = camera && r.laneIndex === 2;
+    const turn=r.berlin?berlin.bend(pose.baseY+42*scale,r.lane):0;
+    const viewLane=r.berlin?(Math.abs(turn)<.24?2:Math.abs(turn)<.65?1:0):r.laneIndex;
+    pose.viewLane=viewLane;
+    pose.lean=turn*.072;
+    const front = camera && viewLane === 2;
     const z = scale * 112 / (front ? 194 : 236);
-    const dx = x - 96 * z, dy = y - (front ? 141 : 159) * z;
+    // Register the planted shoe, leaving the airborne frames' lift intact.
+    const dy = r.berlin ? y+42*scale-(front?221:249)*z : y-(front?141:159)*z;
+    const dx = x - 96*z;
     const amount = glance(game, r, scale);
     // Each group of three strips keeps the same lane, body and footfall.
     // The farther lanes spend less time at the full turn.
     const stage = amount < .16 ? 0 : amount < [.58, .71, .83][r.laneIndex] ? 1 : 2;
-    const strip = r.laneIndex + 3 * stage;
+    const strip = viewLane + 3 * stage;
+    if(r.berlin && turn>.24 && !stage)pose.mirror=true;
     return [sheet, cel.index * w, strip * h, w, h, dx, dy, 192 * z, 256 * z];
   }
 
@@ -700,6 +708,7 @@ function createTokyoRenderer({
     c.translate(pose.x,0);
     c.scale(aspectCorrection,1);
     c.translate(-pose.x,0);
+    if (pose.lean) c.transform(1,0,-pose.lean,1,pose.lean*(pose.y+42*pose.scale),0);
     if (pose.mirror) {
       c.translate(2 * pose.x, 0);
       c.scale(-1, 1);
@@ -749,7 +758,7 @@ function createTokyoRenderer({
     // Lock the receiving shoulder once. A lane change or crossing the
     // volunteer's x coordinate mid-flight must not flip an extended arm.
     const action = player.pendingReach?.action || player.action;
-    if (correct && (game.runnerY?.(runner) ?? runner.y) + 42 * runnerScale(runner) > stationY) {
+    if (correct && (game.runnerY?.(runner) ?? runner.y) + 42 * runnerScale(runner) > stationGround(game)) {
       action.rearSide = game.runnerX(runner) < launch(game).hand.x ? 1 : -1;
     }
   }
@@ -800,7 +809,7 @@ function createTokyoRenderer({
   ];
   function chest(pose, runner) {
     if (pose.rear >= 0) return [0,-3];
-    if (pose.camera && runner.laneIndex === 2) return [1,-3];
+    if (pose.camera && pose.viewLane === 2) return [1,-3];
     if (pose.directional || pose.camera) return strideChest[pose.cel.index];
     return actionChest[pose.cel.frame.cell] || [0,-4];
   }
@@ -836,8 +845,8 @@ function createTokyoRenderer({
       const scale = runnerScale(r);
       pose.scale = scale;
       pose.sprite = athleteSprite(game, r, pose, scale);
-      const airborne = pose.directional ? pose.cel.index % 4 >= 2 : pose.lift > 1;
-      const foot = pose.directional ? 42 * scale : pose.camera && r.laneIndex !== 2
+      const airborne = pose.directional || (r.berlin && pose.camera) ? pose.cel.index % 4 >= 2 : pose.lift > 1;
+      const foot = (r.berlin || pose.directional) ? 42 * scale : pose.camera && r.laneIndex !== 2
         ? 40 * scale : (spec.groundY - 200) * pose.s;
       castShadow(pose.x, pose.baseY + foot, scale, airborne, c => paintRunner(c, pose));
       return pose;
@@ -864,9 +873,27 @@ function createTokyoRenderer({
       const baseline = (ascent - descent) / 2 + .6;
       // Lower the plate when the phone's minimum type size exceeds the vest.
       const clearance = Math.max(0, height * .5 - 7.6 * scale);
-      const badge = {runner, x:pose.x + dx * scale * aspectCorrection, y:pose.y + dy * scale + clearance,
+      const chestX=runner.berlin && pose.lean ? (pose.mirror?-dx:dx)+pose.lean*(42-dy) : dx;
+      const badge = {runner, x:pose.x + chestX * scale * aspectCorrection, y:pose.y + dy * scale + clearance,
         width, height, font, text, squeeze, baseline, boosted:runner.successes > 0};
       drawAthlete(pose, scale, badge);
+      if(runner.berlin && game.inferno && festivalMotion()!=='off'){
+        // Reflect the lane lights only inside the lower leg and shoe pixels.
+        shade.clearRect(0,0,mask.width,mask.height);
+        shade.save();
+        shade.translate(72,74);shade.scale(1/scale,1/scale);
+        shade.translate(-pose.x,-pose.y-42*scale);
+        paintRunner(shade,pose);
+        shade.globalCompositeOperation='source-in';
+        shade.setTransform(1,0,0,1,0,0);
+        const light=shade.createLinearGradient(0,43,0,76);
+        light.addColorStop(0,'#52dfff00');
+        light.addColorStop(1,runner.lane<0?'#69faff88':'#ff78e788');
+        shade.fillStyle=light;shade.fillRect(0,0,144,96);shade.restore();
+        ctx.save();ctx.globalCompositeOperation='screen';
+        ctx.drawImage(mask,0,0,144,96,pose.x-72*scale,pose.y-32*scale,144*scale,96*scale);
+        ctx.restore();
+      }
       badges.push(badge);
     }
     drawRebound(game);
@@ -1144,7 +1171,7 @@ function createTokyoRenderer({
       const supply = elapsed < releaseTime ? game.throwing.supply : game.supplies.held;
       const pickup = game.throwing?.hit && !reducedMotion() ? Math.max(0, Math.min(1, (elapsed - .41) / .19)) : 1;
       const fruit = supply.type === 'orange' || supply.type === 'apple';
-      const size = ((fruit ? 19 : 22) + 3 * swap) * Math.sqrt(pickup) * (inLondon ? .86 : 1);
+      const size = ((fruit ? 19 : 22) + 3 * swap) * Math.sqrt(pickup) * (inLondon || inBerlin ? .86 : 1);
       if (size > 0) {
         item(supply, grip.x, grip.y + 9 * (1 - pickup), size, tilt - .12);
         // The original R15 fingers sit in front of the held supply.
@@ -1156,7 +1183,7 @@ function createTokyoRenderer({
         }
       }
       if (game.swapCue) glint(grip.x, grip.y, size, game.swapCue.age / game.swapCue.duration);
-      const cx = inBerlin ? 125 : x + (inLondon ? 30 : 36), cy = inBerlin ? 226 : stationY - (inLondon ? 86 : 104);
+      const cx = inBerlin ? berlin.desk.x+berlin.desk.scale*280 : x + (inLondon ? 30 : 36), cy = inBerlin ? berlin.desk.top+5 : stationY - (inLondon ? 86 : 104);
       const w = inLondon ? 17 : 21, h = inLondon ? 14 : 17;
       roundedRect(cx - w, cy - h, 2*w, 2*h, 9, '#fff9dc', '#a62a4d', 2.6);
       label(supply.number, cx, cy, (inLondon ? 22 : 28) + 2 * swap, ink);
