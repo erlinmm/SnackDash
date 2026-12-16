@@ -13,9 +13,9 @@ function createBerlinScene({ctx:c, images, festivalMotion, festivalTime, firewor
     const left=a[1]+(b[1]-a[1])*u, right=a[2]+(b[2]-a[2])*u;
     return left+(right-left)*(1+lane)/2;
   }
-  const levels=[[10,.15],[15,.30],[20,.50],[25,.70],[30,.85],[40,1]];
+  const levels=[[5,.35],[9,.50],[10,.70],[15,.80],[20,.90],[30,1]];
   function charge(combo) {
-    if(combo<10) return 0;
+    if(combo<5) return 0;
     for(let i=1;i<levels.length;i++){
       const [a,x]=levels[i-1], [b,y]=levels[i];
       if(combo<=b) return x+(y-x)*(combo-a)/(b-a);
@@ -59,7 +59,7 @@ function createBerlinScene({ctx:c, images, festivalMotion, festivalTime, firewor
     for(const lane of [-1/3,1/3]) stripe(lane,'#fffdeaad',1.65);
     c.setLineDash([]);
     if(n>=8){
-      c.globalAlpha=n<10?.62:power;
+      c.globalAlpha=power;
       c.shadowBlur=6;
       c.shadowColor=n<10?'#ff9220':'#00eaff';
       stripe(-.99,n<10?'#ffdc76':'#64ffff',2.4);
@@ -114,22 +114,26 @@ function createBerlinScene({ctx:c, images, festivalMotion, festivalTime, firewor
       for(let i=0;i<n-5;i++)glow(54+i*27,189,26,'#ffc45388');
       if(n>=7)for(const x of [8,309])glow(x,178,16,'#ffd660cc');
     }
-    if(n>=25){
+    if(n>=10){
       c.save();
       c.globalAlpha=power*.72;
-      for(let i=0;i<6;i++){
-        const x=45+i*26,phase=t*3-i*.8;
+      for(let i=0;i<(n>=25?6:4);i++){
+        const x=45+i*26,phase=t*4-i*.8;
         c.fillStyle='hsl('+((t*45+45*i)%360)+',95%,52%)';
         c.fillRect(x,165,6,68*clamp(.6+.4*sin(phase)));
         glow(x,163,19,'#ff9ae599');
       }
       c.restore();
     }
-    if(n>=30){
-      for(const side of [-1,1]){
-        c.save();c.translate(235+side*26,228);c.rotate(side*(.35+.28*sin(t)));
+    if(n>=10){
+      const beams=n>=30?6:n>=15?4:2;
+      for(let i=0;i<beams;i++){
+        const side=i%2?1:-1, pair=Math.floor(i/2);
+        c.save();c.translate(215+side*(26+pair*45),228);
+        c.globalAlpha=power;
+        c.rotate(side*(.35+.38*sin(t*2.2+pair*2)));
         const beam=c.createLinearGradient(0,0,0,-230);
-        beam.addColorStop(0,'#52deff91');beam.addColorStop(1,'#ab65fa00');
+        beam.addColorStop(0,side<0?'#ff48daaa':'#52deffbb');beam.addColorStop(1,'#ab65fa00');
         c.fillStyle=beam;c.beginPath();c.moveTo(0,0);c.lineTo(-32,-230);c.lineTo(32,-230);c.fill();c.restore();
       }
     }
@@ -138,6 +142,27 @@ function createBerlinScene({ctx:c, images, festivalMotion, festivalTime, firewor
       for(let i=0;i<count;i++){
         firework(225+(i*71)%129,52+(i*57)%88,33+14*power,
           ['#ffd155','#ff60c0','#61e7ff'][i%3],(t+i*.83)%(n>=35?2.4:4));
+      }
+    }
+    c.restore();
+  }
+  const neon=['#52ffff','#ff61df','#ffda57','#b69aff'];
+  function confetti(t,n,p,age){
+    const count=35+Math.round(15*clamp((n-10)/20));
+    c.save();
+    for(let i=0;i<count;i++){
+      const u=(i*.618+t*.31)%1,y=72+490*u;
+      const x=y<240?195+180*sin(i*17+u*5):projectX(y,-1)-14+12*sin(i+t*4);
+      c.globalAlpha=p*(.8+.2*sin(t*6+i));
+      c.fillStyle=neon[i%4];
+      c.fillRect(x,y,3,6);
+    }
+    if(age>=0 && age<.5){
+      const u=age*2;
+      c.globalAlpha=1-u;
+      for(let i=0;i<24;i++){
+        const a=i*PI/12,r=12+82*u;
+        glow(252+r*cos(a),71+r*.7*sin(a),7,neon[i%4]);
       }
     }
     c.restore();
@@ -166,7 +191,7 @@ function createBerlinScene({ctx:c, images, festivalMotion, festivalTime, firewor
       c.drawImage(images.berlin_street,[0,560,1119][i],0,551,940,0,0,390,700);
     }
     c.globalAlpha=1;
-    const p=charge(g.combo)*(motion==='gentle'?.65:1);
+    const p=charge(g.combo)*(motion==='gentle'?.8:1);
     if(motion!=='off'){
       sky(t,g.combo,p,g.sceneTime-s.celebrate<2);
       if(g.combo===9 && s.launch!==undefined){
@@ -174,6 +199,7 @@ function createBerlinScene({ctx:c, images, festivalMotion, festivalTime, firewor
       }
       if(g.inferno && s.burst!==undefined) firework(252,71,50,'#ffd756',.4+g.sceneTime-s.burst);
       if(!g.inferno)autumn(t,g.combo);
+      else confetti(t,g.combo,p,motion==='full'?g.sceneTime-s.burst:-1);
     }
     // Fade the live runway back into the daytime plate on a broken streak.
     if(g.inferno) s.peak=g.combo;
@@ -193,21 +219,21 @@ function createBerlinScene({ctx:c, images, festivalMotion, festivalTime, firewor
       const r=runners[i],x=pose.x,y=pose.baseY+42*pose.scale;
       const u=(t*2+i*.37)%1;
       c.save();c.translate(x,y);c.scale(pose.scale,pose.scale);
-      if(n<10 || n>=15){
+      {
         const boosted=n>=23 && r?.successes;
-        for(let j=0;j<(boosted?12:n>=28?7:3);j++){
+        for(let j=0;j<(boosted?12:n>=28?7:n>=10?5:3);j++){
           const a=(u+j*.27)%1;
-          glow(sin(i+j*19)*a*30,-a*(boosted?54:18),3+p*2,'#ffc143da');
+          glow(sin(i+j*19)*a*30,-a*(boosted?54:18),3+p*2,n>=10?neon[j%4]:'#ffc143da');
         }
       }
       const age=(g.sceneTime-(catches.get(r)??-1))/.55;
-      if(age<1 && (n>=20 || (n>=7 && n<10))){
+      if(age<1 && n>=7){
         c.globalAlpha=1-age;
         for(let j=0;j<14;j++){
           const a=j*PI/7;
-          glow(cos(a)*age*51,sin(a)*age*22-8,5,'#ffdc69fa');
+          glow(cos(a)*age*51,sin(a)*age*22-8,5,n>=10?neon[j%4]:'#ffdc69fa');
         }
-        c.strokeStyle='#ffd658';c.lineWidth=2;
+        c.strokeStyle=n>=10?'#68ffff':'#ffd658';c.lineWidth=n>=10?3:2;
         c.beginPath();c.ellipse(0,0,12+age*50,5+age*16,0,0,2*PI);c.stroke();
       }
       if(n>=20){
