@@ -3,22 +3,42 @@ function createBerlinScene({ctx:c, images, festivalMotion, festivalTime, firewor
   const {sin,cos,PI}=Math;
   const clamp=x=>Math.max(0,Math.min(1,x));
   const projectY=y=>y+246*Math.max(0,1-y/700);
+  // Negative depth belongs to the approach from the Brandenburg Gate.
+  // At depth zero both the foot position and size join the playable track.
+  const approachLength=48;
+  const progress=y=>clamp(1+y/approachLength);
+  function bibOpacity(y){
+    const u=clamp((progress(y)-.54)/.46);
+    return u*u*(3-2*u);
+  }
   // The ground track is independent of character height, catches and jumps.
   function bodyScale(y){
+    if(y<0){
+      const u=progress(y);
+      return .15+.378*u*u*(3-2*u);
+    }
     const d=clamp(y/700);
     return (.66+.48*d)*(2/3+d/3)*(1+.20*clamp(1-d/.8));
   }
-  const groundY=y=>projectY(y)+42*bodyScale(y);
+  const groundY=y=>y<0 ? 237+(246+42*.528-237)*progress(y) : projectY(y)+42*bodyScale(y);
   const desk={x:12,scale:.46*.77,ground:371};
   desk.top=desk.ground-303*desk.scale;
   function bend(ground,lane){
-    const slope=(projectX(ground+14,lane)-projectX(ground-14,lane))/28;
+    const slope=(runnerX(ground+14,lane)-runnerX(ground-14,lane))/28;
     return Math.tanh(slope*1.7);
   }
   // Screen y, inside curb, outer playable limit. The last lane stays in view.
   const curve=[[238,104,273],[251,143,323],[270,163,365],[302,171,389],
     [345,161,392],[393,130,396],[450,85,400],[515,39,401],[560,7,403],[700,-24,405]];
-  function projectX(y,lane) {
+  function runnerX(y,lane) {
+    if(y<groundY(0)){
+      const u=clamp((y-237)/(groundY(0)-237));
+      const gate=113+lane*21;
+      return gate+(projectX(groundY(0),lane)-gate)*(u+u*u*(1-u)*.52);
+    }
+    return projectX(y,lane);
+  }
+  function projectX(y,lane){
     let i=1;
     while(i<curve.length-1 && y>curve[i][0]) i++;
     const a=curve[i-1],b=curve[i],u=clamp((y-a[0])/(b[0]-a[0]));
@@ -368,6 +388,7 @@ function createBerlinScene({ctx:c, images, festivalMotion, festivalTime, firewor
     const n=g.combo,t=festivalTime(g),p=charge(n);
     c.save();c.globalCompositeOperation='screen';
     for(const [i,pose] of poses.entries()){
+      if(runners[i].y<0)continue;
       const r=runners[i],x=pose.x,y=pose.baseY+42*pose.scale;
       const u=(t*2+i*.37)%1;
       c.save();c.translate(x,y);c.scale(pose.scale,pose.scale);
@@ -417,5 +438,5 @@ function createBerlinScene({ctx:c, images, festivalMotion, festivalTime, firewor
     c.translate(194,136);c.rotate(tilt);c.translate(-194,-136);
     c.beginPath();c.rect(192,75,128,81);c.clip();draw();c.restore();
   }
-  return {projectX,projectY,bodyScale,groundY,bend,desk,street,footlights,station,paint,reward};
+  return {runnerX,approachLength,bibOpacity,projectX,projectY,bodyScale,groundY,bend,desk,street,footlights,station,paint,reward};
 }

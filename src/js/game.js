@@ -623,7 +623,7 @@
     return r.london && tokyo.ready() ? tokyo.londonY(y) : y;
   }
   function runnerXAt(r,y,lane){
-    if (r.berlin && tokyo.ready()) return tokyo.berlin.projectX(tokyo.berlin.groundY(y),lane);
+    if (r.berlin && tokyo.ready()) return tokyo.berlin.runnerX(tokyo.berlin.groundY(y),lane);
     return r.london && tokyo.ready() ? tokyo.londonX(tokyo.londonY(y),lane)
       : roadCenter(y)+lane*roadHalfWidth(y)*.89;
   }
@@ -677,7 +677,7 @@
       const ownSpeed=this.speed(r),targetLane=this.laneOffset(r,index);
       let cost=Math.abs(targetLane-r.lane)*.45;
       for(const other of this.game.runners){
-        if(other===r)continue;
+        if(other===r || other.waitingAtGate)continue;
         const otherSpeed=this.speed(other);
         const otherLane=this.laneOffset(other,other.targetLaneIndex);
         for(const t of [.25,.55,.9]){
@@ -701,7 +701,7 @@
       this.replans++;
       const ordered=[...this.game.runners].sort((a,b)=>this.speed(b)-this.speed(a));
       for(const r of ordered){
-        if(r.y>=EXIT_LANE_LOCK_Y)continue;
+        if(r.waitingAtGate || (r.berlin && r.y<0) || r.y>=EXIT_LANE_LOCK_Y)continue;
         if(!force&&(r.laneChangeCooldown||0)>0)continue;
         let best=r.targetLaneIndex;
         let bestCost=this.laneCost(r,best);
@@ -724,6 +724,7 @@
       }
       if(this.elapsed>=TRAFFIC_REPLAN_INTERVAL){this.elapsed=0;this.plan();}
       for(const r of this.game.runners){
+        if(r.waitingAtGate)continue;
         const beforeY=r.y,beforeLane=r.lane;
         // The throw animation follows the moving target, rather than pinning
         // that athlete in place. Do not let traffic or throws slow runners.
@@ -879,6 +880,12 @@
       this.goFlash=0;this.celebrationTime=0;this.resultsShown=false;this.fanfarePlayed=false;
       this.lastCheck=0;this.cheerFlash=0;this.emergencyRefills=0;
       this.populate(numbers);
+      if(config.cityIndex===3 && tokyo.ready()){
+        // Start one nonessential runner at the gate. Preserve all opening matches.
+        const first=this.runners.slice().sort((a,b)=>a.y-b.y).find(r=>
+          this.suppliesList().every(item=>this.runners.some(o=>o!==r && matches(item.number,o.number))));
+        if(first){first.waitingAtGate=true;this.releaseGate();}
+      }
       this.traffic=new TrafficDirector(this);
       this.traffic.plan(true);
       this.learning=new LearningOpportunityDirector(this);
@@ -962,6 +969,34 @@
         this.runners.push(r);
       });
     }
+    releaseGate(){
+      const next=this.runners.find(r=>r.waitingAtGate);
+      if(!next)return;
+      const approaching=this.runners.filter(r=>!r.waitingAtGate && r.y<0);
+      const length=tokyo.berlin.approachLength;
+      if(approaching.length>=2 || approaching.some(r=>r.y < -length*.52))return;
+      // Reserve the clearest lane through the fade-in. Judge the separation
+      // when the follower reaches the bend, not just at its starting point.
+      let best=0,clearance=-Infinity;
+      for(let j=0;j<3;j++){
+        const i=(next.laneIndex+j)%3;
+        const lane=LANES[i]+next.laneJitter;
+        let gap=Infinity;
+        for(const r of this.runners){
+          if(r.waitingAtGate || r.y>110)continue;
+          const travel=length*r.baseSpeed/next.baseSpeed;
+          for(const t of [.35,.65,.85,1]){
+            gap=Math.min(gap,runnerClearance(next,(t-1)*length,lane,r,r.y+t*travel,r.lane));
+          }
+        }
+        if(gap>clearance){best=i;clearance=gap;}
+      }
+      if(clearance<4 && this.runners.some(r=>!r.waitingAtGate && r.y<36))return;
+      next.y=-length;
+      next.laneIndex=next.targetLaneIndex=best;
+      next.lane=LANES[best]+next.laneJitter;
+      next.waitingAtGate=false;
+    }
     spawnReplacement(old,forcedNumber=null){
       // When a transformed bib leaves, replace it with a legal new-entry bib.
       // Dynamic catch numbers are not required to obey the starting pool.
@@ -970,6 +1005,13 @@
       if(!legalBib(n,this.config))throw Error(`Illegal newly spawned runner bib ${n}`);
       this.runners=this.runners.filter(r=>r!==old);
       const replacement=this.makeRunner(n,12,LANES[randInt(this.rng,0,2)]);
+      if(replacement.berlin && tokyo.ready() && forcedNumber===null){
+        replacement.waitingAtGate=true;
+        this.runners.push(replacement);
+        this.releaseGate();
+        return;
+      }
+      // The last-resort solvability repair needs a readable target now.
       // Every entrant starts near the vanishing point. NEVER look for an
       // available position in the middle of the road, even during rescue.
       // Free Overtaking allows brief overlaps; choose the least crowded of
@@ -1055,6 +1097,7 @@
     // long as ANY of their drawn body (including just the hair) is on screen.
     // This keeps the game's solvability invariant aligned with visible targets.
     onScreen(r){
+      if(r.waitingAtGate || (r.berlin && r.y<0))return false;
       const size=runnerScale(r),x=this.runnerX(r);
       const y=this.runnerY(r)+runnerVisualOffset(r),top=y-68*size,bottom=y+56*size;
       return top<=H && bottom>=0 && x+29*size>=0 && x-29*size<=W;
@@ -1066,7 +1109,7 @@
       // especially after a high-speed catch. Retire them *before* generating
       // the next supply; otherwise the invisible bib is wrongly counted as
       // a valid target and assertReady() can freeze the entire game.
-      const departing=this.runners.filter(r=>!this.onScreen(r) &&
+      const departing=this.runners.filter(r=>!r.waitingAtGate && !(r.berlin && r.y<0) && !this.onScreen(r) &&
         !(this.throwing && !this.throwing.hit && this.throwing.runnerId===r.id));
       for(const old of departing){if(this.runners.includes(old))this.spawnReplacement(old);}
       if(departing.length && !this.throwing)this.reconcileSuppliesAfterRosterChange();
@@ -1074,6 +1117,7 @@
     }
     tickRunners(dt){
       this.traffic.move(dt);
+      if(this.config.cityIndex===3)this.releaseGate();
       // Catch celebrations may increase size even when runners are passing.
       // Growth no longer waits for an empty lane.
       for(const r of this.runners){
@@ -1560,7 +1604,7 @@
       }
       // Distant runners are drawn first. A departing runner remains visible at
       // the bottom without participating in number matching.
-      const sorted=[...this.runners,...this.departing].sort((a,b)=>
+      const sorted=[...this.runners,...this.departing].filter(r=>!r.waitingAtGate).sort((a,b)=>
         a.y-b.y);
       for(const fx of this.effects){
         if(['hitBurst','feverEntry','hitRing','heavyImpact'].includes(fx.kind))drawEffect(fx);

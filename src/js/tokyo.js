@@ -894,6 +894,17 @@ function createTokyoRenderer({
         ctx.drawImage(mask,0,0,144,96,pose.x-72*scale,pose.y-32*scale,144*scale,96*scale);
         ctx.restore();
       }
+      if(runner.berlin && runner.y<0){
+        const alpha=berlin.bibOpacity(runner.y);
+        if(alpha>0){
+          ctx.save();ctx.globalAlpha*=alpha;
+          ctx.translate(badge.x,badge.y);
+          ctx.scale(.55+.45*alpha,.55+.45*alpha);
+          drawBib(badge,0,0);
+          ctx.restore();
+        }
+        continue; // Never add a fading bib to the hit-test list.
+      }
       badges.push(badge);
     }
     drawRebound(game);
