@@ -248,6 +248,77 @@ function createBerlinScene({ctx:c, images, festivalMotion, festivalTime, firewor
     }
     c.restore();
   }
+  // Hand positions follow the receding right barrier. Widths are in scene units.
+  // x, hand y, pole height, cloth width, lean, first mode, German tricolour
+  const stands=[
+    [190,231,19,13,2,2,true],[206,232,25,16,-1,1,false],
+    [225,232,21,15,3,2,false],[249,233,42,26,5,0,false],
+    [269,234,23,18,-3,2,true],[289,235,32,22,3,1,false],
+    [318,237,18,17,4,2,false],[351,239,99,106*.8,12,0,false],
+    [381,243,35,30,5,1,true]
+  ];
+  // Profile in local cloth coordinates, with raised paws and separated legs.
+  function bearMark(point){
+    const outline=[[27,6],[33,6],[36,3],[39,5],[43,4],[47,7],[46,11],
+      [51,17],[54,24],[53,31],[56,35],[52,35],[53,42],[50,45],
+      [52,51],[43,51],[42,49],[46,47],[44,40],[40,37],[37,43],
+      [32,46],[31,51],[23,51],[23,48],[27,46],[28,41],[34,35],
+      [36,29],[35,25],[30,28],[23,24],[21,19],[25,20],[30,23],
+      [34,19],[30,18],[25,13],[24,10],[28,11],[32,14],[37,14],
+      [37,11],[30,11]];
+    c.beginPath();
+    for(const [x,y] of outline)c.lineTo(...point(1-x/80,y/54));
+    c.closePath();c.fillStyle='#151326';c.fill();
+  }
+  function flags(t,s,n,motion){
+    const night=s.blend[2],warm=s.blend[1];
+    const amplitude=motion==='off'?0:motion==='gentle'?.35:1;
+    for(const [i,[x,y,h,w,lean,mode,german]] of stands.entries()){
+      const opacity=mode===0?1:mode===1?warm+night:night;
+      if(opacity<=0)continue;
+      const phase=t*(2.2+24/w)+i*2.4;
+      const wave=n>=30?sin(t*4-i*.68):sin(phase);
+      const lift=amplitude*(.035+.035*night)*wave;
+      const height=h*(1+lift)*(i===7?1-.26*s.blend[0]-.13*warm:1);
+      const width=w*(i===7?1-.35*s.blend[0]-.18*warm:1);
+      const dx=lean+lift*h*1.15;
+      c.save();c.globalAlpha=clamp(opacity);
+      c.translate(x,y);
+      c.beginPath();c.moveTo(0,0);c.lineTo(dx,-height-2);
+      c.lineWidth=w>35?2.4:1.3;c.strokeStyle='#422637';c.stroke();
+      c.beginPath();c.arc(dx,-height-2,w>35?1.9:1,0,2*PI);
+      c.fillStyle='#ffcf71';c.fill();
+      c.translate(dx,-height);
+      const ripple=phase*1.35;
+      const point=(u,v)=>{
+        const fold=sin(u*7-ripple);
+        return [-width*u*(.96+.035*fold)-dx*v*width*.62/height,
+          width*(v*.61+u*(.18+.09*fold+.045*sin(phase)+.04*v*cos(u*8-ripple)))];
+      };
+      function band(top,bottom,color){
+        c.beginPath();
+        for(let k=0;k<=16;k++)c.lineTo(...point(k/16,top));
+        for(let k=16;k>=0;k--)c.lineTo(...point(k/16,bottom));
+        c.closePath();c.fillStyle=color;c.fill();
+      }
+      band(0,1,german?'#e51c2b':'#e41032');
+      if(german){
+        band(0,1/3,'#151324');band(2/3,1,'#ffc829');
+      }else{
+        band(.16,.84,'#fffaf0');bearMark((u,v)=>point(u,.17+.66*v));
+      }
+      const shade=c.createLinearGradient(0,0,-width,0);
+      for(let k=0;k<=12;k++){
+        const light=cos(k*7/12-ripple);
+        const highlight=night>.5?(k<6?'90eeff':'ff98ef'):'fff3c4';
+        shade.addColorStop(k/12,'#'+(light>0?highlight:'230d39')+
+          Math.round(Math.abs(light)*(light>0?46+night*55:78)).toString(16).padStart(2,'0'));
+      }
+      band(0,1,shade);
+      c.lineWidth=.65;c.strokeStyle=night>.5?'#ffb3ee':'#59233199';c.stroke();
+      c.restore();
+    }
+  }
   function street(g){
     const s=state(g),t=festivalTime(g),motion=festivalMotion();
     c.save();
@@ -269,6 +340,7 @@ function createBerlinScene({ctx:c, images, festivalMotion, festivalTime, firewor
       if(!g.inferno)autumn(t,g.combo);
       else confetti(t,g.combo,p,motion==='full'?g.sceneTime-s.burst:-1);
     }
+    flags(t,s,g.combo,motion);
     // Fade the live runway back into the daytime plate on a broken streak.
     if(g.inferno) s.peak=g.combo;
     const residual=!g.inferno && s.blend[2]>0 && s.peak;
