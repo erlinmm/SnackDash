@@ -418,7 +418,9 @@ function createTokyoRenderer({
 
   const seoul = createSeoulScene({ctx, images, firework, festivalTime, reducedMotion});
   const london = createLondonScene({ctx, images, festivalMotion, festivalTime});
+  const berlin = createBerlinScene({ctx, images, festivalMotion, festivalTime, firework, glow});
   function street(game) {
+    if (game.config?.cityIndex === 3) return berlin.street(game);
     if (game.config?.cityIndex === 2) return london.street(game);
     if (game.config?.cityIndex === 1) return seoul.street(game);
     const {inferno, fever, sceneTime} = game;
@@ -760,6 +762,7 @@ function createTokyoRenderer({
   }
 
   function impact(game, runner, correct, supply) {
+    if (correct && game.config?.cityIndex === 3) berlin.reward(game,runner);
     const player = motion.get(runner)?.player;
     if (!player) return false;
     if (!correct && !reducedMotion()) {
@@ -840,7 +843,8 @@ function createTokyoRenderer({
       return pose;
     });
     // The London supply station sits on the far pavement, behind the lanes.
-    if (game.config?.cityIndex === 2) staff(game);
+    if (game.config?.cityIndex === 3) berlin.footlights(game, runnerPoses, runners);
+    if ([2,3].includes(game.config?.cityIndex)) staff(game);
     for (const [i, runner] of runners.entries()) {
       const pose = runnerPoses[i];
       const scale = pose.scale;
@@ -867,9 +871,9 @@ function createTokyoRenderer({
     }
     drawRebound(game);
     // Foreground effects pass in front of bodies but behind every bib.
-    if (game.config?.cityIndex === 2) {
+    if ([2,3].includes(game.config?.cityIndex)) {
       if (game.throwing) drawThrownSupply(game.throwing, game.runners, game);
-      london.foreground(game, runnerPoses, aspectCorrection);
+      if (game.config.cityIndex === 2) london.foreground(game, runnerPoses, aspectCorrection);
       // A passing score or speech bubble must never hide a tap target.
       drawFeedback(game);
     } else if (game.config?.cityIndex === 1) {
@@ -937,7 +941,8 @@ function createTokyoRenderer({
     {x:98, y:268, scale:1},
     {x:111, y:255, scale:.95}
   ];
-  function tableSlot(x, y) {
+  function tableSlot(x, y, city) {
+    if (city === 3) return -1; // Berlin bottles are scenery. Swap in the tray.
     let nearest = -1, best = 1;
     tableSlots.forEach((slot, index) => {
       const distance = ((x - slot.x) / 16) ** 2 + ((y - slot.y + 9) / 16) ** 2;
@@ -982,7 +987,7 @@ function createTokyoRenderer({
   function previewStaff(city) {
     if (previewCity === city) return;
     previewCity = city;
-    const sheet = city === 2 ? images.london_team : city === 1 ? images.seoul_summer : images.station;
+    const sheet = city === 3 ? images.berlin_team : city === 2 ? images.london_team : city === 1 ? images.seoul_summer : images.station;
     for (const button of choices) {
       const canvas = button.querySelector('canvas');
       const row = Number(button.value === 'male');
@@ -990,7 +995,7 @@ function createTokyoRenderer({
         if (previewCity !== city) return;
         const c = canvas.getContext('2d');
         c.clearRect(0, 0, canvas.width, canvas.height);
-        const source = city === 2 ? [132, row*384+6, 160, 160] : city === 1 ? [116, row*444+6, 216, 216] : [52, row*cellH+12, 106, 106];
+        const source = city === 3 ? [52,row*320+4,160,160] : city === 2 ? [132, row*384+6, 160, 160] : city === 1 ? [116, row*444+6, 216, 216] : [52, row*cellH+12, 106, 106];
         c.drawImage(sheet, ...source, 0, 0, canvas.width, canvas.height);
       };
       if (sheet.complete && sheet.naturalWidth) paint();
@@ -1050,6 +1055,7 @@ function createTokyoRenderer({
       }
       if (game.phase === 'celebrate') lift = Math.max(lift, 12 * Math.abs(Math.sin(game.sceneTime * 10)));
     }
+    if (game.config?.cityIndex === 3) return berlin.station(game,row,elapsed,release,swap);
     const londonStation = game.config?.cityIndex === 2;
     // Leave a narrow gap between the leading shoe and the painted kerb.
     const x = londonStation ? london.projectX(stationY, -1) - 2 - 13 * aspectCorrection : stationX;
@@ -1126,9 +1132,13 @@ function createTokyoRenderer({
     const jump = Math.min(1, (stationY - y) / 10);
     const grounded = row >= 4 ? .55 : row >= 2 ? .49 : .41;
     const inLondon = game.config?.cityIndex === 2;
-    castShadow(x, stationY, inLondon ? .77 : .92, jump > .1, paintStaff, grounded + (.22 - grounded) * jump);
-    paintStaff(ctx);
-    table(game.supplies.queue);
+    const inBerlin = game.config?.cityIndex === 3;
+    if (inBerlin) berlin.paint(game, row, tilt);
+    else {
+      castShadow(x, stationY, inLondon ? .77 : .92, jump > .1, paintStaff, grounded + (.22 - grounded) * jump);
+      paintStaff(ctx);
+      table(game.supplies.queue);
+    }
     // Keep the value stable while the hand moves through the exchange.
     if (elapsed < releaseTime || game.throwing?.hit || !game.throwing) {
       const supply = elapsed < releaseTime ? game.throwing.supply : game.supplies.held;
@@ -1146,7 +1156,7 @@ function createTokyoRenderer({
         }
       }
       if (game.swapCue) glint(grip.x, grip.y, size, game.swapCue.age / game.swapCue.duration);
-      const cx = x + (inLondon ? 30 : 36), cy = stationY - (inLondon ? 86 : 104);
+      const cx = inBerlin ? 125 : x + (inLondon ? 30 : 36), cy = inBerlin ? 226 : stationY - (inLondon ? 86 : 104);
       const w = inLondon ? 17 : 21, h = inLondon ? 14 : 17;
       roundedRect(cx - w, cy - h, 2*w, 2*h, 9, '#fff9dc', '#a62a4d', 2.6);
       label(supply.number, cx, cy, (inLondon ? 22 : 28) + 2 * swap, ink);
@@ -1159,5 +1169,5 @@ function createTokyoRenderer({
     seoul.foreground(game, festivalMotion(), []);
   }
 
-  return {londonX:london.projectX, londonY:london.projectY, seoulFallback, previewStaff, bibAt, ready: () => imageCount > 0 && loaded === imageCount, street, athletes, tray, trayHitY, tableSlot, hand: game => staffPose(game, game.throwing?.elapsed ?? Infinity).grip, staff, item, launch, reach, target, impact};
+  return {berlin, londonX:london.projectX, londonY:london.projectY, seoulFallback, previewStaff, bibAt, ready: () => imageCount > 0 && loaded === imageCount, street, athletes, tray, trayHitY, tableSlot, hand: game => staffPose(game, game.throwing?.elapsed ?? Infinity).grip, staff, item, launch, reach, target, impact};
 }

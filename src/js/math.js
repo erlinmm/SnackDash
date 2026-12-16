@@ -128,7 +128,7 @@
     {id:'tokyo',name:'TOKYO',country:'Japan',icon:'🌸',landmark:'TOKYO TOWER',color:'#f68f97',sky:'#ffe1e2',subtitle:'Cherry Blossom Sprint'},
     {id:'seoul',name:'SEOUL',country:'South Korea',icon:'🌉',landmark:'LOTTE WORLD TOWER',color:'#279eaa',sky:'#c2f5ef',subtitle:'Summer on the Han'},
     {id:'london',name:'LONDON',country:'United Kingdom',icon:'👑',landmark:'REGENT STREET',color:'#e7a85a',sky:'#fff0d3',subtitle:'Christmas on Regent Street'},
-    {id:'berlin',name:'BERLIN',country:'Germany',icon:'🐻',landmark:'BRANDENBURG GATE',color:'#97be80',sky:'#e5f2d5',subtitle:'Bear-y Fast Run'},
+    {id:'berlin',name:'BERLIN',country:'Germany',icon:'🐻',landmark:'BRANDENBURG GATE',color:'#97be80',sky:'#e5f2d5',subtitle:'Festival of Lights'},
     {id:'amsterdam',name:'AMSTERDAM',country:'Netherlands',icon:'🌷',landmark:'CANAL BRIDGE',color:'#ed9a7c',sky:'#ffead9',subtitle:'Canal-side Snacks'},
     {id:'paris',name:'PARIS',country:'France',icon:'🥐',landmark:'EIFFEL TOWER',color:'#b5a0d8',sky:'#f0e9ff',subtitle:'Bonjour, Banana!'},
     {id:'boston',name:'BOSTON',country:'USA',icon:'🦄',landmark:'FINISH LINE',color:'#d58892',sky:'#ffe3e6',subtitle:'The Great Cheer'},

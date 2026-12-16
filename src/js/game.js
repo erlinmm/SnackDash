@@ -412,8 +412,8 @@
   const rr=(r,a,b)=>a+r()*(b-a);
   const randSeed=()=>((Date.now() ^ (Math.random()*0xFFFFFFFF))>>>0);
   // Release availability is independent of saved tour progress and debug mode.
-  const releasedCities = 3;
-  const illustratedCity = index => index === 0 || index === 1 || index === 2;
+  const releasedCities = 4;
+  const illustratedCity = index => index === 0 || index === 1 || index === 2 || index === 3;
   const festivalModes = ['gentle', 'full', 'off'];
   let prefs=loadPrefs(), unlockedCities=prefs.unlockedCities, selectedCity=0, selected=1;
   let invitationOpenIndex=null;
@@ -452,7 +452,7 @@
   // A local override applies only to the illustrated skyline, never runner motion.
   function festivalMotion(){
     if (prefs.festivalMotion) return prefs.festivalMotion;
-    if (selectedCity === 1) return 'full';
+    if (selectedCity === 1 || selectedCity === 3) return 'full';
     return reducedMotion() ? 'gentle' : 'full';
   }
   const motionButton = document.createElement('button');
@@ -615,9 +615,11 @@
   const EXIT_LANE_LOCK_Y=H-165; // avoid needless late sideways motion
 
   function runnerYAt(r,y){
+    if (r.berlin && tokyo.ready()) return tokyo.berlin.projectY(y);
     return r.london && tokyo.ready() ? tokyo.londonY(y) : y;
   }
   function runnerXAt(r,y,lane){
+    if (r.berlin && tokyo.ready()) return tokyo.berlin.projectX(tokyo.berlin.projectY(y),lane);
     return r.london && tokyo.ready() ? tokyo.londonX(tokyo.londonY(y),lane)
       : roadCenter(y)+lane*roadHalfWidth(y)*.89;
   }
@@ -908,7 +910,7 @@
       const speed=this.rand(26,37)*this.config.pace;
       const laneIndex=LANES.reduce((best,_,i)=>Math.abs(LANES[i]-lane)<Math.abs(LANES[best]-lane)?i:best,0);
       const jitter=this.rand(-.026,.026);
-      return {id:this.nextId++,london:this.config.cityIndex===2,number,spawnNumber:number,y,lane:LANES[laneIndex]+jitter,
+      return {id:this.nextId++,berlin:this.config.cityIndex===3,london:this.config.cityIndex===2,number,spawnNumber:number,y,lane:LANES[laneIndex]+jitter,
         laneJitter:jitter,laneIndex,targetLaneIndex:laneIndex,laneChangeCooldown:0,
         lateralVelocity:0,speed,baseSpeed:speed,sizeBoost:0,
         seed:this.rand(0,TAU),sway:this.rand(1.1,3.2),look:createLook(this.rng),
@@ -1384,7 +1386,7 @@
       // Three tray hit areas. A tap exchanges the selected supply with the
       // one in the volunteer's hand, without consuming either item.
       const illustrated = illustratedCity(this.config.cityIndex) && tokyo.ready();
-      let i = illustrated ? tokyo.tableSlot(x, y) : -1;
+      let i = illustrated ? tokyo.tableSlot(x, y, this.config.cityIndex) : -1;
       if (i < 0) {
         const inTray = illustrated ? tokyo.trayHitY(y) : y >= 40 && y <= 130;
         if (!inTray || x < 17 || x > 230) return false;
@@ -1523,7 +1525,7 @@
       ctx.setTransform(pixelRatio,0,0,pixelRatio,0,0);
       ctx.clearRect(0,0,W,H);
       const illustrated = illustratedCity(this.config.cityIndex) && tokyo.ready();
-      const londonScene = illustrated && this.config.cityIndex===2;
+      const layeredScene = illustrated && [2,3].includes(this.config.cityIndex);
       if (illustrated) {
         tokyo.street(this);
       } else if (this.config.cityIndex === 1) {
@@ -1549,8 +1551,8 @@
       if (illustrated) {
         tokyo.athletes(this, sorted);
         tokyo.tray(this.supplies.queue,this.config.slots-1);
-        // London paints the station and flight inside the street depth order.
-        if (!londonScene) tokyo.staff(this);
+        // London and Berlin paint the station and flight inside the street depth order.
+        if (!layeredScene) tokyo.staff(this);
       } else {
         for(const r of sorted)drawRunner(r,this.sceneTime,this.runnerX(r));
         drawTable(this.supplies.queue,this.sceneTime);
@@ -1569,7 +1571,7 @@
           if(p>.87)fitLabel(tr('celebration.specialCatch'),hand.x,304,12,180,'#1b7c78');
         }
       }
-      if (!londonScene) {
+      if (!layeredScene) {
         if (this.throwing) drawThrownSupply(this.throwing,this.runners,this);
         drawFeedback(this);
       }
@@ -1995,9 +1997,9 @@
     const inferno=t.feverAtRelease&&game.inferno,fever=t.feverAtRelease&&!inferno;
     const arc=t.feverAtRelease?108:68;
     const hand=launch?.hand ?? volunteerHandPoint(game.config.cityIndex);
-    // A throw back down the left lane first clears the London volunteer's
+    // A throw back down the left lane first clears the volunteer's
     // face. The lateral offset vanishes at release and at hand contact.
-    const sweep=launch && game.config.cityIndex===2 ? clamp((hand.x+75-endX)*.5,0,90) : 0;
+    const sweep=launch && [2,3].includes(game.config.cityIndex) ? clamp((hand.x+75-endX)*.5,0,90) : 0;
     const point=q=>[mix(hand.x,endX,q)+sweep*Math.sin(q*Math.PI),mix(hand.y,endY,q)-Math.sin(q*Math.PI)*arc];
     const [x,y]=point(f);
     ctx.save();ctx.globalCompositeOperation='screen';ctx.lineCap='round';
