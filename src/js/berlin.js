@@ -30,13 +30,56 @@ function createBerlinScene({ctx:c, images, festivalMotion, festivalTime, firewor
   // Screen y, inside curb, outer playable limit. The last lane stays in view.
   const curve=[[238,104,273],[251,143,323],[270,163,365],[302,171,389],
     [345,161,392],[393,130,396],[450,85,400],[515,39,401],[560,7,403],[700,-24,405]];
-  function runnerX(y,lane) {
-    if(y<groundY(0)){
-      const u=clamp((y-237)/(groundY(0)-237));
-      const gate=113+lane*21;
-      return gate+(projectX(groundY(0),lane)-gate)*(u+u*u*(1-u)*.52);
+  const gateX=184;
+  function runnerX(y,lane){
+    const start=groundY(0);
+    if(y<start){
+      const u=clamp((y-237)/(start-237));
+      return gateX+(projectX(start,lane)-gateX)*u;
     }
     return projectX(y,lane);
+  }
+  // Convert screen distance to track depth using the local arc length.
+  // A wide horizontal bend must not make distant runners race across the sky.
+  function depthRate(y,lane){
+    const a=groundY(y),b=groundY(y+1);
+    const distance=Math.hypot(b-a,runnerX(b,lane)-runnerX(a,lane));
+    const fraction=y<0 ? .25+.2*progress(y) : .45+.55*clamp(y/640);
+    return 1.45*fraction/Math.max(.5,distance);
+  }
+  // Each slot represents a real sprite. The front sprite transfers to the
+  // race when a bib is needed. The pack never consumes gameplay RNG.
+  function makePack(){
+    return Array.from({length:10},(_,i)=>({x:gateX-i*13,row:1+(i*7)%11,phase:(i*.31)%1}));
+  }
+  function movePack(pack,dt,pace,open){
+    for(let i=0;i<pack.length;i++){
+      const a=pack[i],limit=i?pack[i-1].x-9:gateX;
+      const space=Math.max(0,limit-a.x);
+      const speed=pace*Math.min(.29,.18+space*.014);
+      const dx=Math.min(space,speed*dt*(open?1:Math.min(1,space/14)));
+      a.x+=dx;
+      a.phase=(a.phase+dx/6+dt*.28)%1;
+    }
+  }
+  function takeLeader(pack){
+    const first=pack.shift();
+    pack.push({x:Math.max(22,pack[pack.length-1].x-11),row:first.row,phase:first.phase});
+    return first.row;
+  }
+  function drawPack(pack){
+    if(!pack)return;
+    for(let i=pack.length-1;i>=0;i--){
+      const {x,row,phase}=pack[i],image=images['run'+row];
+      const u=clamp((x-42)/(gateX-42)),w=image.naturalWidth/8,h=w*4/3;
+      const scale=(.095+.055*u)*112/236;
+      c.save();
+      c.globalAlpha*=clamp((x-22)/28);
+      c.translate(x,237-(1-u)*(3+row%3*4));
+      c.scale(-scale,scale);
+      c.drawImage(image,Math.floor(phase*8)*w,0,w,h,-96,-249,192,256);
+      c.restore();
+    }
   }
   function projectX(y,lane){
     let i=1;
@@ -373,6 +416,7 @@ function createBerlinScene({ctx:c, images, festivalMotion, festivalTime, firewor
       else confetti(t,g.combo,p,motion==='full'?g.sceneTime-s.burst:-1);
     }
     flags(t,s,g.combo,motion);
+    drawPack(g.berlinPack);
     // Fade the live runway back into the daytime plate on a broken streak.
     if(g.inferno) s.peak=g.combo;
     const residual=!g.inferno && s.blend[2]>0 && s.peak;
@@ -438,5 +482,5 @@ function createBerlinScene({ctx:c, images, festivalMotion, festivalTime, firewor
     c.translate(194,136);c.rotate(tilt);c.translate(-194,-136);
     c.beginPath();c.rect(192,75,128,81);c.clip();draw();c.restore();
   }
-  return {runnerX,approachLength,bibOpacity,projectX,projectY,bodyScale,groundY,bend,desk,street,footlights,station,paint,reward};
+  return {depthRate,makePack,movePack,takeLeader,gateX,runnerX,approachLength,bibOpacity,projectX,projectY,bodyScale,groundY,bend,desk,street,footlights,station,paint,reward};
 }

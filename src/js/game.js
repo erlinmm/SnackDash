@@ -666,9 +666,13 @@
       this.game=game;this.elapsed=0;this.replans=0;this.laneChanges=0;
       this.yields=0;this.cooperativeYields=0;
     }
-    speed(r){
+    racePace(r){
       const multipliers=this.game.inferno?INFERNO_SPEED_MULTIPLIERS:this.game.fever?FEVER_SPEED_MULTIPLIERS:CATCH_SPEED_MULTIPLIERS;
       return r.baseSpeed*multipliers[Math.min(r.successes,4)];
+    }
+    speed(r){
+      const pace=this.racePace(r);
+      return r.berlin && tokyo.ready()?pace*tokyo.berlin.depthRate(r.y,r.lane):pace;
     }
     laneOffset(r,index){return LANES[index]+r.laneJitter;}
     // Choose the least crowded future path while avoiding rapid lane changes.
@@ -728,9 +732,15 @@
         const beforeY=r.y,beforeLane=r.lane;
         // The throw animation follows the moving target, rather than pinning
         // that athlete in place. Do not let traffic or throws slow runners.
-        r.y+=this.speed(r)*dt;
+        const speed=this.racePace(r);
+        if(r.berlin && tokyo.ready()){
+          // Midpoint integration keeps the bend smooth at higher multipliers.
+          const rate=tokyo.berlin.depthRate(r.y,r.lane);
+          r.y+=speed*dt*tokyo.berlin.depthRate(r.y+speed*rate*dt*.5,r.lane);
+        }else r.y+=speed*dt;
         const to=this.laneOffset(r,r.targetLaneIndex);
-        r.lane=approach(r.lane,to,LANE_CHANGE_RATE*dt);
+        const steering=r.berlin ? .65+1.25*clamp(r.y/550,0,1) : LANE_CHANGE_RATE;
+        r.lane=approach(r.lane,to,steering*dt);
         if(Math.abs(r.lane-to)<.003){r.lane=to;r.laneIndex=r.targetLaneIndex;}
         r.speed=(r.y-beforeY)/Math.max(.000001,dt);
         r.lateralVelocity=(r.lane-beforeLane)/Math.max(.000001,dt);
@@ -881,6 +891,7 @@
       this.lastCheck=0;this.cheerFlash=0;this.emergencyRefills=0;
       this.populate(numbers);
       if(config.cityIndex===3 && tokyo.ready()){
+        this.berlinPack=tokyo.berlin.makePack();
         // Start one nonessential runner at the gate. Preserve all opening matches.
         const first=this.runners.slice().sort((a,b)=>a.y-b.y).find(r=>
           this.suppliesList().every(item=>this.runners.some(o=>o!==r && matches(item.number,o.number))));
@@ -969,29 +980,30 @@
         this.runners.push(r);
       });
     }
-    releaseGate(){
+    releaseGate(dt=0){
+      if(!this.berlinPack)return;
+      const scene=tokyo.berlin,pack=this.berlinPack;
       const next=this.runners.find(r=>r.waitingAtGate);
-      if(!next)return;
-      const approaching=this.runners.filter(r=>!r.waitingAtGate && r.y<0);
-      const length=tokyo.berlin.approachLength;
-      if(approaching.length>=2 || approaching.some(r=>r.y < -length*.52))return;
-      // Reserve the clearest lane through the fade-in. Judge the separation
-      // when the follower reaches the bend, not just at its starting point.
-      let best=0,clearance=-Infinity;
-      for(let j=0;j<3;j++){
-        const i=(next.laneIndex+j)%3;
+      const active=this.runners.filter(r=>!r.waitingAtGate);
+      const approaching=active.filter(r=>r.y<0);
+      const length=scene.approachLength;
+      const open=next && approaching.length<2 && approaching.every(r=>
+        scene.runnerX(scene.groundY(r.y),r.lane)-scene.gateX>27 || r.y>-length*.32);
+      const multiplier=this.inferno?INFERNO_SPEED_MULTIPLIERS[0]:this.fever?FEVER_SPEED_MULTIPLIERS[0]:1;
+      scene.movePack(pack,dt,(next?.baseSpeed??30*this.config.pace)*multiplier,open);
+      if(!open || pack[0].x<scene.gateX-.01)return;
+      // Use the shorter inner line unless occupied. A following athlete
+      // must never cut in front of a runner still turning onto the road.
+      let best=-1;
+      for(let i=0;i<3;i++){
         const lane=LANES[i]+next.laneJitter;
-        let gap=Infinity;
-        for(const r of this.runners){
-          if(r.waitingAtGate || r.y>110)continue;
-          const travel=length*r.baseSpeed/next.baseSpeed;
-          for(const t of [.35,.65,.85,1]){
-            gap=Math.min(gap,runnerClearance(next,(t-1)*length,lane,r,r.y+t*travel,r.lane));
-          }
-        }
-        if(gap>clearance){best=i;clearance=gap;}
+        if(approaching.some(r=>r.laneIndex>=i))continue;
+        // A departing runner has the entire approach time to clear this lane.
+        if(active.some(r=>r.y>=0 && r.y<26 && Math.abs(r.lane-lane)<.45))continue;
+        best=i;break;
       }
-      if(clearance<4 && this.runners.some(r=>!r.waitingAtGate && r.y<36))return;
+      if(best<0)return;
+      next.gateRow=scene.takeLeader(pack);
       next.y=-length;
       next.laneIndex=next.targetLaneIndex=best;
       next.lane=LANES[best]+next.laneJitter;
@@ -1006,6 +1018,7 @@
       this.runners=this.runners.filter(r=>r!==old);
       const replacement=this.makeRunner(n,12,LANES[randInt(this.rng,0,2)]);
       if(replacement.berlin && tokyo.ready() && forcedNumber===null){
+        if(!this.berlinPack)this.berlinPack=tokyo.berlin.makePack();
         replacement.waitingAtGate=true;
         this.runners.push(replacement);
         this.releaseGate();
@@ -1117,7 +1130,7 @@
     }
     tickRunners(dt){
       this.traffic.move(dt);
-      if(this.config.cityIndex===3)this.releaseGate();
+      if(this.berlinPack)this.releaseGate(dt);
       // Catch celebrations may increase size even when runners are passing.
       // Growth no longer waits for an empty lane.
       for(const r of this.runners){
@@ -1440,7 +1453,8 @@
     }
     runnerX(r){
       const x=runnerXAt(r,r.y,r.lane);
-      return x+Math.sin(this.sceneTime*1.7+r.seed)*r.sway;
+      const sway=r.berlin?clamp(r.y/180,0,1):1;
+      return x+Math.sin(this.sceneTime*1.7+r.seed)*r.sway*sway;
     }
     trySwap(x,y){
       if(this.phase!=='playing'||this.throwing)return false;

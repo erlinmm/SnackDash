@@ -495,7 +495,7 @@ function createTokyoRenderer({
       const free = pool.filter(row => !used.has(row));
       const choices = free.length ? free : pool;
       // Prioritize one of each authored character in their respective pools.
-      const row = free.find(id => id === 0 || id === 12) ??
+      const row = r.gateRow ?? free.find(id => id === 0 || id === 12) ??
         choices[Math.floor(r.seed * 173.731 + r.id) % choices.length];
       used.add(row);
       motion.set(r, {row, view: {}, player: new Full.Player(actors[row], clips, r.seed)});
@@ -539,7 +539,8 @@ function createTokyoRenderer({
     if (!state) return null;
     const now = game.sceneTime * 1000;
     const {player, view} = state;
-    view.speed = r.speed;
+    // Depth is not distance: drive leg cadence with race pace, not projection.
+    view.speed = r.berlin && game.traffic ? game.traffic.racePace(r) : r.speed;
     view.baseSpeed = r.baseSpeed;
     // Allow a short follow-through after the 134 ms V1 sidestep. Never
     // write main2 lane physics or recovery timers into a V1 runner.
