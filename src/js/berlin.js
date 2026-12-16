@@ -129,9 +129,57 @@ function createBerlinScene({ctx:c, images, festivalMotion, festivalTime, firewor
     }
     c.restore();
   }
+  // Pre-render one translucent light footprint per hue at double resolution.
+  const arrows=new Map();
+  function arrowLight(tint){
+    if(arrows.has(tint))return arrows.get(tint);
+    const tile=document.createElement('canvas');
+    tile.width=240;tile.height=160;
+    const b=tile.getContext('2d');
+    b.scale(2,2);b.translate(60,40);
+    b.lineCap=b.lineJoin='round';
+    b.beginPath();b.moveTo(-25,-6);b.lineTo(0,7);b.lineTo(25,-6);
+    for(let width=48;width>=2;width-=2){
+      b.strokeStyle=tint;b.lineWidth=width;
+      b.globalAlpha=.26*Math.exp(-width/12);
+      b.stroke();
+    }
+    b.globalAlpha=.78;b.strokeStyle='#f5ffff';b.lineWidth=2.3;b.stroke();
+    arrows.set(tint,tile);
+    return tile;
+  }
+  function projectedArrows(t,n,p){
+    const waves=n>=20?3:2;
+    const colors=['#00deff','#ff25b9','#815bff'];
+    c.save();c.globalCompositeOperation='screen';
+    for(let wave=0;wave<waves;wave++){
+      for(let laneIndex=0;laneIndex<3;laneIndex++){
+        if(n<20 && laneIndex!==wave*2)continue;
+        const phase=t*.22+wave/waves-(n>=30?.047:n>=20?.112:0)*laneIndex+1;
+        const u=phase%1,y=249+470*u*u,lane=(laneIndex-1)*2/3;
+        const x=projectX(y,lane);
+        const slope=(projectX(y+4,lane)-projectX(y-4,lane))/8;
+        const scale=(projectX(y,1)-projectX(y,-1))/390;
+        const tint=colors[n>=30?(Math.floor(phase)*waves-wave+laneIndex)%3:n>=15?(wave+laneIndex)%2:0];
+        c.save();
+        c.globalAlpha=p*clamp((y-251)/44)*clamp((704-y)/85);
+        c.translate(x,y);
+        const depth=scale*(.36+.7*u);
+        c.transform(scale,0,slope*depth,depth,0,0);
+        const tile=arrowLight(tint);
+        c.drawImage(tile,-60,-40,120,80);
+        if(n>=15)c.drawImage(tile,-60,-57,120,80);
+        c.restore();
+      }
+    }
+    c.restore();
+  }
   function road(t,n,power) {
     c.save();
-    if(n>=10)reflections(t,power);
+    if(n>=10){
+      reflections(t,power);
+      if(festivalMotion()!=='off')projectedArrows(t,n,power);
+    }
     c.lineCap='round';
     c.setLineDash([13,20]);
     for(const lane of [-1/3,1/3]) stripe(lane,n>=10?'#c3dbff60':'#fffdeaad',1.65);
