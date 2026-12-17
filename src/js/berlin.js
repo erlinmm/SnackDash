@@ -7,20 +7,14 @@ function createBerlinScene({ctx:c, images, festivalMotion, festivalTime, firewor
   // At depth zero both the foot position and size join the playable track.
   const approachLength=48;
   const progress=y=>clamp(1+y/approachLength);
-  function bibOpacity(y){
-    const u=clamp((progress(y)-.54)/.46);
-    return u*u*(3-2*u);
-  }
-  // The ground track is independent of character height, catches and jumps.
+  // Grow with distance below the horizon. A constant slope at the
+  // opening keeps the head moving forward even as the feet spread out.
   function bodyScale(y){
-    if(y<0){
-      const u=progress(y);
-      return .15+.378*u*u*(3-2*u);
-    }
+    if(y<0)return .15+.24*progress(y);
     const d=clamp(y/700);
-    return (.66+.48*d)*(2/3+d/3)*(1+.20*clamp(1-d/.8));
+    return .39+d*(.79-.04*d);
   }
-  const groundY=y=>y<0 ? 234+(268+42*.528-234)*progress(y) : projectY(y)+42*bodyScale(y);
+  const groundY=y=>y<0 ? 234+(268+42*.39-234)*progress(y) : projectY(y)+42*bodyScale(y);
   const desk={x:-4,scale:.34,ground:407};
   desk.top=desk.ground-303*desk.scale;
   function bend(ground,lane){
@@ -40,7 +34,7 @@ function createBerlinScene({ctx:c, images, festivalMotion, festivalTime, firewor
   function depthRate(y,lane){
     const a=groundY(y),b=groundY(y+1);
     const distance=Math.hypot(b-a,runnerX(b,lane)-runnerX(a,lane));
-    const fraction=y<0 ? .25+.2*progress(y) : .45+.55*clamp(y/640);
+    const fraction=clamp(bodyScale(y)/1.14);
     return 1.45*fraction/Math.max(.5,distance);
   }
   // Each slot represents a real sprite. The front sprite transfers to the
@@ -52,10 +46,10 @@ function createBerlinScene({ctx:c, images, festivalMotion, festivalTime, firewor
     for(let i=0;i<pack.length;i++){
       const a=pack[i],limit=i?pack[i-1].x-9:gateX;
       const space=Math.max(0,limit-a.x);
-      const speed=pace*Math.min(.29,.18+space*.014);
+      const speed=pace*Math.min(.54,.28+space*.024);
       const dx=Math.min(space,speed*dt*(open?1:Math.min(1,space/14)));
       a.x+=dx;
-      a.phase=(a.phase+dx/6+dt*.28)%1;
+      a.phase=(a.phase+dx/9+dt*.52)%1;
     }
   }
   function takeLeader(pack){
@@ -477,5 +471,5 @@ function createBerlinScene({ctx:c, images, festivalMotion, festivalTime, firewor
     c.translate(194,136);c.rotate(tilt);c.translate(-194,-136);
     c.beginPath();c.rect(192,75,128,81);c.clip();draw();c.restore();
   }
-  return {depthRate,makePack,movePack,takeLeader,gateX,runnerX,approachLength,bibOpacity,projectX,projectY,bodyScale,groundY,bend,desk,street,footlights,station,paint,reward};
+  return {depthRate,makePack,movePack,takeLeader,gateX,runnerX,approachLength,projectX,projectY,bodyScale,groundY,bend,desk,street,footlights,station,paint,reward};
 }

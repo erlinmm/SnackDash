@@ -681,7 +681,7 @@
       const ownSpeed=this.speed(r),targetLane=this.laneOffset(r,index);
       let cost=Math.abs(targetLane-r.lane)*.45;
       for(const other of this.game.runners){
-        if(other===r || other.waitingAtGate)continue;
+        if(other===r)continue;
         const otherSpeed=this.speed(other);
         const otherLane=this.laneOffset(other,other.targetLaneIndex);
         for(const t of [.25,.55,.9]){
@@ -705,7 +705,7 @@
       this.replans++;
       const ordered=[...this.game.runners].sort((a,b)=>this.speed(b)-this.speed(a));
       for(const r of ordered){
-        if(r.waitingAtGate || (r.berlin && r.y<0) || r.y>=EXIT_LANE_LOCK_Y)continue;
+        if(r.y>=EXIT_LANE_LOCK_Y)continue;
         if(!force&&(r.laneChangeCooldown||0)>0)continue;
         let best=r.targetLaneIndex;
         let bestCost=this.laneCost(r,best);
@@ -728,7 +728,7 @@
       }
       if(this.elapsed>=TRAFFIC_REPLAN_INTERVAL){this.elapsed=0;this.plan();}
       for(const r of this.game.runners){
-        if(r.waitingAtGate)continue;
+
         const beforeY=r.y,beforeLane=r.lane;
         // The throw animation follows the moving target, rather than pinning
         // that athlete in place. Do not let traffic or throws slow runners.
@@ -739,7 +739,7 @@
           r.y+=speed*dt*tokyo.berlin.depthRate(r.y+speed*rate*dt*.5,r.lane);
         }else r.y+=speed*dt;
         const to=this.laneOffset(r,r.targetLaneIndex);
-        const steering=r.berlin ? .65+1.25*clamp(r.y/550,0,1) : LANE_CHANGE_RATE;
+        const steering=r.berlin ? .23+1.35*clamp(r.y/550,0,1) : LANE_CHANGE_RATE;
         r.lane=approach(r.lane,to,steering*dt);
         if(Math.abs(r.lane-to)<.003){r.lane=to;r.laneIndex=r.targetLaneIndex;}
         r.speed=(r.y-beforeY)/Math.max(.000001,dt);
@@ -892,10 +892,7 @@
       this.populate(numbers);
       if(config.cityIndex===3 && tokyo.ready()){
         this.berlinPack=tokyo.berlin.makePack();
-        // Start one nonessential runner at the gate. Preserve all opening matches.
-        const first=this.runners.slice().sort((a,b)=>a.y-b.y).find(r=>
-          this.suppliesList().every(item=>this.runners.some(o=>o!==r && matches(item.number,o.number))));
-        if(first){first.waitingAtGate=true;this.releaseGate();}
+        this.approach=[];
       }
       this.traffic=new TrafficDirector(this);
       this.traffic.plan(true);
@@ -980,34 +977,32 @@
         this.runners.push(r);
       });
     }
-    releaseGate(dt=0){
-      if(!this.berlinPack)return;
-      const scene=tokyo.berlin,pack=this.berlinPack;
-      const next=this.runners.find(r=>r.waitingAtGate);
-      const active=this.runners.filter(r=>!r.waitingAtGate);
-      const approaching=active.filter(r=>r.y<0);
-      const length=scene.approachLength;
-      const open=next && approaching.length<2 && approaching.every(r=>
-        r.y>-length*.47);
-      const multiplier=this.inferno?INFERNO_SPEED_MULTIPLIERS[0]:this.fever?FEVER_SPEED_MULTIPLIERS[0]:1;
-      scene.movePack(pack,dt,(next?.baseSpeed??30*this.config.pace)*multiplier,open);
-      if(!open || pack[0].x<scene.gateX-.01)return;
-      // Fan out across the plaza instead of always taking the left lane.
-      let best=-1;
-      for(let j=0;j<3;j++){
-        const i=(next.laneIndex+j)%3;
-        const lane=LANES[i]+next.laneJitter;
-        if(approaching.some(r=>r.laneIndex===i))continue;
-        // A departing runner has the entire approach time to clear this lane.
-        if(active.some(r=>r.y>=0 && r.y<26 && Math.abs(r.lane-lane)<.45))continue;
-        best=i;break;
+    releaseGate(dt){
+      const scene=tokyo.berlin,pack=this.berlinPack,line=this.approach;
+      const pace=30*this.config.pace*(this.inferno?3:this.fever?2:1);
+      // Estimate the next two vacancies in seconds, accounting for boosts.
+      const exits=this.runners.map(r=>Math.max(0,700-r.y)/
+        Math.max(1,this.traffic.speed(r))).sort((a,b)=>a-b);
+      const open=line.length<2 && (!line.length || line[0].y>-36);
+      scene.movePack(pack,dt,pace,open);
+      if(open && pack[0].x>=scene.gateX-.01){
+        const free=[0,1,2].filter(i=>!line.some(r=>r.laneIndex===i));
+        const space=i=>Math.min(700,...this.runners.filter(r=>r.targetLaneIndex===i).map(r=>r.y));
+        const lane=free.sort((a,b)=>space(b)-space(a))[0];
+        // Separate visual queue: no number, no gameplay RNG and no hitbox.
+        const row=scene.takeLeader(pack);
+        line.push({berlin:true,gateRow:row,id:-row,seed:row*.43,look:{height:1},
+          baseSpeed:30*this.config.pace,speed:pace,successes:0,sizeBoost:0,sway:0,
+          lane:LANES[lane],laneIndex:lane,lateralVelocity:0,y:-scene.approachLength});
       }
-      if(best<0)return;
-      next.gateRow=scene.takeLeader(pack);
-      next.y=-length;
-      next.laneIndex=next.targetLaneIndex=best;
-      next.lane=LANES[best]+next.laneJitter;
-      next.waitingAtGate=false;
+      line.forEach((r,i)=>{
+        const gap=-r.y,rate=pace*scene.depthRate(r.y,r.lane);
+        const target=gap/Math.max(.05,exits[i]);
+        const speed=clamp(target,Math.min(rate*.55,gap*.22),rate*1.12);
+        const room=i?line[0].y-r.y-12:gap;
+        r.y+=Math.min(Math.max(0,room),speed*dt);
+        r.speed=speed;
+      });
     }
     spawnReplacement(old,forcedNumber=null){
       // When a transformed bib leaves, replace it with a legal new-entry bib.
@@ -1017,12 +1012,20 @@
       if(!legalBib(n,this.config))throw Error(`Illegal newly spawned runner bib ${n}`);
       this.runners=this.runners.filter(r=>r!==old);
       const replacement=this.makeRunner(n,12,LANES[randInt(this.rng,0,2)]);
-      if(replacement.berlin && tokyo.ready() && forcedNumber===null){
-        if(!this.berlinPack)this.berlinPack=tokyo.berlin.makePack();
-        replacement.waitingAtGate=true;
-        this.runners.push(replacement);
-        this.releaseGate();
-        return;
+      if(this.approach?.length && this.approach[0].y>=-14){
+        const lead=this.approach[0];
+        if(!this.runners.some(r=>r.y<42 && r.laneIndex===lead.laneIndex)){
+          this.approach.shift();
+          replacement.gateRow=lead.gateRow;
+          replacement.look.height=lead.look.height;
+          replacement.y=0;
+          replacement.laneIndex=replacement.targetLaneIndex=lead.laneIndex;
+          replacement.lane=lead.lane;
+          // Retain the animation player and stride phase across the handoff.
+          this.runners.push(Object.assign(lead,replacement));
+          this.traffic.plan(true);
+          return;
+        }
       }
       // The last-resort solvability repair needs a readable target now.
       // Every entrant starts near the vanishing point. NEVER look for an
@@ -1110,7 +1113,7 @@
     // long as ANY of their drawn body (including just the hair) is on screen.
     // This keeps the game's solvability invariant aligned with visible targets.
     onScreen(r){
-      if(r.waitingAtGate || (r.berlin && r.y<0))return false;
+      if(r.berlin && (r.number==null || r.y<0))return false;
       const size=runnerScale(r),x=this.runnerX(r);
       const y=this.runnerY(r)+runnerVisualOffset(r),top=y-68*size,bottom=y+56*size;
       return top<=H && bottom>=0 && x+29*size>=0 && x-29*size<=W;
@@ -1122,7 +1125,7 @@
       // especially after a high-speed catch. Retire them *before* generating
       // the next supply; otherwise the invisible bib is wrongly counted as
       // a valid target and assertReady() can freeze the entire game.
-      const departing=this.runners.filter(r=>!r.waitingAtGate && !(r.berlin && r.y<0) && !this.onScreen(r) &&
+      const departing=this.runners.filter(r=>!this.onScreen(r) &&
         !(this.throwing && !this.throwing.hit && this.throwing.runnerId===r.id));
       for(const old of departing){if(this.runners.includes(old))this.spawnReplacement(old);}
       if(departing.length && !this.throwing)this.reconcileSuppliesAfterRosterChange();
@@ -1618,7 +1621,7 @@
       }
       // Distant runners are drawn first. A departing runner remains visible at
       // the bottom without participating in number matching.
-      const sorted=[...this.runners,...this.departing].filter(r=>!r.waitingAtGate).sort((a,b)=>
+      const sorted=[...(this.approach||[]),...this.runners,...this.departing].sort((a,b)=>
         a.y-b.y);
       for(const fx of this.effects){
         if(['hitBurst','feverEntry','hitRing','heavyImpact'].includes(fx.kind))drawEffect(fx);
