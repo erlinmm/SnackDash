@@ -969,7 +969,7 @@
           const group=[...this.runners,r];
           group.forEach((athlete,j)=>{
             const lane=2*(j%2);
-            athlete.y=[44,208,398,618][j>>1]+(j%2)*26;
+            athlete.y=[16,186,392,640][j>>1]+(j%2)*14;
             athlete.laneIndex=athlete.targetLaneIndex=lane;
             athlete.lane=LANES[lane]+athlete.laneJitter;
           });
@@ -988,16 +988,16 @@
       const approaching=active.filter(r=>r.y<0);
       const length=scene.approachLength;
       const open=next && approaching.length<2 && approaching.every(r=>
-        scene.runnerX(scene.groundY(r.y),r.lane)-scene.gateX>27 || r.y>-length*.32);
+        r.y>-length*.47);
       const multiplier=this.inferno?INFERNO_SPEED_MULTIPLIERS[0]:this.fever?FEVER_SPEED_MULTIPLIERS[0]:1;
       scene.movePack(pack,dt,(next?.baseSpeed??30*this.config.pace)*multiplier,open);
       if(!open || pack[0].x<scene.gateX-.01)return;
-      // Use the shorter inner line unless occupied. A following athlete
-      // must never cut in front of a runner still turning onto the road.
+      // Fan out across the plaza instead of always taking the left lane.
       let best=-1;
-      for(let i=0;i<3;i++){
+      for(let j=0;j<3;j++){
+        const i=(next.laneIndex+j)%3;
         const lane=LANES[i]+next.laneJitter;
-        if(approaching.some(r=>r.laneIndex>=i))continue;
+        if(approaching.some(r=>r.laneIndex===i))continue;
         // A departing runner has the entire approach time to clear this lane.
         if(active.some(r=>r.y>=0 && r.y<26 && Math.abs(r.lane-lane)<.45))continue;
         best=i;break;

@@ -2,7 +2,7 @@
 function createBerlinScene({ctx:c, images, festivalMotion, festivalTime, firework, glow}) {
   const {sin,cos,PI}=Math;
   const clamp=x=>Math.max(0,Math.min(1,x));
-  const projectY=y=>y+246*Math.max(0,1-y/700);
+  const projectY=y=>y+268*Math.max(0,1-y/700);
   // Negative depth belongs to the approach from the Brandenburg Gate.
   // At depth zero both the foot position and size join the playable track.
   const approachLength=48;
@@ -20,24 +20,20 @@ function createBerlinScene({ctx:c, images, festivalMotion, festivalTime, firewor
     const d=clamp(y/700);
     return (.66+.48*d)*(2/3+d/3)*(1+.20*clamp(1-d/.8));
   }
-  const groundY=y=>y<0 ? 237+(246+42*.528-237)*progress(y) : projectY(y)+42*bodyScale(y);
-  const desk={x:12,scale:.46*.77,ground:371};
+  const groundY=y=>y<0 ? 234+(268+42*.528-234)*progress(y) : projectY(y)+42*bodyScale(y);
+  const desk={x:-4,scale:.34,ground:407};
   desk.top=desk.ground-303*desk.scale;
   function bend(ground,lane){
     const slope=(runnerX(ground+14,lane)-runnerX(ground-14,lane))/28;
     return Math.tanh(slope*1.7);
   }
-  // Screen y, inside curb, outer playable limit. The last lane stays in view.
-  const curve=[[238,104,273],[251,143,323],[270,163,365],[302,171,389],
-    [345,161,392],[393,130,396],[450,85,400],[515,39,401],[560,7,403],[700,-24,405]];
+  // A single sightline through the central opening. Pack positions are
+  // distances along the avenue, not screen x coordinates.
   const gateX=184;
-  function runnerX(y,lane){
-    const start=groundY(0);
-    if(y<start){
-      const u=clamp((y-237)/(start-237));
-      return gateX+(projectX(start,lane)-gateX)*u;
-    }
-    return projectX(y,lane);
+  function runnerX(y,lane) {
+    if(y>=groundY(0))return projectX(y,lane);
+    const u=clamp((y-234)/(groundY(0)-234));
+    return 195+lane*(5+u*(projectX(groundY(0),1)-200));
   }
   // Convert screen distance to track depth using the local arc length.
   // A wide horizontal bend must not make distant runners race across the sky.
@@ -69,24 +65,24 @@ function createBerlinScene({ctx:c, images, festivalMotion, festivalTime, firewor
   }
   function drawPack(pack){
     if(!pack)return;
+    c.save();
+    // The two column edges occlude the runners on the avenue.
+    c.beginPath();c.rect(181,191,28,45);c.clip();
     for(let i=pack.length-1;i>=0;i--){
       const {x,row,phase}=pack[i],image=images['run'+row];
-      const u=clamp((x-42)/(gateX-42)),w=image.naturalWidth/8,h=w*4/3;
-      const scale=(.095+.055*u)*112/236;
+      const u=clamp((x-35)/(gateX-35)),w=image.naturalWidth/8,h=w*4/3;
+      const scale=(.032+.118*u*u)*112/236;
       c.save();
-      c.globalAlpha*=clamp((x-22)/28);
-      c.translate(x,237-(1-u)*(3+row%3*4));
-      c.scale(-scale,scale);
-      c.drawImage(image,Math.floor(phase*8)*w,0,w,h,-96,-249,192,256);
+      c.globalAlpha*=.58+.42*u;
+      c.translate(195+((row%3)-1)*9*sin(PI*u),206+28*u*u);
+      c.scale(scale,scale);
+      c.drawImage(image,Math.floor(phase*8)*w,2*h,w,h,-96,-249,192,256);
       c.restore();
     }
+    c.restore();
   }
   function projectX(y,lane){
-    let i=1;
-    while(i<curve.length-1 && y>curve[i][0]) i++;
-    const a=curve[i-1],b=curve[i],u=clamp((y-a[0])/(b[0]-a[0]));
-    const left=a[1]+(b[1]-a[1])*u, right=a[2]+(b[2]-a[2])*u;
-    return left+(right-left)*(1+lane)/2;
+    return 195+lane*(28+clamp((y-234)/466)*197);
   }
   const levels=[[5,.35],[9,.50],[10,.70],[15,.80],[20,.90],[30,1]];
   function charge(combo) {
@@ -120,7 +116,7 @@ function createBerlinScene({ctx:c, images, festivalMotion, festivalTime, firewor
     s.blend[mode]=1-s.blend[(mode+1)%3]-s.blend[(mode+2)%3];
     return s;
   }
-  function stripe(lane,color,width,start=245,end=701,offset=0) {
+  function stripe(lane,color,width,start=236,end=701,offset=0) {
     c.beginPath();
     for(let y=start;y<=end;y+=4)c.lineTo(projectX(y,lane)+offset,y);
     c.strokeStyle=color;
@@ -129,8 +125,8 @@ function createBerlinScene({ctx:c, images, festivalMotion, festivalTime, firewor
   }
   // Use the gate uplights and barrier lamps as shared anchors for the
   // atmospheric scattering and the corresponding streaks on the asphalt.
-  const lamps=[[66,231,'#ff43cd'],[121,232,'#25bdff'],[176,233,'#dd57ff'],
-    [211,236,'#54eaff'],[274,242,'#ff55c9'],[349,259,'#48beff']];
+  const lamps=[[105,233,'#ff43cd'],[139,233,'#25bdff'],[173,233,'#dd57ff'],
+    [217,233,'#54eaff'],[251,233,'#ff55c9'],[285,233,'#48beff']];
   // Each hue shares one soft sprite, including the tiny road glints.
   const halos=new Map();
   function halo(color){
@@ -164,7 +160,7 @@ function createBerlinScene({ctx:c, images, festivalMotion, festivalTime, firewor
       const intensity=k===0?1:clamp((p-.7-(k-1)*.15)/.15);
       if(!intensity)continue;
       const [,,color]=lamps[side<0?4:3];
-      c.save();c.translate(side<0?274:211,237);
+      c.save();c.translate(195+side*84,232);
       c.rotate(side*(.27+.32*sin(t*1.35+k*.8)+k*.23));
       c.globalAlpha*=intensity*.77;
       for(let j=0;j<8;j++){
@@ -180,7 +176,7 @@ function createBerlinScene({ctx:c, images, festivalMotion, festivalTime, firewor
     c.save();c.globalCompositeOperation='screen';c.globalAlpha=p;
     c.beginPath();
     for(let y=245;y<=705;y+=4)c.lineTo(projectX(y,-1),y);
-    c.lineTo(405,705);c.lineTo(405,284);c.quadraticCurveTo(318,243,170,240);
+    for(let y=705;y>=245;y-=4)c.lineTo(projectX(y,1),y);
     c.closePath();c.clip();
     for(const [i,[x,y,color]] of lamps.entries()){
       const angle=(195-x)*.00085;
@@ -257,7 +253,7 @@ function createBerlinScene({ctx:c, images, festivalMotion, festivalTime, firewor
     }
     c.lineCap='round';
     c.setLineDash([13,20]);
-    for(const lane of [-1/3,1/3]) stripe(lane,n>=10?'#c3dbff60':'#fffdeaad',1.65);
+    for(const lane of [-1/3,1/3]) stripe(lane,n>=10?'#c3dbff60':n>=5?'#fff1c0b0':'#347cb6a0',1.65);
     c.setLineDash([]);
     if(n>=8){
       c.globalAlpha=power;
@@ -266,8 +262,8 @@ function createBerlinScene({ctx:c, images, festivalMotion, festivalTime, firewor
       if(n>=10){
         c.globalCompositeOperation='screen';c.shadowBlur=0;
         for(const [width,tint] of [[25,'#4b43ff18'],[11,'#198aff38'],[4,'#28dfff68'],[1.4,'#bcffffcc']])
-          stripe(-.99,tint,width);
-      }else stripe(-.99,'#ffdc76',2.4);
+          for(const side of [-1,1])stripe(side,tint,width);
+      }else for(const side of [-1,1])stripe(side,'#ffdc76',2.4);
     }
     c.restore();
   }
@@ -275,9 +271,8 @@ function createBerlinScene({ctx:c, images, festivalMotion, festivalTime, firewor
     c.save();
     c.globalCompositeOperation='screen';
     if(n>=6 && n<10){
-      glow(106,198,45,'#ffac50cc');
-      for(let i=0;i<n-5;i++)glow(54+i*27,189,26,'#ffc45388');
-      if(n>=7)for(const x of [8,309])glow(x,178,16,'#ffd660cc');
+      glow(195,204,55,'#ffb249aa');
+      for(const x of [40,352])glow(x,252,25,'#ffd660cc');
     }
     if(n>=10)lighting(t,power);
     if(n>=18){
@@ -323,14 +318,13 @@ function createBerlinScene({ctx:c, images, festivalMotion, festivalTime, firewor
     }
     c.restore();
   }
-  // Hand positions follow the receding right barrier. Widths are in scene units.
-  // x, hand y, pole height, cloth width, lean, first mode, German tricolour
+  // Hand positions follow both lawns; flags fly away from the route.
   const stands=[
-    [190,231,19,13,2,2,true],[206,232,25,16,-1,1,false],
-    [225,232,21,15,3,2,false],[249,233,42,26,5,0,false],
-    [269,234,23,18,-3,2,true],[289,235,32,22,3,1,false],
-    [318,237,18,17,4,2,false],[351,239,99,106*.8,12,0,false],
-    [381,243,35,30,5,1,true]
+    [119,237,22,16,-1,2,true],[269,236,22,16,1,2,false],
+    [97,246,29,21,1,1,false],[293,248,33,23,1,0,false],
+    [72,260,28,21,-1,2,true],[319,263,27,18,1,1,true],
+    [52,276,35,24,-1,0,false],[343,289,62,46,1,0,false],
+    [19,301,43,30,2,1,true],[376,309,37,27,2,2,true]
   ];
   // Profile in local cloth coordinates, with raised paws and separated legs.
   function bearMark(point){
@@ -359,6 +353,7 @@ function createBerlinScene({ctx:c, images, festivalMotion, festivalTime, firewor
       const dx=lean+lift*h*1.15;
       c.save();c.globalAlpha=clamp(opacity);
       c.translate(x,y);
+      if(x>195)c.scale(-1,1);
       c.beginPath();c.moveTo(0,0);c.lineTo(dx,-height-2);
       c.lineWidth=w>35?2.4:1.3;c.strokeStyle='#422637';c.stroke();
       c.beginPath();c.arc(dx,-height-2,w>35?1.9:1,0,2*PI);
@@ -402,7 +397,7 @@ function createBerlinScene({ctx:c, images, festivalMotion, festivalTime, firewor
       const w=s.blend[i];
       if(w<=0)continue;
       total+=w;c.globalAlpha=w/total;
-      c.drawImage(images.berlin_street,[0,560,1119][i],0,551,940,0,0,390,700);
+      c.drawImage(images.berlin_street,[40,597,1154][i],0,515,941,0,0,390,700);
     }
     c.globalAlpha=1;
     const p=charge(g.combo)*(motion==='gentle'?.8:1);
