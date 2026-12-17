@@ -25,7 +25,12 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
     [445,60,374],[500,30,375],[550,0,376],[700,-82,379]
   ];
   const horizon=kerbs[0][0];
-  const projectY=y=>y+132*Math.max(0,1-y/700);
+  // The bus marks the far end of Regent Street. Negative depth covers
+  // the bend before the existing playable track starts at screen y=132.
+  const approachLength=48, gateX=0;
+  const progress=y=>Math.max(0,Math.min(1,1+y/approachLength));
+  const bodyScale=y=>.44-.30*(1-progress(y))**1.35;
+  const projectY=y=>y<0 ? 102+30*progress(y) : y+132*Math.max(0,1-y/700);
   // Cubic interpolation shares a tangent at each join. Sample at quarter
   // pixels once for the lane markings, moving targets and light masks.
   function edge(y,k) {
@@ -44,6 +49,63 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
   function projectX(y,lane) {
     const [left,right]=samples[Math.max(0,Math.min(2800,Math.round(y*4)))];
     return left+(right-left)*(.5+lane*.5);
+  }
+  function runnerX(y,lane){
+    if(y>=0)return projectX(projectY(y),lane);
+    const u=progress(y),end=projectX(132,lane);
+    // Join the surveyed kerb tangent, fanning out from one distant turn.
+    const control=end+24*(end-projectX(136,lane))/4;
+    return 348*(1-u)**2+2*control*u*(1-u)+end*u*u;
+  }
+  function depthRate(y,lane){
+    if(y>=0)return .71+.68*Math.min(1,y/700);
+    // Normalize by the length of the projected stride including foot height.
+    const dx=runnerX(y+1,lane)-runnerX(y,lane);
+    const dy=projectY(y+1)-projectY(y)+42*(bodyScale(y+1)-bodyScale(y));
+    const rate=(.30+.44*progress(y))/Math.hypot(dx,dy);
+    const join=Math.min(1,-y/8);
+    return .71+(rate-.71)*join;
+  }
+  // Distance in race-pace units. The outside lane sweeps much farther
+  // across the screen than the inside lane at the same world depth.
+  const approachCost=new Map();
+  function travelCost(lane){
+    if(!approachCost.has(lane)){
+      let cost=0;
+      for(let y=-approachLength;y<0;y++)cost+=1/depthRate(y,lane);
+      approachCost.set(lane,cost);
+    }
+    return approachCost.get(lane);
+  }
+  function makePack(){
+    return Array.from({length:6},(_,i)=>({x:-3-i*11,row:1+(7*i)%11,phase:i/6}));
+  }
+  function movePack(pack,dt,pace,open){
+    for(const [i,a] of pack.entries()){
+      const room=Math.max(0,(i?pack[i-1].x-8:gateX)-a.x);
+      const dx=Math.min(room,dt*pace*(open ? .42 : Math.min(.34,room*.025)));
+      a.x+=dx;
+      a.phase=(a.phase+dx/8+dt*.62)%1;
+    }
+  }
+  function takeLeader(pack){
+    const first=pack.shift();
+    pack.push({...first,x:Math.min(-60,pack[pack.length-1].x-10)});
+    return first.row;
+  }
+  function drawPack(pack){
+    if(!pack)return;
+    for(let i=pack.length-1;i>=0;i--){
+      const {row,x,phase}=pack[i],u=Math.max(0,1+x/60);
+      const sheet=images['run'+row],w=sheet.naturalWidth/8,h=w*4/3;
+      const z=(.052+.088*u*u)*112/236;
+      ctx.save();
+      ctx.globalAlpha*=Math.min(1,3*u);
+      ctx.translate(396-48*u,92+16*u*u+Math.sin(PI*u)*((row%3)-1)*3);
+      ctx.scale(z,z);
+      ctx.drawImage(sheet,Math.floor(phase*8)*w,0,w,h,-96,-249,192,256);
+      ctx.restore();
+    }
   }
   function backdrop(mode) {
     ctx.drawImage(streetArt,0,235,841,1475,0,0,390,700);
@@ -546,5 +608,5 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
     }
     c.restore();
   }
-  return {street,foreground,volunteer,palm,projectY,projectX};
+  return {street,foreground,volunteer,palm,projectX,projectY,runnerX,bodyScale,depthRate,travelCost,approachLength,gateX,makePack,movePack,takeLeader,drawPack};
 }

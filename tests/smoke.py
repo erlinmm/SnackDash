@@ -588,6 +588,39 @@ async def check_london(browser):
             if(layers.indexOf('reply')<0 || layers.indexOf('reply')>=layers.indexOf('bib'))
               throw Error('Speech over bib '+layers.join(','));
           } finally {proto.drawImage=draw;c.fillText=text;c.createRadialGradient=grad}
+          // Complete the flight and follow an individual around Regent Street.
+          g.tickThrow(.8);
+          g.fever=event%3>0;g.inferno=event%3===2;
+          const seen=new Set(g.runners);
+          let lead, row, prev, numbered=false;
+          for(let step=0;step<420;step++){
+            g.sceneTime+=.05;
+            g.tickRunners(.05);
+            if(g.approach.length>2 || g.runners.some(r=>!seen.has(r)))
+              throw Error('London runner bypassed the bend');
+            for(const r of g.approach){
+              if(!seen.has(r) && (r.number!=null || g.runnerX(r)<330 || g.runnerY(r)>106))
+                throw Error('London runner appeared too close');
+              seen.add(r);
+            }
+            if(!lead && g.approach.length){
+              lead=g.approach[0];row=lead.gateRow;
+              g.draw();
+            }
+            if(!lead)continue;
+            const point=[g.runnerX(lead),g.runnerY(lead)];
+            if(prev && (point[1]<=prev[1] || Math.hypot(point[0]-prev[0],point[1]-prev[1])>12))
+              throw Error('London runner stalled or jumped');
+            prev=point;
+            if(lead.y<0 && lead.number!=null && !numbered){
+              if(g.onScreen(lead))throw Error('London distant bib is already selectable');
+              numbered=true;g.draw();
+            }
+            if(g.runners.includes(lead))break;
+          }
+          if(!numbered || !g.runners.includes(lead) || lead.gateRow!==row || !g.onScreen(lead))
+            throw Error('London bend handoff failed');
+          g.draw();
           document.querySelector('#levelsBtn').click();
         }""",event)
     await page.close()

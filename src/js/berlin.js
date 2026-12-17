@@ -405,7 +405,7 @@ function createBerlinScene({ctx:c, images, festivalMotion, festivalTime, firewor
       else confetti(t,g.combo,p,motion==='full'?g.sceneTime-s.burst:-1);
     }
     flags(t,s,g.combo,motion);
-    drawPack(g.berlinPack);
+    drawPack(g.entryPack);
     // Fade the live runway back into the daytime plate on a broken streak.
     if(g.inferno) s.peak=g.combo;
     const residual=!g.inferno && s.blend[2]>0 && s.peak;

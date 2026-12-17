@@ -544,7 +544,7 @@ function createTokyoRenderer({
     const now = game.sceneTime * 1000;
     const {player, view} = state;
     // Depth is not distance: drive leg cadence with race pace, not projection.
-    view.speed = r.berlin && game.traffic ? (r.stridePace ?? game.traffic.racePace(r)) : r.speed;
+    view.speed = game.entryScene && game.traffic ? (r.stridePace ?? game.traffic.racePace(r)) : r.speed;
     view.baseSpeed = r.baseSpeed;
     // Allow a short follow-through after the 134 ms V1 sidestep. Never
     // write main2 lane physics or recovery timers into a V1 runner.
@@ -632,7 +632,8 @@ function createTokyoRenderer({
     const sheet = camera ? images.camera : row === 12 ? images.sakura : images['run' + row];
     const w = sheet.naturalWidth / 8, h = w * 4 / 3;
     const turn=r.berlin?berlin.bend(pose.baseY+42*scale,r.lane):0;
-    const viewLane=r.berlin?(Math.abs(turn)<.24?2:Math.abs(turn)<.65?1:0):r.laneIndex;
+    const curve=r.london?Math.abs(london.runnerX(r.y+4,r.lane)-london.runnerX(r.y,r.lane))/4:0;
+    const viewLane=r.london && r.gateRow?(curve>.94?0:curve>.3?1:2):r.berlin?(Math.abs(turn)<.24?2:Math.abs(turn)<.65?1:0):r.laneIndex;
     pose.viewLane=viewLane;
     pose.lean=turn*.072;
     const front = camera && viewLane === 2;
@@ -859,6 +860,7 @@ function createTokyoRenderer({
     // The London supply station sits on the far pavement, behind the lanes.
     if (game.config?.cityIndex === 3) berlin.footlights(game, runnerPoses, runners);
     if ([2,3].includes(game.config?.cityIndex)) staff(game);
+    if(game.entryScene===london)london.drawPack(game.entryPack);
     for (const [i, runner] of runners.entries()) {
       const pose = runnerPoses[i];
       const scale = pose.scale;
@@ -899,7 +901,7 @@ function createTokyoRenderer({
         ctx.drawImage(mask,0,0,144,96,pose.x-72*scale,pose.y-32*scale,144*scale,96*scale);
         ctx.restore();
       }
-      if(runner.berlin){
+      if(game.entryScene){
         if(runner.bibGone)continue;
         if(runner.id<0){
           // Plate and ink share one transform and one opacity.
@@ -1219,5 +1221,5 @@ function createTokyoRenderer({
     seoul.foreground(game, festivalMotion(), []);
   }
 
-  return {berlin, londonX:london.projectX, londonY:london.projectY, seoulFallback, previewStaff, bibAt, ready: () => imageCount > 0 && loaded === imageCount, street, athletes, tray, trayHitY, tableSlot, hand: game => staffPose(game, game.throwing?.elapsed ?? Infinity).grip, staff, item, launch, reach, target, impact};
+  return {berlin, london, seoulFallback, previewStaff, bibAt, ready: () => imageCount > 0 && loaded === imageCount, street, athletes, tray, trayHitY, tableSlot, hand: game => staffPose(game, game.throwing?.elapsed ?? Infinity).grip, staff, item, launch, reach, target, impact};
 }
