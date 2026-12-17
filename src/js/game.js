@@ -908,7 +908,7 @@
     activeNumbers(){return this.runners.map(r=>r.number);}
     suppliesList(){return [this.supplies.held,...this.supplies.queue];}
     assertReady(){
-      if(this.runners.length!==this.config.runners||this.runners.length<6||this.runners.length>8)
+      if(this.runners.length<this.config.runners || this.runners.length>this.config.runners+(this.berlinPack?1:0))
         throw Error('Runner count invariant failed');
       const listed=this.suppliesList();
       if(!listed.every(s=>s&&this.config.allowed.includes(s.number)))
@@ -980,53 +980,54 @@
     releaseGate(dt){
       const scene=tokyo.berlin,pack=this.berlinPack,line=this.approach;
       const pace=30*this.config.pace*(this.inferno?3:this.fever?2:1);
-      // Estimate the next two vacancies in seconds, accounting for boosts.
-      const exits=this.runners.map(r=>Math.max(0,700-r.y)/
-        Math.max(1,this.traffic.speed(r))).sort((a,b)=>a-b);
-      const open=line.length<2 && (!line.length || line[0].y>-36);
+      // Forecast the crossing of the bib, not the last visible hair.
+      const exits=this.runners.map(r=>({r,eta:Math.max(0,715-r.y)/
+        Math.max(1,this.traffic.speed(r))})).sort((a,b)=>a.eta-b.eta);
+      const extra=this.runners.length-this.config.runners;
+      const slot=extra+line.length;
+      const open=!extra && line.length<2 && (!line.length || line[0].y>-32) &&
+        exits[slot].eta*pace<155;
       scene.movePack(pack,dt,pace,open);
       if(open && pack[0].x>=scene.gateX-.01){
         const free=[0,1,2].filter(i=>!line.some(r=>r.laneIndex===i));
         const space=i=>Math.min(700,...this.runners.filter(r=>r.targetLaneIndex===i).map(r=>r.y));
         const lane=free.sort((a,b)=>space(b)-space(a))[0];
-        // Separate visual queue: no number, no gameplay RNG and no hitbox.
         const row=scene.takeLeader(pack);
         line.push({berlin:true,gateRow:row,id:-row,seed:row*.43,look:{height:1},
           baseSpeed:30*this.config.pace,speed:pace,successes:0,sizeBoost:0,sway:0,
-          lane:LANES[lane],laneIndex:lane,lateralVelocity:0,y:-scene.approachLength});
+          lane:LANES[lane],laneIndex:lane,targetLaneIndex:lane,lateralVelocity:0,y:-scene.approachLength});
       }
       line.forEach((r,i)=>{
-        const gap=-r.y,rate=pace*scene.depthRate(r.y,r.lane);
-        const target=gap/Math.max(.05,exits[i]);
-        const speed=clamp(target,Math.min(rate*.55,gap*.22),rate*1.12);
-        const room=i?line[0].y-r.y-12:gap;
-        r.y+=Math.min(Math.max(0,room),speed*dt);
-        r.speed=speed;
+        const exit=exits[extra+i];
+        const rate=pace*scene.depthRate(r.y,r.lane);
+        const target=-r.y/Math.max(.05,exit.eta);
+        // Congestion is absorbed before the gate. Never clamp to a stop.
+        const speed=clamp(target,rate*.74,rate*1.18);
+        r.y+=speed*dt;
+        r.stridePace=pace*speed/rate;
+        if(r.y>=-24 && r.number==null){
+          r.number=this.director.replacement(exit.r.spawnNumber,
+            [...this.runners,...line].filter(o=>o!==exit.r && o.number!=null).map(o=>o.number),
+            this.suppliesList());
+        }
       });
+      if(!extra && line[0]?.y>=0)this.admitRunner();
+    }
+    admitRunner(){
+      const lead=this.approach.shift();
+      const r=this.makeRunner(lead.number,Math.max(0,lead.y),lead.lane);
+      r.look.height=lead.look.height;
+      r.lane=lead.lane;
+      r.gateRow=lead.gateRow;
+      delete lead.stridePace;
+      this.runners.push(Object.assign(lead,r));
     }
     spawnReplacement(old,forcedNumber=null){
-      // When a transformed bib leaves, replace it with a legal new-entry bib.
-      // Dynamic catch numbers are not required to obey the starting pool.
       const others=this.runners.filter(r=>r!==old).map(r=>r.number);
       const n=forcedNumber ?? this.director.replacement(old.spawnNumber??old.number,others,this.suppliesList());
       if(!legalBib(n,this.config))throw Error(`Illegal newly spawned runner bib ${n}`);
       this.runners=this.runners.filter(r=>r!==old);
       const replacement=this.makeRunner(n,12,LANES[randInt(this.rng,0,2)]);
-      if(this.approach?.length && this.approach[0].y>=-14){
-        const lead=this.approach[0];
-        if(!this.runners.some(r=>r.y<42 && r.laneIndex===lead.laneIndex)){
-          this.approach.shift();
-          replacement.gateRow=lead.gateRow;
-          replacement.look.height=lead.look.height;
-          replacement.y=0;
-          replacement.laneIndex=replacement.targetLaneIndex=lead.laneIndex;
-          replacement.lane=lead.lane;
-          // Retain the animation player and stride phase across the handoff.
-          this.runners.push(Object.assign(lead,replacement));
-          this.traffic.plan(true);
-          return;
-        }
-      }
       // The last-resort solvability repair needs a readable target now.
       // Every entrant starts near the vanishing point. NEVER look for an
       // available position in the middle of the road, even during rescue.
@@ -1125,13 +1126,34 @@
       // especially after a high-speed catch. Retire them *before* generating
       // the next supply; otherwise the invisible bib is wrongly counted as
       // a valid target and assertReady() can freeze the entire game.
-      const departing=this.runners.filter(r=>!this.onScreen(r) &&
-        !(this.throwing && !this.throwing.hit && this.throwing.runnerId===r.id));
-      for(const old of departing){if(this.runners.includes(old))this.spawnReplacement(old);}
+      const pinned=r=>this.throwing && !this.throwing.hit && this.throwing.runnerId===r.id;
+      const departing=this.runners.filter(r=>this.berlinPack ?
+        (r.bibGone || !this.onScreen(r)) : (!this.onScreen(r) && !pinned(r)));
+      for(const old of departing){
+        if(!this.runners.includes(old))continue;
+        if(this.berlinPack){
+          old.bibGone=true;
+          if(this.onScreen(old)||pinned(old))this.departing.push(old);
+          const lead=this.approach[0];
+          if(this.runners.length>this.config.runners || (lead?.number!=null && lead.y>=-7)){
+            this.runners.splice(this.runners.indexOf(old),1);
+            if(this.runners.length<this.config.runners)this.admitRunner();
+            continue;
+          }
+        }
+        this.spawnReplacement(old);
+      }
+      if(this.berlinPack)this.departing=this.departing.filter(r=>this.onScreen(r)||pinned(r));
       if(departing.length && !this.throwing)this.reconcileSuppliesAfterRosterChange();
       return departing.length;
     }
     tickRunners(dt){
+      for(const r of this.departing){
+        r.speed=this.traffic.speed(r);
+        r.y+=dt*r.speed;
+        r.lateralVelocity=0;
+        r.joyJumpTimer=Math.max(0,r.joyJumpTimer-dt);
+      }
       this.traffic.move(dt);
       if(this.berlinPack)this.releaseGate(dt);
       // Catch celebrations may increase size even when runners are passing.
@@ -1359,7 +1381,7 @@
       t.elapsed+=dt;
       if(!t.hit && t.elapsed>=.41){
         t.hit=true;
-        const runner=this.runners.find(r=>r.id===t.runnerId);
+        const runner=this.runners.find(r=>r.id===t.runnerId) || this.departing.find(r=>r.id===t.runnerId);
         if(!runner)throw Error('Throw target disappeared during flight');
         const yes=matches(t.supply.number,runner.number);
         const fxX=this.runnerX(runner),fxY=this.runnerY(runner)+runnerVisualOffset(runner)-18*runnerScale(runner);
@@ -1446,6 +1468,7 @@
       }
       if(t.elapsed>=.88){
         this.throwing=null;
+        if(this.berlinPack)this.reconcileSuppliesAfterRosterChange();
         this.assertReady();this.syncHUD();audio.grab();
       }
     }
@@ -1490,7 +1513,7 @@
       // Tap the entire on-screen silhouette. In particular, an athlete whose
       // shoulders have passed below the bottom border is still selectable by
       // tapping the remaining hair/head at the bottom edge.
-      for(const r of this.runners){
+      for(const r of [...this.runners,...this.departing]){
         if(!this.onScreen(r))continue;
         const baseY=this.runnerY(r),cy=baseY+runnerVisualOffset(r);
         const scale=runnerScale(r),dx=x-this.runnerX(r),dy=y-(cy-8*scale);
@@ -1628,6 +1651,8 @@
       }
       if (illustrated) {
         tokyo.athletes(this, sorted);
+        // Retire on the frame that actually clips the bib, before the next tap.
+        if(this.berlinPack && this.runners.some(r=>r.bibGone))this.retireExitedRunners();
         tokyo.tray(this.supplies.queue,this.config.slots-1);
         // London and Berlin paint the station and flight inside the street depth order.
         if (!layeredScene) tokyo.staff(this);
@@ -2063,7 +2088,7 @@
   }
   function drawThrownSupply(t,runners,game){
     if(t.elapsed>.41)return;
-    const runner=runners.find(r=>r.id===t.runnerId);if(!runner)return;
+    const runner=runners.find(r=>r.id===t.runnerId) || game.departing.find(r=>r.id===t.runnerId);if(!runner)return;
     const launch = illustratedCity(game.config.cityIndex) && tokyo.ready() ? tokyo.launch(game) : null;
     const release = launch?.time ?? 0;
     if (t.elapsed < release) return;

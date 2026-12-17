@@ -622,6 +622,11 @@ async def check_berlin(browser):
           document.querySelector('#startBtn').click();
           const g=SnackDashDebug.getGame();
           if(g.config.level!==31+event)throw Error('Berlin race selection');
+          // Draw after the first update so the negative-ID gate runner is cast.
+          g.update(1/60);
+          for(let i=0;i<360 && !g.approach.length;i++)g.update(.05);
+          if(!g.approach?.some(r=>r.id<0))throw Error('Missing Berlin gate runner');
+          g.draw();
           g.phase='playing';
           const c=document.querySelector('#scene').getContext('2d'),draw=c.drawImage;
           const rows=new Set(),plates=new Set();
@@ -639,8 +644,14 @@ async def check_berlin(browser):
               throw Error('Berlin scene or costume missing');
             if(!g.trySwap(50,25))throw Error('Berlin tray');
             const r=g.runners[0];
-            g.tryThrow(g.runnerX(r),g.runnerY(r));
-            if(!g.throwing)throw Error('Berlin target');
+            r.y=645;r.lane=0;r.laneIndex=r.targetLaneIndex=1;
+            g.draw();
+            if(event%2)g.tryThrow(g.runnerX(r),g.runnerY(r));
+            r.y=740;g.draw();
+            if(g.runners.includes(r)||!g.departing.includes(r)||!g.onScreen(r))
+              throw Error('Berlin bib must release its slot before the body exits');
+            if(!(event%2))g.tryThrow(g.runnerX(r),688);
+            if(g.throwing?.runnerId!==r.id)throw Error('Berlin departing target');
             g.tickThrow(.2);g.draw();g.tickThrow(.23);g.draw();
             if(!g.throwing.hit)throw Error('Berlin impact');
           } finally {c.drawImage=draw}

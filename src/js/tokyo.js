@@ -490,13 +490,17 @@ function createTokyoRenderer({
     const used = new Set(runners.map(r => motion.get(r)?.row));
     for (const r of runners) {
       if (motion.has(r)) continue;
-      const gender = r.look.genderPresentation;
-      const pool = gender < 2 ? cast[gender] : cast[r.id % 2];
-      const free = pool.filter(row => !used.has(row));
-      const choices = free.length ? free : pool;
-      // Prioritize one of each authored character in their respective pools.
-      const row = r.gateRow ?? free.find(id => id === 0 || id === 12) ??
-        choices[Math.floor(r.seed * 173.731 + r.id) % choices.length];
+      // Approach runners already have a costume. Their negative IDs and
+      // partial look records must never index the regular character pools.
+      let row = r.gateRow;
+      if (row == null) {
+        const gender = r.look.genderPresentation;
+        const pool = gender < 2 ? cast[gender] : cast[Math.abs(r.id) % 2];
+        const free = pool.filter(id => !used.has(id));
+        const choices = free.length ? free : pool;
+        row = free.find(id => id === 0 || id === 12) ??
+          choices[Math.floor(r.seed * 173.731 + Math.abs(r.id)) % choices.length];
+      }
       used.add(row);
       motion.set(r, {row, view: {}, player: new Full.Player(actors[row], clips, r.seed)});
     }
@@ -540,7 +544,7 @@ function createTokyoRenderer({
     const now = game.sceneTime * 1000;
     const {player, view} = state;
     // Depth is not distance: drive leg cadence with race pace, not projection.
-    view.speed = r.berlin && game.traffic ? game.traffic.racePace(r) : r.speed;
+    view.speed = r.berlin && game.traffic ? (r.stridePace ?? game.traffic.racePace(r)) : r.speed;
     view.baseSpeed = r.baseSpeed;
     // Allow a short follow-through after the 134 ms V1 sidestep. Never
     // write main2 lane physics or recovery timers into a V1 runner.
@@ -829,6 +833,7 @@ function createTokyoRenderer({
     ctx.fillStyle = '#111931';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
+    ctx.globalAlpha*=badge.inkAlpha??1;
     ctx.fillText(text,0,baseline);
     ctx.restore();
   }
@@ -895,7 +900,24 @@ function createTokyoRenderer({
         ctx.drawImage(mask,0,0,144,96,pose.x-72*scale,pose.y-32*scale,144*scale,96*scale);
         ctx.restore();
       }
-      if(runner.berlin && runner.number==null)continue;
+      if(runner.berlin){
+        if(runner.bibGone)continue;
+        if(runner.id<0){
+          const progress=1+runner.y/berlin.approachLength;
+          const fade=x=>Math.max(0,Math.min(1,x));
+          const alpha=fade((progress-.30)/.25);
+          if(alpha>0){
+            ctx.save();ctx.translate(badge.x,badge.y);
+            const zoom=.55+.45*fade((progress-.30)/.65);
+            ctx.scale(zoom,zoom);ctx.globalAlpha*=alpha;
+            drawBib({...badge,text:runner.number==null?'':text,inkAlpha:fade((progress-.55)/.38)},0,0);
+            ctx.restore();
+          }
+          continue;
+        }
+        // Only the top edge passing the canvas bottom releases a slot.
+        if(badge.y-height/2>=700){runner.bibGone=true;continue;}
+      }
       badges.push(badge);
     }
     drawRebound(game);
