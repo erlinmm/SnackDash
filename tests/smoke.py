@@ -667,7 +667,11 @@ async def check_berlin(browser):
             if(plates.size!==3 || ![0,320,640].every(x=>rows.has(x+','+320*(event%2))))
               throw Error('Berlin scene or costume missing');
             if(!g.trySwap(50,25))throw Error('Berlin tray');
+            // The gate exercise advances the whole field. Keep the centre
+            // tap unambiguous: a visible bib wins over a departing head.
             const r=g.runners[0];
+            for(const other of g.runners.slice(1))other.y=Math.min(other.y,440);
+            for(const other of g.departing)other.lane=-.67;
             r.y=645;r.lane=0;r.laneIndex=r.targetLaneIndex=1;
             g.draw();
             if(event%2)g.tryThrow(g.runnerX(r),g.runnerY(r));
@@ -675,7 +679,7 @@ async def check_berlin(browser):
             if(g.runners.includes(r)||!g.departing.includes(r)||!g.onScreen(r))
               throw Error('Berlin bib must release its slot before the body exits');
             if(!(event%2))g.tryThrow(g.runnerX(r),688);
-            if(g.throwing?.runnerId!==r.id)throw Error('Berlin departing target');
+            if(g.throwing?.runnerId!==r.id)throw Error(`Berlin race ${event+1}: expected ${r.id}, selected ${g.throwing?.runnerId}`);
             g.tickThrow(.2);g.draw();g.tickThrow(.23);g.draw();
             if(!g.throwing.hit)throw Error('Berlin impact');
           } finally {c.drawImage=draw}
