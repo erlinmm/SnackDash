@@ -833,7 +833,6 @@ function createTokyoRenderer({
     ctx.fillStyle = '#111931';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
-    ctx.globalAlpha*=badge.inkAlpha??1;
     ctx.fillText(text,0,baseline);
     ctx.restore();
   }
@@ -864,7 +863,7 @@ function createTokyoRenderer({
       const pose = runnerPoses[i];
       const scale = pose.scale;
       const [dx,dy] = chest(pose,runner);
-      const text = String(runner.number);
+      const text = runner.number == null ? '' : String(runner.number);
       const base = text.length >= 4 ? 19 : text.length === 3 ? 22 : 24;
       const font = Math.max(18 / cssScale, base * scale);
       ctx.font = '900 ' + font + 'px system-ui,-apple-system,sans-serif';
@@ -903,16 +902,16 @@ function createTokyoRenderer({
       if(runner.berlin){
         if(runner.bibGone)continue;
         if(runner.id<0){
-          const progress=1+runner.y/berlin.approachLength;
-          const fade=x=>Math.max(0,Math.min(1,x));
-          const alpha=fade((progress-.30)/.25);
-          if(alpha>0){
-            ctx.save();ctx.translate(badge.x,badge.y);
-            const zoom=.55+.45*fade((progress-.30)/.65);
-            ctx.scale(zoom,zoom);ctx.globalAlpha*=alpha;
-            drawBib({...badge,text:runner.number==null?'':text,inkAlpha:fade((progress-.55)/.38)},0,0);
-            ctx.restore();
-          }
+          // Plate and ink share one transform and one opacity.
+          if(!text)continue;
+          const t=Math.max(0,Math.min(1,1+runner.y/24));
+          const fade=t*t*(3-2*t);
+          const fit=Math.min(1,45*scale/width);
+          const zoom=fit+(1-fit)*fade;
+          ctx.save();ctx.translate(badge.x,badge.y-clearance*(1-zoom));
+          ctx.scale(zoom,zoom);ctx.globalAlpha*=fade;
+          drawBib(badge,0,0);
+          ctx.restore();
           continue;
         }
         // Only the top edge passing the canvas bottom releases a slot.

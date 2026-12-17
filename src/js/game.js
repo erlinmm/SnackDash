@@ -893,6 +893,7 @@
       if(config.cityIndex===3 && tokyo.ready()){
         this.berlinPack=tokyo.berlin.makePack();
         this.approach=[];
+        this.vacancies=[];
       }
       this.traffic=new TrafficDirector(this);
       this.traffic.plan(true);
@@ -908,14 +909,15 @@
     activeNumbers(){return this.runners.map(r=>r.number);}
     suppliesList(){return [this.supplies.held,...this.supplies.queue];}
     assertReady(){
-      if(this.runners.length<this.config.runners || this.runners.length>this.config.runners+(this.berlinPack?1:0))
+      const slots=this.runners.length+(this.vacancies?.length||0);
+      if(slots<this.config.runners || slots>this.config.runners+(this.berlinPack?1:0))
         throw Error('Runner count invariant failed');
       const listed=this.suppliesList();
       if(!listed.every(s=>s&&this.config.allowed.includes(s.number)))
         throw Error('Supply outside range');
       if(new Set(listed.map(s=>s.number)).size!==listed.length)
         throw Error('Duplicated supply numbers');
-      if(this.throwing && !this.throwing.hit)return;
+      if((this.berlinPack && this.pendingSupply) || (this.throwing && !this.throwing.hit))return;
       // For every visible/available item, an on-screen, tappable target is
       // mandatory. Recent-use restrictions affect new draws, not held items.
       if(!this.supplies.held || this.visibleMatchCount(this.supplies.held.number)<1)
@@ -983,10 +985,12 @@
       // Forecast the crossing of the bib, not the last visible hair.
       const exits=this.runners.map(r=>({r,eta:Math.max(0,715-r.y)/
         Math.max(1,this.traffic.speed(r))})).sort((a,b)=>a.eta-b.eta);
-      const extra=this.runners.length-this.config.runners;
+      // Early exits leave a slot, never a new sprite on the plaza.
+      exits.unshift(...this.vacancies.map(r=>({r,eta:0})));
+      const extra=Math.max(0,this.runners.length-this.config.runners);
       const slot=extra+line.length;
-      const open=!extra && line.length<2 && (!line.length || line[0].y>-32) &&
-        exits[slot].eta*pace<155;
+      const open=line.length<2 && (!line.length || line[0].y>-40) &&
+        exits[slot].eta*pace<205 && (!extra || exits[0].eta*pace<135);
       scene.movePack(pack,dt,pace,open);
       if(open && pack[0].x>=scene.gateX-.01){
         const free=[0,1,2].filter(i=>!line.some(r=>r.laneIndex===i));
@@ -1002,7 +1006,7 @@
         const rate=pace*scene.depthRate(r.y,r.lane);
         const target=-r.y/Math.max(.05,exit.eta);
         // Congestion is absorbed before the gate. Never clamp to a stop.
-        const speed=clamp(target,rate*.74,rate*1.18);
+        const speed=clamp(target,rate*.82,rate*1.38);
         r.y+=speed*dt;
         r.stridePace=pace*speed/rate;
         if(r.y>=-24 && r.number==null){
@@ -1011,11 +1015,16 @@
             this.suppliesList());
         }
       });
-      if(!extra && line[0]?.y>=0)this.admitRunner();
+      while(this.runners.length<=this.config.runners && line[0]?.y>=0)this.admitRunner();
     }
     admitRunner(){
       const lead=this.approach.shift();
-      const r=this.makeRunner(lead.number,Math.max(0,lead.y),lead.lane);
+      this.vacancies.shift();
+      const r=this.makeRunner(lead.number,lead.y,lead.lane);
+      r.baseSpeed=lead.baseSpeed;
+      r.speed=this.traffic.speed(lead);
+      r.laneJitter=0;
+      r.seed=lead.seed;
       r.look.height=lead.look.height;
       r.lane=lead.lane;
       r.gateRow=lead.gateRow;
@@ -1134,12 +1143,9 @@
         if(this.berlinPack){
           old.bibGone=true;
           if(this.onScreen(old)||pinned(old))this.departing.push(old);
-          const lead=this.approach[0];
-          if(this.runners.length>this.config.runners || (lead?.number!=null && lead.y>=-7)){
-            this.runners.splice(this.runners.indexOf(old),1);
-            if(this.runners.length<this.config.runners)this.admitRunner();
-            continue;
-          }
+          this.runners.splice(this.runners.indexOf(old),1);
+          if(this.runners.length<this.config.runners)this.vacancies.push(old);
+          continue;
         }
         this.spawnReplacement(old);
       }
@@ -1255,6 +1261,7 @@
       }
     }
     rescueMatchableRunner(){
+      if(this.berlinPack)return false;
       // Extremely rare: successful bib transformations have removed every
       // divisor relationship with the allowed supplies. Ordinary refilling
       // never changes the roster. Here a runner near the exit is replaced

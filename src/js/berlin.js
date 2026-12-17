@@ -27,7 +27,7 @@ function createBerlinScene({ctx:c, images, festivalMotion, festivalTime, firewor
   function runnerX(y,lane) {
     if(y>=groundY(0))return projectX(y,lane);
     const u=clamp((y-234)/(groundY(0)-234));
-    return 195+lane*(5+u*(projectX(groundY(0),1)-200));
+    return 195+lane*(u*(projectX(groundY(0),1)-195));
   }
   // Convert screen distance to track depth using the local arc length.
   // A wide horizontal bend must not make distant runners race across the sky.

@@ -625,7 +625,31 @@ async def check_berlin(browser):
           // Draw after the first update so the negative-ID gate runner is cast.
           g.update(1/60);
           for(let i=0;i<360 && !g.approach.length;i++)g.update(.05);
-          if(!g.approach?.some(r=>r.id<0))throw Error('Missing Berlin gate runner');
+          const lead=g.approach[0];
+          if(!lead || lead.id>=0 || lead.y>-45 || lead.number!=null)
+            throw Error('Berlin must start behind the gate without a bib');
+          const canvas=document.querySelector('#scene').getContext('2d');
+          const measure=canvas.measureText;
+          canvas.measureText=function(text){
+            if(String(text)==='undefined')throw Error('Unassigned Berlin bib measured');
+            return measure.call(this,text);
+          };
+          try {g.draw()} finally {canvas.measureText=measure}
+          // Force an early exit before a number is available.
+          const seen=new Set(g.runners),row=lead.gateRow;
+          g.runners[0].bibGone=true;
+          g.retireExitedRunners();
+          for(let step=0;step<360 && !g.runners.includes(lead);step++){
+            const y=lead.y;
+            for(const r of g.approach)seen.add(r);
+            g.update(.05);
+            if(g.approach.length>2 || g.runners.some(r=>!seen.has(r)))
+              throw Error('Berlin bypassed approach');
+            if(lead.y<=y || lead.y-y>6 || lead.gateRow!==row)
+              throw Error('Berlin gate discontinuity');
+          }
+          if(!g.runners.includes(lead)||!Number.isFinite(lead.number)||lead.y<0)
+            throw Error('Berlin gate handoff');
           g.draw();
           g.phase='playing';
           const c=document.querySelector('#scene').getContext('2d'),draw=c.drawImage;
