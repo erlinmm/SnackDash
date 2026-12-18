@@ -1,5 +1,6 @@
 // Run from the repository root. Only reads the production maths module.
 'use strict';
+globalThis.SnackBuild={options:{curveV2:process.argv.includes('--curve-v2')}};
 const m=require('../src/js/math.js');
 const {Worker,isMainThread,workerData,parentPort}=require('node:worker_threads');
 const zeros=()=>Array(5).fill(0);
@@ -46,7 +47,7 @@ if(!isMainThread){
     ...['target','supplies_reaching','pairs','easiest','held_easiest'].flatMap(k=>[1,2,3,4,5].map(i=>k+i)),
     'generation_errors','unmatched_hands','unreachable_targets'];
   Promise.all(Array.from({length:5},(_,workerData)=>new Promise((resolve,reject)=>{
-    new Worker(__filename,{workerData}).once('message',resolve).once('error',reject);
+    new Worker(__filename,{workerData,argv:process.argv.slice(2)}).once('message',resolve).once('error',reject);
   }))).then(data=>{
     console.log(header.join(','));
     for(const row of data.flat().sort((a,b)=>a[0]-b[0]))console.log(row.join(','));

@@ -35,6 +35,17 @@ class BuildTests(unittest.TestCase):
                 self.assertNotIn('@@DISPLAY@@',page)
                 self.assertNotIn('<!-- BRAND:',page)
 
+    def test_curve_isolation(self):
+        with TemporaryDirectory() as d:
+            path=Path(d)/'game.html'
+            for other in (dict(tutorial=True),dict(difficulty=True),dict(tokyo8_omit=[7]),dict(mode='practice')):
+                with self.assertRaises(ValueError):
+                    snack_build.build(path,curve_v2=True,**other)
+            page=snack_build.build(path,curve_v2=True).read_text()
+            config=json.loads(re.search(r'window.SnackBuild=Object.freeze\((.+?)\);',page)[1])
+            self.assertEqual(config['namespace'],'curve-v2:')
+            self.assertTrue(config['options']['curveV2'])
+
     def test_shared_gate(self):
         for name in ['ci','release']:
             workflow=(ROOT/'.github/workflows'/(name+'.yml')).read_text()

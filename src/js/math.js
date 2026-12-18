@@ -1,6 +1,7 @@
 /* Snack Dash v13: mixed runner number pools, swappable supplies, Fever and Inferno. */
 (function(root) {
   'use strict';
+  const curveV2=root.SnackBuild?.options?.curveV2===true;
 
   // Field size and pace still progress within each one-minute city tour.
   const RACE_FORMATS = [
@@ -319,10 +320,17 @@ function pairDifficultyScore(s,r){
     if(String(big).length>=3)score+=0.25;
     consider(score,'nearby-multiple');
   }
-  if(big>=100 && (s===7||r===7) && q>12)consider(best.score+0.3,'seven-heavy');
-  if(big>=100 && (s===13||r===13) && q>10)consider(best.score+0.35,'thirteen-heavy');
-  const score=Math.max(0.2,best.score);
-  const level=score<1?1:score<2?2:score<3.6?3:score<5.2?4:5;
+  // A search for the easiest method cannot apply a positive surcharge.
+  // Apply the adjustment once after that search, retaining the winning method.
+  let adjustment=0;
+  if(curveV2 && big>=100){
+    if(small===7 && q>12)adjustment=.30;
+    if(small===13 && q>10)adjustment=.35;
+  }
+  const score=Math.max(0.2,best.score+adjustment);
+  // 5.2 was above every feasible opening pair. The new band starts at
+  // the harder 7 and 13 combinations, beyond the 11-pattern shortcut.
+  const level=score<1?1:score<2?2:score<3.6?3:score<(curveV2?4.5:5.2)?4:5;
   return {level,score,method:best.method,quotient:q};
 }
 function easiestDifficultyForSupply(s,numbers){
@@ -363,6 +371,16 @@ function supplyDifficultyWeight(target,level){
       this.supplyMax = config.supplyMax;
       this.pairTargets=interpolate(CITY_PAIR_DIFFICULTY_TARGETS,config.difficulty);
       this.probabilities = config.difficulty===10 ? BOSS_SUPPLY_PROBABILITIES : SUPPLY_PROBABILITIES;
+      if(curveV2 && config.cityIndex===0 && (config.event===8||config.event===9)){
+        // Blend the prior lesson with the regular draw, without deleting
+        // any newly introduced number or changing the roster generator.
+        const previous=TOKYO_SUPPLIES[6];
+        const mix=config.event===8 ? .6 : .8;
+        const weights=config.allowed.map(n=>mix*SUPPLY_PROBABILITIES[n]+
+          (previous.includes(n)?(1-mix)/previous.length:0));
+        const total=weights.reduce((a,b)=>a+b,0);
+        this.probabilities=Object.fromEntries(config.allowed.map((n,i)=>[n,weights[i]/total]));
+      }
       if(config.seedKey){
         const weights=config.allowed.map(n=>config.event===3 && n===3 ? 2 : 1);
         const sum=weights.reduce((a,b)=>a+b,0);

@@ -9,7 +9,7 @@ with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=os.getenv('PLAYWRIGHT_CHROMIUM_EXECUTABLE') or None)
     page=browser.new_page(viewport=dict(width=390,height=844))
     page.add_init_script("""window.requestAnimationFrame=()=>0; Math.random=()=>0;
-        localStorage.setItem('snackDashSaveV2',JSON.stringify({sound:false,best:{1:1000},
+        for(const prefix of ['', 'curve-v2:'])localStorage.setItem(prefix+'snackDashSaveV2',JSON.stringify({sound:false,best:{1:1000},
           unlockedCities:5,invitationsAcknowledged:[1,2,3,4]}))""")
     page.goto(Path(sys.argv[1]).resolve().as_uri())
     out=csv.writer(sys.stdout,lineterminator='\n')
