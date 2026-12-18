@@ -114,6 +114,7 @@
     </dialog>
     <dialog id="howToPlayDialog" class="how-to-play-dialog" aria-labelledby="howToPlayTitle">
       <h2 id="howToPlayTitle" data-i18n="intro.howToPlay">How to play</h2>
+      <button class="btn btn-primary hidden" id="guideReplay" data-i18n="guide.replay" type="button"></button>
       <div class="help-copy">
         <h3 data-i18n="help.welcome">Welcome to the World Marathon Tour team!</h3>
         <p data-i18n="help.duty">You're on duty at the aid station. Your duty is to toss supplies to runners with matching numbers.</p>
@@ -155,6 +156,11 @@
     </div>
 
     <section class="game-screen hidden" id="gameScreen" aria-label="@@DISPLAY@@ gameplay" data-i18n-aria-label="game.gameplayAria">
+      <div id="guideBar" class="hidden">
+        <button id="guideExit" type="button" data-i18n="guide.exit"></button>
+        <b id="guideCount"></b>
+        <button id="guideNext" type="button"></button>
+      </div>
       <div class="scoreboard">
         <button class="small-btn" id="levelsBtn" type="button" aria-label="Return to level selection" data-i18n-aria-label="hud.backToLevels">‹ <span data-i18n="hud.levels">Levels</span></button>
         <div class="score-pill level-pill"><span class="score-label" data-i18n="hud.race">RACE</span><strong id="hudLevel">1</strong></div>
@@ -171,6 +177,13 @@
       </div>
       <div class="scene-shell" id="sceneShell">
         <canvas id="scene" width="390" height="700" aria-label="Marathon road with moving runners. Tap a runner to throw the held supply." data-i18n-aria-label="game.sceneAria" role="img"></canvas>
+        <div id="guideLayer" class="hidden">
+          <span id="guideFocus" aria-hidden="true"></span>
+          <div id="guideCard" role="status">
+            <strong id="guideMath"></strong><span id="guideCopy"></span>
+          </div>
+        </div>
+        <button id="raceHint" class="hidden" type="button" data-i18n="guide.hint"></button>
         <div class="result-overlay hidden" id="resultOverlay" role="dialog" aria-modal="true" aria-labelledby="resultHeading">
           <div class="result-card">
             <div class="result-mascot" id="resultMascot">🏆</div>
@@ -215,6 +228,7 @@
   <!-- BUILD:REACTIONS -->
   <!-- BUILD:PROGRESS -->
   <!-- BUILD:PORTRAIT -->
+  <!-- BUILD:TUTORIAL -->
   <!-- BUILD:GAME -->
 </body>
 </html>

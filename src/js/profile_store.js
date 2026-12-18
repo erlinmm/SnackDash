@@ -152,6 +152,7 @@
       }catch(_){warn();return false;}
     }
     return Object.freeze({id,load,save,erase,
+      guideSeen:()=>get('guideSeen')===true,markGuide:()=>put('guideSeen',true),
       select:slot=>slots.includes(slot)&&write(base+'slot',slot),
       practice:()=>history(get('practice')||initial.practice),
       savePractice:d=>put('practice',history(d)),

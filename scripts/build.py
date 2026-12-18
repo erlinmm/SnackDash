@@ -19,6 +19,7 @@ SOURCES = {
     '<!-- BUILD:REACTIONS -->': ('src/js/reactions.js', '<script>\n', '</script>'),
     '<!-- BUILD:PROGRESS -->': ('src/js/progress.js', '<script>\n', '</script>'),
     '<!-- BUILD:PORTRAIT -->': ('src/js/portrait.js', '<script>\n', '</script>'),
+    '<!-- BUILD:TUTORIAL -->': ('src/js/tutorial.js', '<script>\n', '</script>'),
     '<!-- BUILD:GAME -->': ('src/js/game.js', '<script>\n', '</script>'),
 }
 
@@ -56,6 +57,8 @@ PROFILES = ('production', 'preview', 'full-tour')
 
 
 def build(destination: Path, *, profile='production', brand='SnackDash', mode='tour', tutorial=False, difficulty=False, buffer_input=True) -> Path:
+    if tutorial and (difficulty or mode!='tour'):
+        raise ValueError('Choose only one tour experiment')
     if profile not in PROFILES:
         raise ValueError(profile)
     brands = json.loads((ROOT/'src/brands.json').read_text())

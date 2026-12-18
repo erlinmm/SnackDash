@@ -1417,6 +1417,7 @@
         const runner=this.runners.find(r=>r.id===t.runnerId) || this.departing.find(r=>r.id===t.runnerId);
         if(!runner)throw Error('Throw target disappeared during flight');
         const yes=matches(t.supply.number,t.bib??runner.number);
+        if(this.followup)tutorial.record(this.followup,runner.id,yes);
         const fxX=this.runnerX(runner),fxY=this.runnerY(runner)+runnerVisualOffset(runner)-18*runnerScale(runner);
         const previousMode=this.inferno?'inferno':this.fever?'fever':'normal';
       const outcome=resolveHit(this.combo,this.fever,runner.successes,yes);
@@ -1622,7 +1623,7 @@
       this.finish();
     }
     finish(){
-      if(this.finished)return;
+      if(this.finished||this.phase==='guide')return;
       this.finished=true;
       this.cancelBuffered();
       if(!debugMode)metrics.record(this);
@@ -1685,6 +1686,8 @@
       updateMotionButton();
     }
     syncHUD(){
+      if(this.followup)$('raceHint').classList.toggle('hidden',
+        this.phase!=='playing'||this.remaining>55||this.correct>0||this.followup.helped);
       $('hudLevel').textContent=this.config.event;
       const hudDisplay=shortScoreText(this.score,1);
       $('hudScore').textContent=hudDisplay;
@@ -2630,7 +2633,7 @@
       const style=getComputedStyle(screen);
       const gap=parseFloat(style.rowGap||style.gap)||0;
       const landscape=window.innerWidth>window.innerHeight && window.innerHeight<620 && window.innerWidth>=560;
-      const parts=[screen.querySelector('.scoreboard'),$('comboPanel'),screen.querySelector('.game-control-strip')];
+      const parts=[$('guideBar'),screen.querySelector('.scoreboard'),$('comboPanel'),screen.querySelector('.game-control-strip')];
       const border=stage.offsetWidth-stage.clientWidth;
       const maxHeight=landscape?screen.clientHeight:screen.clientHeight-parts.reduce((sum,part)=>sum+part.getBoundingClientRect().height,0)-gap*3;
       const maxWidth=landscape?Math.max(1,screen.clientWidth-Math.min(300,Math.max(245,screen.clientWidth*.4))-gap):screen.clientWidth;
@@ -2686,8 +2689,52 @@
       if(pending&&typeof pending.catch==='function')pending.catch(()=>{});
     }catch(_){}
   }
+  const guideEnabled=window.SnackBuild.options.tutorial;
+  const tutorial=window.SnackTutorial;
+  let guide=null,firstSeed=null;
+  function guideUI(active){
+    $('gameScreen').classList.toggle('guiding',active);
+    for(const id of ['guideBar','guideLayer'])$(id).classList.toggle('hidden',!active);
+    $('raceHint').classList.add('hidden');
+    if(!active)guide=null;
+  }
+  function beginGuide(){
+    if(portraitBlocked() || debugMode)return;
+    const build=window.SnackBuild;
+    if(firstSeed===null)firstSeed=randSeed();
+    $('menuScreen').classList.add('hidden');
+    $('gameScreen').classList.remove('hidden');
+    $('gameScreen').classList.add('tokyo');
+    $('app').classList.add('in-game');
+    guideUI(true);
+    sizeScene();
+    game=new Marathon(LEVELS[0],window.SnackRules.snapshot(1,42,build,false,build.options));
+    guide=tutorial.guide(game,{tr,audio,tokyo,calm});
+    updateMotionButton();
+    game.draw();
+    audio.audio;
+    requestAnimationFrame(sizeScene);
+  }
+  $('guideReplay').classList.toggle('hidden',!guideEnabled);
+  $('guideReplay').onclick=()=>{
+    $('howToPlayDialog').close();
+    if(guideEnabled&&!debugMode){enterRaceFullscreen();beginGuide();}
+  };
+  $('guideExit').onclick=()=>{if(guide)showMenu();};
+  $('guideNext').onclick=()=>{
+    if(!guide||portraitBlocked())return;
+    profile.markGuide();
+    startLevel(1,true);
+  };
+  $('raceHint').onclick=()=>{
+    if(!game?.followup||game.phase!=='playing')return;
+    game.followup.helped=true;
+    game.actionHint('guide.help');
+    $('raceHint').classList.add('hidden');
+  };
   function showMenu(){
     if(game?.phase==='settling')return;
+    guideUI(false);
     // Keep fullscreen active when returning to level selection.
     resetPasswordQueue();
     game=null;stage.style.transform='';stage.classList.remove('fever-active','inferno-active');$('app').classList.remove('in-game');$('gameScreen').classList.add('hidden');$('menuScreen').classList.remove('hidden');
@@ -2696,15 +2743,23 @@
     renderLevelGrid();window.scrollTo({top:0,behavior:'instant'});
     showPendingCityInvitation();
   }
-  function startLevel(level){
+  function startLevel(level,firstRace=false){
     if(portraitBlocked()||game?.phase==='settling'||!isOpen(level))return;
     resetPasswordQueue();
+    guideUI(false);
     stage.style.transform='';selected=level;selectedCity=Math.floor((level-1)/10);savePrefs();lastHudText='';
     $('menuScreen').classList.add('hidden');$('gameScreen').classList.remove('hidden');$('app').classList.add('in-game');
     $('gameScreen').classList.toggle('tokyo', illustratedCity(selectedCity));
     sizeScene();const build=window.SnackBuild;
-    const rules=window.SnackRules.snapshot(level,randSeed(),build,debugMode,build.options);
+    // Only the practice scene is unscored. The race starts with fresh state.
+    const seed=firstRace ? firstSeed : randSeed();
+    firstSeed=null;
+    const rules=window.SnackRules.snapshot(level,seed,build,debugMode,{...build.options,tutorial:false});
     game=new Marathon(LEVELS[level-1],rules);
+    if(firstRace){
+      game.followup=tutorial.opening(game);
+      game.syncHUD();
+    }
     updateMotionButton();
     requestAnimationFrame(sizeScene);
     $('matchHint').textContent=tr('hud.tapRunner');
@@ -2774,7 +2829,9 @@
     // Already fullscreen? No redundant request. Otherwise this user click
     // supplies the transient activation required by Fullscreen API.
     enterRaceFullscreen();
-    startLevel(selected);
+    if(guideEnabled && !debugMode && selected===1 && !profile.guideSeen() &&
+        !Object.keys(prefs.best).length && !profile.counters()?.races)beginGuide();
+    else startLevel(selected);
   });
   $('levelsBtn').addEventListener('click',showMenu);
   $('backBtn').addEventListener('click',showMenu);
@@ -2794,6 +2851,7 @@
     ev.preventDefault();const bounds=canvas.getBoundingClientRect();
     if(!bounds.width || !bounds.height)return;
     const x=(ev.clientX-bounds.left)/bounds.width*W,y=(ev.clientY-bounds.top)/bounds.height*H;
+    if(guide){guide.tap(x,y);return;}
     if(game.phase==='paused'){
       if(x>=48&&x<=W-48&&y>=255&&y<=419)game.pause();
       return;
@@ -2839,7 +2897,11 @@
   });
   function frame(time){
     const dt=Math.min(.05,Math.max(0,(time-prevFrame)/1000));prevFrame=time;
-    if(game && !portraitBlocked()){try{game.update(dt);game.draw();}catch(e){console.error('Game error:',e);showMessage(tr('game.restart'),3500);game.phase='paused';}}
+    if(game && !portraitBlocked()){try{
+      if(guide)guide.update(dt);
+      else game.update(dt);
+      game.draw();
+    }catch(e){console.error('Game error:',e);showMessage(tr('game.restart'),3500);game.phase='paused';}}
     requestAnimationFrame(frame);
   }
   reconcileCityUnlocks();

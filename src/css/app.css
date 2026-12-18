@@ -945,3 +945,16 @@ html:lang(zh-Hans) .city-name,html:lang(zh-Hans) .passport-title h3{letter-spaci
   .app.in-game .scoreboard .total-pill{padding-inline:1px}
   .app:not(.in-game) .language-setting #profileBtn{min-width:44px}
 }
+
+/* The tutorial uses the same portrait canvas and tray hit coordinates as Tokyo. */
+#gameScreen.guiding .scoreboard,#gameScreen.guiding .combo-panel{display:none!important}
+#guideBar{display:flex;align-items:center;justify-content:space-between;width:100%;gap:4px;color:#fff9e9;font-size:clamp(13px,4vw,17px)}
+#guideBar button,#raceHint{border:2px solid #243951;border-radius:14px;background:#fff9e9;color:#243951;font-weight:900;padding:0 12px;min-height:44px;min-width:44px}
+#guideBar #guideNext{background:#ffcf56;box-shadow:0 3px #243951}
+#guideLayer{position:absolute;inset:0;pointer-events:none;z-index:3}
+#guideCard{position:absolute;bottom:3%;left:4%;right:4%;display:grid;gap:3px;text-align:center;background:#fff9e9;border:3px solid #243951;box-shadow:0 4px #243951;border-radius:18px;color:#243951;padding:10px 5px;font-size:clamp(14px,4vw,19px);font-weight:800;line-height:1.25}
+#guideMath{color:#08685f;font-size:clamp(23px,7vw,32px);font-weight:950}
+#guideFocus{position:absolute;transform:translate(-50%,-50%);width:25%;height:22%;border-radius:50%;border:4px dashed #fff;box-shadow:0 0 0 3px #09444a,0 0 0 7px #65ffe2,inset 0 0 0 3px #09444a}
+#guideFocus.tray-focus{width:20%;height:9.7%;border-radius:10px;border-width:2px;box-shadow:0 0 0 3px #65ffe2}
+#raceHint{position:absolute;right:2%;top:2%;z-index:3}
+#guideReplay{margin-bottom:12px}
