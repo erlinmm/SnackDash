@@ -70,6 +70,9 @@ button{font:inherit;cursor:pointer}button:focus-visible{outline:3px solid #0d929
 .passport-card .level-tile .tile-number{font-size:21px}
 .passport-card .level-tile .tile-star{color:#d6b7a3}
 .passport-card .level-tile.won .tile-star{color:#4b9b72;font-size:16px}
+.passport-card .level-tile.won.gold{background:#fff0b6;border-color:#d7942a}
+.passport-card .level-tile.won.gold .tile-star{color:#945108}
+.passport-card .level-tile.won.regular .tile-star{color:#17643f}
 .passport-card .selection-bar{margin-top:13px;background:#fff7e9;border:1.5px solid #e9cfad}
 .passport-card .selection-copy>span{font-size:14px}
 @media(max-width:530px){.world-header h2{font-size:23px}.tour-map{gap:17px 13px;padding:13px 7px 22px}.city-stop{min-height:177px;padding:7px}.city-postcard{min-height:88px}.city-name{font-size:15px}.city-status{font-size:8px}.city-skyline{font-size:6px}.passport-card{padding:0 9px 10px}.passport-header{margin:0 -9px 13px;padding:11px}.passport-symbol{width:57px;height:57px;font-size:33px}.passport-title h3{font-size:21px}.passport-stamp{min-width:55px;font-size:9px;padding:8px 5px}.passport-card .level-tile{min-height:71px}.passport-card .level-tile .tile-number{font-size:19px}.passport-card .selection-bar{gap:5px;padding:8px}.passport-card .selection-copy>span{font-size:12px}.passport-card .selection-copy small{font-size:10px}.passport-card #startBtn{font-size:11px}}

@@ -9,6 +9,13 @@
   const i18n=root.GameI18n;
   i18n.registerLocale('en-GB',{
     'rewards.same':"Same runner bonus",
+    'stamp.intro':"01–03 · 12 hits + 70% accuracy",
+    'stamp.target':"★ 1,000 pts",
+    'stamp.regular':"Regular stamp",
+    'stamp.gold':"Gold stamp",
+    'stamp.kept':"Gold stamp kept",
+    'stamp.goal':"Get 12 hits with at least 70% accuracy, or score 1,000 points for gold.",
+    'stamp.upgrade':"Race complete! Score 1,000 points on a replay to upgrade to gold.",
     'rewards.fever':"FEVER",
     'rewards.inferno':"INFERNO",
     'rewards.repeat':"{{equation}} ✓ · ×{{factor}} · +{{points}}",
@@ -253,6 +260,13 @@
   },{label:'English'});
   i18n.registerLocale('zh-Hans',{
     'rewards.same':"同一跑者追投奖励",
+    'stamp.intro':"01–03 · 命中 12 次且准确率 ≥ 70%",
+    'stamp.target':"★ 1,000 分",
+    'stamp.regular':"普通章",
+    'stamp.gold':"金章",
+    'stamp.kept':"已保留金章",
+    'stamp.goal':"命中至少 12 次且准确率达到 70% 即可获得普通章，达到 1,000 分直接获得金章。",
+    'stamp.upgrade':"通关啦！重玩本关达到 1,000 分，就能升级为金章。",
     'rewards.fever':"狂热",
     'rewards.inferno':"巅峰",
     'rewards.repeat':"{{equation}} ✓ · ×{{factor}} · +{{points}}分",

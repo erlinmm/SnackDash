@@ -56,11 +56,14 @@ def tokyo_renderer() -> str:
 PROFILES = ('production', 'preview', 'full-tour')
 
 
-def build(destination: Path, *, profile='production', brand='SnackDash', mode='tour', tutorial=False, difficulty=False, buffer_input=True, tokyo8_omit=(), curve_v2=False) -> Path:
+def build(destination: Path, *, profile='production', brand='SnackDash', mode='tour', tutorial=False, difficulty=False, buffer_input=True, tokyo8_omit=(), curve_v2=False, stamps=None) -> Path:
     omitted=sorted(set(tokyo8_omit))
     if not set(omitted).issubset({7,11,12}):
         raise ValueError('Tokyo 08 introduces only 7, 11 and 12')
     difficulty=bool(omitted) or difficulty
+    if stamps is not None and (stamps not in ('trial','rollback') or curve_v2 or tutorial or difficulty
+                               or mode!='tour' or profile!='production' or not buffer_input):
+        raise ValueError('Build the Tokyo stamp trial or rollback separately')
     if curve_v2 and (tutorial or difficulty or mode!='tour' or profile!='production'):
         raise ValueError('Build the curve trial separately from other experiments')
     if tutorial and (difficulty or mode!='tour'):
@@ -74,6 +77,10 @@ def build(destination: Path, *, profile='production', brand='SnackDash', mode='t
     config = dict(brand=identity, options=dict(mode=mode, curveV2=curve_v2, tokyo8Omit=omitted, bufferInput=buffer_input, tutorial=tutorial, difficulty=difficulty),
                   profile=profile, releasedCities=10 if profile=='full-tour' else 5,
                   debug=profile=='preview', namespace='curve-v2:' if curve_v2 else '' if profile=='production' else profile+':')
+
+    if stamps:
+        config['options']['stamps']=stamps
+        config['namespace']='stamps-v1:'
 
     page = (ROOT / 'src/index.template.html').read_text(encoding='utf-8')
     page = page.replace('<!-- BRAND:TITLE -->',identity.pop('title')).replace('<!-- BRAND:ICON -->',identity['icon'])
@@ -106,14 +113,15 @@ def main():
     parser.add_argument('--mode',choices=['tour','practice'],default='tour')
     parser.add_argument('--tutorial',action='store_true')
     parser.add_argument('--curve-v2',action='store_true',help='Isolated M3.2.1 difficulty trial')
+    parser.add_argument('--stamps',choices=('trial','rollback'),help='Tokyo 01–03 passport trial or compatible rollback')
     parser.add_argument('--difficulty',action='store_true')
     parser.add_argument('--no-input-buffer',action='store_true')
     parser.add_argument('--tokyo8-omit', type=int, choices=(7,11,12), action='append', default=[])
     args = parser.parse_args()
-    if args.zip and (args.profile!='production' or args.mode!='tour' or args.tutorial or args.difficulty or args.tokyo8_omit or args.curve_v2):
+    if args.zip and (args.profile!='production' or args.mode!='tour' or args.tutorial or args.difficulty or args.tokyo8_omit or args.curve_v2 or args.stamps):
         parser.error('Only the standard production tour can be zipped')
     output = build(args.output, profile=args.profile, brand=args.brand, mode=args.mode,
-                   tutorial=args.tutorial, difficulty=args.difficulty, buffer_input=not args.no_input_buffer, tokyo8_omit=args.tokyo8_omit, curve_v2=args.curve_v2)
+                   tutorial=args.tutorial, difficulty=args.difficulty, buffer_input=not args.no_input_buffer, tokyo8_omit=args.tokyo8_omit, curve_v2=args.curve_v2, stamps=args.stamps)
     print(f'Built {output} ({output.stat().st_size:,} bytes)')
     if args.zip:
         archive = output.parent / 'Snack_Dash_HTML.zip'

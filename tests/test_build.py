@@ -46,6 +46,20 @@ class BuildTests(unittest.TestCase):
             self.assertEqual(config['namespace'],'curve-v2:')
             self.assertTrue(config['options']['curveV2'])
 
+    def test_stamps_are_a_separate_tour_with_compatible_rollback(self):
+        with TemporaryDirectory() as d:
+            path=Path(d)/'game.html'
+            for other in (dict(tutorial=True),dict(difficulty=True),dict(tokyo8_omit=[7]),
+                          dict(curve_v2=True),dict(mode='practice'),dict(profile='preview'),
+                          dict(profile='full-tour'),dict(buffer_input=False)):
+                with self.assertRaises(ValueError):
+                    snack_build.build(path,stamps='trial',**other)
+            for mode in ('trial','rollback'):
+                page=snack_build.build(path,stamps=mode).read_text()
+                config=json.loads(re.search(r'window.SnackBuild=Object.freeze\((.+?)\);',page)[1])
+                self.assertEqual(config['namespace'],'stamps-v1:')
+                self.assertEqual(config['options']['stamps'],mode)
+
     def test_shared_gate(self):
         for name in ['ci','release']:
             workflow=(ROOT/'.github/workflows'/(name+'.yml')).read_text()

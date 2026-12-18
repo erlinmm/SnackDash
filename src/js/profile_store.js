@@ -92,6 +92,7 @@
       const best=scores(initial.best), invitations=new Set(initial.invitationsAcknowledged);
       // Snapshots and legacy M1 best keys predate explicit passport records.
       const stamps=new Set(Object.keys(best).filter(k=>best[k]>=1000).map(Number));
+      const regular=new Set();
       let unlockedCities=initial.unlockedCities;
       // Independent monotonic keys avoid lost updates between simultaneous tabs.
       for(const key of keys(prefix+records)){
@@ -101,11 +102,15 @@
           if(kind==='best' && +value>=1000)stamps.add(+n);
         }
         if(kind==='stamp' && level(n))stamps.add(+n);
+        if(kind==='regular' && /^[123]$/.test(n))regular.add(+n);
         if(kind==='read' && validCity(+n) && +n<10)invitations.add(+n);
         if(kind==='open' && validCity(+n))unlockedCities=Math.max(unlockedCities,+n);
       }
       const city=get('city');
-      return {...device,best,stamps:[...stamps].sort((a,b)=>a-b),
+      // Original stamp keys and migrated wins are gold. Their presence
+      // dominates an older regular key, regardless of tab write order.
+      const regularStamps=[...regular].filter(n=>!stamps.has(n)).sort((a,b)=>a-b);
+      return {...device,best,regularStamps,stamps:[...stamps,...regularStamps].sort((a,b)=>a-b),
         selectedCity:validCity(city+1)&&city!==null?city:initial.selectedCity,
         unlockedCities,invitationsAcknowledged:[...invitations].sort((a,b)=>a-b)};
     }
@@ -113,8 +118,12 @@
       if(!live()){warn();return false;}
       const current=load();
       let ok=true;
-      for(const n of d.stamps||[])
-        if(level(n) && !current.stamps.includes(n) && !put(records+'stamp:'+n,true))ok=false;
+      for(const n of d.stamps||[]){
+        if(!level(n))continue;
+        const regular=d.regularStamps?.includes(n);
+        if(current.stamps.includes(n) && (regular || !current.regularStamps.includes(n)))continue;
+        if(!put(records+(regular?'regular:':'stamp:')+n,true))ok=false;
+      }
       for(const [k,v] of Object.entries(scores(d.best))){
         if(v<=(current.best[k]??-1))continue;
         if(!put(records+'score:'+k+':'+v,true)){ok=false;continue;}
@@ -137,7 +146,10 @@
       }
       const merged=load();
       Object.assign(d.best,merged.best);
+      const localGold=new Set((d.stamps||[]).filter(n=>!d.regularStamps?.includes(n)));
       d.stamps=[...new Set([...(d.stamps||[]),...merged.stamps])].sort((a,b)=>a-b);
+      d.regularStamps=d.stamps.filter(n=>!localGold.has(n) &&
+        (!merged.stamps.includes(n)||merged.regularStamps.includes(n)));
       d.unlockedCities=Math.max(d.unlockedCities,merged.unlockedCities);
       d.invitationsAcknowledged=[...new Set([...d.invitationsAcknowledged,...merged.invitationsAcknowledged])];
       return ok;

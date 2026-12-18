@@ -1659,9 +1659,10 @@
       this.finished=true;
       this.cancelBuffered();
       if(!debugMode)metrics.record(this);
-      const won=this.score>=GOAL;
+      this.award=progress.award(this.rules,this.score,this.correct,this.wrong);
+      const won=!!this.award;
       if(this.rules.saveTour && !debugMode){
-        this.milestone=progress.record(prefs,this.config.level,this.score,won,releasedCities);
+        this.milestone=progress.record(prefs,this.config.level,this.score,this.award,releasedCities);
         savePrefs();
       }
       if(won){
@@ -1694,7 +1695,17 @@
         !won?tr('result.failure'):
         this.config.level===100?tr('result.allComplete'):
         tr('result.stamped',{city:cityText(city,'name'),race:this.config.event,completed:progress.count(prefs.stamps,this.config.cityIndex)});
-      const accuracy=this.correct+this.wrong?Math.round(this.correct/(this.correct+this.wrong)*100):0;
+      if(this.rules.saveTour && window.SnackBuild.options.stamps && this.config.level<=3){
+        if(this.award==='regular'){
+          const kept=!prefs.regularStamps.includes(this.config.level);
+          $('resultMascot').textContent=kept?'🏅':'🎖️';
+          $('resultHeading').textContent=tr(kept?'stamp.kept':'stamp.regular');
+          if(!kept)$('resultText').textContent=tr('stamp.upgrade');
+        }else if(this.award==='gold')$('resultHeading').textContent=tr('stamp.gold');
+        else if(this.rules.regularStamp)$('resultText').textContent=tr('stamp.goal');
+      }
+      const attempts=this.correct+this.wrong;
+      const accuracy=attempts?(this.rules.regularStamp?Math.floor:Math.round)(100*this.correct/attempts):0;
       const best=this.highlight;
       const recap=$('bestPath');
       recap.replaceChildren();
@@ -1741,6 +1752,12 @@
       if(this.followup)$('raceHint').classList.toggle('hidden',
         this.phase!=='playing'||this.remaining>55||this.correct>0||this.followup.helped);
       $('hudLevel').textContent=this.config.event;
+      if(window.SnackBuild.options.stamps){
+        const label=$('hudScore').closest('.total-pill').querySelector('.score-label');
+        const accuracy=Math.floor(100*this.correct/Math.max(1,this.correct+this.wrong));
+        const text=this.rules.regularStamp?'✓ '+this.correct+' · '+accuracy+'%':tr('hud.points');
+        if(label.textContent!==text)label.textContent=text;
+      }
       const hudDisplay=shortScoreText(this.score,1);
       $('hudScore').textContent=hudDisplay;
       $('hudScore').title=tr('hud.scorePoints',{score:fullScoreText(this.score)});
@@ -2652,16 +2669,23 @@
     $('cityTitle').textContent=cityText(city,'name');
     $('citySubtitle').textContent=cityText(city,'subtitle');
     $('cityStamp').replaceChildren(document.createTextNode(`${stamps} / 10`),document.createElement('br'),document.createTextNode(tr('city.stamps')));
-    $('cityEventRange').textContent='01 — 10';
+    const trial=window.SnackBuild.options.stamps==='trial' && selectedCity===0 && !debugMode;
+    document.querySelector('[data-i18n="intro.pickRace"]').textContent=tr(trial?'stamp.intro':'intro.pickRace');
+    $('cityEventRange').textContent=trial?tr('stamp.target'):'01 — 10';
     const g=$('levelGrid');g.innerHTML='';
     for(let i=0;i<10;i++){
       const cfg=LEVELS[selectedCity*10+i],won=isWon(cfg.level);
       const b=document.createElement('button');b.type='button';
       b.className=`level-tile ${selected===cfg.level?'selected':''} ${won?'won':''}`;
-      b.setAttribute('aria-label',tr('city.raceAria',{city:cityText(CITIES[selectedCity],'name'),index:i+1,seconds:cfg.seconds,band:raceBandLabel(cfg.event),state:tr(won?'city.completed':'city.notCompleted')}));
+      const graded=won && window.SnackBuild.options.stamps && cfg.level<=3;
+      const regular=graded && prefs.regularStamps.includes(cfg.level);
+      if(graded)b.classList.add(regular?'regular':'gold');
+      const state=graded?tr(regular?'stamp.regular':'stamp.gold'):tr(won?'city.completed':'city.notCompleted');
+      b.setAttribute('aria-label',tr('city.raceAria',{city:cityText(CITIES[selectedCity],'name'),index:i+1,seconds:cfg.seconds,band:raceBandLabel(cfg.event),state}));
       b.setAttribute('aria-pressed',String(selected===cfg.level));
       b.innerHTML=`<span class="tile-star">${won?'★':'✦'}</span><span class="tile-name"></span><span class="tile-number">${String(i+1).padStart(2,'0')}</span><span class="tile-detail"></span>`;
       b.querySelector('.tile-name').textContent=tr('race.short.'+raceBandKey(cfg.event));
+      if(regular)b.querySelector('.tile-star').textContent='✓';
       b.querySelector('.tile-detail').textContent=tr('race.tileTime',{seconds:cfg.seconds});
       b.addEventListener('click',()=>{
         selected=cfg.level;
