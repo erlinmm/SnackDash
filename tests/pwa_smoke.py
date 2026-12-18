@@ -61,12 +61,25 @@ async def check(url):
         await page.locator('#avatars [value=fox]').click()
         await page.wait_for_function("window.SnackProfile?.id==='fox'")
         assert await page.evaluate("SnackProfile.load().best[1]===1400")
+        second=await context.new_page()
+        await second.goto(url,wait_until='load')
+        async def finish(tab, level, points, read):
+            await tab.evaluate("""([level,points,read])=>{
+              const d=SnackDashDebug.getPrefs();
+              d.best[level]=points;
+              d.invitationsAcknowledged=[read];
+              if(!SnackProfile.save(d))throw Error('Failed concurrent save');
+            }""",[level,points,read])
+        await asyncio.gather(finish(page,2,1100,1),finish(second,3,1200,2))
+        await second.close()
         await context.set_offline(True)
         await page.reload(wait_until='load')
         await page.locator('#startBtn').click()
         await page.wait_for_timeout(1900)
         assert await page.locator('#scene').is_visible()
-        assert await page.evaluate("SnackProfile.load().best[1]===1400")
+        saved=await page.evaluate("SnackProfile.load()")
+        assert saved['best']=={'1':1400,'2':1100,'3':1200}
+        assert saved['invitationsAcknowledged']==[1,2]
         allowed={url+name for name in ('','index.html','manifest.webmanifest','sw.js',
             'icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png')}
         unexpected=[item for item in requests if item[0]!='GET' or item[1] not in allowed or item[2]]
