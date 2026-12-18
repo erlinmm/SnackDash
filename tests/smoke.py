@@ -225,8 +225,8 @@ async def check_fullscreen_flow(browser):
 def full_tour_fixture():
     """Keep exercising future-city gameplay and invitations separately."""
     source = HTML.read_text(encoding='utf-8')
-    assert source.count('const releasedCities = 4;') == 1
-    return source.replace('const releasedCities = 4;', 'const releasedCities = 10;')
+    assert source.count('const releasedCities = 5;') == 1
+    return source.replace('const releasedCities = 5;', 'const releasedCities = 10;')
 
 
 async def check_seoul(browser):
