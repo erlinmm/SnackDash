@@ -1,7 +1,7 @@
 name: Build and test
 on:
   push:
-    branches: [Main3, 'feature/m1-foundation']
+    branches: [Main3, 'feature/m1-foundation', 'm2-gameplay']
   pull_request:
   workflow_dispatch:
 permissions:

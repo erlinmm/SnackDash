@@ -933,3 +933,15 @@ html:lang(zh-Hans) .city-name,html:lang(zh-Hans) .passport-title h3{letter-spaci
 #pauseBtn[data-paused="true"]::before{
   width:0;height:0;border:8px solid transparent;border-right:0;border-left:13px solid currentColor
 }
+
+/* Keep controls stationary even when the fever tier changes. */
+.calm .combo-panel,.calm .combo-panel *,.calm .time-pill,.calm .result-mascot,
+.calm .game-message,.calm .scene-shell{animation:none!important;transition:none!important}
+#contrastBtn[aria-pressed=true]{background:#10172d;color:white}
+@media(orientation:portrait) and (max-width:530px){
+  .app.in-game .scoreboard .small-btn,.app.in-game .scoreboard .score-pill{height:44px;min-height:44px}
+  .app.in-game .scoreboard{grid-template-columns:44px 33px 60px minmax(0,1fr) 44px 44px}
+  .app.in-game .scoreboard .small-btn{padding-inline:0}
+  .app.in-game .scoreboard .total-pill{padding-inline:1px}
+  .app:not(.in-game) .language-setting #profileBtn{min-width:44px}
+}

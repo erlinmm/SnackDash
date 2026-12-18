@@ -17,6 +17,7 @@ SOURCES = {
     '<!-- BUILD:LOCALES -->': ('src/js/locales.js', '<script>\n', '</script>'),
     '<!-- BUILD:MATH -->': ('src/js/math.js', '<script>\n', '</script>'),
     '<!-- BUILD:REACTIONS -->': ('src/js/reactions.js', '<script>\n', '</script>'),
+    '<!-- BUILD:PROGRESS -->': ('src/js/progress.js', '<script>\n', '</script>'),
     '<!-- BUILD:PORTRAIT -->': ('src/js/portrait.js', '<script>\n', '</script>'),
     '<!-- BUILD:GAME -->': ('src/js/game.js', '<script>\n', '</script>'),
 }
@@ -54,14 +55,14 @@ def tokyo_renderer() -> str:
 PROFILES = ('production', 'preview', 'full-tour')
 
 
-def build(destination: Path, *, profile='production', brand='SnackDash', mode='tour', tutorial=False, difficulty=False) -> Path:
+def build(destination: Path, *, profile='production', brand='SnackDash', mode='tour', tutorial=False, difficulty=False, buffer_input=True) -> Path:
     if profile not in PROFILES:
         raise ValueError(profile)
     brands = json.loads((ROOT/'src/brands.json').read_text())
     if brand not in brands or (profile != 'preview' and brand != 'SnackDash'):
         raise ValueError('Candidate names require a local preview')
     identity = dict(name=brand, **brands[brand])
-    config = dict(brand=identity, options=dict(mode=mode, tutorial=tutorial, difficulty=difficulty),
+    config = dict(brand=identity, options=dict(mode=mode, bufferInput=buffer_input, tutorial=tutorial, difficulty=difficulty),
                   profile=profile, releasedCities=10 if profile=='full-tour' else 5,
                   debug=profile=='preview', namespace='' if profile=='production' else profile+':')
 
@@ -96,11 +97,12 @@ def main():
     parser.add_argument('--mode',choices=['tour','practice'],default='tour')
     parser.add_argument('--tutorial',action='store_true')
     parser.add_argument('--difficulty',action='store_true')
+    parser.add_argument('--no-input-buffer',action='store_true')
     args = parser.parse_args()
     if args.zip and (args.profile!='production' or args.mode!='tour' or args.tutorial or args.difficulty):
         parser.error('Only the standard production tour can be zipped')
     output = build(args.output, profile=args.profile, brand=args.brand, mode=args.mode,
-                   tutorial=args.tutorial, difficulty=args.difficulty)
+                   tutorial=args.tutorial, difficulty=args.difficulty, buffer_input=not args.no_input_buffer)
     print(f'Built {output} ({output.stat().st_size:,} bytes)')
     if args.zip:
         archive = output.parent / 'Snack_Dash_HTML.zip'

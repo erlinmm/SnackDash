@@ -321,7 +321,7 @@ async def check_seoul(browser):
         await page.locator('#startBtn').click()
         if event == 1:
             await page.locator('#pauseBtn').click()
-            assert await page.locator('#festivalMotion').inner_text() == 'Festival animation · Full'
+            assert await page.locator('#festivalMotion').inner_text() == 'Festival animation · Gentle'
             await page.locator('#pauseBtn').click()
             await page.emulate_media(reduced_motion='no-preference')
         await page.evaluate("""event=>{
@@ -643,7 +643,7 @@ async def check_berlin(browser):
     assert await page.locator("#cityInvitationOverlay").is_hidden()
     await page.evaluate("""() => {
       const save=SnackProfile.load();
-      save.best[30]=1000;
+      save.best[30]=1000;save.stamps.push(30);
       SnackProfile.save(save);
     }""")
     await page.reload()
@@ -787,7 +787,7 @@ async def check_city_invitation(browser):
     # Nine wins should never make the next city available.
     await page.evaluate("""() => {
       const saved=window.SnackDashDebug.getPrefs();
-      for(let i=2;i<=10;i++)saved.best[i]=1000;
+      for(let i=2;i<=10;i++){saved.best[i]=1000;saved.stamps.push(i);}
       window.SnackDashDebug.reconcileCityUnlocks();
     }""")
     assert await page.evaluate('window.SnackDashDebug.getUnlockedCities()')==1
@@ -824,7 +824,7 @@ async def check_city_invitation(browser):
     # Save the last win without returning to the menu.
     await page.evaluate('''() => {
       const d=SnackProfile.load();
-      for(let i=11;i<=20;i++)d.best[i]=1000;
+      for(let i=11;i<=20;i++){d.best[i]=1000;d.stamps.push(i);}
       d.selectedCity=1;
       if(!SnackProfile.save(d))throw Error('Failed to seed second city');
     }''')

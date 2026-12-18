@@ -84,22 +84,28 @@
       if(put('shadow',initial) && valid(get('shadow')))put('snapshot',initial);
     }
     const settings=parse(base+'settings')||{};
-    const device={sound:typeof settings.sound==='boolean'?settings.sound:initial.sound!==false,
+    const device={contrast:settings.contrast===true,sound:typeof settings.sound==='boolean'?settings.sound:initial.sound!==false,
       festivalMotion:motion(settings.festivalMotion)||motion(initial.festivalMotion)};
     if(!read(base+'settings') && live())write(base+'settings',JSON.stringify(device));
     const records='tour:classic-v1:';
     function load(){
       const best=scores(initial.best), invitations=new Set(initial.invitationsAcknowledged);
+      // Snapshots and legacy M1 best keys predate explicit passport records.
+      const stamps=new Set(Object.keys(best).filter(k=>best[k]>=1000).map(Number));
       let unlockedCities=initial.unlockedCities;
       // Independent monotonic keys avoid lost updates between simultaneous tabs.
       for(const key of keys(prefix+records)){
         const [kind,n,value]=key.slice((prefix+records).length).split(':');
-        if(kind==='best' && level(n) && validScore(+value))best[n]=Math.max(best[n]||0,+value);
+        if((kind==='best'||kind==='score') && level(n) && validScore(+value)){
+          best[n]=Math.max(best[n]||0,+value);
+          if(kind==='best' && +value>=1000)stamps.add(+n);
+        }
+        if(kind==='stamp' && level(n))stamps.add(+n);
         if(kind==='read' && validCity(+n) && +n<10)invitations.add(+n);
         if(kind==='open' && validCity(+n))unlockedCities=Math.max(unlockedCities,+n);
       }
       const city=get('city');
-      return {...device,best,stamps:Object.keys(best).filter(k=>best[k]>=1000).map(Number),
+      return {...device,best,stamps:[...stamps].sort((a,b)=>a-b),
         selectedCity:validCity(city+1)&&city!==null?city:initial.selectedCity,
         unlockedCities,invitationsAcknowledged:[...invitations].sort((a,b)=>a-b)};
     }
@@ -107,11 +113,13 @@
       if(!live()){warn();return false;}
       const current=load();
       let ok=true;
+      for(const n of d.stamps||[])
+        if(level(n) && !current.stamps.includes(n) && !put(records+'stamp:'+n,true))ok=false;
       for(const [k,v] of Object.entries(scores(d.best))){
         if(v<=(current.best[k]??-1))continue;
-        if(!put(records+'best:'+k+':'+v,true)){ok=false;continue;}
+        if(!put(records+'score:'+k+':'+v,true)){ok=false;continue;}
         // Only remove strictly dominated entries after the higher value is durable.
-        const start=prefix+records+'best:'+k+':';
+        const start=prefix+records+'score:'+k+':';
         for(const old of keys(start)){
           if(+old.slice(start.length)<v)try{storage.removeItem(old);}catch(_){warn();}
         }
@@ -121,7 +129,7 @@
       if(d.unlockedCities>current.unlockedCities && !put(records+'open:'+d.unlockedCities,true))ok=false;
       if(d.selectedCity!==current.selectedCity && !put('city',d.selectedCity))ok=false;
       const changes={};
-      for(const k of ['sound','festivalMotion'])if(d[k]!==device[k])changes[k]=d[k];
+      for(const k of ['sound','festivalMotion','contrast'])if(d[k]!==device[k])changes[k]=d[k];
       if(Object.keys(changes).length){
         if(write(base+'settings',JSON.stringify({...device,...parse(base+'settings'),...changes})))
           Object.assign(device,changes);
@@ -129,7 +137,7 @@
       }
       const merged=load();
       Object.assign(d.best,merged.best);
-      d.stamps=Object.keys(d.best).filter(k=>d.best[k]>=1000).map(Number);
+      d.stamps=[...new Set([...(d.stamps||[]),...merged.stamps])].sort((a,b)=>a-b);
       d.unlockedCities=Math.max(d.unlockedCities,merged.unlockedCities);
       d.invitationsAcknowledged=[...new Set([...d.invitationsAcknowledged,...merged.invitationsAcknowledged])];
       return ok;

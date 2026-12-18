@@ -1,6 +1,6 @@
 // Portrait Tokyo uses V1 world coordinates throughout. All draws are cosmetic.
 function createTokyoRenderer({
-  ctx, roundedRect, label, runnerScale, runnerVisualOffset, reducedMotion, festivalMotion, drawThrownSupply, drawFeedback
+  ctx, roundedRect, label, runnerScale, runnerVisualOffset, reducedMotion, festivalMotion, highContrast=()=>false, drawThrownSupply, drawFeedback
 }) {
   const sources = /* TOKYO_IMAGES */ {};
   const images = {};
@@ -828,12 +828,13 @@ function createTokyoRenderer({
     ctx.translate(cx,cy);
     const left = -width/2, top = -height/2;
     roundedRect(left,top+.8,width,height,1.7,'#10142d55');
-    roundedRect(left,top,width,height,1.7,boosted ? '#fff2bc' : '#fffef8','#222639b8',.8);
+    if(highContrast())roundedRect(left,top,width,height,2,'#080b14','#fff',1.8);
+    else roundedRect(left,top,width,height,1.7,boosted ? '#fff2bc' : '#fffef8','#222639b8',.8);
     ctx.fillStyle = boosted ? '#d79b39' : '#c64c50';
     ctx.fillRect(left+1,top+.5,width-2,1.15);
     ctx.scale(squeeze,1);
     ctx.font = '900 ' + font + 'px system-ui,-apple-system,sans-serif';
-    ctx.fillStyle = '#111931';
+    ctx.fillStyle = highContrast()?'#fff':'#111931';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
     ctx.fillText(text,0,baseline);
@@ -935,6 +936,10 @@ function createTokyoRenderer({
     } else if (game.config?.cityIndex === 0 && game.inferno && festivalMotion() !== 'off') {
       overhead(festivalTime(game), festivalMotion() === 'gentle', false);
     }
+    if(game.config?.cityIndex<2){
+      if(game.throwing)drawThrownSupply(game.throwing,game.runners,game);
+      drawFeedback(game);
+    }
     // Resolve crowded arrivals in screen space. A bib stays within its runner's tap area.
     placed.length = 0;
     for (const badge of badges.reverse()) {
@@ -953,6 +958,12 @@ function createTokyoRenderer({
           Math.abs(b.cy - center) < (b.height + height) / 2 + 2));
       const pos = free ?? cy;
       placed.push({runner:badge.runner, cx, cy: pos, width, height});
+      if(game.buffered?.id===badge.runner.id){
+        ctx.save();
+        const ring=()=>ctx.strokeRect(cx-width/2-3,pos-height/2-3,width+6,height+6);
+        ctx.lineWidth=5;ctx.strokeStyle='#102337';ring();
+        ctx.lineWidth=2.5;ctx.strokeStyle='#65ffed';ctx.setLineDash([6,2]);ring();ctx.restore();
+      }
       drawBib(badge, cx, pos);
     }
     ctx.restore();

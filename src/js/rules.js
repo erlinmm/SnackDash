@@ -9,7 +9,7 @@
     const saveTour=!debug && mode==='tour' && !experiments.tutorial && !experiments.difficulty;
     const official=build.profile==='production' && saveTour;
     return Object.freeze({mode,rulesVersion:'classic-v1',level,seed,challengeId:null,
-      debug:!!debug, experiments, official, saveTour,
+      debug:!!debug, bufferInput:options?.bufferInput!==false, experiments, official, saveTour,
       capabilities:root.SnackCapabilities.resolve({},official)});
   }
   root.SnackRules=Object.freeze({snapshot});

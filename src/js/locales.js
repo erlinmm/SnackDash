@@ -8,6 +8,15 @@
   const races=cities*10;
   const i18n=root.GameI18n;
   i18n.registerLocale('en-GB',{
+    'input.wait':"Getting ready…",
+    'input.queued':"Next throw queued",
+    'input.cancel':"Next throw cancelled",
+    'input.last':"Last throw…",
+    'result.passport':"BACK TO PASSPORT",
+    'result.five':"FIVE CITIES COMPLETE!",
+    'result.fifty':"50 stamps earned across five cities!",
+    'profile.contrast':"High contrast bibs",
+    'profile.contrastOn':"High contrast bibs ✓",
     'rotate.title':'Turn your device upright',
     'rotate.hint':'Play in portrait. Your race will wait for you.',
     'profile.title':"Local players",
@@ -218,6 +227,15 @@
     "pwa.status.failed": "Could not switch versions yet. Please try again.",
   },{label:'English'});
   i18n.registerLocale('zh-Hans',{
+    'input.wait':"准备中，稍后再点",
+    'input.queued':"已预选下一投",
+    'input.cancel':"已取消预选",
+    'input.last':"最后一投…",
+    'result.passport':"返回护照",
+    'result.five':"五城挑战完成！",
+    'result.fifty':"收齐五城的 50 枚印章！",
+    'profile.contrast':"高对比度号码牌",
+    'profile.contrastOn':"高对比度号码牌 ✓",
     'rotate.title':'请将设备转回竖屏',
     'rotate.hint':'游戏采用竖屏模式。比赛已开始时，横屏会自动暂停。',
     'profile.title':"本机玩家",
