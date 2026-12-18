@@ -198,6 +198,8 @@
       }catch(_){warn();return false;}
     }
     return Object.freeze({id,load,save,erase,recordsByLevel,
+      bossWon:city=>get('bossWin:'+city)===true,
+      winBoss:city=>Number.isInteger(city)&&city>=0&&city<5&&put('bossWin:'+city,true),
       activities:()=>get('activitiesV1'),
       saveActivities:value=>put('activitiesV1',value),
       lastRace:()=>{

@@ -582,6 +582,9 @@
     }
   }
   const audio=new Sfx();
+  const arcade=SnackArcade.mount({tokyo,profile,audio,calm,enterRaceFullscreen,
+    cityName:i=>cityText(CITIES[i],'name'),refresh:renderLevelGrid});
+  $('duelBtn').addEventListener('click',()=>arcade.duel(selectedCity));
 
   function createLook(rng){return {
     skin:pick(rng,SKIN),hair:pick(rng,HAIR),shirt:pick(rng,SHIRTS),shorts:pick(rng,SHORTS),
@@ -892,6 +895,7 @@
       // Debug only seeds the opening streak. Hits and misses follow normal rules.
       this.combo=rules.debug?Number($('debugModeSelect').value):0;
       this.fever=this.combo>=5;this.inferno=this.combo>=10;this.maxCombo=this.combo;
+      this.mega=new SnackArcadeRules.Mega(this.inferno);
       this.feverImpact=0;this.feverHits=0;this.usedSupplies=[];
       this.hitstopRemaining=0;this.shakeRemaining=0;this.shakePower=0;this.impactClock=0;this.impactFlash=0;
       this.finished=false;
@@ -1108,6 +1112,10 @@
     }
     update(dt){
       if(this.phase==='paused'||this.phase==='results')return;
+      if(this.mega.cast){
+        this.advanceMega(performance.now());
+        return;
+      }
       if(this.phase==='settling'){
         // Freeze the field and input. Only the committed flight advances.
         this.tickThrow(dt);
@@ -1443,105 +1451,9 @@
         const runner=this.runners.find(r=>r.id===t.runnerId) || this.departing.find(r=>r.id===t.runnerId);
         if(!runner)throw Error('Throw target disappeared during flight');
         const yes=matches(t.supply.number,t.bib??runner.number);
-        if(this.mission && this.mission(runner,t.supply.number,yes)){
-          TourModes.award(this.config.cityIndex);
-          this.newSkill=true;
-          this.mission=null;
-        }
-        if(this.followup)tutorial.record(this.followup,runner.id,yes);
-        const fxX=this.runnerX(runner),fxY=this.runnerY(runner)+runnerVisualOffset(runner)-18*runnerScale(runner);
-        const previousMode=this.inferno?'inferno':this.fever?'fever':'normal';
-      const outcome=resolveHit(this.combo,this.fever,runner.successes,yes);
-        this.score+=outcome.delta;
-        this.combo=outcome.combo;this.fever=outcome.fever;this.inferno=outcome.inferno;
-        const animatedHit = illustratedCity(this.config.cityIndex) && tokyo.impact(this, runner, yes, t.supply);
-        this.maxCombo=Math.max(this.maxCombo,this.combo);
-        if(yes){
-          const oldRunnerNumber=t.bib??runner.number;
-          runner.successes++;this.correct++;
-          // This rule is unconditional on a successful match: the old code
-          // silently rolled the bib back when the future lineup was awkward.
-          runner.number=transformRunnerNumber(oldRunnerNumber,t.supply.number);
-          // A runner keeps their own path even when another runner was served between hits.
-          const path=[...(runner.catchPath||[oldRunnerNumber]),runner.number].slice(-3);
-          runner.catchPath=path;
-          const repeat=outcome.runnerMultiplier>1;
-          if(!this.highlight || (repeat && !this.highlight.repeat) ||
-              (repeat===this.highlight.repeat && outcome.delta>this.highlight.delta)){
-            this.highlight={path,repeat,delta:outcome.delta,factor:outcome.runnerMultiplier,
-              comboPoints:outcome.comboPoints};
-          }
-          this.learning.recordHit(t.supply.number,oldRunnerNumber,runner.number,true);
-          this.director.dynamicMode=true;
-          // A successful supply can produce 3×–10× speed: immediately
-          // replan every fast runner before the next movement frame.
-          this.traffic.plan(true);
-          runner.mood='happy';runner.moodTimer=0;runner.cheerTimer=this.fever?1.85:1.3;
-          this.emitRunnerReaction(runner,this.fever?'cheer':'thanks',fxX,fxY-71);
-          this.cheerFlash=this.fever?.9:.4;
-          if(this.fever){
-            runner.feverCheerTimer=1.45;
-            this.feverImpact=.68;this.feverHits++;
-            if(!calm() && outcome.delta>BIG_REWARD_JUMP){
-              runner.joyJumpTimer=.84;
-              runner.joyJumpHeight=Math.min(this.inferno?52:34,24+(outcome.delta-20)*.66);
-            }
-            if(outcome.delta>HEAVY_REWARD_IMPACT && this.inferno && !outcome.infernoActivated){
-              this.hitstopRemaining=reducedMotion()?0:.04;
-              this.shakeRemaining=calm()?0:.12;
-              this.shakePower=2.7;this.impactFlash=0;
-              audio.megaHit(outcome.delta);
-            }
-          }
-          if(outcome.infernoActivated){
-            this.popEffect({kind:'feverEntry',mode:'inferno',textKey:'mode.inferno.short',x:W/2,y:H*.44,life:.68});
-            showMessage(tr('mode.inferno.enter'),1450);
-            audio.infernoStart();
-          }
-          if(outcome.activated){
-            this.popEffect({kind:'feverEntry',mode:'fever',textKey:'mode.fever.short',x:W/2,y:H*.44,life:.55});
-            showMessage(tr('mode.fever.enter'),1450);
-            audio.feverStart();
-          } else if(this.score>=GOAL && this.score-outcome.delta<GOAL) showMessage(tr('game.goal'),1200);
-          const tier=outcome.delta<=20?1:outcome.delta<=30?2:3;
-          this.popEffect({kind:'score',text:'+'+I18n.formatNumber(outcome.delta),x:fxX,y:fxY-48,
-            size:tier===1?25:tier===2?29:34,color:this.inferno?'#ffdc65':this.fever?'#e8a048':'#0f9870',life:.52});
-          if(!animatedHit && !(outcome.activated||outcome.infernoActivated))
-            this.popEffect({kind:'hitBurst',x:fxX,y:fxY-10,tier,
-              mode:this.inferno?'inferno':this.fever?'fever':'normal',
-              life:tier===3?.55:.43});
-          const transformText=oldRunnerNumber>t.supply.number ? `${oldRunnerNumber} ÷ ${t.supply.number} = ${runner.number}` : `${oldRunnerNumber} × ${t.supply.number} = ${runner.number}`;
-          if(repeat){
-            audio.repeatCatch();
-            updateMatchHint(tr('rewards.repeat',{equation:transformText,
-              factor:shortScoreText(outcome.runnerMultiplier),points:shortScoreText(outcome.delta)}));
-          }else updateMatchHint(tr('feedback.correct',{equation:transformText,combo:this.combo,points:I18n.formatNumber(outcome.delta)}));
-          if(this.inferno&&tier===3&&!outcome.infernoActivated){/* mega cue already played above */}
-          else if(this.fever)audio.feverHit(this.combo);else if(!repeat)audio.correct();
-        }else{
-          this.wrong++;runner.mood='angry';runner.moodTimer=1.25;
-          if(outcome.ended){
-            showMessage(tr('mode.'+previousMode+'.end'),1300);
-            this.popEffect({kind:'feverEnd',mode:previousMode,textKey:'mode.'+previousMode+'.endShort',x:W/2,y:H*.38,life:.34});
-            audio.feverEnd();
-          }else audio.wrong();
-          if(outcome.delta<0)this.popEffect({kind:'score',text:'−'+I18n.formatNumber(Math.abs(outcome.delta)),x:fxX,y:fxY-42,color:'#db5344',life:1.05});
-          else this.popEffect({kind:'combo',textKey:'feedback.noPenalty',x:fxX,y:fxY-65,life:.42});
-          if (!animatedHit) this.popEffect({kind:'bonk',x:fxX,y:fxY-22,life:.7});
-          // An incorrect supply actually hit this athlete, so use a pain reaction.
-          this.emitRunnerReaction(runner,'pain',fxX,fxY-71);
-          updateMatchHint(tr('feedback.incorrect',{supply:t.supply.number,runner:runner.number,points:I18n.formatNumber(outcome.delta)}));
-        }
+        this.applyImpact(runner,t,yes);
         if(this.remaining<=0)return;
-        // The runner might have left the screen during the throwing pose.
-        // Replace them while the *previous* supply roster is still in force.
-        // This also releases a runner that was held at the visible edge.
-        this.retireExitedRunners();
-        // The consumed-number rolling window is based on actual throws, even
-        // when the player has manually swapped the held item with a table item.
-        this.usedSupplies.push(t.supply.number);
-        if(this.usedSupplies.length>=this.config.slots)this.usedSupplies.shift();
-        this.rebuildSupplyTray();
+        this.consumeThrow(t.supply);
         t.reloaded=true;
         this.assertReady();this.syncHUD();
       }
@@ -1552,6 +1464,162 @@
         if($('matchHint').textContent===tr('input.wait'))this.actionHint('hud.tapRunner');
         this.releaseBuffered();
       }
+    }
+    applyImpact(runner,t,yes){
+      if(this.mission && this.mission(runner,t.supply.number,yes)){
+        TourModes.award(this.config.cityIndex);
+        this.newSkill=true;
+        this.mission=null;
+      }
+      if(this.followup)tutorial.record(this.followup,runner.id,yes);
+      const fxX=this.runnerX(runner),fxY=this.runnerY(runner)+runnerVisualOffset(runner)-18*runnerScale(runner);
+      const previousMode=this.inferno?'inferno':this.fever?'fever':'normal';
+      const outcome=resolveHit(this.combo,this.fever,runner.successes,yes);
+      if(!t.mega)this.mega.ordinaryHit(outcome);
+      this.score+=outcome.delta;
+      this.combo=outcome.combo;this.fever=outcome.fever;this.inferno=outcome.inferno;
+      const animatedHit = illustratedCity(this.config.cityIndex) && tokyo.impact(this, runner, yes, t.supply);
+      this.maxCombo=Math.max(this.maxCombo,this.combo);
+      if(yes){
+        const oldRunnerNumber=t.bib??runner.number;
+        runner.successes++;this.correct++;
+        // This rule is unconditional on a successful match: the old code
+        // silently rolled the bib back when the future lineup was awkward.
+        runner.number=transformRunnerNumber(oldRunnerNumber,t.supply.number);
+        // A runner keeps their own path even when another runner was served between hits.
+        const path=[...(runner.catchPath||[oldRunnerNumber]),runner.number].slice(-3);
+        runner.catchPath=path;
+        const repeat=outcome.runnerMultiplier>1;
+        if(!this.highlight || (repeat && !this.highlight.repeat) ||
+            (repeat===this.highlight.repeat && outcome.delta>this.highlight.delta)){
+          this.highlight={path,repeat,delta:outcome.delta,factor:outcome.runnerMultiplier,
+            comboPoints:outcome.comboPoints};
+        }
+        this.learning.recordHit(t.supply.number,oldRunnerNumber,runner.number,true);
+        this.director.dynamicMode=true;
+        // A successful supply can produce 3×–10× speed: immediately
+        // replan every fast runner before the next movement frame.
+        this.traffic.plan(true);
+        runner.mood='happy';runner.moodTimer=0;runner.cheerTimer=this.fever?1.85:1.3;
+        this.emitRunnerReaction(runner,this.fever?'cheer':'thanks',fxX,fxY-71);
+        this.cheerFlash=this.fever?.9:.4;
+        if(this.fever){
+          runner.feverCheerTimer=1.45;
+          this.feverImpact=.68;this.feverHits++;
+          if(!calm() && outcome.delta>BIG_REWARD_JUMP){
+            runner.joyJumpTimer=.84;
+            runner.joyJumpHeight=Math.min(this.inferno?52:34,24+(outcome.delta-20)*.66);
+          }
+          if(outcome.delta>HEAVY_REWARD_IMPACT && this.inferno && !outcome.infernoActivated){
+            this.hitstopRemaining=reducedMotion()?0:.04;
+            this.shakeRemaining=calm()?0:.12;
+            this.shakePower=2.7;this.impactFlash=0;
+            if(!t.mega)audio.megaHit(outcome.delta);
+          }
+        }
+        if(outcome.infernoActivated){
+          this.popEffect({kind:'feverEntry',mode:'inferno',textKey:'mode.inferno.short',x:W/2,y:H*.44,life:.68});
+          showMessage(tr('mode.inferno.enter'),1450);
+          audio.infernoStart();
+        }
+        if(outcome.activated){
+          this.popEffect({kind:'feverEntry',mode:'fever',textKey:'mode.fever.short',x:W/2,y:H*.44,life:.55});
+          showMessage(tr('mode.fever.enter'),1450);
+          audio.feverStart();
+        } else if(this.score>=GOAL && this.score-outcome.delta<GOAL) showMessage(tr('game.goal'),1200);
+        const tier=outcome.delta<=20?1:outcome.delta<=30?2:3;
+        this.popEffect({kind:'score',text:'+'+I18n.formatNumber(outcome.delta),x:fxX,y:fxY-48,
+          size:tier===1?25:tier===2?29:34,color:this.inferno?'#ffdc65':this.fever?'#e8a048':'#0f9870',life:.52});
+        if(!animatedHit && !(outcome.activated||outcome.infernoActivated))
+          this.popEffect({kind:'hitBurst',x:fxX,y:fxY-10,tier,
+            mode:this.inferno?'inferno':this.fever?'fever':'normal',
+            life:tier===3?.55:.43});
+        const transformText=oldRunnerNumber>t.supply.number ? `${oldRunnerNumber} ÷ ${t.supply.number} = ${runner.number}` : `${oldRunnerNumber} × ${t.supply.number} = ${runner.number}`;
+        if(repeat){
+          if(!t.mega)audio.repeatCatch();
+          updateMatchHint(tr('rewards.repeat',{equation:transformText,
+            factor:shortScoreText(outcome.runnerMultiplier),points:shortScoreText(outcome.delta)}));
+        }else updateMatchHint(tr('feedback.correct',{equation:transformText,combo:this.combo,points:I18n.formatNumber(outcome.delta)}));
+        if(t.mega||(this.inferno&&tier===3&&!outcome.infernoActivated)){/* mega cue already played above */}
+        else if(this.fever)audio.feverHit(this.combo);else if(!repeat)audio.correct();
+      }else{
+        this.wrong++;runner.mood='angry';runner.moodTimer=1.25;
+        if(outcome.ended){
+          showMessage(tr('mode.'+previousMode+'.end'),1300);
+          this.popEffect({kind:'feverEnd',mode:previousMode,textKey:'mode.'+previousMode+'.endShort',x:W/2,y:H*.38,life:.34});
+          audio.feverEnd();
+        }else audio.wrong();
+        if(outcome.delta<0)this.popEffect({kind:'score',text:'−'+I18n.formatNumber(Math.abs(outcome.delta)),x:fxX,y:fxY-42,color:'#db5344',life:1.05});
+        else this.popEffect({kind:'combo',textKey:'feedback.noPenalty',x:fxX,y:fxY-65,life:.42});
+        if (!animatedHit) this.popEffect({kind:'bonk',x:fxX,y:fxY-22,life:.7});
+        // An incorrect supply actually hit this athlete, so use a pain reaction.
+        this.emitRunnerReaction(runner,'pain',fxX,fxY-71);
+        updateMatchHint(tr('feedback.incorrect',{supply:t.supply.number,runner:runner.number,points:I18n.formatNumber(outcome.delta)}));
+      }
+    }
+    consumeThrow(supply){
+      // The runner might have left the screen during the throwing pose.
+      // Replace them while the *previous* supply roster is still in force.
+      // This also releases a runner that was held at the visible edge.
+      this.retireExitedRunners();
+      // The consumed-number rolling window is based on actual throws, even
+      // when the player has manually swapped the held item with a table item.
+      this.usedSupplies.push(supply.number);
+      if(this.usedSupplies.length>=this.config.slots)this.usedSupplies.shift();
+      this.rebuildSupplyTray();
+    }
+    canCast(){
+      return this.phase==='playing'&&this.inferno&&this.mega.ready&&this.remaining>0&&
+        !this.pendingSupply&&this.supplies.held&&!this.throwing&&!guide;
+    }
+    startMega(){
+      if(!this.canCast())return;
+      this.cancelBuffered();
+      // A preview may start directly in Inferno. Never freeze the opening banner.
+      if(this.goFlash>0){this.goFlash=0;this.draw();}
+      this.mega.start(this.supplies.held,performance.now());
+      this.mega.cast.bibs=illustratedCity(this.config.cityIndex)?
+        this.runners.map(r=>tokyo.plateFor(r)).filter(Boolean):[];
+      this.megaSnapshot=document.createElement('canvas');
+      this.megaSnapshot.width=canvas.width;this.megaSnapshot.height=canvas.height;
+      this.megaSnapshot.getContext('2d').drawImage(canvas,0,0);
+      $('gameMessage').classList.remove('show');
+      stage.style.transform='';
+      audio.tone(1319,.42,.058,'sine');audio.tone(1976,.55,.038,'triangle',.06);
+      this.syncMega();
+    }
+    advanceMega(now){
+      const shot=this.mega.advance(now);
+      if(!shot){this.syncMega();return;}
+      this.megaSnapshot=null;
+      if(!shot.targets.length){
+        showMessage(tr('mega.empty'));
+      }else{
+        const hand=illustratedCity(this.config.cityIndex)&&tokyo.ready()?
+          tokyo.hand(this):volunteerHandPoint(this.config.cityIndex);
+        this.popEffect({...shot,kind:'volley',hand,life:.38});
+        // Validate the entire selection first. Reuse regular scoring, bib
+        // changes and learning/mission hooks, but draw just one new supply.
+        for(const p of shot.miss?[shot.miss]:shot.targets)
+          this.applyImpact(p.runner,{bib:p.bib,supply:shot.supply,mega:true},!shot.miss);
+        this.consumeThrow(shot.supply);
+        this.assertReady();
+        if(!shot.miss)audio.megaHit();
+        showMessage(shot.miss?tr('mega.miss'):tr('mega.hit',{count:shot.targets.length}),750);
+      }
+      this.syncHUD();
+    }
+    syncMega(){
+      const btn=$('megaBtn'),c=this.mega.cast;
+      btn.hidden=!this.inferno||!['playing','paused','countdown'].includes(this.phase);
+      if(btn.hidden)return;
+      btn.disabled=!this.canCast();
+      btn.classList.toggle('freezing',!!c);
+      btn.classList.toggle('charged',this.mega.ready);
+      const name=I18n.locale()==='zh-Hans'?'一投多响':'MEGA HIT';
+      const label=c?tr('mega.pick')+' ×'+c.targets.size+' · '+(Math.ceil(c.left/100)/10).toFixed(1)+'s':
+        this.mega.ready?'✦ '+name+' ✦':name+'  '+this.mega.charge+'/'+SnackArcadeRules.RECHARGE;
+      if(btn.textContent!==label)btn.textContent=label;
     }
     // Keep race distances, spawn timing and speeds in world space. London
     // reserves the view above the street for suspended lights in every mode.
@@ -1564,7 +1632,7 @@
       return x+Math.sin(this.sceneTime*1.7+r.seed)*r.sway*sway;
     }
     trySwap(x,y){
-      if(this.phase!=='playing'||this.remaining<=0)return false;
+      if(this.phase!=='playing'||this.remaining<=0||this.mega.cast)return false;
       // Three tray hit areas. A tap exchanges the selected supply with the
       // one in the volunteer's hand, without consuming either item.
       const illustrated = illustratedCity(this.config.cityIndex) && tokyo.ready();
@@ -1603,6 +1671,10 @@
         this.actionHint('input.wait');
         return;
       }
+      if(this.mega.cast){
+        this.advanceMega(performance.now());
+        if(!this.mega.cast)return;
+      }
       const bib=illustratedCity(this.config.cityIndex) && tokyo.bibAt(x,y);
       let nearest=this.runners.includes(bib) && this.onScreen(bib) ? bib : null;
       let score=nearest ? -1 : Infinity;
@@ -1610,7 +1682,7 @@
       // shoulders have passed below the bottom border is still selectable by
       // tapping the remaining hair/head at the bottom edge.
       for(const r of [...this.runners,...this.departing]){
-        if(!this.onScreen(r))continue;
+        if(!this.onScreen(r)||(this.mega.cast&&(!this.runners.includes(r)||r.bibGone)))continue;
         const baseY=this.runnerY(r),cy=baseY+runnerVisualOffset(r);
         const scale=runnerScale(r),dx=x-this.runnerX(r),dy=y-(cy-8*scale);
         const ellipse=Math.pow(dx/Math.max(28,34*scale),2)+Math.pow(dy/Math.max(32,48*scale),2);
@@ -1619,6 +1691,16 @@
           y>=Math.max(0,hairTop-12) && y<=Math.min(H,cy-24*scale+10);
         const rank=hairOnly?Math.min(ellipse,.38+Math.abs(dx)/Math.max(40,50*scale)):ellipse;
         if((ellipse<1.38||hairOnly)&&rank<score){nearest=r;score=rank;}
+      }
+      if(this.mega.cast){
+        if(nearest&&!nearest.bibGone){
+          const b=illustratedCity(this.config.cityIndex)&&tokyo.plateFor(nearest);
+          this.mega.toggle(nearest,{x:b?.cx??this.runnerX(nearest),y:b?.cy??this.runnerY(nearest),
+            width:b?.width??36,height:b?.height??23});
+          audio.tone(620+this.mega.cast.targets.size*115,.1,.055,'triangle');
+          this.syncMega();
+        }
+        return;
       }
       if(!nearest){showMessage(tr('game.tapRunner'),650);return;}
       if(this.throwing){
@@ -1766,14 +1848,20 @@
       renderLevelGrid();
     }
     pause(){
+      if(this.mega.cast){
+        if(this.phase==='paused')this.mega.cast.last=performance.now();
+        else this.advanceMega(performance.now());
+      }
       this.cancelBuffered();
       if(this.phase==='paused'){this.phase=this.wasPhase||'playing';$('pauseBtn').dataset.paused='false';$('pauseBtn').setAttribute('aria-label',tr('game.pause'));}
       else if(this.phase==='playing'||this.phase==='countdown'){
         this.wasPhase=this.phase;this.phase='paused';$('pauseBtn').dataset.paused='true';$('pauseBtn').setAttribute('aria-label',tr('game.resumeAria'));
       }
       updateMotionButton();
+      this.syncMega();
     }
     syncHUD(){
+      this.syncMega();
       if(this.followup)$('raceHint').classList.toggle('hidden',
         this.phase!=='playing'||this.remaining>55||this.correct>0||this.followup.helped);
       $('hudLevel').textContent=this.config.event;
@@ -1815,6 +1903,12 @@
       }
     }
     draw(){
+      if(this.mega.cast){
+        ctx.setTransform(pixelRatio,0,0,pixelRatio,0,0);
+        MegaEffects.freeze(ctx,this.megaSnapshot,this.mega.cast,calm());
+        if(this.phase==='paused')drawPause();
+        return;
+      }
       // Small real screen shake for 30+ point Fever hits. Pointer mapping uses
       // the live bounding rectangle so the moving canvas remains tappable.
       const strength=!calm()&&this.shakeRemaining>0?this.shakePower*Math.pow(this.shakeRemaining/.13,1.25):0;
@@ -2349,6 +2443,10 @@
     }
   }
   function drawEffect(f){
+    if(f.kind==='volley'){
+      const item=tokyo.ready()?tokyo.item:(s,x,y,size,a)=>drawSupply(s,x,y,size,a,false);
+      MegaEffects.volley(ctx,f,item,calm());return;
+    }
     if(calm() && ['hitBurst','heavyImpact','feverEntry','hitRing'].includes(f.kind))return;
     // Give the points their own beat before the athlete speaks.
     const delay = f.kind==='athleteReaction' && illustratedCity(game.config.cityIndex) ? .44 : 0;
@@ -2717,7 +2815,7 @@
     $('cityDetail').style.setProperty('--city-sky',city.sky);
     tokyo.previewStaff(selectedCity);
     $('cityDetail').classList.toggle('tokyo', illustratedCity(selectedCity));
-    $('citySymbol').textContent=city.icon;
+    arcade.badge(selectedCity,stamps,debugMode);
     $('cityCaption').textContent=tr('city.chapter',{index:String(selectedCity+1).padStart(2,'0'),country:cityText(city,'country')});
     $('cityTitle').textContent=cityText(city,'name');
     $('citySubtitle').textContent=cityText(city,'subtitle');
@@ -2994,6 +3092,7 @@
   $('backBtn').addEventListener('click',showMenu);
   $('retryBtn').addEventListener('click',()=>game&&startLevel(game.config.level));
   $('resultPrimary').addEventListener('click',doPrimaryResult);
+  $('megaBtn').addEventListener('click',()=>{if(!portraitBlocked())game?.startMega();});
   $('pauseBtn').addEventListener('click',()=>game&&game.pause());
   $('restartBtn').addEventListener('click',()=>game&&startLevel(game.config.level));
   $('soundBtn').addEventListener('click',()=>{
@@ -3004,7 +3103,7 @@
     const label=tr(prefs.sound?'game.soundOff':'game.soundOn');$('soundBtn').title=label;$('soundBtn').setAttribute('aria-label',label);
   }
   canvas.addEventListener('pointerdown',ev=>{
-    if(!game || portraitBlocked() || ev.isPrimary===false || ev.button>0)return;
+    if(!game || portraitBlocked() || (ev.isPrimary===false&&!game.mega.cast) || ev.button>0)return;
     ev.preventDefault();const bounds=canvas.getBoundingClientRect();
     if(!bounds.width || !bounds.height)return;
     const x=(ev.clientX-bounds.left)/bounds.width*W,y=(ev.clientY-bounds.top)/bounds.height*H;
@@ -3019,6 +3118,7 @@
     game.tryThrow(x,y);
   });
   const portraitBlocked=window.SnackPortrait.watch(window,$('portraitPrompt'),()=>{
+    arcade.suspend();
     if(game && ['playing','countdown'].includes(game.phase))game.pause();
   },()=>{
     // Keep the pause screen until the player explicitly resumes.

@@ -9,6 +9,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = {
     '<!-- BUILD:CSS -->': ('src/css/app.css', '<style>\n', '</style>'),
+    '<!-- BUILD:ARCADE_CSS -->': ('src/css/arcade.css', '<style>\n', '</style>'),
     '<!-- BUILD:CAPABILITIES -->': ('src/js/capabilities.js', '<script>\n', '</script>'),
     '<!-- BUILD:RULES -->': ('src/js/rules.js', '<script>\n', '</script>'),
     '<!-- BUILD:PROFILES -->': ('src/js/profile_store.js', '<script>\n', '</script>'),
@@ -27,6 +28,10 @@ SOURCES = {
     '<!-- BUILD:CITY_MISSIONS -->': ('src/js/city_missions.js', '<script>\n', '</script>'),
     '<!-- BUILD:RELAY -->': ('src/js/relay.js', '<script>\n', '</script>'),
     '<!-- BUILD:MODES -->': ('src/js/modes.js', '<script>\n', '</script>'),
+    '<!-- BUILD:ARCADE_RULES -->': ('src/js/arcade_rules.js', '<script>\n', '</script>'),
+    '<!-- BUILD:MEGA_EFFECTS -->': ('src/js/mega_effects.js', '<script>\n', '</script>'),
+    '<!-- BUILD:BOSS_ART -->': ('src/js/boss_art.js', '<script>\n', '</script>'),
+    '<!-- BUILD:ARCADE -->': ('src/js/arcade.js', '<script>\n', '</script>'),
     '<!-- BUILD:GAME -->': ('src/js/game.js', '<script>\n', '</script>'),
 }
 

@@ -1072,6 +1072,35 @@ function createTokyoRenderer({
   previewStaff(0);
 
   // Reuse the race's own street plate, including the daytime crop for atlases.
+  // Share the decoded atlases with both halves of the local duel.
+  function drawSnack(c,type){
+    const [x,y,w,h]=icons[type],scale=65/Math.max(w,h);
+    if(!images.station.naturalWidth)return;
+    c.clearRect(0,0,72,72);
+    c.drawImage(images.station,x,6*cellH+y,w,h,36-w*scale/2,36-h*scale/2,w*scale,h*scale);
+  }
+  const sash=new Path2D('M49 89L60 82Q72 95 84 82L95 89L91 103L90 132H54L53 103Z');
+  function drawRacer(c,index,frame,owner){
+    const sheet=images['run'+(index+1)],w=sheet.naturalWidth/8,h=w*4/3;
+    if(!w)return;
+    c.drawImage(sheet,frame*w,0,w,h,0,0,144,192);
+    if(owner===null)return;
+    c.save();
+    c.globalCompositeOperation='source-atop';
+    c.translate(0,[0,-1,-3,-2,0,-1,-3,-2][frame]);
+    c.fillStyle=owner?'#226aeb':'#ed2350';c.fill(sash);
+    c.strokeStyle='#fff6d9';c.lineWidth=2;c.stroke(sash);
+    c.restore();
+  }
+  function drawStreet(c,city){
+    const plate=[images.normal,images.seoul_normal,images.london_street,
+      images.berlin_street,images.amsterdam_street][city];
+    if(!plate?.naturalWidth)return false;
+    const crop=[[0,0,plate.width,plate.height],[0,0,plate.width,plate.height],
+      [0,235,841,1475],[40,0,515,941],[1,0,510,1024]][city];
+    c.drawImage(plate,...crop,0,0,390,700);
+    return true;
+  }
   function previewRunner(canvas,index){
     const sheet=images['run'+(index+1)];
     function paint(){
@@ -1274,5 +1303,5 @@ function createTokyoRenderer({
     seoul.foreground(game, festivalMotion(), []);
   }
 
-  return {berlin, amsterdam, london, seoulFallback, previewStaff, previewTour, previewRunner, bibAt, ready: () => imageCount > 0 && loaded === imageCount, street, athletes, tray, trayHitY, tableSlot, hand: game => staffPose(game, game.throwing?.elapsed ?? Infinity).grip, staff, item, launch, reach, target, impact};
+  return {berlin, amsterdam, london, seoulFallback, previewStaff, previewTour, previewRunner, drawSnack, drawRacer, drawStreet, bibAt, plateFor:r=>placed.find(b=>b.runner===r), ready: () => imageCount > 0 && loaded === imageCount, street, athletes, tray, trayHitY, tableSlot, hand: game => staffPose(game, game.throwing?.elapsed ?? Infinity).grip, staff, item, launch, reach, target, impact};
 }
