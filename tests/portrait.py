@@ -1,5 +1,9 @@
 """Run the same touch flow in WebKit and Chromium. No reliance on native locks."""
 import asyncio
+import os
+import threading
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from playwright.async_api import async_playwright
 
@@ -10,7 +14,7 @@ SIZES = {
 }
 
 
-async def check(browser, width, height, scale):
+async def check(browser, url, width, height, scale):
     portrait = dict(width=width,height=height)
     landscape = dict(width=height,height=width)
     page = await browser.new_page(viewport=landscape, has_touch=True, is_mobile=True,
@@ -21,14 +25,12 @@ async def check(browser, width, height, scale):
     await page.add_init_script('''for(const name of ['requestFullscreen','webkitRequestFullscreen']){
       Object.defineProperty(Element.prototype,name,{configurable:true,value:undefined});
     }''')
-    # Supply the offline document over a test origin without external requests.
-    await page.route('https://portrait.test/**',lambda route: route.fulfill(
-        path=str(HTML),content_type='text/html'))
-    await page.goto('https://portrait.test/')
+    await page.goto(url)
     prompt=page.locator('#portraitPrompt')
     await prompt.wait_for(state='visible')
     await page.set_viewport_size(portrait)
     await prompt.wait_for(state='hidden')
+    assert await page.locator('.world-header h2').text_content()=='5 cities · 50 races'
     await page.locator('#profileBtn').tap()
     await page.locator('#profiles form button').tap()
     await page.locator('#startBtn').tap()
@@ -68,17 +70,24 @@ async def check(browser, width, height, scale):
     await page.close()
 
 
-async def main():
+async def main(url):
     async with async_playwright() as p:
         for engine,sizes in SIZES.items():
-            browser=await getattr(p,engine).launch(headless=True)
+            executable=os.environ.get('PLAYWRIGHT_'+engine.upper()+'_EXECUTABLE') or None
+            browser=await getattr(p,engine).launch(headless=True,executable_path=executable)
             try:
                 for size in sizes:
                     print('Portrait touch flow',engine,size,flush=True)
-                    await check(browser,*size)
+                    await check(browser,url,*size)
             finally:
                 await browser.close()
 
 
 if __name__=='__main__':
-    asyncio.run(main())
+    handler=partial(SimpleHTTPRequestHandler,directory=str(HTML.parent))
+    with ThreadingHTTPServer(('127.0.0.1',0),handler) as server:
+        threading.Thread(target=server.serve_forever,daemon=True).start()
+        try:
+            asyncio.run(main(f'http://127.0.0.1:{server.server_port}/{HTML.name}'))
+        finally:
+            server.shutdown()

@@ -54,11 +54,13 @@ async def check(url):
           if(Object.keys(SnackProfile.counters()).length)throw Error('Clear failed');
         }""")
         await page.locator('#profileBtn').click()
-        await page.locator('#avatars [value=panda]').click()
+        async with page.expect_navigation(wait_until='load'):
+            await page.locator('#avatars [value=panda]').click()
         await page.wait_for_function("window.SnackProfile?.id==='panda'")
         assert await page.evaluate("!SnackProfile.load().best[1] && !SnackProfile.counters()")
         await page.locator('#profileBtn').click()
-        await page.locator('#avatars [value=fox]').click()
+        async with page.expect_navigation(wait_until='load'):
+            await page.locator('#avatars [value=fox]').click()
         await page.wait_for_function("window.SnackProfile?.id==='fox'")
         assert await page.evaluate("SnackProfile.load().best[1]===1400")
         second=await context.new_page()

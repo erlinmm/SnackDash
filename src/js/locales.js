@@ -4,6 +4,8 @@
 (function(root){
   'use strict';
   const display=root.SnackBuild?.brand.display||'Snack Dash';
+  const cities=root.SnackBuild?.releasedCities||5;
+  const races=cities*10;
   const i18n=root.GameI18n;
   i18n.registerLocale('en-GB',{
     'rotate.title':'Turn your device upright',
@@ -23,10 +25,10 @@
     'tokyo.male':'Male volunteer',
     'intro.kicker':'THE BIGGEST LITTLE SNACK TOUR',
     'city.soon':'COMING SOON',
-    'intro.line1':'40 races.',
+    'intro.line1':races+' races.',
     'intro.line2':'One snack hero!',
     'intro.description':'Five catches light FEVER. Ten ignite INFERNO!',
-    'intro.world':'4 cities · 40 races',
+    'intro.world':cities+' cities · '+races+' races',
     'intro.worldSubtitle':'More cities coming soon!',
     'intro.pickRace':'CHOOSE YOUR RACE',
     'intro.start':"LET'S SERVE!",
@@ -233,10 +235,10 @@
     'tokyo.male':'男补给员',
     'intro.kicker':'趣味零食环球赛',
     'city.soon':'即将开放',
-    'intro.line1':'40场比赛。',
+    'intro.line1':races+'场比赛。',
     'intro.line2':'一起送零食！',
     'intro.description':'连续成功5次进入 Fever，10次进入 Inferno！',
-    'intro.world':'4座城市 · 40场比赛',
+    'intro.world':cities+'座城市 · '+races+'场比赛',
     'intro.worldSubtitle':'更多城市即将开放！',
     'intro.pickRace':'选择比赛',
     'intro.start':'开始送零食！',

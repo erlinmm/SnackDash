@@ -886,7 +886,7 @@
       this.assertReady();this.syncHUD();
       $('resultOverlay').classList.add('hidden');$('gameMessage').classList.remove('show');
       $('runnerReactionText').textContent='';
-      $('pauseBtn').textContent='Ⅱ';$('pauseBtn').setAttribute('aria-label',tr('game.pause'));
+      $('pauseBtn').dataset.paused='false';$('pauseBtn').setAttribute('aria-label',tr('game.pause'));
       audio.nextBeat=0;audio.beatNumber=0;
     }
     random(){return this.rng();}
@@ -1587,9 +1587,9 @@
       renderLevelGrid();
     }
     pause(){
-      if(this.phase==='paused'){this.phase=this.wasPhase||'playing';$('pauseBtn').textContent='Ⅱ';$('pauseBtn').setAttribute('aria-label',tr('game.pause'));}
+      if(this.phase==='paused'){this.phase=this.wasPhase||'playing';$('pauseBtn').dataset.paused='false';$('pauseBtn').setAttribute('aria-label',tr('game.pause'));}
       else if(this.phase==='playing'||this.phase==='countdown'){
-        this.wasPhase=this.phase;this.phase='paused';$('pauseBtn').textContent='▶';$('pauseBtn').setAttribute('aria-label',tr('game.resumeAria'));
+        this.wasPhase=this.phase;this.phase='paused';$('pauseBtn').dataset.paused='true';$('pauseBtn').setAttribute('aria-label',tr('game.resumeAria'));
       }
       updateMotionButton();
     }

@@ -926,3 +926,10 @@ html:lang(zh-Hans) .city-name,html:lang(zh-Hans) .passport-title h3{letter-spaci
   .app:not(.in-game) .topbar{margin-bottom:10px}
   .app:not(.in-game) .tour-section{margin-top:4px}
 }
+
+/* Draw the pause and resume marks even when a device lacks the glyphs. */
+#pauseBtn{display:grid;place-items:center}
+#pauseBtn::before{content:"";width:5px;height:15px;border-inline:4px solid currentColor}
+#pauseBtn[data-paused="true"]::before{
+  width:0;height:0;border:8px solid transparent;border-right:0;border-left:13px solid currentColor
+}
