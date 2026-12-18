@@ -412,8 +412,8 @@
   const rr=(r,a,b)=>a+r()*(b-a);
   const randSeed=()=>((Date.now() ^ (Math.random()*0xFFFFFFFF))>>>0);
   // Release availability is independent of saved tour progress and debug mode.
-  const releasedCities = 4;
-  const illustratedCity = index => index === 0 || index === 1 || index === 2 || index === 3;
+  const releasedCities = 5;
+  const illustratedCity = index => index === 0 || index === 1 || index === 2 || index === 3 || index === 4;
   const festivalModes = ['gentle', 'full', 'off'];
   let prefs=loadPrefs(), unlockedCities=prefs.unlockedCities, selectedCity=0, selected=1;
   let invitationOpenIndex=null;
@@ -452,7 +452,7 @@
   // A local override applies only to the illustrated skyline, never runner motion.
   function festivalMotion(){
     if (prefs.festivalMotion) return prefs.festivalMotion;
-    if (selectedCity === 1 || selectedCity === 3) return 'full';
+    if (selectedCity === 1 || selectedCity === 3 || selectedCity === 4) return 'full';
     return reducedMotion() ? 'gentle' : 'full';
   }
   const motionButton = document.createElement('button');
@@ -607,9 +607,9 @@
     // to keep four-digit bibs readable when many runners are on screen.
     const catchBoost=1+Math.min(.48,(r.sizeBoost??r.successes)*.12);
     const feverBounce=includeCheer&&r.feverCheerTimer>0?.11*Math.sin((1-r.feverCheerTimer/1.45)*Math.PI):0;
-    if(r.berlin && tokyo.ready()){
+    if(r.projection && tokyo.ready()){
       const growth=1+Math.min(.25,(r.sizeBoost??r.successes)*.075);
-      return r.look.height*tokyo.berlin.bodyScale(y)*(growth+feverBounce);
+      return r.look.height*r.projection.bodyScale(y)*(growth+feverBounce);
     }
     return r.look.height*depthSize*(catchBoost+feverBounce);
   }
@@ -620,11 +620,11 @@
   const EXIT_LANE_LOCK_Y=H-165; // avoid needless late sideways motion
 
   function runnerYAt(r,y,includeCheer=true){
-    if (r.berlin && tokyo.ready()) return tokyo.berlin.groundY(y)-42*runnerScale(r,y,includeCheer);
+    if (r.projection && tokyo.ready()) return r.projection.groundY(y)-42*runnerScale(r,y,includeCheer);
     return r.london && tokyo.ready() ? tokyo.london.projectY(y) : y;
   }
   function runnerXAt(r,y,lane){
-    if (r.berlin && tokyo.ready()) return tokyo.berlin.runnerX(tokyo.berlin.groundY(y),lane);
+    if (r.projection && tokyo.ready()) return r.projection.runnerX(r.projection.groundY(y),lane);
     return r.london && tokyo.ready() ? tokyo.london.runnerX(y,lane)
       : roadCenter(y)+lane*roadHalfWidth(y)*.89;
   }
@@ -891,8 +891,8 @@
       this.goFlash=0;this.celebrationTime=0;this.resultsShown=false;this.fanfarePlayed=false;
       this.lastCheck=0;this.cheerFlash=0;this.emergencyRefills=0;
       this.populate(numbers);
-      if([2,3].includes(config.cityIndex) && tokyo.ready()){
-        this.entryScene=config.cityIndex===2?tokyo.london:tokyo.berlin;
+      if([2,3,4].includes(config.cityIndex) && tokyo.ready()){
+        this.entryScene=config.cityIndex===2?tokyo.london:config.cityIndex===4?tokyo.amsterdam:tokyo.berlin;
         this.entryPack=this.entryScene.makePack();
         this.approach=[];
         this.vacancies=[];
@@ -933,7 +933,7 @@
       const speed=this.rand(26,37)*this.config.pace;
       const laneIndex=LANES.reduce((best,_,i)=>Math.abs(LANES[i]-lane)<Math.abs(LANES[best]-lane)?i:best,0);
       const jitter=this.rand(-.026,.026);
-      return {id:this.nextId++,berlin:this.config.cityIndex===3,london:this.config.cityIndex===2,number,spawnNumber:number,y,lane:LANES[laneIndex]+jitter,
+      return {id:this.nextId++,projection:this.config.cityIndex===3?tokyo.berlin:this.config.cityIndex===4?tokyo.amsterdam:null,london:this.config.cityIndex===2,number,spawnNumber:number,y,lane:LANES[laneIndex]+jitter,
         laneJitter:jitter,laneIndex,targetLaneIndex:laneIndex,laneChangeCooldown:0,
         lateralVelocity:0,speed,baseSpeed:speed,sizeBoost:0,
         seed:this.rand(0,TAU),sway:this.rand(1.1,3.2),look:createLook(this.rng),
@@ -964,13 +964,16 @@
           r.lane=LANES[lane]+r.laneJitter;
           if(this.runners.every(other=>!runnerFootprintsClash(r,r.y,r.lane,other,other.y,other.lane,9)))found=true;
         }
-        if(!found && r.berlin && tokyo.ready()){
+        if(!found && r.projection && tokyo.ready()){
           // A crowded random layout can exhaust the available gaps. Keep
           // every runner and bib, and stagger the outer lanes around a free middle.
           const group=[...this.runners,r];
           group.forEach((athlete,j)=>{
-            const lane=2*(j%2);
-            athlete.y=[16,186,392,640][j>>1]+(j%2)*14;
+            // Amsterdam's larger silhouettes need three staggered rows.
+            const bridge=r.projection===tokyo.amsterdam;
+            const lane=bridge?[0,2,1,0,2,0,2,1][j]:2*(j%2);
+            athlete.y=bridge?[18,54,205,245,280,535,574,643][j]
+              :[16,186,392,640][j>>1]+(j%2)*14;
             athlete.laneIndex=athlete.targetLaneIndex=lane;
             athlete.lane=LANES[lane]+athlete.laneJitter;
           });
@@ -1007,7 +1010,7 @@
       scene.movePack(pack,dt,pace,open);
       if(open && pack[0].x>=scene.gateX-.01){
         const row=scene.takeLeader(pack);
-        line.push({london:scene===tokyo.london,berlin:scene===tokyo.berlin,gateRow:row,id:-row,seed:row*.43,look:{height:1},
+        line.push({london:scene===tokyo.london,projection:scene===tokyo.london?null:scene,gateRow:row,id:-row,seed:row*.43,look:{height:1},
           baseSpeed:30*this.config.pace,speed:pace,successes:0,sizeBoost:0,sway:0,
           lane:LANES[lane],laneIndex:lane,targetLaneIndex:lane,lateralVelocity:0,y:-scene.approachLength});
       }
@@ -1645,7 +1648,7 @@
       ctx.setTransform(pixelRatio,0,0,pixelRatio,0,0);
       ctx.clearRect(0,0,W,H);
       const illustrated = illustratedCity(this.config.cityIndex) && tokyo.ready();
-      const layeredScene = illustrated && [2,3].includes(this.config.cityIndex);
+      const layeredScene = illustrated && [2,3,4].includes(this.config.cityIndex);
       if (illustrated) {
         tokyo.street(this);
       } else if (this.config.cityIndex === 1) {
@@ -2121,7 +2124,7 @@
     const hand=launch?.hand ?? volunteerHandPoint(game.config.cityIndex);
     // A throw back down the left lane first clears the volunteer's
     // face. The lateral offset vanishes at release and at hand contact.
-    const sweep=launch && [2,3].includes(game.config.cityIndex) ? clamp((hand.x+75-endX)*.5,0,90) : 0;
+    const sweep=launch && [2,3,4].includes(game.config.cityIndex) ? clamp((hand.x+75-endX)*.5,0,90) : 0;
     const point=q=>[mix(hand.x,endX,q)+sweep*Math.sin(q*Math.PI),mix(hand.y,endY,q)-Math.sin(q*Math.PI)*arc];
     const [x,y]=point(f);
     ctx.save();ctx.globalCompositeOperation='screen';ctx.lineCap='round';
