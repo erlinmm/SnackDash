@@ -996,7 +996,8 @@ function createTokyoRenderer({
     {x:111, y:255, scale:.95}
   ];
   function tableSlot(x, y, city) {
-    if (city === 3 || city === 4) return -1; // Berlin bottles are scenery. Swap in the tray.
+    if(city===4){x-=amsterdam.desk.x;y-=amsterdam.desk.y;}
+    if (city === 3) return -1; // Berlin bottles are scenery. Swap in the tray.
     let nearest = -1, best = 1;
     tableSlots.forEach((slot, index) => {
       const distance = ((x - slot.x) / 16) ** 2 + ((y - slot.y + 9) / 16) ** 2;
@@ -1049,7 +1050,7 @@ function createTokyoRenderer({
         if (previewCity !== city) return;
         const c = canvas.getContext('2d');
         c.clearRect(0, 0, canvas.width, canvas.height);
-        const source = city === 4 ? [15,row*480,308,308] : city === 3 ? [52,row*320+4,160,160] : city === 2 ? [132, row*384+6, 160, 160] : city === 1 ? [116, row*444+6, 216, 216] : [52, row*cellH+12, 106, 106];
+        const source = city === 4 ? [118,row*508,302,302] : city === 3 ? [52,row*320+4,160,160] : city === 2 ? [132, row*384+6, 160, 160] : city === 1 ? [116, row*444+6, 216, 216] : [52, row*cellH+12, 106, 106];
         c.drawImage(sheet, ...source, 0, 0, canvas.width, canvas.height);
       };
       if (sheet.complete && sheet.naturalWidth) paint();
@@ -1189,7 +1190,12 @@ function createTokyoRenderer({
     const inLondon = game.config?.cityIndex === 2;
     const inBerlin = game.config?.cityIndex === 3;
     const inAmsterdam=game.config?.cityIndex===4;
-    if(inAmsterdam)amsterdam.paint(game,row,frame);
+    if(inAmsterdam){
+      amsterdam.paint(game,row,frame);
+      ctx.save();ctx.translate(amsterdam.desk.x,amsterdam.desk.y);
+      ctx.fillStyle="#43233a52";ctx.beginPath();ctx.moveTo(67,319);ctx.lineTo(107,322);ctx.lineTo(137,278);ctx.lineTo(98,276);ctx.closePath();ctx.fill();
+      table(game.supplies.queue);ctx.restore();
+    }
     else if (inBerlin) berlin.paint(game, row, tilt);
     else {
       castShadow(x, stationY, inLondon ? .77 : .92, jump > .1, paintStaff, grounded + (.22 - grounded) * jump);
@@ -1213,7 +1219,7 @@ function createTokyoRenderer({
         }
       }
       if (game.swapCue) glint(grip.x, grip.y, size, game.swapCue.age / game.swapCue.duration);
-      const cx = inAmsterdam ? 102 : inBerlin ? berlin.desk.x+berlin.desk.scale*280 : x + (inLondon ? 30 : 36), cy = inAmsterdam ? 264 : inBerlin ? berlin.desk.top+5 : stationY - (inLondon ? 86 : 104);
+      const cx = inAmsterdam ? 137 : inBerlin ? berlin.desk.x+berlin.desk.scale*280 : x + (inLondon ? 30 : 36), cy = inAmsterdam ? 212 : inBerlin ? berlin.desk.top+5 : stationY - (inLondon ? 86 : 104);
       const w = inLondon ? 17 : 21, h = inLondon ? 14 : 17;
       roundedRect(cx - w, cy - h, 2*w, 2*h, 9, '#fff9dc', '#a62a4d', 2.6);
       label(supply.number, cx, cy, (inLondon ? 22 : 28) + 2 * swap, ink);
