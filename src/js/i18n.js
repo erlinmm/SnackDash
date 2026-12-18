@@ -68,7 +68,10 @@
     if(!catalogs.has(code))return false;
     if(currentLocale===code)return true;
     currentLocale=code;
-    try{root.localStorage?.setItem(STORAGE_KEY,code);}catch(_){/* Offline/private storage can be unavailable */ }
+    try{root.localStorage?.setItem(STORAGE_KEY,code);}catch(_){
+      const warning=root.document?.getElementById?.('saveWarning');
+      if(warning)warning.hidden=false;
+    }
     apply();
     for(const listener of listeners)listener(code);
     return true;

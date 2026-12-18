@@ -1,0 +1,5 @@
+{
+  "SnackDash": {"display":"Snack Dash","title":"SNACK <span>DASH!</span>","icon":"🍌","share":"Play SnackDash","url":"./","iconSet":"banana"},
+  "Combippo": {"display":"Combippo","title":"COMBIPPO","icon":"🍌","share":"Play Combippo","url":null,"iconSet":"banana"},
+  "Tapzimo": {"display":"Tapzimo","title":"TAPZIMO","icon":"🍌","share":"Play Tapzimo","url":null,"iconSet":"banana"}
+}

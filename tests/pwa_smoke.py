@@ -25,6 +25,8 @@ async def check(url):
     async with async_playwright() as p:
         browser = await p.chromium.launch(headless=True, args=['--no-sandbox'])
         context = await browser.new_context(viewport={'width':390,'height':844})
+        requests=[]
+        context.on('request', lambda req: requests.append((req.method,req.url,req.post_data)))
         page = await context.new_page()
         errors = []
         page.on('pageerror', lambda error: errors.append(str(error)))
@@ -32,11 +34,44 @@ async def check(url):
         await page.evaluate('navigator.serviceWorker.ready')
         await page.wait_for_function('!!navigator.serviceWorker.controller', timeout=20000)
         await page.locator('#startBtn').wait_for()
+        # The installed app has no outbound service. Simulate policy changes
+        # without ever granting an actual provider or constructing a payload.
+        await page.evaluate("""() => {
+          const grant={telemetry:true,sharing:true};
+          const adult={audience:'adult',region:grant,platform:grant,audiencePolicy:grant,consent:grant};
+          for(const policy of [{},{...adult,consent:{}},adult,{...adult,consent:{}},{audience:'guest'}]){
+            const caps=SnackCapabilities.resolve(policy,true);
+            if(policy!==adult && Object.values(caps).some(Boolean))throw Error('External grant retained');
+          }
+          const d=SnackProfile.load();d.sound=false;d.best[1]=1400;
+          SnackProfile.save(d);
+          document.querySelector('#startBtn').click();
+          const g=SnackDashDebug.getGame();
+          g.finish();
+          if(SnackProfile.counters().races!==1)throw Error('Missing local count');
+          document.querySelector('#backBtn').click();
+          document.querySelector('#clearCounts').click();
+          if(Object.keys(SnackProfile.counters()).length)throw Error('Clear failed');
+        }""")
+        await page.locator('#profileBtn').click()
+        await page.locator('#avatars [value=panda]').click()
+        await page.wait_for_function("window.SnackProfile?.id==='panda'")
+        assert await page.evaluate("!SnackProfile.load().best[1] && !SnackProfile.counters()")
+        await page.locator('#profileBtn').click()
+        await page.locator('#avatars [value=fox]').click()
+        await page.wait_for_function("window.SnackProfile?.id==='fox'")
+        assert await page.evaluate("SnackProfile.load().best[1]===1400")
         await context.set_offline(True)
         await page.reload(wait_until='load')
         await page.locator('#startBtn').click()
         await page.wait_for_timeout(1900)
         assert await page.locator('#scene').is_visible()
+        assert await page.evaluate("SnackProfile.load().best[1]===1400")
+        allowed={url+name for name in ('','index.html','manifest.webmanifest','sw.js',
+            'icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png')}
+        unexpected=[item for item in requests if item[0]!='GET' or item[1] not in allowed or item[2]]
+        assert not unexpected, unexpected
+        print('PWA asset requests',len(requests),'unexpected',len(unexpected))
         assert not errors, errors
         await browser.close()
 

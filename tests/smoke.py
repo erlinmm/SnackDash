@@ -234,7 +234,8 @@ async def check_seoul(browser):
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.on('console', lambda m: errors.append(m.text) if m.type=='error' else None)
     await page.goto(HTML.as_uri())
-    await page.evaluate("""localStorage.setItem('snackDashSaveV2',JSON.stringify({
+    await page.evaluate("""Object.keys(localStorage).filter(k=>k.startsWith('snackDashSaveV3:')).forEach(k=>localStorage.removeItem(k));
+      localStorage.setItem('snackDashSaveV2',JSON.stringify({
         best:Object.fromEntries(Array.from({length:10},(_,i)=>[i+1,1000])),sound:false
     }))""")
     await page.reload()
@@ -372,6 +373,7 @@ async def check_london(browser):
     await page.evaluate("""() => {
       const best={};
       for(let i=1;i<=10;i++) best[i]=best[i+10]=1000;
+      Object.keys(localStorage).filter(k=>k.startsWith('snackDashSaveV3:')).forEach(k=>localStorage.removeItem(k));
       localStorage.setItem('snackDashSaveV2',JSON.stringify({
         best, invitationsAcknowledged:[1], sound:false
       }));
@@ -632,6 +634,7 @@ async def check_berlin(browser):
     await page.evaluate("""() => {
       const best={};
       for(let i=21;i<=29;i++)best[i]=1000;
+      Object.keys(localStorage).filter(k=>k.startsWith('snackDashSaveV3:')).forEach(k=>localStorage.removeItem(k));
       localStorage.setItem('snackDashSaveV2',JSON.stringify({
         best,unlockedCities:3,invitationsAcknowledged:[1,2],sound:false
       }));
@@ -639,9 +642,9 @@ async def check_berlin(browser):
     await page.reload()
     assert await page.locator("#cityInvitationOverlay").is_hidden()
     await page.evaluate("""() => {
-      const save=JSON.parse(localStorage.getItem("snackDashSaveV2"));
+      const save=SnackProfile.load();
       save.best[30]=1000;
-      localStorage.setItem("snackDashSaveV2",JSON.stringify(save));
+      SnackProfile.save(save);
     }""")
     await page.reload()
     assert await page.locator('#cityInvitationName').inner_text()=='BERLIN'
@@ -729,6 +732,7 @@ async def check_five_city_release(browser):
     await page.evaluate("""() => {
       const best = {11:1042};
       for (let n=1;n<=9;n++) best[n]=1000;
+      Object.keys(localStorage).filter(k=>k.startsWith('snackDashSaveV3:')).forEach(k=>localStorage.removeItem(k));
       localStorage.setItem('snackDashSaveV2', JSON.stringify({
         selectedCity:4,unlockedCities:5,best,invitationsAcknowledged:[1,2,3,4]
       }));
@@ -748,7 +752,7 @@ async def check_five_city_release(browser):
     await page.locator('#backBtn').click()
     assert await page.locator('#cityInvitationOverlay').is_hidden()
     assert await page.locator('#progressBadge').inner_text()=='11 / 50'
-    saved = await page.evaluate("JSON.parse(localStorage.getItem('snackDashSaveV2'))")
+    saved = await page.evaluate("SnackProfile.load()")
     assert saved['best']['11']==1042 and saved['unlockedCities']==5
     assert saved['invitationsAcknowledged']==[1,2,3,4]
     await page.evaluate('SnackDashDebug.setDebug(true)')
@@ -809,7 +813,7 @@ async def check_city_invitation(browser):
     await page.locator('#cityInvitationLater').click()
     assert await page.locator('#cityInvitationOverlay').is_hidden()
     assert await page.evaluate('window.SnackDashDebug.getUnlockedCities()')==2
-    state=await page.evaluate("""() => JSON.parse(localStorage.getItem('full-tour:snackDashSaveV2'))""")
+    state=await page.evaluate("""() => SnackProfile.load()""")
     assert state['unlockedCities']==2 and 1 in state['invitationsAcknowledged'],state
     assert all(state['best'][str(i)]>=1000 for i in range(1,11))
 
@@ -817,22 +821,15 @@ async def check_city_invitation(browser):
     await page.reload()
     assert await page.locator('#cityInvitationOverlay').is_hidden()
     assert await page.evaluate('window.SnackDashDebug.getUnlockedCities()')==2
+    # Save the last win without returning to the menu.
+    await page.evaluate('''() => {
+      const d=SnackProfile.load();
+      for(let i=11;i<=20;i++)d.best[i]=1000;
+      d.selectedCity=1;
+      if(!SnackProfile.save(d))throw Error('Failed to seed second city');
+    }''')
     await page.close()
-
-    # A player who wins the tenth race and quits without returning to levels
-    # receives the invitation on the next launch.
     page=await context.new_page()
-    await page.add_init_script("""(() => {
-      if(sessionStorage.getItem('invitationTestSeeded'))return;
-      sessionStorage.setItem('invitationTestSeeded','1');
-      const best={};
-      for(let i=11;i<=20;i++)best[i]=1000;
-      localStorage.setItem('full-tour:snackDashSaveV2',JSON.stringify({
-        best:{...JSON.parse(localStorage.getItem('full-tour:snackDashSaveV2')||'{}').best,...best},
-        selectedCity:1,sound:true,unlockedCities:2,
-        invitationsAcknowledged:[1]
-      }));
-    })()""")
     await page.goto('https://snackdash.example/')
     assert await page.evaluate('window.SnackDashDebug.getUnlockedCities()')==3
     assert await page.locator('#cityInvitationOverlay').is_visible()

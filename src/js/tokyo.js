@@ -1021,11 +1021,8 @@ function createTokyoRenderer({
     }
   }
 
-  // Match the V2 preference, independent of language and race progress.
-  const preference = window.SnackBuild.namespace+'snackDashTokyoPreviewStaffV1';
   const choices = [...document.querySelectorAll('#tokyoStaff button')];
-  let male = false;
-  try { male = localStorage.getItem(preference) === 'male'; } catch (_) {}
+  let male = window.SnackProfile.staff()==='male';
   function selectStaff(value) {
     male = value === 'male';
     for (const button of choices) button.setAttribute('aria-pressed', String(button.value === value));
@@ -1033,7 +1030,7 @@ function createTokyoRenderer({
   selectStaff(male ? 'male' : 'female');
   for (const button of choices) button.addEventListener('click', () => {
     selectStaff(button.value);
-    try { localStorage.setItem(preference, button.value); } catch (_) {}
+    window.SnackProfile.setStaff(button.value);
   });
   // R15 rows alternate female/male in Normal, Fever and Inferno order.
   // The menu samples the same ready cel as the race, independently of Blue.

@@ -1,0 +1,162 @@
+/* Device settings are shared. Profile data belongs to a slot and deletion generation. */
+(function(root){
+  'use strict';
+  const slots=['fox','panda','owl','cat'];
+  const object=x=>x!==null && typeof x==='object' && !Array.isArray(x);
+  const level=k=>/^(?:[1-9]\d?|100)$/.test(k);
+  const validScore=n=>Number.isSafeInteger(n) && n>=0;
+  const validCity=n=>Number.isInteger(n) && n>=1 && n<=10;
+  const motion=x=>['gentle','full','off'].includes(x)?x:undefined;
+  function scores(raw){
+    return Object.fromEntries(Object.entries(object(raw)?raw:{}).filter(([k,v])=>level(k)&&validScore(v)));
+  }
+  function validSave(d){
+    return object(d) && (object(d.best) ?
+      (!Object.keys(d.best).length || Object.keys(scores(d.best)).length>0) :
+      (!('best' in d) && (validCity(d.unlockedCities)||typeof d.sound==='boolean')));
+  }
+  function history(d){
+    const facts={}, swaps={};
+    for(const [key,v] of Object.entries(d?.facts||{})){
+      if(!/^\d{1,2}x\d{1,2}$/.test(key)||!object(v))continue;
+      facts[key]={successes:validScore(v.successes)?v.successes:0,
+        lastSuccessLevel:Number.isInteger(v.lastSuccessLevel)?v.lastSuccessLevel:-20,
+        lastOfferedLevel:Number.isInteger(v.lastOfferedLevel)?v.lastOfferedLevel:-20};
+    }
+    for(const [k,v] of Object.entries(d?.swaps||{}))if(level(k)&&validScore(v))swaps[k]=v;
+    return {facts,swaps};
+  }
+  function open(storage,namespace='',warn=()=>{}){
+    const base=namespace+'snackDashSaveV3:';
+    function read(k){
+      try{return storage.getItem(k);}catch(_){warn();return null;}
+    }
+    function parse(k){
+      try{return JSON.parse(read(k));}catch(_){return null;}
+    }
+    function write(k,value){
+      try{
+        storage.setItem(k,value);
+        if(storage.getItem(k)!==value)throw Error('Readback failed');
+        return true;
+      }catch(_){warn();return false;}
+    }
+    function keys(prefix){
+      const result=[];
+      try{
+        for(let i=0;i<storage.length;i++){
+          const key=storage.key(i);
+          if(key?.startsWith(prefix))result.push(key);
+        }
+      }catch(_){warn();}
+      return result;
+    }
+    const chosen=read(base+'slot'), id=slots.includes(chosen)?chosen:slots[0];
+    const marker=base+id+':generation', generation=read(marker)||'0';
+    const prefix=base+id+':'+generation+':';
+    const live=()=> (read(marker)||'0')===generation;
+    const put=(k,v)=>live()?write(prefix+k,JSON.stringify(v)):(warn(),false);
+    const get=k=>parse(prefix+k);
+    const legacy=id==='fox' && generation==='0';
+    function migrate(){
+      const v2=legacy && parse(namespace+'snackDashSaveV2');
+      const v1=legacy && parse(namespace+'snackDashSaveV1');
+      const d=validSave(v2)?v2:validSave(v1)?v1:{};
+      return {version:3,best:scores(d.best),
+        unlockedCities:validCity(d.unlockedCities)?d.unlockedCities:1,
+        invitationsAcknowledged:Array.isArray(d.invitationsAcknowledged)?
+          [...new Set(d.invitationsAcknowledged.filter(n=>validCity(n)&&n<10))]:[],
+        selectedCity:validCity(d.selectedCity+1)?d.selectedCity:0,
+        sound:d.sound!==false,festivalMotion:motion(d.festivalMotion),
+        practice:history(legacy && parse(namespace+'snackDashPracticeV1')),
+        staff:legacy && read(namespace+'snackDashTokyoPreviewStaffV1')==='male'?'male':'female'};
+    }
+    const valid=d=>d?.version===3 && object(d.best) &&
+      Object.keys(scores(d.best)).length===Object.keys(d.best).length &&
+      validCity(d.unlockedCities) && validCity(d.selectedCity+1) &&
+      Array.isArray(d.invitationsAcknowledged) && d.invitationsAcknowledged.every(n=>validCity(n)&&n<10) &&
+      object(d.practice) && ['male','female'].includes(d.staff);
+    let initial=get('snapshot');
+    if(!valid(initial)){
+      initial=get('shadow');
+      if(!valid(initial))initial=migrate();
+      // The old keys are read-only. Never activate an unverified shadow.
+      if(put('shadow',initial) && valid(get('shadow')))put('snapshot',initial);
+    }
+    const settings=parse(base+'settings')||{};
+    const device={sound:typeof settings.sound==='boolean'?settings.sound:initial.sound!==false,
+      festivalMotion:motion(settings.festivalMotion)||motion(initial.festivalMotion)};
+    if(!read(base+'settings') && live())write(base+'settings',JSON.stringify(device));
+    const records='tour:classic-v1:';
+    function load(){
+      const best=scores(initial.best), invitations=new Set(initial.invitationsAcknowledged);
+      let unlockedCities=initial.unlockedCities;
+      // Independent monotonic keys avoid lost updates between simultaneous tabs.
+      for(const key of keys(prefix+records)){
+        const [kind,n,value]=key.slice((prefix+records).length).split(':');
+        if(kind==='best' && level(n) && validScore(+value))best[n]=Math.max(best[n]||0,+value);
+        if(kind==='read' && validCity(+n) && +n<10)invitations.add(+n);
+        if(kind==='open' && validCity(+n))unlockedCities=Math.max(unlockedCities,+n);
+      }
+      const city=get('city');
+      return {...device,best,stamps:Object.keys(best).filter(k=>best[k]>=1000).map(Number),
+        selectedCity:validCity(city+1)&&city!==null?city:initial.selectedCity,
+        unlockedCities,invitationsAcknowledged:[...invitations].sort((a,b)=>a-b)};
+    }
+    function save(d){
+      if(!live()){warn();return false;}
+      const current=load();
+      let ok=true;
+      for(const [k,v] of Object.entries(scores(d.best))){
+        if(v<=(current.best[k]??-1))continue;
+        if(!put(records+'best:'+k+':'+v,true)){ok=false;continue;}
+        // Only remove strictly dominated entries after the higher value is durable.
+        const start=prefix+records+'best:'+k+':';
+        for(const old of keys(start)){
+          if(+old.slice(start.length)<v)try{storage.removeItem(old);}catch(_){warn();}
+        }
+      }
+      for(const n of d.invitationsAcknowledged)
+        if(!current.invitationsAcknowledged.includes(n) && !put(records+'read:'+n,true))ok=false;
+      if(d.unlockedCities>current.unlockedCities && !put(records+'open:'+d.unlockedCities,true))ok=false;
+      if(d.selectedCity!==current.selectedCity && !put('city',d.selectedCity))ok=false;
+      const changes={};
+      for(const k of ['sound','festivalMotion'])if(d[k]!==device[k])changes[k]=d[k];
+      if(Object.keys(changes).length){
+        if(write(base+'settings',JSON.stringify({...device,...parse(base+'settings'),...changes})))
+          Object.assign(device,changes);
+        else ok=false;
+      }
+      const merged=load();
+      Object.assign(d.best,merged.best);
+      d.stamps=Object.keys(d.best).filter(k=>d.best[k]>=1000).map(Number);
+      d.unlockedCities=Math.max(d.unlockedCities,merged.unlockedCities);
+      d.invitationsAcknowledged=[...new Set([...d.invitationsAcknowledged,...merged.invitationsAcknowledged])];
+      return ok;
+    }
+    function erase(){
+      if(!live()||!write(marker,String(Number(generation)+1)))return false;
+      try{
+        for(const key of keys(prefix))storage.removeItem(key);
+        if(legacy)for(const k of ['SaveV1','SaveV2','PracticeV1','TokyoPreviewStaffV1'])
+          storage.removeItem(namespace+'snackDash'+k);
+        return true;
+      }catch(_){warn();return false;}
+    }
+    return Object.freeze({id,load,save,erase,
+      select:slot=>slots.includes(slot)&&write(base+'slot',slot),
+      practice:()=>history(get('practice')||initial.practice),
+      savePractice:d=>put('practice',history(d)),
+      staff:()=>get('staff')||initial.staff,
+      setStaff:value=>put('staff',value==='male'?'male':'female'),
+      counters:()=>get('counters'),saveCounters:data=>put('counters',data)});
+  }
+  root.SnackProfiles=Object.freeze({open});
+  if(root.document){
+    let storage;
+    try{storage=root.localStorage;}catch(_){}
+    root.SnackProfile=open(storage,root.SnackBuild.namespace,()=>{
+      root.document.getElementById('saveWarning').hidden=false;
+    });
+  }
+})(globalThis);

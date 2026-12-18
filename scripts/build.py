@@ -9,6 +9,10 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = {
     '<!-- BUILD:CSS -->': ('src/css/app.css', '<style>\n', '</style>'),
+    '<!-- BUILD:CAPABILITIES -->': ('src/js/capabilities.js', '<script>\n', '</script>'),
+    '<!-- BUILD:RULES -->': ('src/js/rules.js', '<script>\n', '</script>'),
+    '<!-- BUILD:PROFILES -->': ('src/js/profile_store.js', '<script>\n', '</script>'),
+    '<!-- BUILD:METRICS -->': ('src/js/metrics_local.js', '<script>\n', '</script>'),
     '<!-- BUILD:I18N -->': ('src/js/i18n.js', '<script>\n', '</script>'),
     '<!-- BUILD:LOCALES -->': ('src/js/locales.js', '<script>\n', '</script>'),
     '<!-- BUILD:MATH -->': ('src/js/math.js', '<script>\n', '</script>'),
@@ -49,13 +53,20 @@ def tokyo_renderer() -> str:
 PROFILES = ('production', 'preview', 'full-tour')
 
 
-def build(destination: Path, *, profile='production') -> Path:
+def build(destination: Path, *, profile='production', brand='SnackDash', mode='tour', tutorial=False, difficulty=False) -> Path:
     if profile not in PROFILES:
         raise ValueError(profile)
-    config = dict(profile=profile, releasedCities=10 if profile=='full-tour' else 5,
+    brands = json.loads((ROOT/'src/brands.json').read_text())
+    if brand not in brands or (profile != 'preview' and brand != 'SnackDash'):
+        raise ValueError('Candidate names require a local preview')
+    identity = dict(name=brand, **brands[brand])
+    config = dict(brand=identity, options=dict(mode=mode, tutorial=tutorial, difficulty=difficulty),
+                  profile=profile, releasedCities=10 if profile=='full-tour' else 5,
                   debug=profile=='preview', namespace='' if profile=='production' else profile+':')
 
     page = (ROOT / 'src/index.template.html').read_text(encoding='utf-8')
+    page = page.replace('<!-- BRAND:TITLE -->',identity.pop('title')).replace('<!-- BRAND:ICON -->',identity['icon'])
+    page = page.replace('@@DISPLAY@@',identity['display'])
     for marker, (filename, prefix, suffix) in SOURCES.items():
         if page.count(marker) != 1:
             raise RuntimeError(f'Expected exactly one {marker} in template')
@@ -80,8 +91,15 @@ def main():
     parser.add_argument('--zip', action='store_true', help='Also create dist/Snack_Dash_HTML.zip')
     parser.add_argument('--profile', choices=PROFILES, default='production')
     parser.add_argument('--amsterdam-preview', dest='profile', action='store_const', const='preview')
+    parser.add_argument('--brand',default='SnackDash')
+    parser.add_argument('--mode',choices=['tour','practice'],default='tour')
+    parser.add_argument('--tutorial',action='store_true')
+    parser.add_argument('--difficulty',action='store_true')
     args = parser.parse_args()
-    output = build(args.output, profile=args.profile)
+    if args.zip and (args.profile!='production' or args.mode!='tour' or args.tutorial or args.difficulty):
+        parser.error('Only the standard production tour can be zipped')
+    output = build(args.output, profile=args.profile, brand=args.brand, mode=args.mode,
+                   tutorial=args.tutorial, difficulty=args.difficulty)
     print(f'Built {output} ({output.stat().st_size:,} bytes)')
     if args.zip:
         archive = output.parent / 'Snack_Dash_HTML.zip'

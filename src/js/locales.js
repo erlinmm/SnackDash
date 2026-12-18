@@ -3,9 +3,17 @@
    Add future full-language catalogs here or split them into separate build inputs. */
 (function(root){
   'use strict';
+  const display=root.SnackBuild?.brand.display||'Snack Dash';
   const i18n=root.GameI18n;
   i18n.registerLocale('en-GB',{
-    'app.title':'Snack Dash! V26 — Natural Arrivals & Learning Loops',
+    'profile.title':"Local players",
+    'profile.clear':"Clear this player's race counts",
+    'profile.delete':"Delete this player's data",
+    'profile.close':"Close",
+    'profile.confirm':"Delete all progress and learning data for this player? This cannot be undone.",
+    'profile.warning':"Changes could not be saved on this device.",
+    'profile.cleared':"Race counts cleared",
+    'app.title':display+'! V26 — Natural Arrivals & Learning Loops',
     'app.tagline':'THE MARATHON MATHS GAME',
     'ui.language':'Language',
     'tokyo.staff':'Choose your volunteer',
@@ -96,7 +104,7 @@
     "hud.backToLevels": "Return to level selection",
     "game.restartLevel": "Restart level",
     "game.sceneAria": "Marathon road with moving runners. Tap a runner to throw the held supply.",
-    "game.gameplayAria": "Snack Dash gameplay",
+    "game.gameplayAria": display+" gameplay",
     "city.chapter": "CITY {{index}} / 10 · {{country}}",
     "city.progress": "{{completed}} / {{total}}",
     "city.progressAria": "{{completed}} of {{total}} races completed",
@@ -177,7 +185,7 @@
     "city.sydney.country": "Australia",
     "city.sydney.landmark": "OPERA HOUSE",
     "city.sydney.subtitle": "Harbour-side Hero",
-    "app.description": "Snack Dash! A marathon aid-station maths game. Match runners with supplies and complete each support mission.",
+    "app.description": display+"! A marathon aid-station maths game. Match runners with supplies and complete each support mission.",
     "mode.fever.short": "FEVER!",
     "mode.fever.enter": "🔥 FEVER! THE WHOLE CITY CHEERS!",
     "mode.fever.end": "FEVER OVER! COMBO RESET",
@@ -206,7 +214,14 @@
     "pwa.status.failed": "Could not switch versions yet. Please try again.",
   },{label:'English'});
   i18n.registerLocale('zh-Hans',{
-    'app.title':'Snack Dash! 马拉松数学游戏',
+    'profile.title':"本机玩家",
+    'profile.clear':"清除当前玩家的统计",
+    'profile.delete':"删除当前玩家的数据",
+    'profile.close':"关闭",
+    'profile.confirm':"确定删除当前玩家的所有进度和学习记录？删除后无法恢复。",
+    'profile.warning':"本次更改未能保存到设备。",
+    'profile.cleared':"统计已清除",
+    'app.title':display+'! 马拉松数学游戏',
     'app.tagline':'马拉松数学游戏',
     'ui.language':'语言',
     'tokyo.staff':'选择补给员',
@@ -297,7 +312,7 @@
     "hud.backToLevels": "返回关卡选择",
     "game.restartLevel": "重新开始本关",
     "game.sceneAria": "马拉松赛道上有奔跑中的运动员。点击运动员投掷手中的补给品。",
-    "game.gameplayAria": "Snack Dash 游戏界面",
+    "game.gameplayAria": display+" 游戏界面",
     "city.chapter": "第{{index}}座城市 / 共10座 · {{country}}",
     "city.progress": "{{completed}} / {{total}}",
     "city.progressAria": "已完成{{completed}}/{{total}}场补给任务",
@@ -378,7 +393,7 @@
     "city.sydney.country": "澳大利亚",
     "city.sydney.landmark": "悉尼歌剧院",
     "city.sydney.subtitle": "海港补给英雄",
-    "app.description": "Snack Dash！马拉松补给站数学游戏。匹配运动员号码和补给号码，成功完成每场补给任务。",
+    "app.description": display+"！马拉松补给站数学游戏。匹配运动员号码和补给号码，成功完成每场补给任务。",
     "mode.fever.short": "FEVER！",
     "mode.fever.enter": "🔥 进入 FEVER！全城欢呼！",
     "mode.fever.end": "FEVER 结束！连击归零",

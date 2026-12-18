@@ -9,6 +9,7 @@ async def matrix(browser, html):
     await page.add_init_script("""
       window.requestAnimationFrame=()=>0;
       Math.random=()=>.875;
+      Date.now=()=>((.875*0xffffffff)^42)>>>0;
       const best=Object.fromEntries(Array.from({length:39},(_,i)=>[i+1,1000]));
       localStorage.setItem('snackDashSaveV2', JSON.stringify({best,selectedCity:3,
         sound:false,unlockedCities:4,invitationsAcknowledged:[1,2,3]}));
@@ -38,7 +39,7 @@ async def matrix(browser, html):
               if(g.config.level!==level || (city===4 && !g.entryPack)) throw Error('Opening '+level);
               Object.assign(g,{phase:'playing',sceneTime:3,goFlash:0});
               g.assertReady();
-              if(g.pendingSupply || !g.supplies.held) throw Error('No hand '+level);
+              if(g.pendingSupply || !g.supplies.held || g.suppliesList().length!==g.config.slots) throw Error('No hand '+level);
               for(const [i,item] of [...g.supplies.queue].entries()){
                 const [x,y]=city===4?[[41,294],[53,281],[66,268]][i]:[50+72*i,30];
                 if(!g.trySwap(x,y)||g.supplies.held!==item||!g.trySwap(x,y))throw Error('Slot '+i);

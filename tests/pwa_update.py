@@ -36,8 +36,8 @@ async def check(url, live, next_site):
         assert await page.locator('#pwaUpdatePanel').is_hidden()
         await page.evaluate("""() => {
           const best={};for(let i=1;i<=9;i++)best[i]=10;
-          localStorage.setItem('snackDashSaveV2',JSON.stringify({best,sound:false,
-            selectedCity:0,unlockedCities:2,invitationsAcknowledged:[1]}));
+          SnackProfile.save({...SnackProfile.load(),best,sound:false,
+            selectedCity:0,unlockedCities:2,invitationsAcknowledged:[1]});
         }""")
         await page.reload()
         await page.locator('#startBtn').click()

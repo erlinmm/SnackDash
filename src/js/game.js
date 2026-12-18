@@ -415,7 +415,8 @@
   const releasedCities = window.SnackBuild.releasedCities;
   const illustratedCity = index => index === 0 || index === 1 || index === 2 || index === 3 || index === 4;
   const festivalModes = ['gentle', 'full', 'off'];
-  let prefs=loadPrefs(), unlockedCities=prefs.unlockedCities, selectedCity=0, selected=1;
+  const profile=window.SnackProfile, metrics=window.SnackMetrics.local(profile);
+  let prefs=profile.load(), unlockedCities=prefs.unlockedCities, selectedCity=0, selected=1;
   let invitationOpenIndex=null;
   let debugMode=window.SnackBuild.debug;
   const DEBUG_TAP_SEQUENCE=[1,9,8,6];
@@ -473,28 +474,15 @@
     updateMotionButton();
   });
 
-  function loadPrefs(){
-    try {
-      const old=JSON.parse(localStorage.getItem(window.SnackBuild.namespace+'snackDashSaveV1')||'{}');
-      const saved=JSON.parse(localStorage.getItem(window.SnackBuild.namespace+'snackDashSaveV2')||'null');
-      // Preserve the prior ten level records as first-city records if needed.
-      const d=saved||{best:old.best||{},sound:old.sound!==false,selectedCity:0};
-      return {festivalMotion:festivalModes.includes(d.festivalMotion) ? d.festivalMotion : undefined,
-        best:d.best||{},sound:d.sound!==false,selectedCity:d.selectedCity||0,
-        // Old saves have no unlock-notification fields. The menu reconciles
-        // their achievements and delivers any invitation not yet acknowledged.
-        unlockedCities:Number.isInteger(d.unlockedCities)?clamp(d.unlockedCities,1,10):1,
-        invitationsAcknowledged:Array.isArray(d.invitationsAcknowledged)
-          ?d.invitationsAcknowledged.filter(n=>Number.isInteger(n)&&n>=1&&n<=9):[]};
-    }catch(e){return {best:{},sound:true,selectedCity:0,
-      unlockedCities:1,invitationsAcknowledged:[]};}
-  }
   function savePrefs(){
     if(debugMode)return;
-    try{prefs.selectedCity=selectedCity;prefs.unlockedCities=unlockedCities;
-      localStorage.setItem(window.SnackBuild.namespace+'snackDashSaveV2',JSON.stringify(prefs));}
-    catch(e){/* Offline/private browsing remains playable */}
+    prefs.selectedCity=selectedCity;
+    prefs.unlockedCities=unlockedCities;
+    profile.save(prefs);
+    unlockedCities=prefs.unlockedCities;
   }
+
+
 
   function roundedRect(x,y,w,h,r,fill,stroke,sw=1){
     const rad=Math.min(r,Math.abs(w)/2,Math.abs(h)/2);ctx.beginPath();ctx.roundRect(x,y,w,h,rad);
@@ -767,17 +755,10 @@
     [12,3],[12,4],[12,5],[12,6],[12,7],[12,8],[12,9],[12,11],
     [13,3],[13,4],[13,5],[13,6],[13,7],[13,8],[13,9],[13,10],[13,11]
   ];
-  const PRACTICE_KEY=window.SnackBuild.namespace+'snackDashPracticeV1';
-  function readPracticeHistory(){
-    try{
-      const data=JSON.parse(localStorage.getItem(PRACTICE_KEY)||'{}');
-      return data&&typeof data==='object'&&data.facts&&typeof data.facts==='object' ? data : {facts:{},swaps:{}};
-    }catch(_){return {facts:{},swaps:{}};}
-  }
   class LearningOpportunityDirector {
     constructor(game){
       this.game=game;
-      this.history=readPracticeHistory();
+      this.history=profile.practice();
       if(!this.history.facts)this.history.facts={};
       if(!this.history.swaps)this.history.swaps={};
       this.offered=null;
@@ -786,8 +767,8 @@
       this.successThisRace=0;
     }
     save(){
-      if(debugMode)return;
-      try{localStorage.setItem(PRACTICE_KEY,JSON.stringify(this.history));}catch(_){}
+      if(debugMode || !this.game.rules.saveTour)return;
+      profile.savePractice(this.history);
     }
     // Swaps are observations, not penalties or evidence of failure.
     recordSwap(number){
@@ -874,7 +855,9 @@
   }
 
   class Marathon {
-    constructor(config,seed){
+    constructor(config,rules){
+      this.rules=rules;
+      const seed=rules.seed;
       this.config=config;this.rng=seededRandom(seed);this.director=new NumberDirector(config,this.rng);
       // Independent RNG: reaction diversity must not affect bibs or scoring.
       this.reactionRng=seededRandom((seed^0x9e3779b9)>>>0);
@@ -882,7 +865,7 @@
       this.supplies=this.director.createSupplies(numbers,held);
       this.runners=[];this.departing=[];this.nextId=1;this.score=0;this.correct=0;this.wrong=0;
       // Debug only seeds the opening streak. Hits and misses follow normal rules.
-      this.combo=debugMode?Number($('debugModeSelect').value):0;
+      this.combo=rules.debug?Number($('debugModeSelect').value):0;
       this.fever=this.combo>=5;this.inferno=this.combo>=10;this.maxCombo=this.combo;
       this.feverImpact=0;this.feverHits=0;this.usedSupplies=[];
       this.hitstopRemaining=0;this.shakeRemaining=0;this.shakePower=0;this.impactClock=0;this.impactFlash=0;
@@ -1556,9 +1539,10 @@
     finish(){
       // A throw already in flight still counts if it reaches the runner before
       // the clock expires; otherwise the timer ends the round immediately.
+      if(!debugMode)metrics.record(this);
       const won=this.score>=GOAL;
       if(won){
-        if(!debugMode){
+        if(this.rules.saveTour && !debugMode){
           prefs.best[this.config.level]=Math.max(prefs.best[this.config.level]??-999,this.score);
           // Winning a race only records its stamp. Invitation + next-city
           // access are reconciled on the level-selection page, never here.
@@ -1589,7 +1573,7 @@
         $('resultScore').append(details);
       }
       $('resultScore').setAttribute('aria-label',tr('hud.scorePoints',{score:exactScore}));
-      $('resultText').textContent=debugMode?tr('result.debug'):
+      $('resultText').textContent=(debugMode||!this.rules.saveTour)?tr('result.debug'):
         !won?tr('result.failure'):
         this.config.level===100?tr('result.allComplete'):
         tr('result.stamped',{city:cityText(city,'name'),race:this.config.event,completed:cityCleared(prefs.best,this.config.cityIndex)});
@@ -2614,7 +2598,9 @@
     stage.style.transform='';selected=level;selectedCity=Math.floor((level-1)/10);savePrefs();lastHudText='';
     $('menuScreen').classList.add('hidden');$('gameScreen').classList.remove('hidden');$('app').classList.add('in-game');
     $('gameScreen').classList.toggle('tokyo', illustratedCity(selectedCity));
-    sizeScene();game=new Marathon(LEVELS[level-1],randSeed());
+    sizeScene();const build=window.SnackBuild;
+    const rules=window.SnackRules.snapshot(level,randSeed(),build,debugMode,build.options);
+    game=new Marathon(LEVELS[level-1],rules);
     updateMotionButton();
     requestAnimationFrame(sizeScene);
     $('matchHint').textContent=tr('hud.tapRunner');
@@ -2644,6 +2630,24 @@
     }
     renderLevelGrid();
   }
+  for(const button of document.querySelectorAll('#avatars button')){
+    button.setAttribute('aria-pressed',String(button.value===profile.id));
+    if(button.value===profile.id)$('profileBtn').textContent=button.textContent;
+    button.addEventListener('click',()=>{
+      if(button.value===profile.id)$('profiles').close();
+      else if(profile.select(button.value))location.reload();
+    });
+  }
+  $('profileBtn').addEventListener('click',()=>$('profiles').showModal());
+  $('clearCounts').addEventListener('click',()=>{
+    if(metrics.clear())$('clearCounts').textContent=tr('profile.cleared');
+    else $('profiles').close();
+  });
+  $('deleteProfile').addEventListener('click',()=>{
+    if(!confirm(tr('profile.confirm')))return;
+    if(profile.erase())location.reload();
+    else $('profiles').close();
+  });
   $('languageSelect').value=I18n.locale();
   $('languageSelect').addEventListener('change',event=>{
     if(!I18n.setLocale(event.target.value))event.target.value=I18n.locale();

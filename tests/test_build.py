@@ -23,6 +23,23 @@ class BuildTests(unittest.TestCase):
                 self.assertEqual(config['namespace'],'' if profile=='production' else profile+':')
                 self.assertNotIn('<!-- BUILD:', page)
 
+    def test_brand_boundaries(self):
+        with TemporaryDirectory() as d:
+            path=Path(d)/'game.html'
+            for name in ['Combippo','Tapzimo']:
+                with self.assertRaises(ValueError):
+                    snack_build.build(path,brand=name)
+                page=snack_build.build(path,profile='preview',brand=name).read_text()
+                self.assertIn('<title>'+name+'!',page)
+                self.assertIn('snackDashSaveV3:',page)
+                self.assertNotIn('@@DISPLAY@@',page)
+                self.assertNotIn('<!-- BRAND:',page)
+
+    def test_shared_gate(self):
+        for name in ['ci','release']:
+            workflow=(ROOT/'.github/workflows'/(name+'.yml')).read_text()
+            self.assertEqual(workflow.count('run: bash scripts/verify.sh'),1)
+
     def test_offline_single_file(self):
         with TemporaryDirectory() as d:
             output = snack_build.build(Path(d) / 'Snack_Dash.html')
