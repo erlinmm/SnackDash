@@ -181,6 +181,94 @@ function createAmsterdamScene({ctx:c,images,berlin,festivalMotion,festivalTime,f
     flag(120,173,20,1,false);
     c.restore();
   }
+  // The launch emerges from behind the bridge, then passes the camera.
+  // The hull and the wake share the same projected waterline in all modes.
+  function canalBoat(mode,t){
+    const phase=((t+6.2)%15)/15;
+    const depth=phase/(1.75-.75*phase);
+    const x=291+161*depth;
+    if(x+39*(.59+.97*depth)<333)return;
+    const night=mode===2;
+    const y=268+(x-291)*.36+.48*sin(2.1*t);
+    const light=['#fff8da','#ffad39','#ff68dd'][mode];
+    const trim=['#f7f3dc','#ff7915','#65faff'][mode];
+    c.save();
+    // Near ironwork and the bridge pier occlude both the boat and its reflection.
+    c.beginPath();c.moveTo(334,226);c.lineTo(390,226);c.lineTo(390,341);
+    c.lineTo(333,303);c.lineTo(333,286);c.lineTo(334,283);c.closePath();c.clip();
+    c.translate(x,y);
+    const size=.59+.97*depth;
+    c.scale(size,size);
+    c.lineJoin='round';c.lineCap='round';
+    function shape(fill,...points){
+      c.beginPath();c.moveTo(points[0],points[1]);
+      for(let i=2;i<points.length;i+=2)c.lineTo(points[i],points[i+1]);
+      c.closePath();c.fillStyle=fill;c.fill();
+    }
+    function line(color,w,a,b,d,e){
+      c.strokeStyle=color;c.lineWidth=w;c.beginPath();c.moveTo(a,b);c.lineTo(d,e);c.stroke();
+    }
+    // Broken bands of reflected window light and foam stream astern.
+    for(let i=0;i<42;i++){
+      const u=(i*.618+t*.13)%1,dx=65*u-32;
+      const v=(i%7)/7;
+      c.globalAlpha=(1-v)*(night ? .85 : .55);
+      line(i%3?light:trim,1.25,dx,dx*.36+5+15*v,dx+3+4*v,dx*.36+5+15*v);
+    }
+    for(let i=0;i<18;i++){
+      const u=(i/18+t*.42)%1,dx=-21-u*43;
+      c.globalAlpha=.72*(1-u);
+      line('#ebffff',1,dx,dx*.36+4+u*12,dx+6,dx*.36+5+u*12);
+    }
+    c.globalAlpha=1;
+    if(night)halo(4,4,47,17,light,.55);
+    // Flared bow, varnished gunwale and a low, faceted glass canopy.
+    shape('#112748',-35,-18,24,3,39,1,34,9,23,13,-30,-7);
+    shape('#ae4827',-35,-18,-22,-22,39,1,25,5);
+    line(trim,1.6,-34,-16,25,6);line(trim,1.6,25,6,38,2);
+    line(light,.85,-31,-10,24,11);
+    const glass=c.createLinearGradient(0,-23,-5,-9);
+    glass.addColorStop(0,night?'#7f39a4':mode?'#f49d51':'#76ccee');
+    glass.addColorStop(1,night?'#382357':mode?'#993f25':'#23557a');
+    shape(glass,-30,-17,-29,-26,-24,-30,-16,-30,23,-16,26,-11,26,2);
+    c.fillStyle=night?'#e07beb':mode?'#ffe5aa':'#c4f4ff';
+    c.beginPath();c.moveTo(-29,-26);c.quadraticCurveTo(-26,-33,-16,-31);
+    c.lineTo(24,-17);c.quadraticCurveTo(18,-17,17,-10);c.closePath();c.fill();
+    shape('#19395b',17,-11,24,-17,27,-13,27,1,17,0);
+    for(let i=0;i<7;i++){
+      const a=-29+i*6.55,b=-26+i*2.31;
+      if(mode){
+        c.fillStyle=night?'#ffcc70':'#ff7511';
+        c.beginPath();c.arc(a+3,b+5,1.65,0,2*PI);c.fill();
+        line('#68303b',2.7,a+3,b+7,a+3,b+8);
+      }
+      line('#fff3dc',.93,a,b,a,b+9);
+      c.strokeStyle=trim;c.lineWidth=.86;c.beginPath();c.moveTo(a,b);
+      c.quadraticCurveTo(a+1,b-5,a+7,b-5);c.stroke();
+    }
+    line(trim,1.2,-29,-26,17,-10);line(trim,1.1,-29,-17,26,2);
+    line(trim,1,17,-10,17,0);line(trim,1,17,-10,24,-16);
+    if(mode===1){
+      for(let i=0;i<7;i++){
+        const a=i*6-24,b=i*2.1-32;
+        shape(i%2?'#ff7620':'#fff2b2',a,b,a+6,b+2,a+2,b+5+sin(t*4+i));
+      }
+    }
+    if(night){
+      for(let i=0;i<3;i++){
+        const a=-14+i*14,b=-31+i*5;
+        halo(a,b,9,8,light,.88);
+        line(trim,1,a,b,a,b+5);
+        shape(light,a-4,b-5,a-1,b-3,a,b-6,a+2,b-3,a+4,b-5,a+3,b,a,b+1,a-3,b);
+      }
+    }
+    line('#57322a',1,-31,-17,-31,-35);
+    for(let i=0;i<3;i++){
+      const b=-35+i*2.1,dy=1.4*sin(t*3);
+      shape(['#c52636','#fff','#214688'][i],-31,b,-41,b+dy,-41,b+dy+2.2,-31,b+2.2);
+    }
+    c.restore();
+  }
   function street(g){
     const mode=g.inferno?2:g.fever?1:0,t=festivalTime(g);
     const motion=festivalMotion(),power=motion==='full'?1:motion==='gentle' ? .35 : 0;
@@ -189,17 +277,7 @@ function createAmsterdamScene({ctx:c,images,berlin,festivalMotion,festivalTime,f
     c.drawImage(images.amsterdam_street,mode*512+1,0,510,1024,0,0,390,700);
     if(mode!==2 || !power)shows.delete(g);
     cityDetails(mode,t);
-    if(!mode){
-      // A small canal launch in the open water between the two railings.
-      c.save();c.translate(361+power*9*sin(t*.38),283+power*1.3*sin(t*2));
-      c.fillStyle='#21416170';c.beginPath();c.ellipse(0,6,17,2,0,0,2*PI);c.fill();
-      c.fillStyle='#fff7d8';c.fillRect(-12,-6,24,7);
-      c.fillStyle='#426277';
-      for(let j=-10;j<=8;j+=6)c.fillRect(j,-5,4,5);
-      c.fillStyle='#be5031';c.fillRect(-13,-8,26,2);
-      c.beginPath();c.moveTo(-18,0);c.lineTo(18,0);c.lineTo(12,5);c.lineTo(-11,5);c.fill();
-      c.fillStyle='#fff';c.fillRect(-16,1,32,1);c.restore();
-    }
+    canalBoat(mode,t);
     if(power){
       c.save();c.globalCompositeOperation='screen';
       for(let i=0;i<46;i++){
