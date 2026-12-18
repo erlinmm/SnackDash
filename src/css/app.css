@@ -1067,3 +1067,49 @@ html:lang(zh-Hans) .city-name,html:lang(zh-Hans) .passport-title h3{letter-spaci
  #selectedTitle{font-size:14px}
  .app:not(.in-game) .tour-section{margin-top:8px}
 }
+
+#homeModes{display:flex;gap:6px;flex:1;justify-content:center}
+#homeModes button{border:1px solid #ecbc8b;border-radius:11px;padding:6px 12px;color:#733914;background:#fff1d9;min-height:40px;font-size:14px;font-weight:850}
+#homeModes #dailyBtn{color:#075548;background:#d9f5e9;border-color:#8dcdb6}
+#dailyBtn.done:after{content:" ✓"}
+@media(max-width:530px){
+ .world-header>div:first-child{display:none}
+ #homeModes{justify-content:flex-start}
+ #homeModes button{flex:1;padding:4px;font-size:13px}
+}
+@media(max-height:600px){
+ .app:not(.in-game) .topbar{margin-bottom:3px}
+ .app:not(.in-game) .tour-section{margin-top:5px}
+ #homeModes button{min-height:34px}
+}
+#modePanel{width:min(94vw,500px);max-height:90vh;max-height:90dvh;overflow:auto;overscroll-behavior:contain;margin:auto;padding:clamp(14px,4vw,24px);background:#fff9ed;color:#1e3051;border:2px solid #efcdab;border-radius:23px;text-align:center;box-shadow:0 14px 60px #08133155;font:600 1rem/1.4 system-ui;overflow-wrap:anywhere}
+#modePanel::backdrop{background:#0e1c40ac}
+#modePanel h2{font-size:1.4em;margin:0;line-height:1.15;outline:none}
+#modePanel p{margin:12px 0;white-space:pre-line}
+#modePanel .modeRow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:10px 0}
+#modePanel button,#modePanel input{font:inherit;border-radius:14px;min-width:0;min-height:50px;padding:9px 12px;flex:1 1 auto;color:#233756;background:white;border:2px solid #eed7bc;box-shadow:0 3px #edd8ba}
+#modePanel .primary{background:#176957;color:white;border-color:#176957;box-shadow:0 3px #104838}
+#modePanel .soft{background:#ffe1bd;border-color:#ffb673}
+#modePanel .menuItem{flex-basis:100%;text-align:left;padding:15px}
+#modePanel .menuItem:after{content:"›";float:right}
+#modePanel .equation{background:#20325c;color:white;letter-spacing:.02em;padding:16px 8px;border-radius:17px;font-size:1.42em;font-weight:800}
+#modePanel .choice{font-size:1.4em;min-height:62px;flex:1 1 22%}
+#modePanel .status{color:#04614e;background:#dcf6eb;padding:12px;border-radius:12px}
+#modePanel.calm button{min-height:56px;min-width:56px}
+#modePanel.calm :is(.choice,.equation){font-size:var(--type,1.5rem)}
+#modePanel .stampRow{text-align:left;border-top:1px solid #e7c9ad;padding-top:9px}
+#modePanel button:focus-visible{outline:3px solid #146996;outline-offset:2px}
+#modePanel .modeHead{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:14px;text-align:left}
+#modePanel .modeHead button{flex:none}
+#modePanel button:active{transform:translateY(2px);box-shadow:none}
+@media(prefers-reduced-motion:no-preference){
+ #modePanel .status{animation:modeStep .2s ease-out}
+ @keyframes modeStep{from{opacity:.6;transform:translateY(4px)}}
+}
+#moreBtn.earned:after{content:" 🏅"}
+#modePanel .bibChoice{background:linear-gradient(#e1f6ff,#fff 74%);padding:4px 6px}
+#modePanel .bibChoice:nth-child(2){background:linear-gradient(#ffead4,#fff 74%)}
+#modePanel .bibChoice:nth-child(3){background:linear-gradient(#eae3ff,#fff 74%)}
+#modePanel .bibChoice canvas{width:min(100%,72px);display:block;margin:auto}
+#modePanel summary{padding:12px 0;cursor:pointer;color:#344666}
+#homeModes{margin-right:6px}

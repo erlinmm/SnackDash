@@ -52,7 +52,7 @@
         </div>
         <button class="btn btn-primary" id="startBtn" type="button" aria-describedby="selectedTitle"><span id="launchText"></span> <span aria-hidden="true">➜</span></button>
       </section>
-      <nav id="homeModes" hidden></nav>
+
 
       <section class="instructions" aria-label="How to play" data-i18n-aria-label="intro.howToPlay">
         <div class="instruction"><span class="instruction-emoji">1️⃣</span><span data-i18n="instructions.step1">The staff member picks up supplies. Tap a table item to swap it with the one in hand.</span></div>
@@ -63,6 +63,10 @@
       <section class="tour-section" aria-label="World tour city map">
         <div class="section-header world-header">
           <div><span class="eyebrow" data-i18n="intro.tourKicker">✦ THE GREAT SNACK TOUR ✦</span><h2 data-i18n="intro.world">5 cities · 50 races</h2></div>
+          <nav id="homeModes">
+            <button id="dailyBtn" type="button" data-i18n="home.daily">Daily 3</button>
+            <button id="moreBtn" type="button" data-i18n="home.more">More games</button>
+          </nav>
           <div class="progress-badge" id="progressBadge">0 / 50</div>
         </div>
         <p class="world-subtitle" data-i18n="intro.worldSubtitle">More cities coming soon!</p>
@@ -222,6 +226,14 @@
   <!-- BUILD:PROGRESS -->
   <!-- BUILD:PORTRAIT -->
   <!-- BUILD:TUTORIAL -->
+  <dialog id="modePanel" aria-labelledby="modeTitle"></dialog>
+  <!-- BUILD:PRACTICE -->
+  <!-- BUILD:CALM -->
+  <!-- BUILD:DAILY -->
+  <!-- BUILD:PUZZLES -->
+  <!-- BUILD:CITY_MISSIONS -->
+  <!-- BUILD:RELAY -->
+  <!-- BUILD:MODES -->
   <!-- BUILD:GAME -->
 </body>
 </html>

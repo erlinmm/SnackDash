@@ -1072,6 +1072,15 @@ function createTokyoRenderer({
   previewStaff(0);
 
   // Reuse the race's own street plate, including the daytime crop for atlases.
+  function previewRunner(canvas,index){
+    const sheet=images['run'+(index+1)];
+    function paint(){
+      const w=sheet.naturalWidth/8,h=w*4/3;
+      if(w)canvas.getContext('2d').drawImage(sheet,2*w,2*h,w,h,0,0,144,192);
+    }
+    if(sheet.complete)paint();
+    else sheet.addEventListener('load',paint,{once:true});
+  }
   let tourCity;
   function previewTour(city){
     if(tourCity===city)return;
@@ -1265,5 +1274,5 @@ function createTokyoRenderer({
     seoul.foreground(game, festivalMotion(), []);
   }
 
-  return {berlin, amsterdam, london, seoulFallback, previewStaff, previewTour, bibAt, ready: () => imageCount > 0 && loaded === imageCount, street, athletes, tray, trayHitY, tableSlot, hand: game => staffPose(game, game.throwing?.elapsed ?? Infinity).grip, staff, item, launch, reach, target, impact};
+  return {berlin, amsterdam, london, seoulFallback, previewStaff, previewTour, previewRunner, bibAt, ready: () => imageCount > 0 && loaded === imageCount, street, athletes, tray, trayHitY, tableSlot, hand: game => staffPose(game, game.throwing?.elapsed ?? Infinity).grip, staff, item, launch, reach, target, impact};
 }

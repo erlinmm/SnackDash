@@ -399,6 +399,7 @@
   const tokyo = createTokyoRenderer({
     ctx, roundedRect, label, runnerScale, runnerVisualOffset, reducedMotion:calm, festivalMotion, highContrast:()=>prefs.contrast, drawThrownSupply, drawFeedback
   });
+  TourModes.previewRunner=tokyo.previewRunner;
   const SKIN=['#f7d6ae','#e8b990','#d59a70','#bd7957','#986344','#6d4736','#f0c49c','#a66d4f'];
   const HAIR=['#302636','#533a2c','#221f2b','#85603b','#cc784c','#423c4b','#805045'];
   const SHIRTS=['#f0a942','#71c7d7','#e47688','#a2c792','#a9a0db','#ef8c64','#7baad8','#e5bf65','#c78eb2'];
@@ -880,6 +881,7 @@
   class Marathon {
     constructor(config,rules){
       this.rules=rules;
+      this.mission=rules.official && TourModes.tracker(config.cityIndex);
       const seed=rules.seed;
       this.config=config;this.rng=seededRandom(seed);this.director=new NumberDirector(config,this.rng);
       // Independent RNG: reaction diversity must not affect bibs or scoring.
@@ -1050,6 +1052,7 @@
       r.look.height=lead.look.height;
       r.lane=lead.lane;
       r.gateRow=lead.gateRow;
+      r.entered=true;
       delete lead.stridePace;
       this.runners.push(Object.assign(lead,r));
     }
@@ -1440,6 +1443,11 @@
         const runner=this.runners.find(r=>r.id===t.runnerId) || this.departing.find(r=>r.id===t.runnerId);
         if(!runner)throw Error('Throw target disappeared during flight');
         const yes=matches(t.supply.number,t.bib??runner.number);
+        if(this.mission && this.mission(runner,t.supply.number,yes)){
+          TourModes.award(this.config.cityIndex);
+          this.newSkill=true;
+          this.mission=null;
+        }
         if(this.followup)tutorial.record(this.followup,runner.id,yes);
         const fxX=this.runnerX(runner),fxY=this.runnerY(runner)+runnerVisualOffset(runner)-18*runnerScale(runner);
         const previousMode=this.inferno?'inferno':this.fever?'fever':'normal';
@@ -1688,6 +1696,7 @@
       const city=CITIES[this.config.cityIndex];
       $('resultKicker').textContent=tr(won?'result.complete':'result.timeUp');
       $('resultHeading').textContent=tr(won?(this.config.level===100?'result.world':'result.super'):'result.retry');
+      if(this.newSkill)$('resultHeading').textContent+=' 🏅';
       const finalScore=shortScoreText(this.score,2);
       const exactScore=fullScoreText(this.score);
       $('resultScore').replaceChildren();

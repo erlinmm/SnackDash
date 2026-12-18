@@ -20,6 +20,13 @@ SOURCES = {
     '<!-- BUILD:PROGRESS -->': ('src/js/progress.js', '<script>\n', '</script>'),
     '<!-- BUILD:PORTRAIT -->': ('src/js/portrait.js', '<script>\n', '</script>'),
     '<!-- BUILD:TUTORIAL -->': ('src/js/tutorial.js', '<script>\n', '</script>'),
+    '<!-- BUILD:PRACTICE -->': ('src/js/practice.js', '<script>\n', '</script>'),
+    '<!-- BUILD:CALM -->': ('src/js/calm.js', '<script>\n', '</script>'),
+    '<!-- BUILD:DAILY -->': ('src/js/daily.js', '<script>\n', '</script>'),
+    '<!-- BUILD:PUZZLES -->': ('src/js/puzzles.js', '<script>\n', '</script>'),
+    '<!-- BUILD:CITY_MISSIONS -->': ('src/js/city_missions.js', '<script>\n', '</script>'),
+    '<!-- BUILD:RELAY -->': ('src/js/relay.js', '<script>\n', '</script>'),
+    '<!-- BUILD:MODES -->': ('src/js/modes.js', '<script>\n', '</script>'),
     '<!-- BUILD:GAME -->': ('src/js/game.js', '<script>\n', '</script>'),
 }
 

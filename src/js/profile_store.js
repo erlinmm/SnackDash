@@ -198,6 +198,8 @@
       }catch(_){warn();return false;}
     }
     return Object.freeze({id,load,save,erase,recordsByLevel,
+      activities:()=>get('activitiesV1'),
+      saveActivities:value=>put('activitiesV1',value),
       lastRace:()=>{
         const n=get('lastRace');
         return Number.isInteger(n)&&level(n)?n:null;

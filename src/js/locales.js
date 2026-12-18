@@ -8,6 +8,8 @@
   const races=cities*10;
   const i18n=root.GameI18n;
   i18n.registerLocale('en-GB',{
+    'home.daily':'Daily 3',
+    'home.more':'More games',
     'rewards.same':"Same runner bonus",
     'stamp.intro':'12 hits · ≥70%',
     'stamp.target':'🥉 1,000 to pass',
@@ -280,6 +282,8 @@
     "pwa.status.failed": "Could not switch versions yet. Please try again.",
   },{label:'English'});
   i18n.registerLocale('zh-Hans',{
+    'home.daily':'每日三投',
+    'home.more':'更多玩法',
     'rewards.same':"同一跑者追投奖励",
     'stamp.intro':'命中 12 次 · ≥70%',
     'stamp.target':'🥉 1,000 分通关',

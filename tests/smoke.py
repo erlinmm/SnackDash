@@ -1659,19 +1659,21 @@ async def check_tokyo_runner_actions(browser):
 async def check_home_resume(browser):
     page=await browser.new_page(viewport={'width':320,'height':568},reduced_motion='reduce')
     await page.context.set_offline(True)
+    await page.add_init_script("Object.defineProperty(Element.prototype,'requestFullscreen',{value:undefined})")
     await page.goto(HTML.as_uri())
     label=page.locator('#launchText')
-    assert await label.inner_text()=='Play'
+    assert await label.text_content()=='Play'
     await page.locator('.level-tile').nth(6).click()
     await page.locator('#startBtn').click()
+    assert await page.evaluate("SnackProfile.lastRace()") == 7
     await page.locator('#levelsBtn').click()
     await page.locator('.level-tile').nth(2).click()
-    assert await label.inner_text()=='Play'
+    assert await label.text_content()=='Play'
     await page.reload()
-    assert await label.inner_text()=='Continue'
+    assert await label.text_content()=='Continue'
     assert await page.locator('.level-tile').nth(6).get_attribute('aria-pressed')=='true'
     await page.locator('#languageSelect').select_option('zh-Hans')
-    assert await label.inner_text()=='继续巡回'
+    assert await label.text_content()=='继续巡回'
     await assert_selection_fits(page,320,568)
     for slot,event in [('panda',1),('fox',7)]:
         await page.locator('#profileBtn').click()
