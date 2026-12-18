@@ -871,7 +871,7 @@ async def check_city_mode_rendering(browser):
         combo=(5,10,0)[city%3]
         await mode_picker.select_option(str(combo))
         await page.locator('.city-stop').nth(city).click()
-        assert await page.locator('#tokyoStaff').is_visible() == (city in (0, 1, 2, 3))
+        assert await page.locator('#tokyoStaff').is_visible() == (city in (0, 1, 2, 3, 4))
         await page.locator('#startBtn').click()
         assert await page.evaluate("() => {const g=SnackDashDebug.getGame();return [g.combo,g.maxCombo,g.fever,g.inferno]}")==[combo,combo,combo>=5,combo>=10]
         result=await page.evaluate("""(city) => {
