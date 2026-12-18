@@ -71,7 +71,10 @@ async def check(url, live, next_site):
         await page.locator('#levelsBtn').click()
         await page.locator('#pwaUpdatePanel').wait_for(state='visible')
         await page.locator('#pwaApply').click()
-        await page.wait_for_function("(v)=>document.querySelector('meta[name=snackdash-version]').content===v",arg=new,timeout=20000)
+        # The version tag appears before the game and its save API are loaded.
+        ready="""v=>document.querySelector('meta[name=snackdash-version]')?.content===v &&
+          typeof window.SnackDashDebug?.getPrefs==='function'"""
+        await page.wait_for_function(ready,arg=new,timeout=20000)
         assert await page.locator('#pwaUpdatePanel').is_hidden()
         # No interruption in the other tab; it can update on its own terms.
         assert await second.locator('meta[name="snackdash-version"]').get_attribute('content') == old
@@ -79,7 +82,7 @@ async def check(url, live, next_site):
         await second.locator('#levelsBtn').click()
         await second.locator('#pwaUpdatePanel').wait_for(state='visible')
         await second.locator('#pwaApply').click()
-        await second.wait_for_function("(v)=>document.querySelector('meta[name=snackdash-version]').content===v",arg=new,timeout=20000)
+        await second.wait_for_function(ready,arg=new,timeout=20000)
         prefs=await page.evaluate("window.SnackDashDebug.getPrefs()")
         assert prefs['best']['9']==10 and prefs['sound'] is False
         assert prefs['unlockedCities']==2 and prefs['invitationsAcknowledged']==[1]
