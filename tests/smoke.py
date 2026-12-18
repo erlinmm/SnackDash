@@ -34,7 +34,9 @@ async def check(browser, width, height):
     assert await page.locator('#languageSelect').input_value() == 'en-GB'
     assert await page.locator('#languageSelect option[value="zh-Hans"]').text_content() == '简体中文'
     await page.locator('#languageSelect').select_option('zh-Hans')
-    assert await page.locator('[data-i18n="intro.pickRace"]').text_content() == '选择比赛'
+    assert await page.locator('#cityDetail').get_attribute('aria-label') == '选择比赛'
+    assert await page.locator('[data-i18n="intro.pickRace"]').text_content() == '🌸 0/10 · 命中 12 次 · ≥70%'
+    assert await page.locator('#cityEventRange').text_content() == '🌸 或 🥉 通关'
     assert await page.evaluate("document.documentElement.lang") == 'zh-Hans'
     assert await page.locator('.city-stop').first.locator('.city-name').text_content() == '东京'
     assert await page.locator('.city-stop').first.locator('.city-skyline').text_content() == '东京塔'
@@ -63,7 +65,9 @@ async def check(browser, width, height):
     await page.locator('#howToPlayClose').click()
     assert not await page.locator('#howToPlayDialog').is_visible()
     await page.locator('#languageSelect').select_option('en-GB')
-    assert await page.locator('[data-i18n="intro.pickRace"]').text_content() == 'CHOOSE YOUR RACE'
+    assert await page.locator('#cityDetail').get_attribute('aria-label') == 'CHOOSE YOUR RACE'
+    assert await page.locator('[data-i18n="intro.pickRace"]').text_content() == '🌸 0/10 · 12 hits · ≥70%'
+    assert await page.locator('#cityEventRange').text_content() == '🌸 or 🥉 to pass'
     assert await page.locator('.city-stop').first.locator('.city-name').text_content() == 'TOKYO'
     assert await page.locator('#howToPlayBtn').text_content()=='How to play'
     await page.locator('#howToPlayBtn').click()
