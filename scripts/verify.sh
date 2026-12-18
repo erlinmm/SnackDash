@@ -10,6 +10,7 @@ python scripts/build.py --profile preview --output dist/preview.html
 python scripts/build.py --profile full-tour --output dist/full-tour.html
 python scripts/build_pwa.py dist/Snack_Dash.html site
 node --check site/sw.js
+python tests/portrait.py
 python tests/smoke.py
 python tests/pwa_smoke.py
 python tests/pwa_update.py

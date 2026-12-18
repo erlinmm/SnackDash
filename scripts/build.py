@@ -17,6 +17,7 @@ SOURCES = {
     '<!-- BUILD:LOCALES -->': ('src/js/locales.js', '<script>\n', '</script>'),
     '<!-- BUILD:MATH -->': ('src/js/math.js', '<script>\n', '</script>'),
     '<!-- BUILD:REACTIONS -->': ('src/js/reactions.js', '<script>\n', '</script>'),
+    '<!-- BUILD:PORTRAIT -->': ('src/js/portrait.js', '<script>\n', '</script>'),
     '<!-- BUILD:GAME -->': ('src/js/game.js', '<script>\n', '</script>'),
 }
 

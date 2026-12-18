@@ -1063,7 +1063,7 @@ async def check_selection_only(browser, width, height):
 
 
 async def check_landscape_fallback(browser, width, height):
-    """Landscape is unsupported for layout, but browser fallback must not crash.
+    """A mouse-only desktop can display the upright game in a wide window.
 
     Installed PWA and supported fullscreen browsers request portrait orientation.
     Desktop/unsupported browsers may still open the HTML in a wide viewport:

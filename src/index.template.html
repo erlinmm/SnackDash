@@ -195,6 +195,14 @@
       <p class="game-footnote" data-i18n="instructions.footnote">5 Combo → Fever · 10 Combo → Inferno. Tap table items to swap. FEVER: Combo² × 3^(prior hits); INFERNO: Combo² × (Combo−9) × 4^(prior hits); misses end bonus mode without a penalty.</p>
     </section>
   </main>
+  <dialog id="portraitPrompt" aria-labelledby="portraitTitle" aria-describedby="portraitHint">
+    <svg viewBox="0 0 96 96" width="80" height="80" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="28" y="12" width="40" height="72" rx="8"/>
+      <path d="M44 75h8M8 43a37 37 0 0 1 12-23m-12 8 12-8 1 14M88 53a37 37 0 0 1-12 23m12-8-12 8-1-14" stroke="#ef6247"/>
+    </svg>
+    <h2 id="portraitTitle" data-i18n="rotate.title">Turn your device upright</h2>
+    <p id="portraitHint" data-i18n="rotate.hint">Play in portrait. Your race will wait for you.</p>
+  </dialog>
   <!-- BUILD:CONFIG -->
   <!-- BUILD:CAPABILITIES -->
   <!-- BUILD:RULES -->
@@ -204,6 +212,7 @@
   <!-- BUILD:LOCALES -->
   <!-- BUILD:MATH -->
   <!-- BUILD:REACTIONS -->
+  <!-- BUILD:PORTRAIT -->
   <!-- BUILD:GAME -->
 </body>
 </html>

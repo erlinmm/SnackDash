@@ -6,6 +6,8 @@
   const display=root.SnackBuild?.brand.display||'Snack Dash';
   const i18n=root.GameI18n;
   i18n.registerLocale('en-GB',{
+    'rotate.title':'Turn your device upright',
+    'rotate.hint':'Play in portrait. Your race will wait for you.',
     'profile.title':"Local players",
     'profile.clear':"Clear this player's race counts",
     'profile.delete':"Delete this player's data",
@@ -214,6 +216,8 @@
     "pwa.status.failed": "Could not switch versions yet. Please try again.",
   },{label:'English'});
   i18n.registerLocale('zh-Hans',{
+    'rotate.title':'请将设备转回竖屏',
+    'rotate.hint':'游戏采用竖屏模式。比赛已开始时，横屏会自动暂停。',
     'profile.title':"本机玩家",
     'profile.clear':"清除当前玩家的统计",
     'profile.delete':"删除当前玩家的数据",

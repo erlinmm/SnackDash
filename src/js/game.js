@@ -2522,9 +2522,10 @@
       document.body.appendChild(result);
       result.classList.add('mobile-fullscreen');
     }
+    const visible=window.visualViewport;
+    const heightPx=visible && visible.scale===1 ? visible.height : window.innerHeight;
+    if(heightPx>0)app.style.setProperty('--game-height',Math.floor(heightPx)+'px');
     if(app.classList.contains('in-game')){
-      const vv=window.visualViewport;
-      app.style.setProperty('--game-height',Math.floor(vv?vv.height:window.innerHeight)+'px');
       const style=getComputedStyle(screen);
       const gap=parseFloat(style.rowGap||style.gap)||0;
       const landscape=window.innerWidth>window.innerHeight && window.innerHeight<620 && window.innerWidth>=560;
@@ -2537,7 +2538,8 @@
       const height=Math.max(1,Math.floor(maxHeight-border));
       const width=Math.max(1,Math.floor(Math.min(maxWidth-border,height*W/H*(mobile?1.32:1))));
       stage.style.width=(width+border)+'px';
-      stage.style.height=mobile?(Math.min(height,Math.round(width*H/W))+border)+'px':'';
+      stage.style.height=(Math.min(height,Math.round(width*H/W))+border)+'px';
+      screen.style.setProperty('--road-width',(width+border)+'px');
     }
     const ratio=Math.min(window.devicePixelRatio||1,2.5);
     if(canvas.width!==Math.round(W*ratio)||canvas.height!==Math.round(H*ratio)){
@@ -2552,7 +2554,7 @@
     ||navigator.standalone===true
     ||(window.matchMedia('(display-mode: fullscreen)').matches&&!fullscreenIsActive());
   function enterRaceFullscreen(){
-    if(standalone())return;
+    if(portraitBlocked()||standalone())return;
     const root=document.documentElement;
     if(document.fullscreenElement||document.webkitFullscreenElement)return;
     const request=root.requestFullscreen||root.webkitRequestFullscreen;
@@ -2593,7 +2595,7 @@
     showPendingCityInvitation();
   }
   function startLevel(level){
-    if(!isOpen(level))return;
+    if(portraitBlocked()||!isOpen(level))return;
     resetPasswordQueue();
     stage.style.transform='';selected=level;selectedCity=Math.floor((level-1)/10);savePrefs();lastHudText='';
     $('menuScreen').classList.add('hidden');$('gameScreen').classList.remove('hidden');$('app').classList.add('in-game');
@@ -2684,8 +2686,9 @@
     const label=tr(prefs.sound?'game.soundOff':'game.soundOn');$('soundBtn').title=label;$('soundBtn').setAttribute('aria-label',label);
   }
   canvas.addEventListener('pointerdown',ev=>{
-    if(!game)return;
+    if(!game || portraitBlocked() || ev.isPrimary===false || ev.button>0)return;
     ev.preventDefault();const bounds=canvas.getBoundingClientRect();
+    if(!bounds.width || !bounds.height)return;
     const x=(ev.clientX-bounds.left)/bounds.width*W,y=(ev.clientY-bounds.top)/bounds.height*H;
     if(game.phase==='paused'){
       if(x>=48&&x<=W-48&&y>=255&&y<=419)game.pause();
@@ -2693,6 +2696,14 @@
     }
     if(game.trySwap(x,y))return;
     game.tryThrow(x,y);
+  });
+  const portraitBlocked=window.SnackPortrait.watch(window,$('portraitPrompt'),()=>{
+    if(game && ['playing','countdown'].includes(game.phase))game.pause();
+  },()=>{
+    // Keep the pause screen until the player explicitly resumes.
+    prevFrame=performance.now();
+    sizeScene();
+    requestAnimationFrame(sizeScene);
   });
   window.addEventListener('resize',sizeScene);
   if(window.visualViewport)window.visualViewport.addEventListener('resize',sizeScene);
@@ -2714,6 +2725,7 @@
     else if(!document.hidden)requestPortraitOrientation();
   });
   document.addEventListener('keydown',ev=>{
+    if(portraitBlocked())return;
     if(ev.code==='Escape' &&game&&game.phase==='paused'){game.pause();}
     else if((ev.code==='Space'||ev.code==='KeyP')&&game&&['playing','paused','countdown'].includes(game.phase)){
       if(ev.target===document.body){ev.preventDefault();game.pause();}
@@ -2721,7 +2733,7 @@
   });
   function frame(time){
     const dt=Math.min(.05,Math.max(0,(time-prevFrame)/1000));prevFrame=time;
-    if(game){try{game.update(dt);game.draw();}catch(e){console.error('Game error:',e);showMessage(tr('game.restart'),3500);game.phase='paused';}}
+    if(game && !portraitBlocked()){try{game.update(dt);game.draw();}catch(e){console.error('Game error:',e);showMessage(tr('game.restart'),3500);game.phase='paused';}}
     requestAnimationFrame(frame);
   }
   reconcileCityUnlocks();

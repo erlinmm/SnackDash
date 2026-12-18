@@ -4,7 +4,7 @@ Base commit 344da2c321f3c3e0b583b792c3d9457382d55b72 on Main3. The default tour 
 
 ## Verification and rollback
 
-Use Node 20 and Python 3.11 with Playwright 1.58 and its Chromium binary. Run `bash scripts/verify.sh`. This entry point never publishes. Both GitHub workflows require it. A push to feature/m1-foundation is eligible for validation only. The release workflow still requires an explicit version tag or dispatch. The default game ZIP contains only the production HTML.
+Use Node 20 and Python 3.11 with Playwright 1.58 and its Chromium and WebKit binaries. Run `bash scripts/verify.sh`. This entry point never publishes. Both GitHub workflows require it. A push to feature/m1-foundation is eligible for validation only. The release workflow still requires an explicit version tag or dispatch. The default game ZIP contains only the production HTML.
 
 | Build command | Cities | Initial debug | Local storage |
 |---|---:|---|---|
@@ -40,3 +40,12 @@ Only completed official runs contribute local counts of races, correct and incor
 The original checkout passed 26 Node and 4 Python tests. The expanded clean tree passed 34 Node and 7 Python tests, JS syntax checks, the three HTML builds, production ZIP and PWA packaging. A temporary throwing test caused each workflow's local verification command to return failure. It was removed and is absent from the committed tree. The Node Canvas exercise verified the held supply, swaps and a matching throw across the fifty openings for both volunteers. A separate simulated menu check loaded 39 stamps, finished race 40 and entered 41 with 40 stamps.
 
 The original and updated Playwright runs both stopped at launch because the runner lacked Chromium. No device, network-capture or service-worker acceptance result is claimed here.
+
+
+### Portrait devices
+
+Touchscreens use portrait gameplay. A wide touch viewport shows a localized rotation dialog even when the platform offers no orientation lock. An active race or countdown pauses and requires a tap to resume after returning upright. Previously paused games remain paused. Keyboard and mouse-only desktops retain the existing wide-window fallback.
+
+Run `python tests/portrait.py` after building the offline HTML. The test exercises six WebKit and six Chromium touch viewports, from 320 × 568 to 1024 × 1366 and 960 × 1536. It covers wide launch, profile controls, touchscreen swaps, rotation during play, frozen time and score, manual resume and return to the menu. The shared verification script runs this test alongside the existing five-city and PWA tests.
+
+Before device sign-off, check Safari and the Home Screen app on an iPhone and iPad, Chrome on an Android phone and tablet, and Samsung Internet. Check both languages and browser toolbar expansion, display cutouts, gesture bars, and rotation during countdown, play, pause and results. Engine emulation does not verify device-specific system UI or touch behavior.
