@@ -1,5 +1,6 @@
 """Real touch input in the standalone guide, including the transition into the tour."""
 import os
+import time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -16,7 +17,11 @@ with sync_playwright() as p:
             page.on('console',lambda m:errors.append(m.text[:180]) if m.type=='error' else None)
             page.add_init_script("""for(const n of ['requestFullscreen','webkitRequestFullscreen'])
                 Object.defineProperty(Element.prototype,n,{value:undefined});""")
-            page.goto(URL)
+            # Match the full offline load budget in portrait.py. Keep the
+            # 20-second action timeout for all teaching and replay checks.
+            started=time.monotonic()
+            page.goto(URL,wait_until='load',timeout=90000)
+            print(f'{engine.name} {w} tutorial loaded in {time.monotonic()-started:.2f}s',flush=True)
             if w in (320,768):
                 page.select_option('#languageSelect','zh-Hans')
             def tap(selector):
