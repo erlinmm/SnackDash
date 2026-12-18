@@ -224,9 +224,7 @@ async def check_fullscreen_flow(browser):
 
 def full_tour_fixture():
     """Keep exercising future-city gameplay and invitations separately."""
-    source = HTML.read_text(encoding='utf-8')
-    assert source.count('const releasedCities = 5;') == 1
-    return source.replace('const releasedCities = 5;', 'const releasedCities = 10;')
+    return HTML.with_name('full-tour.html').read_text(encoding='utf-8')
 
 
 async def check_seoul(browser):
@@ -811,7 +809,7 @@ async def check_city_invitation(browser):
     await page.locator('#cityInvitationLater').click()
     assert await page.locator('#cityInvitationOverlay').is_hidden()
     assert await page.evaluate('window.SnackDashDebug.getUnlockedCities()')==2
-    state=await page.evaluate("""() => JSON.parse(localStorage.getItem('snackDashSaveV2'))""")
+    state=await page.evaluate("""() => JSON.parse(localStorage.getItem('full-tour:snackDashSaveV2'))""")
     assert state['unlockedCities']==2 and 1 in state['invitationsAcknowledged'],state
     assert all(state['best'][str(i)]>=1000 for i in range(1,11))
 
@@ -829,8 +827,8 @@ async def check_city_invitation(browser):
       sessionStorage.setItem('invitationTestSeeded','1');
       const best={};
       for(let i=11;i<=20;i++)best[i]=1000;
-      localStorage.setItem('snackDashSaveV2',JSON.stringify({
-        best:{...JSON.parse(localStorage.getItem('snackDashSaveV2')||'{}').best,...best},
+      localStorage.setItem('full-tour:snackDashSaveV2',JSON.stringify({
+        best:{...JSON.parse(localStorage.getItem('full-tour:snackDashSaveV2')||'{}').best,...best},
         selectedCity:1,sound:true,unlockedCities:2,
         invitationsAcknowledged:[1]
       }));
@@ -1674,6 +1672,9 @@ async def main():
         await check_illustrated_bibs(browser, city=1)
         await check_illustrated_bibs(browser, city=2)
         await check_illustrated_bibs(browser, city=3)
+        await check_illustrated_bibs(browser, city=4)
+        from five_city import matrix
+        await matrix(browser, HTML)
         await check_tokyo_roster(browser)
         await check_tokyo_runner_actions(browser)
         print('Tokyo runner reach, catch, miss, Fever and Inferno passed')

@@ -46,7 +46,15 @@ def tokyo_renderer() -> str:
     return full + '\n' + renderer.replace('/* TOKYO_IMAGES */ {}', json.dumps(images))
 
 
-def build(destination: Path, *, amsterdam_preview=False) -> Path:
+PROFILES = ('production', 'preview', 'full-tour')
+
+
+def build(destination: Path, *, profile='production') -> Path:
+    if profile not in PROFILES:
+        raise ValueError(profile)
+    config = dict(profile=profile, releasedCities=10 if profile=='full-tour' else 5,
+                  debug=profile=='preview', namespace='' if profile=='production' else profile+':')
+
     page = (ROOT / 'src/index.template.html').read_text(encoding='utf-8')
     for marker, (filename, prefix, suffix) in SOURCES.items():
         if page.count(marker) != 1:
@@ -59,11 +67,8 @@ def build(destination: Path, *, amsterdam_preview=False) -> Path:
         page = page.replace(marker, f'{prefix}{content}{suffix}')
     if any(marker in page for marker in SOURCES):
         raise RuntimeError('Unfilled build marker')
-    if amsterdam_preview:
-        # A standalone review copy, isolated from the regular tour save.
-        page = page.replace('snackDashSaveV', 'snackDashAmsterdamPreviewV')
-        page = page.replace('let debugMode=false;', 'let debugMode=true;')
-        page = page.replace('selectedCity=clamp(prefs.selectedCity||0,0,availableCities()-1);', 'selectedCity=4;')
+    page = page.replace('<!-- BUILD:CONFIG -->', '<script>window.SnackBuild=Object.freeze(' +
+                        json.dumps(config, separators=(',', ':')) + ');</script>')
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(page, encoding='utf-8')
     return destination
@@ -73,9 +78,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, default=ROOT / 'dist/Snack_Dash.html')
     parser.add_argument('--zip', action='store_true', help='Also create dist/Snack_Dash_HTML.zip')
-    parser.add_argument('--amsterdam-preview', action='store_true')
+    parser.add_argument('--profile', choices=PROFILES, default='production')
+    parser.add_argument('--amsterdam-preview', dest='profile', action='store_const', const='preview')
     args = parser.parse_args()
-    output = build(args.output, amsterdam_preview=args.amsterdam_preview)
+    output = build(args.output, profile=args.profile)
     print(f'Built {output} ({output.stat().st_size:,} bytes)')
     if args.zip:
         archive = output.parent / 'Snack_Dash_HTML.zip'

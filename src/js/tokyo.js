@@ -1022,7 +1022,7 @@ function createTokyoRenderer({
   }
 
   // Match the V2 preference, independent of language and race progress.
-  const preference = 'snackDashTokyoPreviewStaffV1';
+  const preference = window.SnackBuild.namespace+'snackDashTokyoPreviewStaffV1';
   const choices = [...document.querySelectorAll('#tokyoStaff button')];
   let male = false;
   try { male = localStorage.getItem(preference) === 'male'; } catch (_) {}

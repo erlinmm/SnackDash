@@ -412,12 +412,12 @@
   const rr=(r,a,b)=>a+r()*(b-a);
   const randSeed=()=>((Date.now() ^ (Math.random()*0xFFFFFFFF))>>>0);
   // Release availability is independent of saved tour progress and debug mode.
-  const releasedCities = 5;
+  const releasedCities = window.SnackBuild.releasedCities;
   const illustratedCity = index => index === 0 || index === 1 || index === 2 || index === 3 || index === 4;
   const festivalModes = ['gentle', 'full', 'off'];
   let prefs=loadPrefs(), unlockedCities=prefs.unlockedCities, selectedCity=0, selected=1;
   let invitationOpenIndex=null;
-  let debugMode=false;
+  let debugMode=window.SnackBuild.debug;
   const DEBUG_TAP_SEQUENCE=[1,9,8,6];
   const passwordQueue=[];
   function resetPasswordQueue(){passwordQueue.length=0;}
@@ -444,7 +444,7 @@
     return null;
   }
 
-  selectedCity=clamp(prefs.selectedCity||0,0,availableCities()-1);
+  selectedCity=debugMode?4:clamp(prefs.selectedCity||0,0,availableCities()-1);
   selected=selectedCity*10+1;
   let game=null, prevFrame=0, lastHudText='';
   let toastTimeout=null;
@@ -475,8 +475,8 @@
 
   function loadPrefs(){
     try {
-      const old=JSON.parse(localStorage.getItem('snackDashSaveV1')||'{}');
-      const saved=JSON.parse(localStorage.getItem('snackDashSaveV2')||'null');
+      const old=JSON.parse(localStorage.getItem(window.SnackBuild.namespace+'snackDashSaveV1')||'{}');
+      const saved=JSON.parse(localStorage.getItem(window.SnackBuild.namespace+'snackDashSaveV2')||'null');
       // Preserve the prior ten level records as first-city records if needed.
       const d=saved||{best:old.best||{},sound:old.sound!==false,selectedCity:0};
       return {festivalMotion:festivalModes.includes(d.festivalMotion) ? d.festivalMotion : undefined,
@@ -492,7 +492,7 @@
   function savePrefs(){
     if(debugMode)return;
     try{prefs.selectedCity=selectedCity;prefs.unlockedCities=unlockedCities;
-      localStorage.setItem('snackDashSaveV2',JSON.stringify(prefs));}
+      localStorage.setItem(window.SnackBuild.namespace+'snackDashSaveV2',JSON.stringify(prefs));}
     catch(e){/* Offline/private browsing remains playable */}
   }
 
@@ -767,7 +767,7 @@
     [12,3],[12,4],[12,5],[12,6],[12,7],[12,8],[12,9],[12,11],
     [13,3],[13,4],[13,5],[13,6],[13,7],[13,8],[13,9],[13,10],[13,11]
   ];
-  const PRACTICE_KEY='snackDashPracticeV1';
+  const PRACTICE_KEY=window.SnackBuild.namespace+'snackDashPracticeV1';
   function readPracticeHistory(){
     try{
       const data=JSON.parse(localStorage.getItem(PRACTICE_KEY)||'{}');

@@ -1,5 +1,7 @@
 import importlib.util
 import unittest
+import json
+import re
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -10,17 +12,23 @@ spec.loader.exec_module(snack_build)
 
 
 class BuildTests(unittest.TestCase):
+    def test_profiles(self):
+        with TemporaryDirectory() as d:
+            for profile in ('production','preview','full-tour'):
+                page = snack_build.build(Path(d)/'game.html',profile=profile).read_text()
+                config = json.loads(re.search(r'window.SnackBuild=Object.freeze\((.+?)\);',page)[1])
+                self.assertEqual(config['profile'],profile)
+                self.assertEqual(config['debug'],profile=='preview')
+                self.assertEqual(config['releasedCities'],10 if profile=='full-tour' else 5)
+                self.assertEqual(config['namespace'],'' if profile=='production' else profile+':')
+                self.assertNotIn('<!-- BUILD:', page)
+
     def test_offline_single_file(self):
         with TemporaryDirectory() as d:
             output = snack_build.build(Path(d) / 'Snack_Dash.html')
             content = output.read_text(encoding='utf-8')
             self.assertIn('<canvas id="scene"', content)
             self.assertIn('LearningOpportunityDirector', content)
-            self.assertIn('let debugMode=false;', content)
-            self.assertNotIn('let debugMode=true;', content)
-            self.assertNotIn('snackDashAmsterdamPreviewV', content)
-            self.assertIn('selectedCity=clamp(prefs.selectedCity||0,0,availableCities()-1);', content)
-            self.assertEqual(content.count('<script>'), 5)
             self.assertIn('window.GameMath', content)
             self.assertIn('GameI18n', content)
             self.assertIn('GameReactions', content)

@@ -1,0 +1,353 @@
+{
+  "config": {
+    "seeds": [
+      7300,
+      7799
+    ],
+    "nCity": 5,
+    "sha256_math": "b46e8bbf4d2c9a6b19202488b779c8af98113c67ea8a39471252422abd8f99dc"
+  },
+  "all": {
+    "n": 25000,
+    "available": 22846,
+    "choice": 14867
+  },
+  "cities": [
+    {
+      "name": "tokyo",
+      "n": 5000,
+      "available": 4693,
+      "choice": 2842
+    },
+    {
+      "name": "seoul",
+      "n": 5000,
+      "available": 4510,
+      "choice": 2973
+    },
+    {
+      "name": "london",
+      "n": 5000,
+      "available": 4578,
+      "choice": 3069
+    },
+    {
+      "name": "berlin",
+      "n": 5000,
+      "available": 4553,
+      "choice": 3051
+    },
+    {
+      "name": "amsterdam",
+      "n": 5000,
+      "available": 4512,
+      "choice": 2932
+    }
+  ],
+  "pairs": 34461,
+  "top": 4.35,
+  "d5": 0,
+  "count": 84,
+  "levels": [
+    {
+      "level": 1,
+      "n": 500,
+      "available": 491,
+      "choice": 388
+    },
+    {
+      "level": 2,
+      "n": 500,
+      "available": 465,
+      "choice": 255
+    },
+    {
+      "level": 3,
+      "n": 500,
+      "available": 434,
+      "choice": 281
+    },
+    {
+      "level": 4,
+      "n": 500,
+      "available": 500,
+      "choice": 264
+    },
+    {
+      "level": 5,
+      "n": 500,
+      "available": 500,
+      "choice": 193
+    },
+    {
+      "level": 6,
+      "n": 500,
+      "available": 499,
+      "choice": 231
+    },
+    {
+      "level": 7,
+      "n": 500,
+      "available": 453,
+      "choice": 333
+    },
+    {
+      "level": 8,
+      "n": 500,
+      "available": 461,
+      "choice": 292
+    },
+    {
+      "level": 9,
+      "n": 500,
+      "available": 451,
+      "choice": 311
+    },
+    {
+      "level": 10,
+      "n": 500,
+      "available": 439,
+      "choice": 294
+    },
+    {
+      "level": 11,
+      "n": 500,
+      "available": 460,
+      "choice": 289
+    },
+    {
+      "level": 12,
+      "n": 500,
+      "available": 459,
+      "choice": 290
+    },
+    {
+      "level": 13,
+      "n": 500,
+      "available": 459,
+      "choice": 277
+    },
+    {
+      "level": 14,
+      "n": 500,
+      "available": 458,
+      "choice": 319
+    },
+    {
+      "level": 15,
+      "n": 500,
+      "available": 447,
+      "choice": 298
+    },
+    {
+      "level": 16,
+      "n": 500,
+      "available": 447,
+      "choice": 308
+    },
+    {
+      "level": 17,
+      "n": 500,
+      "available": 446,
+      "choice": 289
+    },
+    {
+      "level": 18,
+      "n": 500,
+      "available": 442,
+      "choice": 298
+    },
+    {
+      "level": 19,
+      "n": 500,
+      "available": 448,
+      "choice": 306
+    },
+    {
+      "level": 20,
+      "n": 500,
+      "available": 444,
+      "choice": 299
+    },
+    {
+      "level": 21,
+      "n": 500,
+      "available": 467,
+      "choice": 288
+    },
+    {
+      "level": 22,
+      "n": 500,
+      "available": 466,
+      "choice": 294
+    },
+    {
+      "level": 23,
+      "n": 500,
+      "available": 469,
+      "choice": 300
+    },
+    {
+      "level": 24,
+      "n": 500,
+      "available": 463,
+      "choice": 313
+    },
+    {
+      "level": 25,
+      "n": 500,
+      "available": 462,
+      "choice": 309
+    },
+    {
+      "level": 26,
+      "n": 500,
+      "available": 456,
+      "choice": 312
+    },
+    {
+      "level": 27,
+      "n": 500,
+      "available": 452,
+      "choice": 313
+    },
+    {
+      "level": 28,
+      "n": 500,
+      "available": 445,
+      "choice": 311
+    },
+    {
+      "level": 29,
+      "n": 500,
+      "available": 449,
+      "choice": 308
+    },
+    {
+      "level": 30,
+      "n": 500,
+      "available": 449,
+      "choice": 321
+    },
+    {
+      "level": 31,
+      "n": 500,
+      "available": 466,
+      "choice": 279
+    },
+    {
+      "level": 32,
+      "n": 500,
+      "available": 466,
+      "choice": 279
+    },
+    {
+      "level": 33,
+      "n": 500,
+      "available": 466,
+      "choice": 279
+    },
+    {
+      "level": 34,
+      "n": 500,
+      "available": 453,
+      "choice": 310
+    },
+    {
+      "level": 35,
+      "n": 500,
+      "available": 453,
+      "choice": 310
+    },
+    {
+      "level": 36,
+      "n": 500,
+      "available": 453,
+      "choice": 310
+    },
+    {
+      "level": 37,
+      "n": 500,
+      "available": 449,
+      "choice": 321
+    },
+    {
+      "level": 38,
+      "n": 500,
+      "available": 449,
+      "choice": 321
+    },
+    {
+      "level": 39,
+      "n": 500,
+      "available": 449,
+      "choice": 321
+    },
+    {
+      "level": 40,
+      "n": 500,
+      "available": 449,
+      "choice": 321
+    },
+    {
+      "level": 41,
+      "n": 500,
+      "available": 464,
+      "choice": 257
+    },
+    {
+      "level": 42,
+      "n": 500,
+      "available": 464,
+      "choice": 257
+    },
+    {
+      "level": 43,
+      "n": 500,
+      "available": 464,
+      "choice": 257
+    },
+    {
+      "level": 44,
+      "n": 500,
+      "available": 448,
+      "choice": 287
+    },
+    {
+      "level": 45,
+      "n": 500,
+      "available": 448,
+      "choice": 287
+    },
+    {
+      "level": 46,
+      "n": 500,
+      "available": 448,
+      "choice": 287
+    },
+    {
+      "level": 47,
+      "n": 500,
+      "available": 444,
+      "choice": 325
+    },
+    {
+      "level": 48,
+      "n": 500,
+      "available": 444,
+      "choice": 325
+    },
+    {
+      "level": 49,
+      "n": 500,
+      "available": 444,
+      "choice": 325
+    },
+    {
+      "level": 50,
+      "n": 500,
+      "available": 444,
+      "choice": 325
+    }
+  ]
+}
