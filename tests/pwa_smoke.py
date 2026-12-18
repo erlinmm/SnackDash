@@ -53,16 +53,22 @@ async def check(url):
           document.querySelector('#clearCounts').click();
           if(Object.keys(SnackProfile.counters()).length)throw Error('Clear failed');
         }""")
+        assert not await page.locator('#tokyoStaff').is_visible()
         await page.locator('#profileBtn').click()
+        await page.locator('#profiles #tokyoStaff [value=male]').click()
         async with page.expect_navigation(wait_until='load'):
             await page.locator('#avatars [value=panda]').click()
         await page.wait_for_function("window.SnackProfile?.id==='panda'")
+        assert await page.evaluate("SnackProfile.staff()==='female'")
+        assert await page.locator('#raceRecords strong').all_text_contents()==['—','🦊 1,400']
         assert await page.evaluate("!SnackProfile.load().best[1] && !SnackProfile.counters()")
         await page.locator('#profileBtn').click()
         async with page.expect_navigation(wait_until='load'):
             await page.locator('#avatars [value=fox]').click()
         await page.wait_for_function("window.SnackProfile?.id==='fox'")
         assert await page.evaluate("SnackProfile.load().best[1]===1400")
+        assert await page.evaluate("SnackProfile.staff()==='male'")
+        assert await page.locator('#raceRecords strong').all_text_contents()==['1,400','🦊 1,400']
         second=await context.new_page()
         await second.goto(url,wait_until='load')
         async def finish(tab, level, points, read):

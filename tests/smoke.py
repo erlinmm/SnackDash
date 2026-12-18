@@ -316,7 +316,9 @@ async def check_seoul(browser):
     }""")
     await page.emulate_media(reduced_motion='reduce')
     for event in range(1,11):
+        await page.locator('#profileBtn').click()
         await page.locator('#tokyoStaff button').nth(event%2).click()
+        await page.locator('#profiles form button').click()
         await page.locator('.level-tile').nth(event-1).click()
         await page.locator('#startBtn').click()
         if event == 1:
@@ -866,7 +868,7 @@ async def check_city_mode_rendering(browser):
         combo=(5,10,0)[city%3]
         await mode_picker.select_option(str(combo))
         await page.locator('.city-stop').nth(city).click()
-        assert await page.locator('#tokyoStaff').is_visible() == (city in (0, 1, 2, 3, 4))
+        assert not await page.locator('#tokyoStaff').is_visible()
         await page.locator('#startBtn').click()
         assert await page.evaluate("() => {const g=SnackDashDebug.getGame();return [g.combo,g.maxCombo,g.fever,g.inferno]}")==[combo,combo,combo>=5,combo>=10]
         result=await page.evaluate("""(city) => {
@@ -1133,12 +1135,15 @@ async def check_tokyo_staff(browser):
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
     await page.goto(HTML.as_uri())
-    staff = page.locator('#tokyoStaff')
+    assert not await page.locator('#tokyoStaff').is_visible()
+    await page.locator('#profileBtn').click()
+    staff = page.locator('#profiles #tokyoStaff')
     active = staff.locator('[aria-pressed="true"]')
     assert await active.get_attribute('value') == 'female'
     await staff.locator('[value="male"]').click()
     await page.reload()
     await page.locator('#languageSelect').select_option('zh-Hans')
+    await page.locator('#profileBtn').click()
     assert await active.get_attribute('aria-label') == '男补给员'
     assert await staff.locator('canvas').evaluate_all("""portraits => portraits.every(c =>
       c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(v => v))""")
@@ -1146,7 +1151,7 @@ async def check_tokyo_staff(browser):
     await page.reload()
     assert await active.get_attribute('value') == 'female'
     assert await page.locator('.city-stop').nth(1).is_disabled()
-    assert await staff.is_visible()
+    assert not await staff.is_visible()
     await page.evaluate("""() => {
       const buttons = [...document.querySelectorAll('#tokyoStaff button')];
       const ctx = document.getElementById('scene').getContext('2d');

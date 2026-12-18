@@ -58,7 +58,7 @@
     const put=(k,v)=>live()?write(prefix+k,JSON.stringify(v)):(warn(),false);
     const get=k=>parse(prefix+k);
     const legacy=id==='fox' && generation==='0';
-    function migrate(){
+    function migrate(legacy){
       const v2=legacy && parse(namespace+'snackDashSaveV2');
       const v1=legacy && parse(namespace+'snackDashSaveV1');
       const d=validSave(v2)?v2:validSave(v1)?v1:{};
@@ -79,7 +79,7 @@
     let initial=get('snapshot');
     if(!valid(initial)){
       initial=get('shadow');
-      if(!valid(initial))initial=migrate();
+      if(!valid(initial))initial=migrate(legacy);
       // The old keys are read-only. Never activate an unverified shadow.
       if(put('shadow',initial) && valid(get('shadow')))put('snapshot',initial);
     }
@@ -88,6 +88,33 @@
       festivalMotion:motion(settings.festivalMotion)||motion(initial.festivalMotion)};
     if(!read(base+'settings') && live())write(base+'settings',JSON.stringify(device));
     const records='tour:classic-v1:';
+    // Never switch, create or migrate inactive slots while reading a record.
+    function recordsByLevel(){
+      const players={}, owners=new Map();
+      for(const slot of slots){
+        const rev=read(base+slot+':generation')||'0';
+        const path=base+slot+':'+rev+':';
+        let snapshot=parse(path+'snapshot');
+        if(!valid(snapshot))snapshot=parse(path+'shadow');
+        if(!valid(snapshot) && slot==='fox' && rev==='0')snapshot=migrate(true);
+        players[slot]=scores(snapshot?.best);
+        owners.set(path+records,slot);
+      }
+      for(const key of keys(base)){
+        const end=key.indexOf(records);
+        if(end<0)continue;
+        const owner=owners.get(key.slice(0,end+records.length));
+        if(!owner)continue;
+        const [kind,n,v]=key.slice(end+records.length).split(':');
+        if((kind==='best'||kind==='score') && level(n) && validScore(+v))
+          players[owner][n]=Math.max(players[owner][n]??0,+v);
+      }
+      const device={};
+      for(const slot of slots)for(const [n,value] of Object.entries(players[slot])){
+        if(!device[n]||device[n].score<value)device[n]={score:value,holder:slot};
+      }
+      return {mine:players[id],device};
+    }
     function load(){
       const best=scores(initial.best), invitations=new Set(initial.invitationsAcknowledged);
       // Snapshots and legacy M1 best keys predate explicit passport records.
@@ -163,7 +190,7 @@
         return true;
       }catch(_){warn();return false;}
     }
-    return Object.freeze({id,load,save,erase,
+    return Object.freeze({id,load,save,erase,recordsByLevel,
       guideSeen:()=>get('guideSeen')===true,markGuide:()=>put('guideSeen',true),
       select:slot=>slots.includes(slot)&&write(base+'slot',slot),
       practice:()=>history(get('practice')||initial.practice),

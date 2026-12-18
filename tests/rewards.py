@@ -63,6 +63,8 @@ with sync_playwright() as p:
             g.finish();
         }""")
         assert '30 → 15 → 3' in page.inner_text('#bestPath')
+        assert page.locator('#resultRecords strong').all_text_contents()==['1,000','🦊 1,000']
+        assert not page.locator('#resultRecords b').count()
         assert page.inner_text('.hit-breakdown')==('连击分 3 × 追投倍率 2 = +6分' if zh else
                                                   'Combo 3 pts × 2 bonus = +6')
         assert page.inner_text('#bestCombo')==('最佳连击 9 · 再连中 1 次进入巅峰' if zh else

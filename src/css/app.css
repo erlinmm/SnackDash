@@ -830,7 +830,7 @@ html:lang(zh-Hans) .city-name,html:lang(zh-Hans) .passport-title h3{letter-spaci
 
 /* The Tokyo city card already shows the stamp count on the route above. */
 #tokyoStaff, #cityDetail.tokyo #cityStamp {display:none}
-#cityDetail.tokyo #tokyoStaff {display:flex;flex:none;gap:6px;margin-left:auto}
+#profiles #tokyoStaff {display:flex;justify-content:center;gap:10px;margin:4px 0 14px}
 #tokyoStaff button {
   position:relative;display:grid;place-items:center;padding:0;width:46px;height:46px;
   border-radius:14px;border:2px solid #d7bfaa;background:#fffaf2;box-shadow:0 2px #dfc6af;
@@ -997,3 +997,34 @@ html:lang(zh-Hans) .city-name,html:lang(zh-Hans) .passport-title h3{letter-spaci
 #resultPrimary[data-action="retry"] + .result-actions{grid-template-columns:1fr}
 #resultPrimary[data-action="retry"] + .result-actions #retryBtn{display:none}
 #bestPath small{display:block;text-transform:uppercase;font-size:10px;letter-spacing:1px;color:#cdddf9}
+
+/* Race records occupy the former volunteer picker space. */
+.records{font-variant-numeric:tabular-nums;color:#654336;font-weight:800;font-size:11px}
+.records span{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.records strong{color:#223656;font-size:12px;white-space:nowrap}
+#raceRecords{flex:none;margin-left:auto;background:#fffcf1;border:1px solid #ebcfac;border-radius:10px;padding:4px 7px;min-width:132px}
+#raceRecords span+span{border-top:1px solid #eedbc4;margin-top:2px;padding-top:2px}
+#resultRecords:not([hidden]){display:flex;flex-wrap:wrap;justify-content:center;gap:2px 12px;padding:4px;background:#ffefce;border-radius:9px}
+#resultRecords b{width:100%;color:#a34217;font-size:12px}
+.passport-card .level-tile .tile-best{display:block;color:#634832;font-size:10px;line-height:1.1;white-space:nowrap}
+.passport-card .level-tile:has(.tile-best) .tile-detail{display:none}
+#profiles{width:345px;padding:16px;max-height:94dvh;overflow:auto}
+#profiles h2{margin:0 0 10px;font-size:22px}
+#profiles h3{margin:12px 0 6px;font-size:14px}
+#profiles #tokyoStaff button{padding:0;width:65px;height:65px}
+#profiles #tokyoStaff button[aria-pressed=true]{border:2px solid #b44936;background:#fff1b7}
+#profiles form button{background:#ff935d;color:#2b2032}
+@media(max-width:420px){
+ #raceRecords{min-width:111px;font-size:9px;padding:4px 5px}
+ #raceRecords strong{font-size:10px}
+ .passport-title{min-width:0}
+ .passport-title h3{overflow:hidden;text-overflow:ellipsis}
+ .passport-card .level-tile .tile-best{font-size:9px}
+}
+@media(max-height:650px){
+ #resultOverlay #resultText{margin:4px 0}
+ #resultOverlay #resultStats{margin:5px 0}
+ #resultOverlay .result-mascot{font-size:23px}
+ #resultOverlay .result-card{padding:9px}
+ #profiles #tokyoStaff button{width:52px;height:52px}
+}

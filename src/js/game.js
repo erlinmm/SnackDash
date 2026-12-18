@@ -493,8 +493,9 @@
     if(debugMode)return;
     prefs.selectedCity=selectedCity;
     prefs.unlockedCities=unlockedCities;
-    profile.save(prefs);
+    const saved=profile.save(prefs);
     unlockedCities=prefs.unlockedCities;
+    return saved;
   }
 
 
@@ -1662,8 +1663,12 @@
       this.award=progress.award(this.rules,this.score,this.correct,this.wrong);
       const won=!!this.award;
       if(this.rules.saveTour && !debugMode){
+        const before=profile.recordsByLevel();
         this.milestone=progress.record(prefs,this.config.level,this.score,this.award,releasedCities);
-        savePrefs();
+        const level=this.config.level;
+        if(savePrefs() && this.score>0 && this.score>(before.mine[level]??0)){
+          this.recordLabel=this.score>(before.device[level]?.score??0)?'records.deviceNew':'records.new';
+        }
       }
       if(won){
         this.phase='celebrate';this.celebrationTime=0;this.throwing=null;
@@ -1705,6 +1710,9 @@
         else if(this.rules.regularStamp)$('resultText').textContent=tr('stamp.goal');
       }
       const attempts=this.correct+this.wrong;
+      const resultRecords=$('resultRecords');
+      resultRecords.hidden=!this.rules.saveTour;
+      if(!resultRecords.hidden)renderRecords(resultRecords,this.config.level,profile.recordsByLevel(),this.recordLabel);
       const accuracy=attempts?(this.rules.regularStamp?Math.floor:Math.round)(100*this.correct/attempts):0;
       const best=this.highlight;
       const recap=$('bestPath');
@@ -2618,6 +2626,31 @@
     showPendingCityInvitation();
   }
 
+  function recordText(value){
+    if(value==null)return '—';
+    return value<1000000?fullScoreText(value):shortScoreText(value);
+  }
+  function renderRecords(el,level,records,notice){
+    el.replaceChildren();
+    if(notice){
+      const badge=document.createElement('b');
+      badge.textContent=tr(notice);
+      el.append(badge);
+    }
+    function add(key,value,avatar=''){
+      const line=document.createElement('span'),num=document.createElement('strong');
+      num.textContent=avatar+recordText(value);
+      if(value!=null)num.title=fullScoreText(value);
+      line.append(tr(key),num);
+      el.append(line);
+    }
+    const top=records.device[level];
+    const icon=top?document.querySelector('#avatars [value="'+top.holder+'"]').textContent+' ':'';
+    add('records.mine',records.mine[level]);
+    add('records.device',top?.score,icon);
+    // Reserved for verified scores. Offline builds supply no world records.
+    if(Number.isSafeInteger(records.world?.[level]))add('records.world',records.world[level]);
+  }
   function renderLevelGrid(){
     selectedCity=clamp(selectedCity,0,availableCities()-1);
     if(!isOpen(selected))selected=selectedCity*10+1;
@@ -2672,6 +2705,8 @@
     const trial=window.SnackBuild.options.stamps==='trial' && selectedCity===0 && !debugMode;
     document.querySelector('[data-i18n="intro.pickRace"]').textContent=tr(trial?'stamp.intro':'intro.pickRace');
     $('cityEventRange').textContent=trial?tr('stamp.target'):'01 — 10';
+    const records=profile.recordsByLevel();
+    renderRecords($('raceRecords'),selected,records);
     const g=$('levelGrid');g.innerHTML='';
     for(let i=0;i<10;i++){
       const cfg=LEVELS[selectedCity*10+i],won=isWon(cfg.level);
@@ -2687,6 +2722,14 @@
       b.querySelector('.tile-name').textContent=tr('race.short.'+raceBandKey(cfg.event));
       if(regular)b.querySelector('.tile-star').textContent='✓';
       b.querySelector('.tile-detail').textContent=tr('race.tileTime',{seconds:cfg.seconds});
+      const best=records.mine[cfg.level];
+      if(best!=null){
+        const score=document.createElement('span');
+        score.className='tile-best';
+        score.textContent=best<10000?fullScoreText(best):I18n.formatNumber(best,{notation:'compact',maximumFractionDigits:1});
+        b.append(score);
+        b.setAttribute('aria-label',b.getAttribute('aria-label')+', '+tr('records.mine')+' '+fullScoreText(best));
+      }
       b.addEventListener('click',()=>{
         selected=cfg.level;
         if(!recordRaceTap(i+1))renderLevelGrid();

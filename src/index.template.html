@@ -81,10 +81,7 @@
           <div class="passport-header">
             <div class="passport-symbol" id="citySymbol">🌸</div>
             <div class="passport-title"><span class="eyebrow" id="cityCaption">CITY 01 / 10</span><h3 id="cityTitle">TOKYO</h3><p id="citySubtitle">Cherry Blossom Sprint</p></div>
-            <div id="tokyoStaff" role="group" aria-label="Choose your volunteer" data-i18n-aria-label="tokyo.staff">
-              <button type="button" value="female" aria-pressed="true" data-i18n-aria-label="tokyo.female" data-i18n-title="tokyo.female"><canvas width="100" height="100" aria-hidden="true"></canvas></button>
-              <button type="button" value="male" aria-pressed="false" data-i18n-aria-label="tokyo.male" data-i18n-title="tokyo.male"><canvas width="100" height="100" aria-hidden="true"></canvas></button>
-            </div>
+            <div class="records" id="raceRecords" aria-live="polite"></div>
             <div class="passport-stamp" id="cityStamp">0 / 10<br>STAMPS</div>
           </div>
           <div class="event-label"><span data-i18n="intro.pickRace">CHOOSE YOUR RACE</span><span id="cityEventRange">01 — 10</span></div>
@@ -107,6 +104,11 @@
         <button value="owl" type="button">🦉</button>
         <button value="cat" type="button">🐱</button>
       </div>
+      <h3 data-i18n="tokyo.staff">Choose your volunteer</h3>
+            <div id="tokyoStaff" role="group" aria-label="Choose your volunteer" data-i18n-aria-label="tokyo.staff">
+              <button type="button" value="female" aria-pressed="true" data-i18n-aria-label="tokyo.female" data-i18n-title="tokyo.female"><canvas width="100" height="100" aria-hidden="true"></canvas></button>
+              <button type="button" value="male" aria-pressed="false" data-i18n-aria-label="tokyo.male" data-i18n-title="tokyo.male"><canvas width="100" height="100" aria-hidden="true"></canvas></button>
+            </div>
       <button type="button" id="contrastBtn" aria-pressed="false">High contrast bibs</button>
       <button type="button" id="clearCounts" data-i18n="profile.clear">Clear race counts</button>
       <button type="button" id="deleteProfile" data-i18n="profile.delete">Delete this player's data</button>
@@ -189,6 +191,7 @@
             <div class="eyebrow" id="resultKicker">SUPPLY SERVICE COMPLETE!</div>
             <h2 id="resultHeading">AID STATION STAR!</h2>
             <div class="result-score" id="resultScore"><strong class="score-main">12</strong><span class="score-unit">points</span></div>
+            <div class="records" id="resultRecords"></div>
             <p id="resultText">The staff member completed the support mission!</p>
             <div class="recap">
               <div id="bestPath"></div>

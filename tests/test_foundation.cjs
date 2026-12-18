@@ -109,3 +109,26 @@ test('local counters are once per official run, clearable and profile scoped',()
   a.select('owl');assert.equal(open(db).counters(),null);
   assert.ok(m.clear());assert.deepEqual(a.counters(),{});
 });
+
+test('race records read live slots without creating inactive profiles or mixing builds',()=>{
+  const db=memory({snackDashSaveV2:'{"best":{"1":1000,"2":0}}'});
+  const fox=open(db),size=db.length;
+  assert.deepEqual(fox.recordsByLevel(),{mine:{1:1000,2:0},device:{
+    1:{holder:'fox',score:1000},2:{holder:'fox',score:0}}});
+  assert.equal(db.length,size);
+  assert.ok(fox.select('panda'));
+  const panda=open(db),d=panda.load();
+  d.best={1:1675,3:840};
+  assert.ok(panda.save(d));
+  const trial=open(db,'stamps-v1:'),t=trial.load();
+  t.best[1]=5000;assert.ok(trial.save(t));
+  assert.deepEqual(fox.recordsByLevel().device[1],{holder:'panda',score:1675});
+  assert.deepEqual(panda.recordsByLevel().mine,{1:1675,3:840});
+  assert.equal(open(db).id,'panda');
+  const f=fox.load();f.best[1]=1675;fox.save(f);
+  assert.deepEqual(panda.recordsByLevel().device[1],{holder:'fox',score:1675});
+  assert.ok(panda.erase());
+  assert.equal(fox.recordsByLevel().device[3],undefined);
+  assert.deepEqual(open(db).recordsByLevel().mine,{});
+  assert.deepEqual(trial.recordsByLevel().device[1],{holder:'fox',score:5000});
+});
