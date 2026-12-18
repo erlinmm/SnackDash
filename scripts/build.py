@@ -36,13 +36,17 @@ def tokyo_renderer() -> str:
         data = (ROOT / 'assets/berlin' / f'{name}.webp').read_bytes()
         images['berlin_' + name] = 'data:image/webp;base64,' + base64.b64encode(data).decode('ascii')
     renderer = (ROOT / 'src/js/berlin.js').read_text(encoding='utf-8') + '\n' + renderer
+    for name in ('street', 'team'):
+        data = (ROOT / 'assets/amsterdam' / f'{name}.webp').read_bytes()
+        images['amsterdam_' + name] = 'data:image/webp;base64,' + base64.b64encode(data).decode('ascii')
+    renderer = (ROOT / 'src/js/amsterdam.js').read_text(encoding='utf-8') + '\n' + renderer
     full = (ROOT / 'src/js/illustrated_runner.js').read_text(encoding='utf-8')
     spec = json.loads((ROOT / 'assets/tokyo/blue.json').read_text(encoding='utf-8'))
     renderer = renderer.replace('/* BLUE_SPEC */ {}', json.dumps(spec))
     return full + '\n' + renderer.replace('/* TOKYO_IMAGES */ {}', json.dumps(images))
 
 
-def build(destination: Path) -> Path:
+def build(destination: Path, *, amsterdam_preview=False) -> Path:
     page = (ROOT / 'src/index.template.html').read_text(encoding='utf-8')
     for marker, (filename, prefix, suffix) in SOURCES.items():
         if page.count(marker) != 1:
@@ -55,6 +59,11 @@ def build(destination: Path) -> Path:
         page = page.replace(marker, f'{prefix}{content}{suffix}')
     if any(marker in page for marker in SOURCES):
         raise RuntimeError('Unfilled build marker')
+    if amsterdam_preview:
+        # A standalone review copy, isolated from the regular tour save.
+        page = page.replace('snackDashSaveV', 'snackDashAmsterdamPreviewV')
+        page = page.replace('let debugMode=false;', 'let debugMode=true;')
+        page = page.replace('selectedCity=clamp(prefs.selectedCity||0,0,availableCities()-1);', 'selectedCity=4;')
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(page, encoding='utf-8')
     return destination
@@ -64,8 +73,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, default=ROOT / 'dist/Snack_Dash.html')
     parser.add_argument('--zip', action='store_true', help='Also create dist/Snack_Dash_HTML.zip')
+    parser.add_argument('--amsterdam-preview', action='store_true')
     args = parser.parse_args()
-    output = build(args.output)
+    output = build(args.output, amsterdam_preview=args.amsterdam_preview)
     print(f'Built {output} ({output.stat().st_size:,} bytes)')
     if args.zip:
         archive = output.parent / 'Snack_Dash_HTML.zip'

@@ -359,7 +359,7 @@ async def check_seoul(browser):
             await page.locator('.city-stop').nth(1).click()
     await page.reload()
     assert await page.evaluate('SnackDashDebug.getSelectedCity()') == 1
-    assert await page.locator('#progressBadge').inner_text()=='20 / 40'
+    assert await page.locator('#progressBadge').inner_text()=='20 / 50'
     assert await page.locator('.city-stop').nth(2).is_enabled()
     assert await page.locator('#cityInvitationOverlay').is_hidden()
     assert not errors,errors
@@ -721,25 +721,25 @@ async def check_berlin(browser):
     await page.close()
 
 
-async def check_four_city_release(browser):
+async def check_five_city_release(browser):
     page = await browser.new_page(viewport={'width':390,'height':844})
     await page.goto(HTML.as_uri())
     assert await page.locator('.city-stop:enabled').count()==1
-    assert await page.locator('.city-stop.upcoming .city-status').all_text_contents()==['COMING SOON']*6
+    assert await page.locator('.city-stop.upcoming .city-status').all_text_contents()==['COMING SOON']*5
     await page.locator('#languageSelect').select_option('zh-Hans')
-    assert await page.locator('.city-stop.upcoming .city-status').all_text_contents()==['即将开放']*6
+    assert await page.locator('.city-stop.upcoming .city-status').all_text_contents()==['即将开放']*5
     await page.evaluate("""() => {
       const best = {11:1042};
       for (let n=1;n<=9;n++) best[n]=1000;
       localStorage.setItem('snackDashSaveV2', JSON.stringify({
-        selectedCity:4,unlockedCities:5,best,invitationsAcknowledged:[1,2,3]
+        selectedCity:4,unlockedCities:5,best,invitationsAcknowledged:[1,2,3,4]
       }));
     }""")
     await page.reload()
     assert await page.locator('#cityInvitationOverlay').is_hidden()
-    assert await page.evaluate('SnackDashDebug.getSelectedCity()') == 3
+    assert await page.evaluate('SnackDashDebug.getSelectedCity()') == 4
     await page.locator('.city-stop').nth(1).click()
-    assert await page.locator('#progressBadge').inner_text()=='10 / 40'
+    assert await page.locator('#progressBadge').inner_text()=='10 / 50'
     await page.locator('.level-tile').nth(9).click()
     await page.locator('#startBtn').click()
     await page.evaluate("""() => {
@@ -749,12 +749,24 @@ async def check_four_city_release(browser):
     assert await page.locator('#resultPrimary').get_attribute('data-next')=='12'
     await page.locator('#backBtn').click()
     assert await page.locator('#cityInvitationOverlay').is_hidden()
-    assert await page.locator('#progressBadge').inner_text()=='11 / 40'
+    assert await page.locator('#progressBadge').inner_text()=='11 / 50'
     saved = await page.evaluate("JSON.parse(localStorage.getItem('snackDashSaveV2'))")
     assert saved['best']['11']==1042 and saved['unlockedCities']==5
-    assert saved['invitationsAcknowledged']==[1,2,3]
+    assert saved['invitationsAcknowledged']==[1,2,3,4]
     await page.evaluate('SnackDashDebug.setDebug(true)')
-    assert await page.locator('.city-stop:disabled').count()==6
+    assert await page.locator('.city-stop:disabled').count()==5
+    await page.locator('.city-stop').nth(4).click()
+    await page.locator('#startBtn').click()
+    await page.evaluate("""() => {
+      const g=SnackDashDebug.getGame();
+      if(g.config.level!==41 || !g.entryPack)throw Error('Amsterdam bridge missing');
+      for(const combo of [0,5,15]){
+        Object.assign(g,{combo,fever:combo>=5,inferno:combo>=10});
+        g.draw();
+      }
+      if(g.runners.some(r=>!Number.isFinite(g.runnerX(r)+g.runnerY(r))))
+        throw Error('Amsterdam projection');
+    }""")
     await page.close()
 
 
@@ -1671,7 +1683,7 @@ async def main():
         print('Installed app passed: portrait lock, no fullscreen buttons, Restart/Pause width')
         await check_fullscreen_flow(browser)
         print('Fullscreen flow passed: auto Serve fullscreen, portrait lock, level return')
-        await check_four_city_release(browser)
+        await check_five_city_release(browser)
         await check_berlin(browser)
         await check_london(browser)
         print('London 21–30, combos, flags and festive lights passed')
