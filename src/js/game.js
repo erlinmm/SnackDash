@@ -1025,9 +1025,7 @@
         r.y+=speed*dt;
         r.stridePace=pace*speed/rate;
         if(r.y>=-24 && r.number==null){
-          r.number=this.director.replacement(exit.r.spawnNumber,
-            [...this.runners,...line].filter(o=>o!==exit.r && o.number!=null).map(o=>o.number),
-            this.suppliesList());
+          r.number=this.nextBib(exit.r,[...this.runners,...line]);
         }
       });
       if(scene===tokyo.london)line.sort((a,b)=>b.y-a.y);
@@ -1047,9 +1045,26 @@
       delete lead.stridePace;
       this.runners.push(Object.assign(lead,r));
     }
+    nextBib(old,roster){
+      const others=roster.filter(r=>r!==old && r.number!=null);
+      // Estimate coverage after two throw cycles. A runner already targeted
+      // can change both number and speed before the next throw is available.
+      const horizon=2*.88;
+      const future=[];
+      for(const r of others){
+        if(r.bibGone)continue;
+        const t=this.throwing;
+        const hit=t && !t.hit && t.runnerId===r.id && matches(t.supply.number,r.number);
+        const projected=hit ? {...r,successes:r.successes+1} : r;
+        const end=this.entryPack?715:H+68*runnerScale(r);
+        if(r.y>=0 && end-r.y<=horizon*this.traffic.speed(projected))continue;
+        future.push(hit?transformRunnerNumber(r.number,t.supply.number):r.number);
+      }
+      return this.director.replacement(old.spawnNumber??old.number,
+        others.map(r=>r.number),this.suppliesList(),future);
+    }
     spawnReplacement(old,forcedNumber=null){
-      const others=this.runners.filter(r=>r!==old).map(r=>r.number);
-      const n=forcedNumber ?? this.director.replacement(old.spawnNumber??old.number,others,this.suppliesList());
+      const n=forcedNumber ?? this.nextBib(old,this.runners);
       if(!legalBib(n,this.config))throw Error(`Illegal newly spawned runner bib ${n}`);
       this.runners=this.runners.filter(r=>r!==old);
       const replacement=this.makeRunner(n,12,LANES[randInt(this.rng,0,2)]);

@@ -184,3 +184,22 @@ test('Tokyo 9 bridges the basic pool and Seoul, then each step is linear', () =>
     });
   }
 });
+
+test('Tokyo 01 forecasts a departing match even with an empty tray slot',()=>{
+  const cfg=math.LEVELS[0],others=[48,16,32,54,2,35];
+  // 35 is still visible, but is about to leave. 5 is not in the tray.
+  const future=others.slice(0,-1);
+  let before=0,after=0;
+  for(let seed=0;seed<200;seed++){
+    function draw(forecast){
+      const d=new math.NumberDirector(cfg,math.seededRandom(seed));
+      d.dynamicMode=true;
+      const n=d.replacement(12,others,[10,2],forecast);
+      assert.ok(math.legalBib(n,cfg)&&!others.includes(n)&&!cfg.allowed.includes(n));
+      return Number(math.matches(5,n));
+    }
+    before+=draw();
+    after+=draw(future);
+  }
+  assert.ok(after>before && after>180,{before,after});
+});

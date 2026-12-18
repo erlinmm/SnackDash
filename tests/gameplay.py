@@ -32,6 +32,17 @@ with sync_playwright() as p:
         check(r,'target');g.tryThrow(g.runnerX(r),g.runnerY(r));return r;
       }
       for(let city=0;city<5;city++){
+        const traffic=fresh(city);
+        const initial=traffic.nextId;
+        for(let i=0;i<500;i++){
+          if(!traffic.throwing&&!traffic.pendingSupply){
+            const r=traffic.runners.find(r=>traffic.onScreen(r)&&GameMath.matches(traffic.supplies.held.number,r.number));
+            if(r)traffic.launch(r);
+          }
+          traffic.update(.05);
+          if(i%20===0)traffic.draw();
+        }
+        check(traffic.nextId>initial,'no entrants '+city);
         const g=fresh(city);
         g.pause();check(document.querySelector('#festivalMotion').textContent.includes('Gentle'),'motion');
         g.pause();g.score=999;g.remaining=1/60;tap(g);g.update(1/60);

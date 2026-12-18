@@ -470,7 +470,7 @@ function supplyDifficultyWeight(target,level){
     // Replacement constraint: maintain the CURRENT supply guarantees and at
     // least seven viable future supply choices. The old exact-signature rule
     // pinned distinctive numbers (notably 72 and 77) on the road indefinitely.
-    replacement(oldNumber,otherNumbers,protectedSupplies=[]) {
+    replacement(oldNumber,otherNumbers,protectedSupplies=[],future=null) {
       const c=this.config,rng=this.rng,group=bibGroup(oldNumber);
       const key=group;
       let pool=this.replacementCache.get(key);
@@ -480,6 +480,16 @@ function supplyDifficultyWeight(target,level){
         this.replacementCache.set(key,pool);
       }
       const supplied=protectedSupplies.map(x=>typeof x==='number'?x:x.number);
+      // Openings omit the forecast. For live replacements, prefer coverage
+      // without relaxing any legality, group, repetition or current-hand checks.
+      const needs=[];
+      if(future){
+        const watched=c.allowed.length===c.slots?c.allowed:supplied;
+        for(const supply of watched){
+          const count=countMatches(supply,future);
+          if(count<2)needs.push({supply,priority:count===0?3:1});
+        }
+      }
       const recent=this.recentBibs.slice(-36);
       const groupTargets=runnerPoolProbabilities(c.difficulty);
       const factorBias=cityFactorBias(c.difficulty);
@@ -514,7 +524,12 @@ function supplyDifficultyWeight(target,level){
         }
         if(matchCount===0)localFit*=0.05;
         const weight=(c.allowed.includes(n) ? .08 : 1)*(groupTargets[group]||.001)*complexityPenalty*repetitionPenalty*antiSticky*diffFit*localFit;
-        candidates.push({n,weight});
+        let priority=0;
+        for(const need of needs)if(matches(need.supply,n))priority+=need.priority;
+        // When every allowed value must be on the table or in hand, no
+        // alternative draw can cover a gap. Cap the boost at one missing value.
+        const boost=c.allowed.length===c.slots ? 6**Math.min(3,priority) : 1+priority*2;
+        candidates.push({n,weight:weight*boost});
       }
       let chosen=oldNumber;
       if(candidates.length){
