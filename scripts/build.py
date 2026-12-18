@@ -113,7 +113,7 @@ def main():
     parser.add_argument('--mode',choices=['tour','practice'],default='tour')
     parser.add_argument('--tutorial',action='store_true')
     parser.add_argument('--curve-v2',action='store_true',help='Isolated M3.2.1 difficulty trial')
-    parser.add_argument('--stamps',choices=('trial','rollback'),help='Tokyo 01–03 passport trial or compatible rollback')
+    parser.add_argument('--stamps',choices=('trial','rollback'),help='Use the isolated passport save or disable new souvenirs there')
     parser.add_argument('--difficulty',action='store_true')
     parser.add_argument('--no-input-buffer',action='store_true')
     parser.add_argument('--tokyo8-omit', type=int, choices=(7,11,12), action='append', default=[])

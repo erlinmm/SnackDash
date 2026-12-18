@@ -11,9 +11,10 @@
     const stamps=build.options?.stamps;
     const stampTrial=stamps==='trial'||stamps==='rollback';
     const official=build.profile==='production' && saveTour && !trial && !stampTrial;
-    const regularStamp=saveTour && !trial && stamps==='trial' && level>=1 && level<=3;
-    const rulesVersion=trial?'curve-v2':regularStamp?'stamps-v1':'classic-v1';
-    return Object.freeze({mode,rulesVersion,regularStamp,level,seed,challengeId:null,
+    const souvenirs=saveTour && !trial && stamps!=='rollback';
+    const regularStamp=souvenirs && level>=1 && level<=10;
+    const rulesVersion=trial?'curve-v2':souvenirs?'medals-v1':'classic-v1';
+    return Object.freeze({mode,rulesVersion,souvenirs,regularStamp,level,seed,challengeId:null,
       debug:!!debug, bufferInput:options?.bufferInput!==false, experiments, official, saveTour,
       capabilities:root.SnackCapabilities.resolve({},official)});
   }

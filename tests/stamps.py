@@ -43,7 +43,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),handler) as server, sync_playwright() a
             page.evaluate("document.querySelector('#levelsBtn').click()")
         load('Snack_Dash')
         control=start(1)
-        assert finish(420,12,5)==[None,[],[],{'1':420}]
+        assert finish(420,12,5)==['regular',[1],[1],{'1':420}]
         load('stamps')
         assert page.evaluate("SnackProfile.load().best")=={}
         assert start(1)==control
@@ -63,21 +63,37 @@ with ThreadingHTTPServer(('127.0.0.1',0),handler) as server, sync_playwright() a
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1 && document.querySelector('#startBtn').getBoundingClientRect().bottom<=innerHeight+1")
         page.screenshot(path=dist/f'stamp-{width}-menu.png')
         start(4)
-        assert finish(900,14,6)[0] is None
+        assert finish(900,14,6)[0]=='regular'
         load('stamps-rollback')
-        assert page.locator('.level-tile.regular').count()==1
+        assert page.locator('.level-tile.regular').count()==2
         start(2)
-        assert finish(700,14,6)[:3]==[None,[1],[1]]
+        assert finish(700,14,6)[:3]==[None,[1,4],[1,4]]
         menu()
         start(1)
-        assert finish(1000,11,0)[:3]==['gold',[1],[]]
+        assert finish(1000,11,0)[:3]==['bronze',[1,4],[4]]
         load('stamps')
-        assert page.locator('.level-tile.gold').count()==1
+        assert page.locator('.level-tile.bronze').count()==1
         start(1)
-        assert finish(420,12,5)[1:]==[[1],[],{'1':1000,'2':700,'4':900}]
+        assert finish(420,12,5)[1:]==[[1,4],[4],{'1':1000,'2':700,'4':900}]
         assert page.evaluate('SnackProfile.counters()') is None
         load('Snack_Dash')
-        assert page.evaluate('SnackProfile.load().stamps')==[]
+        assert page.evaluate('SnackProfile.load().stamps')==[1]
+        # Clear Tokyo with flowers only, then verify the same throws in Seoul.
+        for n in range(2,11):
+            start(n)
+            assert finish(400,12,5)[0]=='regular'
+            menu()
+        assert page.evaluate('SnackDashDebug.getUnlockedCities()')==2
+        page.evaluate("document.querySelector('#cityInvitationVisit').click()")
+        start(1)
+        assert finish(999,12,5)[0] is None
+        assert page.get_attribute('#resultPrimary','data-action')=='retry'
+        assert page.inner_text('#resultMascot')=='🌺'
+        assert page.evaluate('SnackProfile.load().souvenirs.includes(11) && !SnackProfile.load().stamps.includes(11)')
+        menu()
+        start(1)
+        assert finish(500000,14,6)[0]=='gold'
+        assert page.inner_text('#resultMascot')=='🌺🥇'
         assert not errors,errors
         print('Stamp flows passed',width,language,flush=True)
         page.close()

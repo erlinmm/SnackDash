@@ -12,7 +12,7 @@ test('immutable defaults for all 50 levels, variants apply only on restart',()=>
   const config={mode:'unknown'};
   for(let i=1;i<=50;i++){
     const run=snapshot(i,i,prod,false,config);
-    assert.deepEqual([run.level,run.seed,run.mode,run.rulesVersion,run.official],[i,i,'tour','classic-v1',true]);
+    assert.deepEqual([run.level,run.seed,run.mode,run.rulesVersion,run.official],[i,i,'tour','medals-v1',true]);
     assert.deepEqual(run.experiments,{tutorial:false,difficulty:false});
     assert.throws(()=>{run.capabilities.links=true;});
     assert.throws(()=>{run.level=42;});

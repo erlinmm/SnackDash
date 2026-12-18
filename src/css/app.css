@@ -1028,3 +1028,12 @@ html:lang(zh-Hans) .city-name,html:lang(zh-Hans) .passport-title h3{letter-spaci
  #resultOverlay .result-card{padding:9px}
  #profiles #tokyoStaff button{width:52px;height:52px}
 }
+.passport-card .level-tile.won.silver{background:#eaf1fa;border-color:#8196b0}
+.passport-card .level-tile.won.bronze{background:#fbe2cc;border-color:#b46d48}
+#levelGrid .tile-star.medal-icons{font-size:12px;line-height:1;top:2px;right:3px;letter-spacing:-1px}
+#levelGrid .level-tile:has(.medal-icons){padding-top:12px}
+#cityDetail .event-label{letter-spacing:0}
+@media(max-width:530px),(max-height:700px){
+ #levelGrid .tile-star.medal-icons{font-size:10px}
+ #levelGrid .level-tile:has(.medal-icons) .tile-number{font-size:18px;line-height:1}
+}

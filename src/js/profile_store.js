@@ -119,7 +119,7 @@
       const best=scores(initial.best), invitations=new Set(initial.invitationsAcknowledged);
       // Snapshots and legacy M1 best keys predate explicit passport records.
       const stamps=new Set(Object.keys(best).filter(k=>best[k]>=1000).map(Number));
-      const regular=new Set();
+      const regular=new Set(),collected=new Set();
       let unlockedCities=initial.unlockedCities;
       // Independent monotonic keys avoid lost updates between simultaneous tabs.
       for(const key of keys(prefix+records)){
@@ -129,15 +129,19 @@
           if(kind==='best' && +value>=1000)stamps.add(+n);
         }
         if(kind==='stamp' && level(n))stamps.add(+n);
-        if(kind==='regular' && /^[123]$/.test(n))regular.add(+n);
+        if(kind==='souvenir' && level(n))collected.add(+n);
+        if(kind==='regular' && level(n) && +n<=10){
+          regular.add(+n);
+          collected.add(+n);
+        }
         if(kind==='read' && validCity(+n) && +n<10)invitations.add(+n);
         if(kind==='open' && validCity(+n))unlockedCities=Math.max(unlockedCities,+n);
       }
       const city=get('city');
-      // Original stamp keys and migrated wins are gold. Their presence
+      // Score-based wins take precedence over Sakura-only passes. Their presence
       // dominates an older regular key, regardless of tab write order.
       const regularStamps=[...regular].filter(n=>!stamps.has(n)).sort((a,b)=>a-b);
-      return {...device,best,regularStamps,stamps:[...stamps,...regularStamps].sort((a,b)=>a-b),
+      return {...device,best,souvenirs:[...collected].sort((a,b)=>a-b),regularStamps,stamps:[...stamps,...regularStamps].sort((a,b)=>a-b),
         selectedCity:validCity(city+1)&&city!==null?city:initial.selectedCity,
         unlockedCities,invitationsAcknowledged:[...invitations].sort((a,b)=>a-b)};
     }
@@ -145,6 +149,8 @@
       if(!live()){warn();return false;}
       const current=load();
       let ok=true;
+      for(const n of d.souvenirs||[])
+        if(level(n) && !current.souvenirs.includes(n) && !put(records+'souvenir:'+n,true))ok=false;
       for(const n of d.stamps||[]){
         if(!level(n))continue;
         const regular=d.regularStamps?.includes(n);
@@ -173,9 +179,10 @@
       }
       const merged=load();
       Object.assign(d.best,merged.best);
-      const localGold=new Set((d.stamps||[]).filter(n=>!d.regularStamps?.includes(n)));
+      d.souvenirs=[...new Set([...(d.souvenirs||[]),...merged.souvenirs])].sort((a,b)=>a-b);
+      const localPodium=new Set((d.stamps||[]).filter(n=>!d.regularStamps?.includes(n)));
       d.stamps=[...new Set([...(d.stamps||[]),...merged.stamps])].sort((a,b)=>a-b);
-      d.regularStamps=d.stamps.filter(n=>!localGold.has(n) &&
+      d.regularStamps=d.stamps.filter(n=>!localPodium.has(n) &&
         (!merged.stamps.includes(n)||merged.regularStamps.includes(n)));
       d.unlockedCities=Math.max(d.unlockedCities,merged.unlockedCities);
       d.invitationsAcknowledged=[...new Set([...d.invitationsAcknowledged,...merged.invitationsAcknowledged])];
