@@ -969,8 +969,11 @@
           // every runner and bib, and stagger the outer lanes around a free middle.
           const group=[...this.runners,r];
           group.forEach((athlete,j)=>{
-            const lane=2*(j%2);
-            athlete.y=[16,186,392,640][j>>1]+(j%2)*14;
+            // Amsterdam's larger silhouettes need three staggered rows.
+            const bridge=r.projection===tokyo.amsterdam;
+            const lane=bridge?[0,2,1,0,2,0,2,1][j]:2*(j%2);
+            athlete.y=bridge?[18,54,205,245,280,535,574,643][j]
+              :[16,186,392,640][j>>1]+(j%2)*14;
             athlete.laneIndex=athlete.targetLaneIndex=lane;
             athlete.lane=LANES[lane]+athlete.laneJitter;
           });
