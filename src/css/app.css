@@ -1037,3 +1037,33 @@ html:lang(zh-Hans) .city-name,html:lang(zh-Hans) .passport-title h3{letter-spaci
  #levelGrid .tile-star.medal-icons{font-size:10px}
  #levelGrid .level-tile:has(.medal-icons) .tile-number{font-size:18px;line-height:1}
 }
+
+/* Tour launcher stays above the passport on every portrait device. */
+.tour-launch{position:relative;isolation:isolate;overflow:hidden;background:#202955;color:#fff8ec;border-radius:21px;box-shadow:0 4px #c8bcc0;padding:18px 20px;display:grid;justify-items:start;gap:12px}
+#tourArt{position:absolute;inset:0 0 0 auto;width:72%;height:100%;object-fit:cover;object-position:left center;z-index:-2}
+.tour-launch:before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,#202955 27%,#202955ee 40%,#20295544 70%,transparent 96%);z-index:-1}
+.launch-label{font-size:11px;letter-spacing:1.8px;font-weight:900;color:#ffe3a4}
+.launch-copy{max-width:78%;min-width:0}
+#selectedTitle{font-size:clamp(19px,5vw,30px);line-height:1.12;letter-spacing:-.6px;margin:4px 0}
+#selectedMeta{display:block;font-weight:650;font-size:12px;line-height:1.35;color:#fff}
+.tour-launch #startBtn{font-size:16px;border-radius:14px;padding:10px 22px;min-width:142px;min-height:44px;display:flex;justify-content:space-between;gap:15px;align-items:center}
+@media(max-width:530px){
+ .tour-launch{padding:12px 14px;gap:8px;border-radius:16px}
+ .launch-label{font-size:9px}
+ #selectedMeta{font-size:10px}
+ .tour-launch #startBtn{padding:8px 16px;font-size:14px;min-width:122px}
+}
+@media(max-height:714px),(max-width:530px) and (max-height:764px),(min-width:531px) and (max-height:925px){
+ .tour-launch{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:8px 10px;min-height:62px;border-radius:14px}
+ .tour-launch #startBtn{font-size:13px;min-width:90px;gap:5px;padding:6px 10px;flex:none}
+ .tour-launch:before{background:linear-gradient(90deg,#202955 28%,#202955cf 57%,#20295544)}
+ #selectedTitle{font-size:16px;margin:1px 0}
+ #selectedMeta{font-size:9px}
+ .launch-label{font-size:9px}
+}
+@media(max-height:668px){
+ .tour-launch{min-height:50px;padding:4px 9px 6px}
+ #selectedMeta{display:none}
+ #selectedTitle{font-size:14px}
+ .app:not(.in-game) .tour-section{margin-top:8px}
+}

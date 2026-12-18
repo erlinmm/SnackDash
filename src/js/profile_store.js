@@ -198,6 +198,11 @@
       }catch(_){warn();return false;}
     }
     return Object.freeze({id,load,save,erase,recordsByLevel,
+      lastRace:()=>{
+        const n=get('lastRace');
+        return Number.isInteger(n)&&level(n)?n:null;
+      },
+      rememberRace:n=>Number.isInteger(n)&&level(n)&&put('lastRace',n),
       guideSeen:()=>get('guideSeen')===true,markGuide:()=>put('guideSeen',true),
       select:slot=>slots.includes(slot)&&write(base+'slot',slot),
       practice:()=>history(get('practice')||initial.practice),

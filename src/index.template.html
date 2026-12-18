@@ -43,26 +43,16 @@
           <option value="10">Inferno</option>
         </select>
       </div>
-      <div class="intro-card">
-        <div class="intro-copy">
-          <span class="eyebrow" data-i18n="intro.kicker">THE BIGGEST LITTLE SNACK TOUR</span>
-          <h1><span data-i18n="intro.line1">50 races.</span><br><em data-i18n="intro.line2">One snack hero!</em></h1>
-          <p data-i18n="intro.description">Five catches light FEVER. Ten ignite INFERNO!</p>
-          <div class="rules-chips">
-            <span data-i18n="intro.ruleModes">🔥 5 → FEVER · 10 → INFERNO!</span>
-            <span data-i18n="intro.ruleInferno">🪩 INFERNO Combo² × (Combo−9)!</span>
-            <span data-i18n="intro.ruleGoal">🏆 Goal 1,000 points</span>
-          </div>
+      <section class="tour-launch" aria-labelledby="selectedTitle">
+        <canvas id="tourArt" width="760" height="420" aria-hidden="true"></canvas>
+        <div class="launch-copy">
+          <span class="launch-label" data-i18n="home.tour">WORLD TOUR</span>
+          <h1 id="selectedTitle"></h1>
+          <small id="selectedMeta"></small>
         </div>
-        <div class="intro-illustration" aria-hidden="true">
-          <div class="road-streak a"></div><div class="road-streak b"></div>
-          <span class="intro-runner r1">🏃🏾‍♀️</span>
-          <span class="intro-runner r2">🏃🏻</span>
-          <span class="intro-snack">🍌<small>8</small></span>
-          <span class="intro-spark">✦</span>
-          <span class="intro-numbers">24 ÷ 8 = 3!</span>
-        </div>
-      </div>
+        <button class="btn btn-primary" id="startBtn" type="button" aria-describedby="selectedTitle"><span id="launchText"></span> <span aria-hidden="true">➜</span></button>
+      </section>
+      <nav id="homeModes" hidden></nav>
 
       <section class="instructions" aria-label="How to play" data-i18n-aria-label="intro.howToPlay">
         <div class="instruction"><span class="instruction-emoji">1️⃣</span><span data-i18n="instructions.step1">The staff member picks up supplies. Tap a table item to swap it with the one in hand.</span></div>
@@ -86,10 +76,6 @@
           </div>
           <div class="event-label"><span data-i18n="intro.pickRace">CHOOSE YOUR RACE</span><span id="cityEventRange">01 — 10</span></div>
           <div class="level-grid" id="levelGrid"></div>
-          <div class="selection-bar">
-            <div class="selection-copy"><span id="selectedTitle">RACE 01</span><small id="selectedMeta">QUARTER MARATHON · 6 runners · 60 sec</small></div>
-            <button class="btn btn-primary" id="startBtn" type="button"><span data-i18n="intro.start">LET'S SERVE!</span> <span aria-hidden="true">➜</span></button>
-          </div>
         </div>
       </section>
       <p class="save-hint" data-i18n="intro.saveHint">🔒 Your city stamps and best scores are saved on this device.</p>

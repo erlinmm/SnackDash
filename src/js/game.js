@@ -448,7 +448,9 @@
   }
 
   selectedCity=debugMode?4:clamp(prefs.selectedCity||0,0,availableCities()-1);
-  selected=selectedCity*10+1;
+  let lastRace=profile.lastRace();
+  if(!debugMode && lastRace && isOpen(lastRace))selectedCity=Math.floor((lastRace-1)/10);
+  selected=!debugMode && lastRace && isOpen(lastRace)?lastRace:selectedCity*10+1;
   let game=null, prevFrame=0, lastHudText='';
   let toastTimeout=null;
 
@@ -2698,6 +2700,9 @@
       map.appendChild(b);
     });
     map.scrollLeft=previousScroll;
+    const stop=map.children[selectedCity].getBoundingClientRect(),view=map.getBoundingClientRect();
+    if(stop.left<view.left || stop.right>view.right)
+      map.scrollLeft+=(stop.left+stop.right-view.left-view.right)/2;
     const city=CITIES[selectedCity],stamps=progress.count(prefs.stamps,selectedCity);
     $('cityDetail').style.setProperty('--city-color',city.color);
     $('cityDetail').style.setProperty('--city-sky',city.sky);
@@ -2755,6 +2760,8 @@
   }
   function renderSelection(){
     const cfg=LEVELS[selected-1];
+    tokyo.previewTour(cfg.cityIndex);
+    $('launchText').textContent=tr(!debugMode && lastRace===selected?'home.continue':'home.play');
     $('selectedTitle').textContent=tr('race.eventTitle',{event:String(cfg.event).padStart(2,'0'),city:cityText(CITIES[cfg.cityIndex],'name')});
     const matchesCount=cfg.minMatches===cfg.maxMatches?cfg.minMatches:`${cfg.minMatches}–${cfg.maxMatches}`;
     $('selectedMeta').textContent=tr('race.meta',{band:raceBandLabel(cfg.event),runners:cfg.runners,seconds:cfg.seconds,matches:matchesCount,numbers:cfg.seedKey?cfg.allowed.join('/'):'2–'+cfg.supplyMax});
@@ -2896,6 +2903,7 @@
     firstSeed=null;
     const rules=window.SnackRules.snapshot(level,seed,build,debugMode,{...build.options,tutorial:false});
     game=new Marathon(window.SnackRules.raceConfig(LEVELS[level-1],rules,build.options),rules);
+    if(rules.saveTour && profile.rememberRace(level))lastRace=level;
     if(firstRace){
       game.followup=tutorial.opening(game);
       game.syncHUD();

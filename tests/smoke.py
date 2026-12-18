@@ -1656,6 +1656,31 @@ async def check_tokyo_runner_actions(browser):
     await page.close()
 
 
+async def check_home_resume(browser):
+    page=await browser.new_page(viewport={'width':320,'height':568},reduced_motion='reduce')
+    await page.context.set_offline(True)
+    await page.goto(HTML.as_uri())
+    label=page.locator('#launchText')
+    assert await label.inner_text()=='Play'
+    await page.locator('.level-tile').nth(6).click()
+    await page.locator('#startBtn').click()
+    await page.locator('#levelsBtn').click()
+    await page.locator('.level-tile').nth(2).click()
+    assert await label.inner_text()=='Play'
+    await page.reload()
+    assert await label.inner_text()=='Continue'
+    assert await page.locator('.level-tile').nth(6).get_attribute('aria-pressed')=='true'
+    await page.locator('#languageSelect').select_option('zh-Hans')
+    assert await label.inner_text()=='继续巡回'
+    await assert_selection_fits(page,320,568)
+    for slot,event in [('panda',1),('fox',7)]:
+        await page.locator('#profileBtn').click()
+        async with page.expect_navigation():
+            await page.locator(f'#avatars button[value="{slot}"]').click()
+        assert await page.locator('.level-tile').nth(event-1).get_attribute('aria-pressed')=='true'
+    await page.close()
+
+
 async def main():
     async with async_playwright() as p:
         browser=await p.chromium.launch(headless=True, executable_path=os.environ.get('PLAYWRIGHT_CHROMIUM_EXECUTABLE') or None, args=['--no-sandbox'])
@@ -1688,6 +1713,7 @@ async def main():
         print('Tokyo staff portraits, persistence, localization and city scope passed')
         await check_installed_controls(browser)
         print('Installed app passed: portrait lock, no fullscreen buttons, Restart/Pause width')
+        await check_home_resume(browser)
         await check_fullscreen_flow(browser)
         print('Fullscreen flow passed: auto Serve fullscreen, portrait lock, level return')
         await check_five_city_release(browser)

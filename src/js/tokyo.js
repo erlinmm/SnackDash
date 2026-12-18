@@ -1071,6 +1071,27 @@ function createTokyoRenderer({
   }
   previewStaff(0);
 
+  // Reuse the race's own street plate, including the daytime crop for atlases.
+  let tourCity;
+  function previewTour(city){
+    if(tourCity===city)return;
+    tourCity=city;
+    const canvas=document.getElementById('tourArt'),c=canvas.getContext('2d');
+    canvas.style.transform=city===0?"scaleX(-1)":"";
+    c.clearRect(0,0,canvas.width,canvas.height);
+    const plate=[images.normal,images.seoul_normal,images.london_street,
+      images.berlin_street,images.amsterdam_street][city];
+    if(!plate)return;
+    const draw=()=>{
+      if(tourCity!==city||!plate.naturalWidth)return;
+      const [x,y,w]=[[0,0,plate.naturalWidth],[0,0,plate.naturalWidth],
+        [0,235,841],[40,0,515],[1,0,510]][city];
+      c.drawImage(plate,x,y+w*.12,w,w*canvas.height/canvas.width,0,0,canvas.width,canvas.height);
+    };
+    if(plate.complete)draw();
+    else plate.addEventListener('load',draw,{once:true});
+  }
+
   // Palm centres at half resolution. All costumes share the foot pivot
   // (111,231). Leave clearance between a large fruit and the face.
   const hands = [
@@ -1244,5 +1265,5 @@ function createTokyoRenderer({
     seoul.foreground(game, festivalMotion(), []);
   }
 
-  return {berlin, amsterdam, london, seoulFallback, previewStaff, bibAt, ready: () => imageCount > 0 && loaded === imageCount, street, athletes, tray, trayHitY, tableSlot, hand: game => staffPose(game, game.throwing?.elapsed ?? Infinity).grip, staff, item, launch, reach, target, impact};
+  return {berlin, amsterdam, london, seoulFallback, previewStaff, previewTour, bibAt, ready: () => imageCount > 0 && loaded === imageCount, street, athletes, tray, trayHitY, tableSlot, hand: game => staffPose(game, game.throwing?.elapsed ?? Infinity).grip, staff, item, launch, reach, target, impact};
 }

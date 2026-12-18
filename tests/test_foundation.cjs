@@ -132,3 +132,22 @@ test('race records read live slots without creating inactive profiles or mixing 
   assert.deepEqual(open(db).recordsByLevel().mine,{});
   assert.deepEqual(trial.recordsByLevel().device[1],{holder:'fox',score:5000});
 });
+
+test('last tour race survives reopening and stays scoped to player and build',()=>{
+  const db=memory(),fox=open(db);
+  assert.equal(fox.lastRace(),null);
+  assert.equal(fox.rememberRace(37),true);
+  for(const invalid of [0,101,1.5,'7',NaN])assert.equal(fox.rememberRace(invalid),false);
+  assert.equal(open(db).lastRace(),37);
+  assert.equal(open(db,'preview:').lastRace(),null);
+  fox.select('owl');
+  const owl=open(db);
+  assert.equal(owl.lastRace(),null);
+  owl.rememberRace(2);
+  owl.select('fox');
+  assert.equal(open(db).lastRace(),37);
+  assert.equal(fox.erase(),true);
+  assert.equal(open(db).lastRace(),null);
+  assert.equal(fox.rememberRace(4),false);
+  assert.equal(owl.lastRace(),2);
+});
