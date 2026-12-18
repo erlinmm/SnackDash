@@ -22,6 +22,7 @@ with sync_playwright() as p:
           const [a,b]=g.runners;
           a.number=30;b.number=60;
           window.play=(r,n)=>{
+            const g=SnackDashDebug.getGame();
             const i=g.supplies.queue.findIndex(s=>s.number===n);
             if(i>=0)g.trySwap(50+72*i,30);
             if(g.supplies.held.number!==n)throw Error('supply '+n);
@@ -30,7 +31,13 @@ with sync_playwright() as p:
           play(a,2);play(b,10);play(a,5);
           if(g.score!==9||g.highlight.factor!==2||g.highlight.path.join()!=='30,15,3')
             throw Error('Cross-runner history '+JSON.stringify(g.highlight));
-          if(!document.querySelector('#matchHint').textContent.includes('×2'))throw Error('factor');
+        }""")
+        zh=language=='zh-Hans'
+        assert page.inner_text('#matchHint')=='15 ÷ 5 = 3 ✓ · ×2 · +6'+('分' if zh else '')
+        assert page.evaluate("""()=>{
+          const hint=document.querySelector('#matchHint');
+          const box=hint.getBoundingClientRect();
+          return box.right<=innerWidth && box.bottom<=innerHeight && hint.scrollWidth<=hint.clientWidth+1;
         }""")
         for combo in [1,2,3,4,5,9,10,64]:
             assert page.evaluate("""n=>{
@@ -56,7 +63,10 @@ with sync_playwright() as p:
             g.finish();
         }""")
         assert '30 → 15 → 3' in page.inner_text('#bestPath')
-        assert '1' in page.inner_text('#bestCombo')
+        assert page.inner_text('.hit-breakdown')==('连击分 3 × 追投倍率 2 = +6分' if zh else
+                                                  'Combo 3 pts × 2 bonus = +6')
+        assert page.inner_text('#bestCombo')==('最佳连击 9 · 再连中 1 次进入巅峰' if zh else
+                                              'Best combo 9 · 1 more to INFERNO')
         assert not page.is_visible('#retryBtn')
         assert page.get_attribute('#resultPrimary','data-action')=='retry'
         assert page.evaluate("""()=>{const card=document.querySelector('.result-card');
@@ -64,6 +74,24 @@ with sync_playwright() as p:
             document.querySelector('#resultPrimary').getBoundingClientRect().bottom<=innerHeight}""")
         page.wait_for_timeout(450)
         page.screenshot(path=dist/f'rewards-{width}-result.png')
+        # Hit the Inferno threshold on a repeat. Combo 10 yields 100 base points.
+        page.evaluate("""()=>{
+          document.querySelector('#resultPrimary').click();
+          const g=SnackDashDebug.getGame(),a=g.runners[0];
+          Object.assign(g,{phase:'playing',goFlash:0,combo:8,fever:true});
+          a.number=10;
+          play(a,2);play(a,10);
+          if(!g.inferno||g.score!==481)throw Error('threshold score '+g.score);
+          g.finish();
+        }""")
+        assert page.inner_text('#matchHint')=='5 × 10 = 50 ✓ · ×4 · +400'+('分' if zh else '')
+        assert page.inner_text('.hit-breakdown')==('连击分 100 × 追投倍率 4 = +400分' if zh else
+                                                  'Combo 100 pts × 4 bonus = +400')
+        page.evaluate("""()=>{
+          document.querySelector('#resultPrimary').click();
+          SnackDashDebug.getGame().finish();
+        }""")
+        assert page.inner_text('#bestPath')==''
         assert not errors,errors
         page.close()
         print(width,language,'passed',flush=True)

@@ -2,6 +2,7 @@
 import asyncio
 import os
 import threading
+import time
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -25,7 +26,12 @@ async def check(browser, url, width, height, scale):
     await page.add_init_script('''for(const name of ['requestFullscreen','webkitRequestFullscreen']){
       Object.defineProperty(Element.prototype,name,{configurable:true,value:undefined});
     }''')
-    await page.goto(url)
+    # Allow cold CI workers to load ~28 MB of embedded art. Keep the full
+    # load event and the normal timeout on every subsequent interaction.
+    started=time.monotonic()
+    response=await page.goto(url,wait_until='load',timeout=90000)
+    assert response and response.ok, response
+    print(f'Offline HTML loaded in {time.monotonic()-started:.2f}s',flush=True)
     prompt=page.locator('#portraitPrompt')
     await prompt.wait_for(state='visible')
     await page.set_viewport_size(portrait)

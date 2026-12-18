@@ -22,15 +22,26 @@
 
 [逐关开局](m321-difficulty.csv) 覆盖 100 关各 500 个种子，无生成失败或无解手牌。未来第 61–100 关均有合法 D5 组合。四座未来城市各 5,000 次开局中，手牌最易选择仍为 D5 的次数依次为 6、33、42、315。可生成并不保证达到目标比例。东京及首尔首关仍有部分目标档位受数字范围限制，详见 unreachable_targets 列。
 
-[整局模拟](m321-races.csv) 覆盖已开放的 50 关，每关 3 局，按顺序取第一个匹配目标。9,600 投中 D5 由 0 增至 21，没有找不到目标的检查点。D5 也可能来自原有数字重新分档。柏林 D1 从 615/1920 变为 620/1920，阿姆斯特丹从 528/1920 变为 524/1920。没有证据说明后期简单题普遍减少，暂不强制收紧。下一步观察真人反应时间、误投率和主动重玩情况。
+## M3.2.2 同一标准下的整局对照
+
+两版各跑已开放的 50 关，每关使用 7300、7301、7302 三个种子。每局 60 秒，按顺序选第一个匹配目标，不主动换手。两版各 9,600 投，均无找不到目标的检查点。生成题目时各用自己的规则，记录每次选择时统一使用 curve-v2 评分。相同种子下，生成规则不同仍可能导致两局出现不同的题。
+
+| 出题版本 | D1 | D2 | D3 | D4 | D5 |
+|---|---:|---:|---:|---:|---:|
+| [标准版](m322-classic-rated-v2.csv) | 3905 | 4724 | 877 | 68 | 26 |
+| [试验版](m321-races.csv) | 3937 | 4677 | 896 | 69 | 21 |
+
+[标准版按旧标准统计](m3-races.csv)的 D5 为 0。仅更换评分标准，同一批题就有 26 投落入 D5。两版按同一标准相差 5 投，不能据此认定高难题增多或减少。自动选择正确答案也不能代表玩家反应时间、误投率或过关率。保留独立试验，暂不调整正式版权重。
 
 ## 验收与回退
 
 直接选择 Tokyo 07、08、09、10，关注换手后遇到 7、11、12 的频率。独立存档使用 curve-v2 前缀，试验成绩不进入正式统计。省略 --curve-v2 可构建原版。教学和其他难度试验不可同时开启。
 
 ```sh
+python scripts/build.py
 python scripts/build.py --curve-v2 --output dist/curve-v2.html
 node scripts/difficulty.cjs --curve-v2 > docs/m321-difficulty.csv
-python scripts/race_sample.py dist/curve-v2.html 3 > docs/m321-races.csv
+python scripts/race_sample.py dist/Snack_Dash.html 3 --rate-curve-v2 > docs/m322-classic-rated-v2.csv
+python scripts/race_sample.py dist/curve-v2.html 3 --rate-curve-v2 > docs/m321-races.csv
 node --test tests/test_curve.cjs
 ```

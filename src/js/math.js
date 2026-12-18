@@ -242,7 +242,7 @@
       const nextInferno=nextCombo>=10;
       const runnerMultiplier=Math.pow(nextInferno?4:nextFever?3:2,successes);
       const comboMultiplier=nextInferno?nextCombo**2*(nextCombo-9):nextFever?nextCombo**2:nextCombo;
-      return {delta:comboMultiplier*runnerMultiplier,combo:nextCombo,
+      return {delta:comboMultiplier*runnerMultiplier,comboPoints:comboMultiplier,combo:nextCombo,
         fever:nextFever,inferno:nextInferno,activated:!fever&&nextFever,
         infernoActivated:nextInferno&&combo<10,ended:false,runnerMultiplier};
     }

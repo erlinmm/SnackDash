@@ -43,6 +43,7 @@ test('Normal, Fever and Inferno apply the agreed Combo and repeat-hit multiplier
       const outcome=math.resolveHit(combo,fever,successes,true);
       const expectedMultiplier=runnerBase**successes;
       assert.equal(outcome.runnerMultiplier,expectedMultiplier);
+      assert.equal(outcome.comboPoints,base);
       assert.equal(outcome.delta,base*expectedMultiplier);
     }
   }

@@ -1456,7 +1456,8 @@
           const repeat=outcome.runnerMultiplier>1;
           if(!this.highlight || (repeat && !this.highlight.repeat) ||
               (repeat===this.highlight.repeat && outcome.delta>this.highlight.delta)){
-            this.highlight={path,repeat,delta:outcome.delta,factor:outcome.runnerMultiplier};
+            this.highlight={path,repeat,delta:outcome.delta,factor:outcome.runnerMultiplier,
+              comboPoints:outcome.comboPoints};
           }
           this.learning.recordHit(t.supply.number,oldRunnerNumber,runner.number,true);
           this.director.dynamicMode=true;
@@ -1500,7 +1501,8 @@
           const transformText=oldRunnerNumber>t.supply.number ? `${oldRunnerNumber} ÷ ${t.supply.number} = ${runner.number}` : `${oldRunnerNumber} × ${t.supply.number} = ${runner.number}`;
           if(repeat){
             audio.repeatCatch();
-            updateMatchHint(tr('rewards.repeat',{factor:shortScoreText(outcome.runnerMultiplier),points:shortScoreText(outcome.delta)}));
+            updateMatchHint(tr('rewards.repeat',{equation:transformText,
+              factor:shortScoreText(outcome.runnerMultiplier),points:shortScoreText(outcome.delta)}));
           }else updateMatchHint(tr('feedback.correct',{equation:transformText,combo:this.combo,points:I18n.formatNumber(outcome.delta)}));
           if(this.inferno&&tier===3&&!outcome.infernoActivated){/* mega cue already played above */}
           else if(this.fever)audio.feverHit(this.combo);else if(!repeat)audio.correct();
@@ -1694,13 +1696,19 @@
         tr('result.stamped',{city:cityText(city,'name'),race:this.config.event,completed:progress.count(prefs.stamps,this.config.cityIndex)});
       const accuracy=this.correct+this.wrong?Math.round(this.correct/(this.correct+this.wrong)*100):0;
       const best=this.highlight;
-      $('bestPath').textContent=best?tr(best.repeat?'rewards.path':'rewards.single',{
-        path:best.path.join(' → '),factor:shortScoreText(best.factor),points:shortScoreText(best.delta)
-      }):'';
+      const recap=$('bestPath');
+      recap.replaceChildren();
       if(best?.repeat){
         const label=document.createElement('small');
         label.textContent=tr('rewards.same');
-        $('bestPath').prepend(label);
+        // The highlighted hit can precede the longest streak or a mode change.
+        const breakdown=document.createElement('div');
+        breakdown.className='hit-breakdown';
+        breakdown.textContent=tr('rewards.breakdown',{base:fullScoreText(best.comboPoints),
+          factor:fullScoreText(best.factor),points:fullScoreText(best.delta)});
+        recap.append(label,best.path.join(' → '),breakdown);
+      }else if(best){
+        recap.textContent=tr('rewards.single',{path:best.path.join(' → '),points:shortScoreText(best.delta)});
       }
       const goal=this.maxCombo<5?5:10;
       const gap=this.maxCombo>=10?tr('rewards.top'):tr('rewards.gap',{
