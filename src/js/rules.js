@@ -12,5 +12,12 @@
       debug:!!debug, bufferInput:options?.bufferInput!==false, experiments, official, saveTour,
       capabilities:root.SnackCapabilities.resolve({},official)});
   }
-  root.SnackRules=Object.freeze({snapshot});
+  function raceConfig(base,rules,options){
+    if(base.level!==8 || !rules.experiments.difficulty || !options.tokyo8Omit?.length)return base;
+    const allowed=base.allowed.filter(n=>!options.tokyo8Omit.includes(n));
+    // Each removed supply can cost one valid opening choice. Keep all four slots.
+    const removed=base.allowed.length-allowed.length;
+    return {...base,allowed,openingChoices:Math.max(base.slots,base.openingChoices-removed)};
+  }
+  root.SnackRules=Object.freeze({snapshot,raceConfig});
 })(globalThis);

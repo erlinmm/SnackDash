@@ -56,7 +56,11 @@ def tokyo_renderer() -> str:
 PROFILES = ('production', 'preview', 'full-tour')
 
 
-def build(destination: Path, *, profile='production', brand='SnackDash', mode='tour', tutorial=False, difficulty=False, buffer_input=True) -> Path:
+def build(destination: Path, *, profile='production', brand='SnackDash', mode='tour', tutorial=False, difficulty=False, buffer_input=True, tokyo8_omit=()) -> Path:
+    omitted=sorted(set(tokyo8_omit))
+    if not set(omitted).issubset({7,11,12}):
+        raise ValueError('Tokyo 08 introduces only 7, 11 and 12')
+    difficulty=bool(omitted) or difficulty
     if tutorial and (difficulty or mode!='tour'):
         raise ValueError('Choose only one tour experiment')
     if profile not in PROFILES:
@@ -65,7 +69,7 @@ def build(destination: Path, *, profile='production', brand='SnackDash', mode='t
     if brand not in brands or (profile != 'preview' and brand != 'SnackDash'):
         raise ValueError('Candidate names require a local preview')
     identity = dict(name=brand, **brands[brand])
-    config = dict(brand=identity, options=dict(mode=mode, bufferInput=buffer_input, tutorial=tutorial, difficulty=difficulty),
+    config = dict(brand=identity, options=dict(mode=mode, tokyo8Omit=omitted, bufferInput=buffer_input, tutorial=tutorial, difficulty=difficulty),
                   profile=profile, releasedCities=10 if profile=='full-tour' else 5,
                   debug=profile=='preview', namespace='' if profile=='production' else profile+':')
 
@@ -101,11 +105,12 @@ def main():
     parser.add_argument('--tutorial',action='store_true')
     parser.add_argument('--difficulty',action='store_true')
     parser.add_argument('--no-input-buffer',action='store_true')
+    parser.add_argument('--tokyo8-omit', type=int, choices=(7,11,12), action='append', default=[])
     args = parser.parse_args()
-    if args.zip and (args.profile!='production' or args.mode!='tour' or args.tutorial or args.difficulty):
+    if args.zip and (args.profile!='production' or args.mode!='tour' or args.tutorial or args.difficulty or args.tokyo8_omit):
         parser.error('Only the standard production tour can be zipped')
     output = build(args.output, profile=args.profile, brand=args.brand, mode=args.mode,
-                   tutorial=args.tutorial, difficulty=args.difficulty, buffer_input=not args.no_input_buffer)
+                   tutorial=args.tutorial, difficulty=args.difficulty, buffer_input=not args.no_input_buffer, tokyo8_omit=args.tokyo8_omit)
     print(f'Built {output} ({output.stat().st_size:,} bytes)')
     if args.zip:
         archive = output.parent / 'Snack_Dash_HTML.zip'

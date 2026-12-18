@@ -822,12 +822,16 @@ function createTokyoRenderer({
     return actionChest[pose.cel.frame.cell] || [0,-4];
   }
 
-  function drawBib(badge, cx, cy) {
+  function drawBib(badge, cx, cy, guide) {
     const {width, height, font, text, boosted, squeeze, baseline} = badge;
     ctx.save();
     ctx.translate(cx,cy);
     const left = -width/2, top = -height/2;
     roundedRect(left,top+.8,width,height,1.7,'#10142d55');
+    // Solid double edge marks a prior catch. The queued throw has a dashed ring.
+    if(!guide && badge.runner.successes>0){
+      roundedRect(left-2.5,top-2.5,width+5,height+5,4,'#ffce47','#261841',1.5);
+    }
     if(highContrast())roundedRect(left,top,width,height,2,'#080b14','#fff',1.8);
     else roundedRect(left,top,width,height,1.7,boosted ? '#fff2bc' : '#fffef8','#222639b8',.8);
     ctx.fillStyle = boosted ? '#d79b39' : '#c64c50';
@@ -964,7 +968,7 @@ function createTokyoRenderer({
         ctx.lineWidth=5;ctx.strokeStyle='#102337';ring();
         ctx.lineWidth=2.5;ctx.strokeStyle='#65ffed';ctx.setLineDash([6,2]);ring();ctx.restore();
       }
-      drawBib(badge, cx, pos);
+      drawBib(badge, cx, pos, game.phase==='guide');
     }
     ctx.restore();
   }

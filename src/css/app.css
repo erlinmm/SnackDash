@@ -958,3 +958,38 @@ html:lang(zh-Hans) .city-name,html:lang(zh-Hans) .passport-title h3{letter-spaci
 #guideFocus.tray-focus{width:20%;height:9.7%;border-radius:10px;border-width:2px;box-shadow:0 0 0 3px #65ffe2}
 #raceHint{position:absolute;right:2%;top:2%;z-index:3}
 #guideReplay{margin-bottom:12px}
+
+/* Two permanent five-catch tracks keep the next threshold visible in Fever. */
+#comboPanel{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;padding:3px 8px;align-items:center}
+#comboPanel .combo-indicator{flex-direction:row;align-items:center;min-width:0;gap:3px}
+#comboPanel .combo-indicator strong{font-size:clamp(13px,3.8vw,19px);letter-spacing:-.3px}
+#comboPanel #comboIcon{font-size:15px}
+#comboPanel .tier{min-width:0;display:grid;gap:3px;color:#fdf9ee}
+#comboPanel:not(.fever){background:#27365a;color:white;border-color:#536395}
+#comboPanel .tier b{font-size:clamp(10px,2.8vw,13px);line-height:1.05;white-space:nowrap;text-align:center;font-weight:900}
+#comboPanel.fever:not(.inferno) .tier{color:#6d2440}
+#comboPanel .earned b{font-weight:1000}
+.tier i{display:block;height:6px;background:linear-gradient(90deg,var(--accent) var(--fill,0%),#131b35 var(--fill,0%));border-radius:3px;mask:repeating-linear-gradient(90deg,black 0 calc(20% - 2px),transparent calc(20% - 2px) 20%)}
+#feverTrack{--accent:#ffae36}
+#infernoTrack{--accent:#69ffea}
+#comboPanel.fever:not(.inferno) #feverTrack{--accent:#c43648}
+#comboPanel.fever:not(.inferno) #infernoTrack{--accent:#7724a6}
+.recap{padding:9px 6px;border-radius:13px;background:#203156;color:#fff9e6;font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+#bestPath:not(:empty){font-size:17px;color:#ffdc77;font-weight:950;margin-bottom:4px}
+#resultStats{font-size:13px;margin:9px 0 14px}
+@media(max-height:700px){
+  #resultOverlay .result-card{padding:12px}
+  #resultOverlay .result-mascot{font-size:32px}
+  #resultOverlay h2{font-size:22px}
+  #resultText{margin:6px 0}
+}
+.app.in-game .game-control-strip .held-status{flex-shrink:0}
+.app.in-game #matchHint{overflow-wrap:anywhere}
+@media(max-width:360px){
+  .app.in-game .game-control-strip .held-status small{font-size:8px}
+  .app.in-game .game-control-strip{gap:6px}
+  .app.in-game #matchHint{font-size:11px}
+}
+#resultPrimary[data-action="retry"] + .result-actions{grid-template-columns:1fr}
+#resultPrimary[data-action="retry"] + .result-actions #retryBtn{display:none}
+#bestPath small{display:block;text-transform:uppercase;font-size:10px;letter-spacing:1px;color:#cdddf9}

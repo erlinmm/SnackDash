@@ -8,6 +8,16 @@
   const races=cities*10;
   const i18n=root.GameI18n;
   i18n.registerLocale('en-GB',{
+    'rewards.same':"Same runner bonus",
+    'rewards.fever':"FEVER",
+    'rewards.inferno':"INFERNO",
+    'rewards.repeat':"Same runner ×{{factor}} · +{{points}}",
+    'rewards.single':"{{path}} · +{{points}}",
+    'rewards.path':"{{path}} · ×{{factor}} · +{{points}}",
+    'rewards.best':"Best combo {{combo}}",
+    'rewards.gap':"{{left}} more to {{mode}}",
+    'rewards.top':"Inferno reached",
+    'rewards.stats':"Hits {{correct}} · Misses {{wrong}} · Accuracy {{accuracy}}%",
     'guide.title':"Quick play",
     'guide.first':"Tap runner 30 to throw your 2.",
     'guide.swap':"Tap 5 on the table to swap.",
@@ -242,6 +252,16 @@
     "pwa.status.failed": "Could not switch versions yet. Please try again.",
   },{label:'English'});
   i18n.registerLocale('zh-Hans',{
+    'rewards.same':"同一跑者追投奖励",
+    'rewards.fever':"狂热",
+    'rewards.inferno':"巅峰",
+    'rewards.repeat':"追投奖励 ×{{factor}} · +{{points}}",
+    'rewards.single':"{{path}} · +{{points}}分",
+    'rewards.path':"{{path}} · ×{{factor}} · +{{points}}分",
+    'rewards.best':"最佳连击 {{combo}}",
+    'rewards.gap':"再连中 {{left}} 次进入{{mode}}",
+    'rewards.top':"已达巅峰",
+    'rewards.stats':"命中 {{correct}} · 失误 {{wrong}} · 准确率 {{accuracy}}%",
     'guide.title':"追投教学",
     'guide.first':"手里是 2，点 30 号跑者！",
     'guide.swap':"点桌上的 5，换掉手中的 10。",

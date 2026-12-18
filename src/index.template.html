@@ -170,10 +170,9 @@
         <button class="small-btn pause-btn" id="pauseBtn" type="button" aria-label="Pause game" data-i18n-aria-label="game.pause"></button>
       </div>
       <div class="combo-panel" id="comboPanel" aria-live="off">
-        <div class="combo-indicator"><span id="comboIcon">⚡</span> <strong id="comboValue">COMBO 0</strong><small id="comboDetail">5 IN A ROW → FEVER</small></div>
-        <div class="combo-meter" aria-hidden="true"><div id="comboFill"></div></div>
-        <div class="fever-plaque" id="feverPlaque" aria-hidden="true">🔥 FEVER!! 🔥</div>
-        <span class="fever-status" id="feverStatus">READY?</span>
+        <div class="combo-indicator"><span id="comboIcon">⚡</span><strong id="comboValue"></strong></div>
+        <div class="tier" id="feverTrack"><b id="feverLabel"></b><i></i></div>
+        <div class="tier" id="infernoTrack"><b id="infernoLabel"></b><i></i></div>
       </div>
       <div class="scene-shell" id="sceneShell">
         <canvas id="scene" width="390" height="700" aria-label="Marathon road with moving runners. Tap a runner to throw the held supply." data-i18n-aria-label="game.sceneAria" role="img"></canvas>
@@ -191,6 +190,10 @@
             <h2 id="resultHeading">AID STATION STAR!</h2>
             <div class="result-score" id="resultScore"><strong class="score-main">12</strong><span class="score-unit">points</span></div>
             <p id="resultText">The staff member completed the support mission!</p>
+            <div class="recap">
+              <div id="bestPath"></div>
+              <strong id="bestCombo"></strong>
+            </div>
             <div class="result-stats" id="resultStats"></div>
             <button class="btn btn-primary full" id="resultPrimary" type="button">NEXT RACE ➜</button>
             <div class="result-actions">

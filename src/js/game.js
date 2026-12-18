@@ -548,6 +548,10 @@
     correct(){[554,698,880].forEach((f,i)=>this.tone(f,.17,.052,'sine',i*.09));}
     wrong(){this.tone(235,.17,.065,'square');this.tone(171,.26,.06,'triangle',.14);}
     combo(streak){this.correct();if(streak>1){[1047,1319,1568].slice(0,Math.min(3,streak-1)).forEach((f,i)=>this.tone(f,.16,.055,'triangle',.19+i*.075));}}
+    repeatCatch(){
+      this.tone(1047,.12,.055,'triangle',.16);
+      this.tone(1568,.14,.055,'triangle',.26);
+    }
     grab(){this.tone(460,.08,.027,'triangle');this.tone(670,.09,.027,'triangle',.07);}
     swapConfirm(){this.tone(660,.065,.028,'triangle');this.tone(988,.09,.025,'sine',.05);}
     victory(){[523,659,784,1047,784,1047,1319].forEach((f,i)=>this.tone(f,.18,.065,'triangle',i*.16));}
@@ -1446,6 +1450,14 @@
           // This rule is unconditional on a successful match: the old code
           // silently rolled the bib back when the future lineup was awkward.
           runner.number=transformRunnerNumber(oldRunnerNumber,t.supply.number);
+          // A runner keeps their own path even when another runner was served between hits.
+          const path=[...(runner.catchPath||[oldRunnerNumber]),runner.number].slice(-3);
+          runner.catchPath=path;
+          const repeat=outcome.runnerMultiplier>1;
+          if(!this.highlight || (repeat && !this.highlight.repeat) ||
+              (repeat===this.highlight.repeat && outcome.delta>this.highlight.delta)){
+            this.highlight={path,repeat,delta:outcome.delta,factor:outcome.runnerMultiplier};
+          }
           this.learning.recordHit(t.supply.number,oldRunnerNumber,runner.number,true);
           this.director.dynamicMode=true;
           // A successful supply can produce 3×–10× speed: immediately
@@ -1486,9 +1498,12 @@
               mode:this.inferno?'inferno':this.fever?'fever':'normal',
               life:tier===3?.55:.43});
           const transformText=oldRunnerNumber>t.supply.number ? `${oldRunnerNumber} ÷ ${t.supply.number} = ${runner.number}` : `${oldRunnerNumber} × ${t.supply.number} = ${runner.number}`;
-          updateMatchHint(tr('feedback.correct',{equation:transformText,combo:this.combo,points:I18n.formatNumber(outcome.delta)}));
+          if(repeat){
+            audio.repeatCatch();
+            updateMatchHint(tr('rewards.repeat',{factor:shortScoreText(outcome.runnerMultiplier),points:shortScoreText(outcome.delta)}));
+          }else updateMatchHint(tr('feedback.correct',{equation:transformText,combo:this.combo,points:I18n.formatNumber(outcome.delta)}));
           if(this.inferno&&tier===3&&!outcome.infernoActivated){/* mega cue already played above */}
-          else if(this.fever)audio.feverHit(this.combo);else audio.combo(runner.successes);
+          else if(this.fever)audio.feverHit(this.combo);else if(!repeat)audio.correct();
         }else{
           this.wrong++;runner.mood='angry';runner.moodTimer=1.25;
           if(outcome.ended){
@@ -1678,7 +1693,21 @@
         this.config.level===100?tr('result.allComplete'):
         tr('result.stamped',{city:cityText(city,'name'),race:this.config.event,completed:progress.count(prefs.stamps,this.config.cityIndex)});
       const accuracy=this.correct+this.wrong?Math.round(this.correct/(this.correct+this.wrong)*100):0;
-      $('resultStats').textContent=tr('result.stats',{correct:this.correct,wrong:this.wrong,accuracy,combo:this.maxCombo});
+      const best=this.highlight;
+      $('bestPath').textContent=best?tr(best.repeat?'rewards.path':'rewards.single',{
+        path:best.path.join(' → '),factor:shortScoreText(best.factor),points:shortScoreText(best.delta)
+      }):'';
+      if(best?.repeat){
+        const label=document.createElement('small');
+        label.textContent=tr('rewards.same');
+        $('bestPath').prepend(label);
+      }
+      const goal=this.maxCombo<5?5:10;
+      const gap=this.maxCombo>=10?tr('rewards.top'):tr('rewards.gap',{
+        left:goal-this.maxCombo,mode:tr(goal===5?'rewards.fever':'rewards.inferno')
+      });
+      $('bestCombo').textContent=tr('rewards.best',{combo:this.maxCombo})+' · '+gap;
+      $('resultStats').textContent=tr('rewards.stats',{correct:this.correct,wrong:this.wrong,accuracy});
       const passport=!!this.milestone?.cityComplete;
       if(this.milestone?.tourComplete && releasedCities===5){
         $('resultHeading').textContent=tr('result.five');
@@ -1720,14 +1749,20 @@
       $('comboPanel').classList.toggle('fever',this.fever);
       $('comboPanel').classList.toggle('inferno',this.inferno);
       $('comboPanel').style.setProperty('--fever-city',CITIES[this.config.cityIndex].color);
-      $('feverPlaque').textContent=tr(this.inferno?'hud.modeInferno':'hud.modeFever');
+
       stage.classList.toggle('fever-active',this.fever);
       stage.classList.toggle('inferno-active',this.inferno);
       $('comboValue').textContent=tr(this.fever?'hud.comboPower':'hud.comboNormal',{combo:this.combo});
       $('comboIcon').textContent=this.inferno?'🪩':this.fever?'🔥':'⚡';
-      $('comboDetail').textContent=this.inferno?tr('hud.comboDetail.inferno'):this.fever?tr('hud.comboDetail.fever'):tr('hud.comboDetail.normal',{remaining:Math.max(0,5-this.combo)});
-      $('comboFill').style.width=`${Math.min(100,this.combo/5*100)}%`;
-      $('feverStatus').textContent=this.inferno?tr('hud.disco'):this.fever?tr('hud.onFire'):this.combo===0?tr('hud.ready'):`${this.combo}/5`;
+      for(const [name,start] of [['fever',0],['inferno',5]]){
+        const hits=clamp(this.combo-start,0,5);
+        const track=$(name+'Track');
+        const label=tr('rewards.'+name)+' '+(hits===5?'✓':hits+'/5');
+        if($(name+'Label').textContent===label)continue;
+        $(name+'Label').textContent=label;
+        track.style.setProperty('--fill',hits*20+'%');
+        track.classList.toggle('earned',hits===5);
+      }
     }
     draw(){
       // Small real screen shake for 30+ point Fever hits. Pointer mapping uses
@@ -2770,7 +2805,7 @@
     const seed=firstRace ? firstSeed : randSeed();
     firstSeed=null;
     const rules=window.SnackRules.snapshot(level,seed,build,debugMode,{...build.options,tutorial:false});
-    game=new Marathon(LEVELS[level-1],rules);
+    game=new Marathon(window.SnackRules.raceConfig(LEVELS[level-1],rules,build.options),rules);
     if(firstRace){
       game.followup=tutorial.opening(game);
       game.syncHUD();
