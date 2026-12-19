@@ -243,6 +243,7 @@ async def check_seoul(browser):
         best:Object.fromEntries(Array.from({length:10},(_,i)=>[i+1,1000])),sound:false
     }))""")
     await page.reload()
+    assert await page.evaluate('i=>TourModes.art.preload(i)', 1)
     assert await page.locator('#cityInvitationName').inner_text()=='SEOUL'
     await page.locator('#cityInvitationVisit').click()
     # Sample both dashes before runners or UI can obscure the road.
@@ -388,6 +389,7 @@ async def check_london(browser):
       }));
     }""")
     await page.reload()
+    assert await page.evaluate('i=>TourModes.art.preload(i)', 2)
     assert await page.locator('#cityInvitationName').inner_text()=='LONDON'
     await page.evaluate("document.querySelector('#cityInvitationVisit').click()")
     for event in range(10):
@@ -664,6 +666,7 @@ async def check_berlin(browser):
       SnackProfile.save(save);
     }""")
     await page.reload()
+    assert await page.evaluate('i=>TourModes.art.preload(i)', 3)
     assert await page.locator('#cityInvitationName').inner_text()=='BERLIN'
     await page.evaluate("document.querySelector('#cityInvitationVisit').click()")
     for event in range(10):
@@ -907,6 +910,7 @@ async def check_city_mode_rendering(browser):
         assert not await page.locator('#tokyoStaff').is_visible()
         await page.locator('#startBtn').click()
         assert await page.evaluate("() => {const g=SnackDashDebug.getGame();return [g.combo,g.maxCombo,g.fever,g.inferno]}")==[combo,combo,combo>=5,combo>=10]
+        await page.wait_for_function("TourModes.art.ready()")
         result=await page.evaluate("""(city) => {
           const g=window.SnackDashDebug.getGame();
           if(g.config.cityIndex!==city)throw Error('Wrong city scene');
@@ -1188,6 +1192,7 @@ async def check_tokyo_staff(browser):
       c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(v => v))""")
     await staff.locator('[value="female"]').click()
     await page.reload()
+    assert await page.evaluate('i=>TourModes.art.preload(i)', 0)
     assert await active.get_attribute('value') == 'female'
     assert await page.locator('.city-stop').nth(1).is_disabled()
     assert not await staff.is_visible()
@@ -1298,6 +1303,7 @@ async def check_illustrated_bibs(browser, city=0):
                                      is_mobile=True,has_touch=True,device_scale_factor=2)
         await page.add_init_script("window.requestAnimationFrame=()=>0; Math.random=()=>.875;")
         await page.goto(HTML.as_uri())
+        assert await page.evaluate('i=>TourModes.art.preload(i)', city)
         if city:
             await page.evaluate("i=>{SnackDashDebug.setDebug(true);document.querySelectorAll('.city-stop')[i].click()}", city)
         await page.evaluate("""() => {
@@ -1388,6 +1394,7 @@ async def check_tokyo_festival(browser, preference):
                                   is_mobile=True, has_touch=True, reduced_motion=preference)
     await page.add_init_script("window.requestAnimationFrame=()=>0; Math.random=()=>.875;")
     await page.goto(HTML.as_uri())
+    assert await page.evaluate('i=>TourModes.art.preload(i)', 0)
     result = await page.evaluate("""() => {
       document.querySelector('#startBtn').click();
       const g = SnackDashDebug.getGame();
@@ -1448,6 +1455,7 @@ async def check_tokyo_camera(browser, preference):
     await page.add_init_script("""window.requestAnimationFrame=()=>0;
         Math.random=()=>.875; Date.now=()=>17290982012;""")
     await page.goto(HTML.as_uri())
+    assert await page.evaluate('i=>TourModes.art.preload(i)', 0)
     frames = await page.evaluate("""() => {
       const ctx = document.querySelector('#scene').getContext('2d');
       const draw = ctx.drawImage.bind(ctx);
@@ -1502,7 +1510,7 @@ async def check_tokyo_roster(browser):
       const renderer = createTokyoRenderer({ctx, roundedRect:noop, label:noop,
         runnerScale:()=>1, runnerVisualOffset:()=>0, reducedMotion:()=>reduced,
         festivalMotion:()=>reduced?'gentle':'full'});
-      while (!renderer.ready()) await new Promise(resolve=>setTimeout(resolve,20));
+      if(!await renderer.preload(0))throw Error('Roster artwork unavailable');
       const runners = Array.from({length:13}, (_, id) => ({
         id, seed:id / 4, look:{genderPresentation:id<7?0:1}, speed:32, baseSpeed:32,
         laneIndex:0, y:200, number:24, successes:0
@@ -1621,6 +1629,7 @@ async def check_tokyo_runner_actions(browser):
     await page.add_init_script("""window.requestAnimationFrame=()=>0;
         Math.random=()=>.875; Date.now=()=>17290982012;""")
     await page.goto(HTML.as_uri())
+    assert await page.evaluate('i=>TourModes.art.preload(i)', 0)
     actions = await page.evaluate("""() => {
       const seen = [];
       const cells = new Set(), names = new Set();

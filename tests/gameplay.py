@@ -16,6 +16,8 @@ with sync_playwright() as p:
         localStorage.setItem('snackDashSaveV2',JSON.stringify({sound:false,best:{},
           unlockedCities:5,invitationsAcknowledged:[1,2,3,4]}));""")
     page.goto(HTML.as_uri())
+    # Each city is drawn and hit-tested within one synchronous simulation.
+    assert page.evaluate('async()=> (await Promise.all([0,1,2,3,4].map(i=>TourModes.art.preload(i)))).every(Boolean)')
     page.evaluate("""() => {
       const check=(ok,msg)=>{if(!ok)throw Error(msg)};
       const click=id=>document.getElementById(id).click();

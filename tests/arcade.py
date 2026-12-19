@@ -220,6 +220,7 @@ def boss(page):
     }""")
     page.reload(timeout=90000)
     for city in range(5):
+        assert page.evaluate("city=>TourModes.art.preload(city,'boss')",city)
         page.locator('.city-stop').nth(city).evaluate('e=>e.click()')
         badge.tap()
         assert page.locator('.edition').get_attribute('data-city')==str(city)
@@ -294,6 +295,7 @@ def boss(page):
         page.locator('.bossNotice .arcAlt').tap()
         assert '✓' in badge.inner_text()
     page.reload(timeout=90000)
+    assert page.evaluate("TourModes.art.preload(4,'boss')")
     assert page.evaluate('()=>[0,1,2,3,4].every(i=>SnackProfile.bossWon(i))')
     assert page.evaluate("SnackProfile.load().stamps.length===50 && SnackProfile.lastRace()===null")
     direct.tap()
@@ -489,7 +491,8 @@ def run(pw,engine,url):
        localStorage.setItem('snackDashSaveV2',JSON.stringify({sound:false,best:{}}));
        for(const k of ['requestFullscreen','webkitRequestFullscreen'])Object.defineProperty(Element.prototype,k,{value:undefined});''')
     page.goto(url,timeout=90000)
-    page.wait_for_function('TourModes.art.ready()',timeout=30000)
+    # The simulation steps its own clock and samples sprites synchronously.
+    assert page.evaluate('TourModes.art.preload(0)')
     assert page.evaluate('!TourModes.calm()')
     reduced_characters(page)
     duel(page,engine)

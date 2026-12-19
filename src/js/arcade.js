@@ -87,7 +87,7 @@
 
     function duel(city){
       if(!bosses[city])city=0;
-      tokyo.prepare(null,'cards');
+      tokyo.prepare(city,'duel');
       show('duel',t('Turf War','抢人大战'));
       const match=new Duel();
       let phase='ready',origin=0,elapsed=0,lastSecond=0,animation=-1;
@@ -647,6 +647,7 @@
             '一阵大风吹动了木鞋巨人背上的风车。他踏上运河吊桥，花车上的郁金香被震得漫天飞舞！')]
       ];
       const [headline,body]=stories[city];
+      tokyo.prepare(city,'news');
       show('news',headline);
       afterClose=()=>{onRead?.();onExit?.();};
       const paper=el('article','edition',panel);

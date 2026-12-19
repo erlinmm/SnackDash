@@ -2,19 +2,89 @@
 function createTokyoRenderer({
   ctx, roundedRect, label, runnerScale, runnerVisualOffset, reducedMotion, festivalMotion, highContrast=()=>false, drawThrownSupply, drawFeedback
 }) {
+  // The offline pack follows the executable code. On the web the very same
+  // keys map to cacheable, content-addressed WebPs instead.
   const sources = /* TOKYO_IMAGES */ {};
-  const images = {};
-  let loaded = 0;
-  const imageCount = Object.keys(sources).length;
-  for (const [key, url] of Object.entries(sources)) {
-    const image = new Image();
-    image.onload = () => {
-      loaded++;
-    };
-    image.src = url;
-    images[key] = image;
+  const images = Object.fromEntries(Object.keys(sources).map(key=>[key,new Image()]));
+  const pending=new Map(), complete=new Set(), failed=new Set();
+  const streets=['normal','seoul_normal','london_street','berlin_street','amsterdam_street'];
+  const staffKeys=['station','seoul_summer','london_team','berlin_team','amsterdam_team'];
+  const citySheets=[
+    ['normal','fever','inferno'],
+    ['seoul_normal','seoul_fever','seoul_inferno','seoul_summer','seoul_sunset','seoul_night','seoul_lanterns'],
+    ['london_street','london_team','london_crowd','london_fish','london_angel'],
+    ['berlin_street','berlin_team'],['amsterdam_street','amsterdam_team']
+  ];
+  const teams=['team0','team1','team2','team3'];
+  const strides=Array.from({length:11},(_,i)=>'run'+(i+1));
+  function sheets(city,mode){
+    if(mode==='cards')return ['station','run1','run5','run8','run10',...teams];
+    if(mode==='duel')return [streets[city],'station','run1','run3','run5','run6','run8','run9','run11',...teams];
+    if(mode==='news')return [streets[city],'runners',...(city===2?['london_crowd']:[])];
+    if(!streets[city])return [];
+    if(mode==='home')return [streets[city],staffKeys[city]];
+    const scene=[...citySheets[city],'station','runners'];
+    if(city!==3)scene.push('table');
+    if(mode==='race')scene.push(...strides,'camera','sakura','rear','blue',...teams);
+    return scene;
   }
-
+  let current=[],currentMode,warmTimer;
+  let available=true;
+  const ready=()=>available||(available=current.every(key=>complete.has(key)));
+  const missing=()=>current.some(key=>failed.has(key));
+  function load(key){
+    if(pending.has(key))return pending.get(key);
+    const image=images[key];
+    const task=new Promise(resolve=>{
+      failed.delete(key);
+      let retries=0;
+      function start(){
+        const node=document.getElementById('sheet-'+key);
+        if(!sources[key]&&!node?.nextSibling&&document.readyState==='loading'){
+          document.addEventListener('DOMContentLoaded',start,{once:true});
+          return;
+        }
+        const url=sources[key]||node?.textContent;
+        if(!url){failed.add(key);resolve(false);return;}
+        image.onload=()=>{complete.add(key);resolve(true);};
+        image.onerror=()=>{
+          if(sources[key]&&retries++<1){setTimeout(start,300);return;}
+          failed.add(key);resolve(false);
+        };
+        image.src=url;
+      }
+      start();
+    });
+    pending.set(key,task);
+    task.then(ok=>{if(!ok)pending.delete(key);});
+    return task;
+  }
+  function preload(city,mode='race'){
+    return Promise.all(sheets(city,mode).map(load)).then(results=>results.every(Boolean));
+  }
+  function select(city,mode){
+    clearTimeout(warmTimer);
+    currentMode=mode;
+    current=sheets(city,mode);
+    available=false;
+    return preload(city,mode);
+  }
+  // Warm the selected race only after the menu has had time to paint. Leave
+  // foreground taps free to promote the needed sheets immediately.
+  function menu(city){
+    const done=select(city,'home'),selection=current;
+    if(!selection.length)return;
+    const queue=sheets(city,'race');
+    function next(){
+      if(current!==selection||!queue.length)return;
+      const key=queue.shift();
+      load(key).then(()=>{if(current===selection)warmTimer=setTimeout(next,18);});
+    }
+    done.then(ok=>{
+      if(ok&&current===selection&&!navigator.connection?.saveData)
+        warmTimer=setTimeout(next,200);
+    });
+  }
   // Ask the browser to decode upcoming action sheets one at a time.
   // Use the embedded images directly so file: builds work offline in WebKit.
   // Drawing never waits for the queue and falls back to the original image.
@@ -43,7 +113,45 @@ function createTokyoRenderer({
     }
   }
   // Keep sheets across instant retries but free native memory on the menu.
-  function releaseLater() {
+  let statusTimer;
+  function clearStatus(){
+    clearTimeout(statusTimer);
+    document.getElementById('artStatus')?.remove();
+    document.getElementById('scene').style.visibility='';
+  }
+  function loadingStatus(mode,selection,onReady){
+    clearStatus();
+    if(ready())return;
+    if(mode==='race')document.getElementById('scene').style.visibility='hidden';
+    statusTimer=setTimeout(()=>{
+      if(current!==selection||ready())return;
+      const panel=mode==='race'?document.getElementById('sceneShell'):document.querySelector('dialog[open]');
+      if(!panel)return;
+      const status=document.createElement('div');
+      status.id='artStatus';status.setAttribute('role','status');
+      const zh=document.documentElement.lang.startsWith('zh');
+      function refresh(){
+        if(current!==selection||ready()){clearStatus();return;}
+        status.textContent=zh?'准备画面中…':'Loading artwork…';
+        if(missing()){
+          const retry=document.createElement('button');
+          retry.textContent=zh?'重试':'Retry';
+          retry.onclick=()=>{
+            Promise.all(selection.map(load)).then(results=>onReady(results.every(Boolean)));
+            refresh();
+          };
+          status.replaceChildren(retry);
+        }else statusTimer=setTimeout(refresh,180);
+      }
+      panel.appendChild(status);
+      refresh();
+    },160);
+  }
+  function releaseLater(mode) {
+    if(mode&&mode!==currentMode)return;
+    currentMode=null;
+    clearStatus();
+    current=[];available=true;
     clearTimeout(releaseTimer);
     releaseTimer=setTimeout(()=>{
       wanted.clear();
@@ -53,12 +161,23 @@ function createTokyoRenderer({
   }
   function prepare(city, mode='race') {
     clearTimeout(releaseTimer);
-    if (city===2) london.prepare();
+    const done=select(city,mode), selection=current;
+    function onReady(ok){
+      if(selection!==current||!ok)return;
+      clearStatus();
+      if(city===2&&(mode==='race'||mode==='boss'))london.prepare();
+      prepareDecoded(city,mode);
+    }
+    loadingStatus(mode,selection,onReady);
+    done.then(onReady);
+    return done;
+  }
+  function prepareDecoded(city,mode) {
+    if(mode==='news'||!streets[city]&&mode!=='cards')return;
     if (typeof createImageBitmap==='undefined' || !images.rear?.decode) return;
     const lights = city===0 ? ['fever','inferno'] :
       city===1 ? ['seoul_fever','seoul_sunset','seoul_inferno','seoul_night'] : [];
-    const teams = ['team0','team1','team2','team3'];
-    const keys = mode==='cards' ? teams : mode==='boss' ? ['runners',...lights] : ['rear','blue',...teams,...lights,'runners'];
+    const keys = (mode==='cards'||mode==='duel') ? teams : mode==='boss' ? ['runners',...lights] : ['rear','blue',...teams,...lights,'runners'];
     wanted = new Set(keys.map(key=>images[key]));
     for (const [image,bitmap] of decoded) {
       if (!wanted.has(image)) {
@@ -1129,9 +1248,11 @@ function createTokyoRenderer({
   const cellW = 224, cellH = 256;
   let previewCity;
   function previewStaff(city) {
-    if (previewCity === city) return;
+    if(previewCity===city&&current.length&&!missing())return;
     previewCity = city;
-    const sheet = city === 4 ? images.amsterdam_team : city === 3 ? images.berlin_team : city === 2 ? images.london_team : city === 1 ? images.seoul_summer : images.station;
+    menu(city);
+    const sheet=images[staffKeys[city]]||images.station;
+    if(!staffKeys[city])load('station');
     for (const button of choices) {
       const canvas = button.querySelector('canvas');
       const row = Number(button.value === 'male');
@@ -1146,7 +1267,7 @@ function createTokyoRenderer({
       else sheet.addEventListener('load', paint, {once: true});
     }
   }
-  previewStaff(0);
+
 
   // Reuse the race's own street plate, including the daytime crop for atlases.
   // Share the decoded atlases with both halves of the local duel.
@@ -1177,8 +1298,7 @@ function createTokyoRenderer({
     c.restore();
   }
   function drawStreet(c,city){
-    const plate=[images.normal,images.seoul_normal,images.london_street,
-      images.berlin_street,images.amsterdam_street][city];
+    const plate=images[streets[city]];
     if(!plate?.naturalWidth)return false;
     const crop=[[0,0,plate.width,plate.height],[0,0,plate.width,plate.height],
       [0,235,841,1475],[40,0,515,941],[1,0,510,1024]][city];
@@ -1186,23 +1306,23 @@ function createTokyoRenderer({
     return true;
   }
   function previewRunner(canvas,index){
+    load('run'+(index+1));
     const sheet=images['run'+(index+1)];
     function paint(){
       const w=sheet.naturalWidth/8,h=w*4/3;
       if(w)canvas.getContext('2d').drawImage(sheet,2*w,2*h,w,h,0,0,144,192);
     }
-    if(sheet.complete)paint();
+    if(sheet.complete&&sheet.naturalWidth)paint();
     else sheet.addEventListener('load',paint,{once:true});
   }
   let tourCity;
   function previewTour(city){
-    if(tourCity===city)return;
+    if(tourCity===city&&complete.has(streets[city]))return;
     tourCity=city;
     const canvas=document.getElementById('tourArt'),c=canvas.getContext('2d');
     canvas.style.transform=city===0?"scaleX(-1)":"";
     c.clearRect(0,0,canvas.width,canvas.height);
-    const plate=[images.normal,images.seoul_normal,images.london_street,
-      images.berlin_street,images.amsterdam_street][city];
+    const plate=images[streets[city]];
     if(!plate)return;
     const draw=()=>{
       if(tourCity!==city||!plate.naturalWidth)return;
@@ -1210,7 +1330,7 @@ function createTokyoRenderer({
         [0,235,841],[40,0,515],[1,0,510]][city];
       c.drawImage(plate,x,y+w*.12,w,w*canvas.height/canvas.width,0,0,canvas.width,canvas.height);
     };
-    if(plate.complete)draw();
+    if(plate.complete&&plate.naturalWidth)draw();
     else plate.addEventListener('load',draw,{once:true});
   }
 
@@ -1386,5 +1506,5 @@ function createTokyoRenderer({
   }
 
   const parade=SnackParade(images.runners,images.london_crowd,prepared);
-  return {parade, prepare, releaseLater, berlin, amsterdam, london, seoulFallback, previewStaff, previewTour, previewRunner, drawSnack, drawRacer, drawStreet, bibAt, plateFor:r=>placed.find(b=>b.runner===r), ready: () => imageCount > 0 && loaded === imageCount, street, athletes, tray, trayHitY, tableSlot, hand: game => staffPose(game, game.throwing?.elapsed ?? Infinity).grip, staff, item, launch, reach, target, impact};
+  return {parade, prepare, releaseLater, berlin, amsterdam, london, seoulFallback, previewStaff, previewTour, previewRunner, drawSnack, drawRacer, drawStreet, bibAt, plateFor:r=>placed.find(b=>b.runner===r), ready, missing, preload, street, athletes, tray, trayHitY, tableSlot, hand: game => staffPose(game, game.throwing?.elapsed ?? Infinity).grip, staff, item, launch, reach, target, impact};
 }

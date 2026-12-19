@@ -22,6 +22,11 @@ class BuildTests(unittest.TestCase):
                 self.assertEqual(config['releasedCities'],10 if profile=='full-tour' else 5)
                 self.assertEqual(config['namespace'],'' if profile=='production' else profile+':')
                 self.assertNotIn('<!-- BUILD:', page)
+                before,after=page.split('const sources = {')
+                sheets=r'id="sheet-(\w+)"'
+                hero=['amsterdam_street','amsterdam_team'] if profile=='preview' else ['normal','station']
+                self.assertEqual(re.findall(sheets,before),hero)
+                self.assertEqual(len(re.findall(sheets,after)),39)
 
     def test_brand_boundaries(self):
         with TemporaryDirectory() as d:

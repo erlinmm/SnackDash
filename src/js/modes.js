@@ -47,7 +47,7 @@
     let board=q.board,selected=0,done=false;
     const {day,index,best}=q;
     TourModes.art.prepare(null,'cards');
-    if(!panel.open)panel.addEventListener('close',TourModes.art.releaseLater,{once:true});
+    if(!panel.open)panel.addEventListener('close',()=>{if(!panel.open)TourModes.art.releaseLater('cards');},{once:true});
     screen(GameI18n.t('home.daily'),'puzzle');
     const tabRow=row('puzzleTabs');
     const tabs=[0,1,2].map(i=>{

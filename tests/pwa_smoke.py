@@ -1,6 +1,7 @@
 """Verify the published app over HTTP, including an offline cold reload."""
 import asyncio
 import json
+import re
 import struct
 import threading
 from functools import partial
@@ -9,6 +10,36 @@ from pathlib import Path
 from playwright.async_api import async_playwright
 
 SITE = Path(__file__).resolve().parents[1] / 'site'
+
+async def check_cold_start(browser, url):
+    # Hold one runner sheet back, then fail it twice to exercise manual retry.
+    context = await browser.new_context(viewport={'width':390,'height':844}, service_workers='block')
+    page = await context.new_page()
+    errors, images = [], []
+    page.on('pageerror',lambda error: errors.append(str(error)))
+    page.on('request',lambda r: images.append(r.url.split('/')[-1]) if '/art/' in r.url else None)
+    release = asyncio.Event()
+    async def delay(route):
+        await release.wait()
+        await route.abort()
+    await page.route('**/art/run1-*.webp',delay,times=2)
+    await page.add_init_script("Object.defineProperty(navigator,'connection',{value:{saveData:true}})")
+    await page.goto(url)
+    await page.wait_for_function('TourModes.art.ready()')
+    assert sorted(name.split('-')[0] for name in images)==['normal','station'],images
+    await page.locator('#startBtn').click()
+    await page.locator('#artStatus').wait_for()
+    release.set()
+    retry=page.locator('#artStatus button')
+    await retry.wait_for()
+    assert await page.evaluate('SnackDashDebug.getGame().countdown===1.5 && !TourModes.art.ready()')
+    await retry.click()
+    await page.wait_for_function('TourModes.art.ready() && SnackDashDebug.getGame().countdown<1.5')
+    await page.locator('#scene').wait_for()
+    assert not any(name.startswith(('seoul_', 'london_', 'berlin_', 'amsterdam_')) for name in images)
+    assert not errors,errors
+    await context.close()
+
 
 async def check(url):
     manifest = json.loads((SITE / 'manifest.webmanifest').read_text())
@@ -24,6 +55,7 @@ async def check(url):
     assert './icon-maskable-512.png' in (SITE / 'sw.js').read_text()
     async with async_playwright() as p:
         browser = await p.chromium.launch(headless=True, args=['--no-sandbox'])
+        await check_cold_start(browser,url)
         context = await browser.new_context(viewport={'width':390,'height':844})
         requests=[]
         context.on('request', lambda req: requests.append((req.method,req.url,req.post_data)))
@@ -90,6 +122,16 @@ async def check(url):
         assert saved['invitationsAcknowledged']==[1,2]
         allowed={url+name for name in ('','index.html','manifest.webmanifest','sw.js',
             'icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png')}
+        sheets=json.loads(re.search(r'const SHEETS=(\[.+?\]);',(SITE/'sw.js').read_text())[1])
+        assert len(set(sheets))==41
+        for path in sheets:
+            assert path.startswith('./art/') and path.endswith('.webp')
+            key=Path(path).name.split('-')[0]
+            city, _, name=key.rpartition('_')
+            original=SITE.parent/'assets'/(city or 'tokyo')/(name+'.webp')
+            assert (SITE/path).read_bytes()==original.read_bytes()
+            allowed.add(url+path[2:])
+        await page.wait_for_function('TourModes.art.ready()')
         unexpected=[item for item in requests if item[0]!='GET' or item[1] not in allowed or item[2]]
         assert not unexpected, unexpected
         print('PWA asset requests',len(requests),'unexpected',len(unexpected))

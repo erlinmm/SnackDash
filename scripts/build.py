@@ -39,7 +39,7 @@ SOURCES = {
 }
 
 
-def tokyo_renderer() -> str:
+def tokyo_renderer(preview=False):
     renderer = (ROOT / 'src/js/tokyo.js').read_text(encoding='utf-8')
     images = {}
     for name in ('normal', 'fever', 'inferno', 'station', 'table', 'rear', 'camera', 'blue', 'sakura', 'runners',
@@ -65,7 +65,14 @@ def tokyo_renderer() -> str:
     full = (ROOT / 'src/js/illustrated_runner.js').read_text(encoding='utf-8')
     spec = json.loads((ROOT / 'assets/tokyo/blue.json').read_text(encoding='utf-8'))
     renderer = renderer.replace('/* BLUE_SPEC */ {}', json.dumps(spec))
-    return full + '\n' + renderer.replace('/* TOKYO_IMAGES */ {}', json.dumps(images))
+    # Keep large strings out of the JavaScript parser. Only the opening city's
+    # two sheets precede the game. Other data blocks are read on demand.
+    opening = ('amsterdam_street','amsterdam_team') if preview else ('normal','station')
+    def blocks(keys):
+        return ''.join(f'<script type="application/octet-stream" id="sheet-{k}">{images[k]}</script>\n' for k in keys)
+    manifest = dict.fromkeys(images, '')
+    code = full + '\n' + renderer.replace('/* TOKYO_IMAGES */ {}', json.dumps(manifest))
+    return code, blocks(opening), blocks(k for k in images if k not in opening)
 
 
 PROFILES = ('production', 'preview', 'full-tour')
@@ -105,7 +112,10 @@ def build(destination: Path, *, profile='production', brand='SnackDash', mode='t
             raise RuntimeError(f'Expected exactly one {marker} in template')
         content = (ROOT / filename).read_text(encoding='utf-8')
         if filename == 'src/js/game.js':
-            content = tokyo_renderer() + '\n' + content
+            renderer, first, rest = tokyo_renderer(profile=='preview')
+            content = renderer + '\n' + content
+            prefix = first + prefix
+            suffix += '\n' + rest
         if filename.endswith('.js') and '</script' in content.lower():
             raise RuntimeError(f'{filename} contains an unsafe script-closing sequence')
         page = page.replace(marker, f'{prefix}{content}{suffix}')

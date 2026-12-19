@@ -31,6 +31,7 @@ async def matrix(browser, html):
     }""")
     assert await page.evaluate('SnackDashDebug.getSelectedCity()') == 4
     for city in (4,0,1,2,3):
+        assert await page.evaluate('i=>TourModes.art.preload(i)',city)
         for event in range(10):
             level = city*10 + event + 1
             await page.evaluate("""([city,event,level])=>{

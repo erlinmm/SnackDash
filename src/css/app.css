@@ -437,8 +437,10 @@ button{font:inherit;cursor:pointer}button:focus-visible{outline:3px solid #0d929
   box-shadow:0 0 24px #b061ffbb,inset 0 0 12px #f995f899;
   position:relative;isolation:isolate;overflow:hidden;animation:none;
 }
-/* Slide a painted gradient behind the labels without filtering the whole HUD. */
-.combo-panel.inferno::before{
+/* Keep the full animated sweep inside its own layer, outside HUD sizing. */
+.combo-lights{display:none}
+.combo-panel.inferno .combo-lights{display:block;position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.combo-panel.inferno .combo-lights::before{
   content:'';position:absolute;z-index:-1;inset:-65% auto -65% 0;width:260%;
   background:linear-gradient(110deg,#28105f,#632196,#e632a2,#54229e,#251354);
   animation:infernoSweep 1.95s ease-in-out infinite alternate;
@@ -447,7 +449,7 @@ button{font:inherit;cursor:pointer}button:focus-visible{outline:3px solid #0d929
   from{transform:translate3d(0,0,0)}
   to{transform:translate3d(-59%,0,0)}
 }
-.low-lights .combo-panel.inferno::before{content:none}
+.low-lights .combo-panel.inferno .combo-lights::before{content:none}
 .low-lights #comboIcon{filter:none}
 .low-lights .scene-shell.fever-active{
   box-shadow:none;
@@ -1112,3 +1114,6 @@ html:lang(zh-Hans) .city-name,html:lang(zh-Hans) .passport-title h3{letter-spaci
 
 #modePanel summary{padding:12px 0;cursor:pointer;color:#344666}
 #homeModes{margin-right:6px}
+
+#artStatus{position:absolute;z-index:30;top:50%;left:50%;transform:translate(-50%,-50%);background:#1c2646;color:#fff2c7;font-weight:800;font-size:16px;white-space:nowrap;border-radius:16px;padding:12px 20px}
+#artStatus button{background:#ffdd6e;color:#172046;border:0;border-radius:12px;font:inherit;padding:10px 24px}

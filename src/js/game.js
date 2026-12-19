@@ -625,13 +625,13 @@
   function runnerScale(r,y=r.y,includeCheer=true){
     const depth=clamp(y/H,0,1);
     // Entrance is 1/3 smaller than v2; close runners retain their old size.
-    if(r.london && y<0 && tokyo.ready())return tokyo.london.bodyScale(y);
+    if(r.london && y<0)return tokyo.london.bodyScale(y);
     const depthSize=(.66+.48*depth)*(2/3+depth/3);
     // Repeated catches give an additional visible burst of growth. Cap it
     // to keep four-digit bibs readable when many runners are on screen.
     const catchBoost=1+Math.min(.48,(r.sizeBoost??r.successes)*.12);
     const feverBounce=includeCheer&&r.feverCheerTimer>0?.11*Math.sin((1-r.feverCheerTimer/1.45)*Math.PI):0;
-    if(r.projection && tokyo.ready()){
+    if(r.projection){
       const growth=1+Math.min(.25,(r.sizeBoost??r.successes)*.075);
       return r.look.height*r.projection.bodyScale(y)*(growth+feverBounce);
     }
@@ -644,12 +644,12 @@
   const EXIT_LANE_LOCK_Y=H-165; // avoid needless late sideways motion
 
   function runnerYAt(r,y,includeCheer=true){
-    if (r.projection && tokyo.ready()) return r.projection.groundY(y)-42*runnerScale(r,y,includeCheer);
-    return r.london && tokyo.ready() ? tokyo.london.projectY(y) : y;
+    if (r.projection) return r.projection.groundY(y)-42*runnerScale(r,y,includeCheer);
+    return r.london ? tokyo.london.projectY(y) : y;
   }
   function runnerXAt(r,y,lane){
-    if (r.projection && tokyo.ready()) return r.projection.runnerX(r.projection.groundY(y),lane);
-    return r.london && tokyo.ready() ? tokyo.london.runnerX(y,lane)
+    if (r.projection) return r.projection.runnerX(r.projection.groundY(y),lane);
+    return r.london ? tokyo.london.runnerX(y,lane)
       : roadCenter(y)+lane*roadHalfWidth(y)*.89;
   }
   // Share the race projection, decoded artwork, volunteer and throw animation
@@ -951,7 +951,7 @@
       this.lastCheck=0;this.cheerFlash=0;this.emergencyRefills=0;
       this.populate(numbers);
       tokyo.prepare(config.cityIndex);
-      if([2,3,4].includes(config.cityIndex) && tokyo.ready()){
+      if([2,3,4].includes(config.cityIndex)){
         this.entryScene=config.cityIndex===2?tokyo.london:config.cityIndex===4?tokyo.amsterdam:tokyo.berlin;
         this.entryPack=this.entryScene.makePack();
         this.approach=[];
@@ -1024,7 +1024,7 @@
           r.lane=LANES[lane]+r.laneJitter;
           if(this.runners.every(other=>!runnerFootprintsClash(r,r.y,r.lane,other,other.y,other.lane,9)))found=true;
         }
-        if(!found && r.projection && tokyo.ready()){
+        if(!found && r.projection){
           // A crowded random layout can exhaust the available gaps. Keep
           // every runner and bib, and stagger the outer lanes around a free middle.
           const group=[...this.runners,r];
@@ -2504,7 +2504,8 @@
     const release = launch?.time ?? 0;
     if (t.elapsed < release) return;
     const f=clamp((t.elapsed-release)/(.41-release),0,1);
-    const contact = bossTarget || (launch ? tokyo.target(game,runner,matches(t.supply.number,runner.number)) : null);
+    const correct=runner && matches(t.supply.number,runner.number);
+    const contact = bossTarget || (launch ? tokyo.target(game,runner,correct) : null);
     const endX = contact?.x ?? game.runnerX(runner);
     const endY = contact?.y ?? game.runnerY(runner) + runnerVisualOffset(runner) + (correct ? -12 : -38) * runnerScale(runner);
     const inferno=t.feverAtRelease&&game.inferno,fever=t.feverAtRelease&&!inferno;
@@ -2891,7 +2892,7 @@
     const complete=LEVELS.filter(cfg=>cfg.cityIndex<releasedCities && isWon(cfg.level)).length;
     $('progressBadge').textContent=tr('city.progress',{completed:complete,total:releasedCities*10});
     $('progressBadge').setAttribute('aria-label',tr('city.progressAria',{completed:complete,total:releasedCities*10}));
-    const map=$('cityMap'),previousScroll=map.scrollLeft;map.innerHTML='';
+    const map=$('cityMap'),previousScroll=map.childElementCount?map.scrollLeft:0;map.innerHTML='';
     map.setAttribute('data-tour-caption',tr('intro.tourFooter'));
     $('exitDebugBtn').classList.toggle('hidden',!debugMode);
     $('debugIndicator').classList.toggle('hidden',!debugMode);
@@ -2925,10 +2926,13 @@
       });
       map.appendChild(b);
     });
-    map.scrollLeft=previousScroll;
-    const stop=map.children[selectedCity].getBoundingClientRect(),view=map.getBoundingClientRect();
-    if(stop.left<view.left || stop.right>view.right)
-      map.scrollLeft+=(stop.left+stop.right-view.left-view.right)/2;
+    // Avoid forcing a layout of the entire page between the two menu writes.
+    if(previousScroll||selectedCity){
+      map.scrollLeft=previousScroll;
+      const stop=map.children[selectedCity].getBoundingClientRect(),view=map.getBoundingClientRect();
+      if(stop.left<view.left || stop.right>view.right)
+        map.scrollLeft+=(stop.left+stop.right-view.left-view.right)/2;
+    }
     const city=CITIES[selectedCity],stamps=progress.count(prefs.stamps,selectedCity);
     $('cityDetail').style.setProperty('--city-color',city.color);
     $('cityDetail').style.setProperty('--city-sky',city.sky);
@@ -3090,7 +3094,7 @@
     sizeScene();
     game=new Marathon(LEVELS[0],window.SnackRules.snapshot(1,42,build,false,build.options));
     guide=tutorial.guide(game,{tr,audio,tokyo});
-    game.draw();
+    if(tokyo.ready())game.draw();
     audio.audio;
     requestAnimationFrame(sizeScene);
   }
@@ -3295,7 +3299,9 @@
   function frame(time){
     SnackHeat.sampleFrame(time-prevFrame);
     const dt=Math.min(.05,Math.max(0,(time-prevFrame)/1000));prevFrame=time;
-    if(game && !portraitBlocked()){try{
+    // Art may still be streaming when Play is tapped. Leave the countdown,
+    // traffic and all simulation clocks untouched until this race is ready.
+    if(game && tokyo.ready() && !portraitBlocked()){try{
       if(guide)guide.update(dt);
       else game.update(dt);
       sizeBuffer();
