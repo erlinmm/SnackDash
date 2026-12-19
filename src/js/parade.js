@@ -91,7 +91,7 @@ function SnackParade(sheet,london,prepared){
       cut(0,0,164,183,-85,-hip[row],164,183);
       jacket(c,city,row);
     }
-    if(city===3){
+    if(city===3&&!viewer){
       // Peaked navy cap, reflective band and brass shield.
       c.save();c.translate(row===9?-3:4,capLine[row]-hip[row]);c.rotate(-.09);
       path(c,'M-36 3L-44 -13Q-6 -42 43 -16L37 2Z','#213964');

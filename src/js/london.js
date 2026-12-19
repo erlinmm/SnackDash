@@ -191,7 +191,7 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
 
   // A flag further up the street receives less of the warm shop light.
   // Tint the texture once, then reuse it through all of the cloth bends.
-  const clothAtDepth=[.55,.36,.18,0].map(shade=>{
+  const clothAtDepth=[.38,.27,.14,0].map(shade=>{
     const c=surface(240,120);
     c.drawImage(cloth,0,0);
     const tint=c.createLinearGradient(0,0,0,120);
@@ -253,33 +253,25 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
     ctx.restore();
   }
 
-  // [feet x, feet y, height, atlas row, cloth width, arrives in Normal].
-  // Deliberate gaps keep the phone box, staff's palm and table visible.
-  const crowd = [
-    [211,132,22,1,16],[202,136,25,2,0],[192,139,28,0,29,true],
-    [184,145,32,3,0],[176,150,35,1,23,true],[165,156,40,0,0],
-    [151,165,43,2,34],[140,174,47,3,0,true],[119,186,51,1,57],
-    [91,203,54,0,0,true],[74,220,60,3,33],[60,238,63,1,0,true],
-    [42,261,69,0,72,true],[17,285,78,3,0],
-    [104,192,51,3,32,true]
-  ];
-  const backRow = [
-    [187,130,25,3,16],[166,139,34,2,22],[149,149,41,1,49],
-    [136,161,48,0,0],[99,177,52,3,31],[73,196,60,2,68],
-    [44,227,58,1,22],[22,247,63,0,56]
-  ];
-
-  // The booth is baked into the pavement. Leave its footprint empty.
-  // Interleave both rows by ground contact, independent of the jump cycle.
+  // The four illustrated adults appear once each. Keep the foreground
+  // flag bearer separate for the moving runner mask and table overlap.
+  const neighbours=[[74,220,60,3,29],[60,238,63,1,0],[42,261,69,0,0]];
   const leftFan=[19,462,86,2,102];
-  const rows = crowd.map((person,i)=>({person,i}))
-    .concat(backRow.map((person,j)=>({person,i:crowd.length+1+j})))
-    .sort((a,b)=>a.person[1]-b.person[1]);
-  const feverFlags=new Set([4,8,12,14]);
+
+  // The small flags share the large flag's fabric and light falloff.
+  // Undo the hand scale so the cloth width is measured in street pixels.
+  function handFlag(c,person,phase,t,heat){
+    if(heat<person.flagHeat)return;
+    c.save();
+    const unit=216/(person.h*2.3);
+    c.scale(unit,unit);
+    flag(c,0,0,person.width,phase,1,person.y,t,false);
+    c.restore();
+  }
   function fan(ctx,i,person,mode,t,amp,hit) {
     const [x,y,h,row,size] = person;
     const phase = t*(2.3+.64*cos(3.94*i))+i*2.39;
-    const waving = mode===2 ? size>0 : mode===1 && (person===leftFan || feverFlags.has(i));
+    const waving = mode===2 ? size>0 : mode===1 && (person===leftFan || row===3);
     // Independent bursts, with a planted pause between hops.
     const period=1.31+.53*sin(19.3*i+1);
     const air=.255+.034*cos(8.2*i);
@@ -292,6 +284,7 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
       sin(PI*(elapsed-air)/.08) : 0;
     const cheer = hit>.1+(i%5)*.13;
     const clap = sin(phase*2.4);
+    const beat = (t*(1.48+.09*row)+i*.29)%1;
     // Hands down -> clap -> arms up -> clap. Avoid a static row of
     // raised arms during a long combo at either light level.
     const cycle=(t*(.77+.19*cos(i*4.1))+i*1.63)%4;
@@ -300,7 +293,9 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
       col = cycle<.84 ? 0 : cycle<2.2 ? (clap>-.42?1:0) : cycle<3.1 ? 2 : 1;
       if (cheer && i%3!==0) col=2;
     } else {
-      col = clap>.18 || (cheer && sin(phase)>0) ? 2 : 1;
+      // Alternate claps and a wider arm sweep instead of holding the
+      // same cheer pose throughout a fast string of hits.
+      col = beat<.42 ? 1 : beat<.79 || cheer ? 2 : 0;
       if (jump>.48) col=3;
     }
     if (waving) col=2;
@@ -601,12 +596,9 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
       canopy(t,amp,hit);
       lights(t,amp,hit,false);
     }
-    // The bonus has its own pavement cast, including the distant families.
     if (!game.bonus) {
-      for (const {person,i} of rows) {
-        if (mode===2 || (i<crowd.length && (mode || person[5]))) fan(ctx,i,person,mode,t,1,hit);
-      }
-      if (!mode) fan(ctx,crowd.length,leftFan,mode,t,1,hit);
+      for (let i=0;i<neighbours.length;i++)fan(ctx,i+10,neighbours[i],mode,t,1,hit);
+      if (!mode) fan(ctx,15,leftFan,mode,t,1,hit);
     }
     if (mode && amp) flecks(mode,t);
     ctx.restore();
@@ -622,7 +614,7 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
     if (!front) front=surface(780,1400);
     front.setTransform(2,0,0,2,0,0);
     front.clearRect(0,0,390,700);
-    fan(front,crowd.length,leftFan,mode,t,1,hit);
+    fan(front,15,leftFan,mode,t,1,hit);
 
     front.save();
     front.globalCompositeOperation='destination-out';
@@ -680,5 +672,5 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
     }
     c.restore();
   }
-  return {prepare,street,foreground,volunteer,palm,projectX,projectY,runnerX,bodyScale,depthRate,travelCost,approachLength,gateX,makePack,movePack,takeLeader,drawPack};
+  return {prepare,street,handFlag,foreground,volunteer,palm,projectX,projectY,runnerX,bodyScale,depthRate,travelCost,approachLength,gateX,makePack,movePack,takeLeader,drawPack};
 }

@@ -1,4 +1,4 @@
-/* Street casts for puppet parades. Each row is a person, not an animation
+/* Street casts for races and puppet parades. Each row is a person, not an animation
    frame. Negative portraits refer to the four Regent Street adults. */
 function SnackAudience(london,figure,drawing){
   'use strict';
@@ -29,17 +29,48 @@ function SnackAudience(london,figure,drawing){
       [26,618,91,6,'mill'],[68,639,65,0,'flowers'],[325,652,65,8,'clap']
     ]
   ];
+  // Marathon pavements follow the actual kerbs, not the parade aisles.
+  // x, y at the feet, height, role, optional flag width and first heat.
+  // The numbered lanes and supply station are painted above this layer.
+  const pavements=[
+    [
+      [226,94,22,'clap'],[213,110,27,'fan'],[193,130,32,'photo'],
+      [50,352,50,'lantern'],[19,387,50,'fan'],
+      [43,414,59,'drum'],[16,453,65,'clap']
+    ],[
+      [232,100,23,'jump'],[215,122,33,'lantern'],[197,134,30,'clap'],
+      [380,161,37,'ribbon'],[381,202,38,'clap'],
+      [50,358,57,'photo'],[23,390,54,'clap'],[46,412,58,'drum'],
+      [17,457,66,'ribbon']
+    ],[
+      [208,133,22,'flag',13,2],[193,138,24,'clap'],[180,146,29,'flag',18,1],
+      [165,154,34,'jump'],[149,161,39,'flag',23,2],[131,172,37,'photo'],
+      [117,185,45,'clap'],[95,201,51,'flag',34,2],
+      [378,156,34,'flag',26,2],[378,215,42,'photo'],
+      [18,282,59,'drum'],[49,418,63,'horn']
+    ],[
+      [112,247,22,'clap'],[277,249,24,'jump'],[94,263,26,'scarf'],
+      [299,268,28,'photo'],[72,277,32,'jump'],[321,290,34,'clap'],
+      [48,300,39,'scarf'],[342,310,41,'scarf'],
+      [19,321,42,'clap'],[372,338,46,'jump']
+    ],[
+      [214,243,22,'clap'],[196,250,28,'mill'],[178,265,29,'jump'],
+      [153,279,39,'flowers'],[301,278,30,'clap'],[128,307,47,'photo'],
+      [313,312,40,'photo'],[327,348,48,'jump'],[346,380,49,'mill']
+    ]
+  ];
   const hues=[
     ['#134d97','#e2475d','#743d9c','#15767a','#dd5529','#27609d'],
     ['#ee7089','#61c5c4','#f59c45','#9971d9','#d52c62','#4093ca'],
     ['#1d5f77','#bd3143','#93516e','#1b396d','#c48038','#087a7b'],
-    null,['#ec641b','#137fad','#f0831b','#298d86','#d84b26','#ea8528']
+    ['#ac2d47','#193d64','#d89939','#237964','#6f4079','#cb542b'],
+    ['#ec641b','#137fad','#f0831b','#298d86','#d84b26','#ea8528']
   ];
   const dress=(city,row,role)=>{
     const band=role==='horn'||(role==='drum'&&city===2);
     const color=band?'#d32443':hues[city][row%6];
     const trim=city===1?['#4e4797','#bd2857','#186999'][row%3]:
-      city===2?['#eb4157','#ffce6d','#9fd6fc','#e6effc'][row%4]:city===4?'#193965':'#ffe5a1';
+      city===2||city===3?['#eb4157','#ffce6d','#9fd6fc','#e6effc'][row%4]:city===4?'#193965':'#ffe5a1';
     const skirt=city===1||city===0&&role!=='drum'&&row%2===1;
     return {color,trim,band,skirt,role};
   };
@@ -78,7 +109,7 @@ function SnackAudience(london,figure,drawing){
     }else if(band){
       path(c,'M-18 -61L22 -12',null,ivory,10);
       path(c,'M-25 -23H25M-17 -46H19M-16 -36H19',null,gold,4);
-    }else if(city===2){
+    }else if(city===2||city===3){
       for(const y of [-32,-17,0])oval(c,3,y,3.3,3.3,gold);
       c.save();c.translate(-14,-48);c.rotate(.4+.32*pulse);
       path(c,'M-7 1L7 1L5 55L-1 50L-11 55Z',trim,ink,2);
@@ -100,10 +131,14 @@ function SnackAudience(london,figure,drawing){
       path(c,'M-31 2Q0 -3 31 2L47 9H-25Z',ink);
       path(c,'M-8 -26L0 -33L9 -26L0 -12Z',gold,null);
       c.rotate(.12*pulse);path(c,'M-9 -44Q-26 -87 -1 -86Q22 -84 4 -44Z','#ed3c55');
-    }else if(city===2&&row%3!==1){
+    }else if((city===2||city===3)&&(suit.race?row%4===0:row%3!==1)){
       path(c,'M-36 -1Q-34 -42 -1 -43Q33 -43 37 -1Z',color);
       oval(c,0,-43,11,11,trim);
       path(c,'M-39 -9Q0 -16 39 -9V4Q0 0 -39 4Z',trim,ink,2);
+    }else if(suit.race&&city===2&&row%4===2){
+      // Soft peaked cap. Other spectators leave their hair showing.
+      path(c,'M-34 0Q-29 -28 -3 -27Q32 -26 36 2L48 10Q26 7 3 3Z',color);
+      path(c,'M-22 -6Q4 -14 33 -3',null,trim,4);
     }else if(city===4&&row%3===0){
       path(c,'M-30 1L-40 -28L-12 -14L1 -37L14 -14L39 -28L31 2Z','#ff9029');
       path(c,'M-31 -6H32',null,gold,5);
@@ -125,6 +160,7 @@ function SnackAudience(london,figure,drawing){
       case 'horn':return [d>0?63:36,-68+d*4-6*w];
       case 'guitar':return d>0?[64,-42+8*w]:[-13,-15+16*sin(p*4)];
       case 'ribbon':return d>0?[60+18*w,-54-48*cos(p*1.6)]:[-51,-20-44*reach];
+      case 'scarf':return [d*54,-131-10*w*d-12*reach];
       case 'jump':return [d*(55+15*cos(p+d)),-53-49*reach+9*sin(p+d)];
       case 'flowers':return [d*15+53,-19-12*reach-5*w];
       case 'lantern':return d>0?[74,-72-29*reach+7*w]:[-42,-18-21*reach];
@@ -136,7 +172,17 @@ function SnackAudience(london,figure,drawing){
     const {role,i}=person;
     const [u,v]=hands(role,1,p,w,reach,snap);
     c.save();
-    if(role==='drum'){
+    if(role==='scarf'){
+      // Red and white Berlin supporters' scarf, stretched between hands.
+      const [x,y]=hands(role,-1,p,w,reach,snap);
+      c.translate(x,y);c.rotate(Math.atan2(v-y,u-x));
+      const span=Math.hypot(u-x,v-y);
+      line(c,-5,0,span+5,0,ink,26);line(c,-5,0,span+5,0,'#e1283e',22);
+      line(c,-4,0,span+4,0,ivory,9);
+      for(const x of [0,span]){
+        line(c,x,1,x+8*w,28,'#d62741',15);line(c,x+6*w,22,x+8*w,29,ivory,14);
+      }
+    }else if(role==='drum'){
       const long=city===1;
       c.translate(0,-5);
       if(long){
@@ -196,7 +242,10 @@ function SnackAudience(london,figure,drawing){
       if(role==='flowers'){c.rotate(.56);c.scale(.84,.84);}
       if(role==='lantern')c.rotate(.28);
       if(role==='fan')tools.fan();
-      if(role==='flag')tools.flag(p*2.6);
+      if(role==='flag'){
+        if(person.width)tools.handFlag(c,person,p,tools.time,tools.heat);
+        else tools.flag(p*2.6);
+      }
       if(role==='mill')tools.pinwheel(p*.77);
       if(role==='lantern'){
         line(c,0,0,4,-25,ink,2.5);line(c,4,-25,15,-25,gold,2);
@@ -209,9 +258,33 @@ function SnackAudience(london,figure,drawing){
     c.restore();
   }
 
+  // Keep the cast stable throughout a race. Rotate portraits by event without
+  // consuming any of the random stream used for supplies and runners.
+  function raceCast(city,level){
+    const offset=(((level-1)%10)*5+city*7)%12;
+    return pavements[city].map(([x,y,h,role,width,flagHeat],i)=>{
+      const row=(offset+i*7)%12;
+      return {x,y,h,i,row,side:x<(city<3?300:195)?1:-1,role,width,flagHeat,
+        suit:{...dress(city,row,role),race:true},phase:(row*2.4+i*1.65)%(2*PI),pace:2.3+.52*sin(row*1.83)};
+    });
+  }
+  const groups=new WeakMap();
+  function race(c,game,tools){
+    const {cityIndex:city,level}=game.config;
+    if(!pavements[city])return;
+    if(!groups.has(game))groups.set(game,raceCast(city,level||1));
+    const heat=game.inferno?2:game.fever?1:0;
+    tools.time=game.sceneTime;tools.heat=heat;
+    c.save();c.lineJoin='round';c.lineCap='round';
+    paintGroup(c,city,game.sceneTime,heat,0,0,tools,false,groups.get(game),game.crowdCue);
+    c.restore();
+  }
   function paint(c,city,t,combo,cheer,ko,tools,photo){
-    const heat=combo>=10?2:combo>=5?1:0;
-    const rows=cast[city];
+    paintGroup(c,city,t,combo>=10?2:combo>=5?1:0,cheer,ko,tools,photo,cast[city]);
+  }
+  function paintGroup(c,city,t,heat,cheer,ko,tools,photo,rows,cue){
+    const age=cue?t-cue.at:Infinity;
+    const response=cue?(cue.hit?1:-1)*Math.max(0,.55-age):cheer;
     for(const person of rows){
       const {row,role,phase,pace,side,suit,i}=person;
       // The newspaper has a shorter viewport and room for four per side.
@@ -223,11 +296,13 @@ function SnackAudience(london,figure,drawing){
       const h=photo?58+(j>>1)*8:person.h;
       const p=t*pace+phase,w=sin(p*1.6);
       const musician=role==='horn'||role==='drum'||role==='guitar';
-      const delay=.16*(1-y/700)+.026*(i%4);
-      const reaction=cheer===0?0:sin(PI*clamp((.55-Math.abs(cheer)-delay)/.32));
+      // The closest spectators react first, then their neighbours follow.
+      const travel=cue&&age<.55?Math.min(.16,Math.hypot(x-cue.x,y-cue.y)*.00036):.16*(1-y/700);
+      const delay=travel+(cue?.022:.026)*(i%4);
+      const reaction=response===0?0:sin(PI*clamp((.55-Math.abs(response)-delay)/.32));
       const wave=sin(PI*clamp((ko-delay*1.5)/.58));
-      const recoil=cheer<0?reaction:0;
-      const accent=Math.max(wave,cheer>0?reaction:0);
+      const recoil=response<0?reaction:0;
+      const accent=Math.max(wave,response>0?reaction:0);
       const dancer=role==='jump'||role==='fan'||role==='ribbon';
       const reach=clamp(.12+.15*heat+.33*(1+sin(p))+.65*accent-.4*recoil);
       const snap=ease((sin(p*.78)-.07)*1.25);
@@ -262,5 +337,5 @@ function SnackAudience(london,figure,drawing){
       c.restore();
     }
   }
-  return {cast,paint};
+  return {cast,paint,race,raceCast};
 }

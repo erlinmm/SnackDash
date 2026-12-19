@@ -1,13 +1,11 @@
-/* The live city illustrations use the race's 390-unit lens. All stage motion
-   is derived from the bonus clock, so it stops during a pause. */
+/* Both sets of supporters use the same hand props. Motion is driven by
+   the scene clock, so poles, ribbons and lanterns stop on pause. */
 (function(root){
   'use strict';
   const ink='#282039',white='#fff8e3',gold='#ffca47',red='#ea3546',navy='#244181';
   const outlines=new Map();
-  function draw(c,city,t,cheer,combo,photo=false,knockout=0,parade){
-    const tokyo=city===0,seoul=city===1,london=city===2,berlin=city===3,ams=city===4;
-    const beat=t*(combo>=10?7:combo>=5?5.7:4.1);
-    const wave=Math.sin(beat);
+  function streetProps(c,city,t){
+    const seoul=city===1;
     const at=(x,y,scale,fn,angle=0)=>{
       c.save();c.translate(x,y);c.scale(scale,scale);if(angle)c.rotate(angle);fn();c.restore();
     };
@@ -90,6 +88,14 @@
       path('M0 -6L-8 -22M0 -6V-24M0 -6L8 -22',null,'#e29b50',1.4);
       dot(0,-20,4,4,red,null);
     }
+    return {at,path,dot,rect,line,label,light,flag,tulip,pinwheel,fan,lantern};
+  }
+  function draw(c,city,t,cheer,combo,photo=false,knockout=0,parade){
+    const tokyo=city===0,seoul=city===1,london=city===2,berlin=city===3,ams=city===4;
+    const beat=t*(combo>=10?7:combo>=5?5.7:4.1);
+    const wave=Math.sin(beat);
+    const tools=streetProps(c,city,t);
+    const {at,path,dot,rect,line,label,light,flag,tulip,lantern}=tools;
     function person(x,y,k,i,facing=1){
       parade.officer(c,x,y,k,i,facing,t);
     }
@@ -191,7 +197,7 @@
         }
       }
     }
-    if(!berlin)parade.audience.paint(c,city,t,combo,cheer,knockout,{flag,tulip,pinwheel,fan,lantern},photo);
+    if(!berlin)parade.audience.paint(c,city,t,combo,cheer,knockout,tools,photo);
     if(knockout>0&&!photo){
       // Confetti cannons on the sidewalks leave the central bib readable.
       for(let i=0;i<root.SnackHeat.particles(64);i++){
@@ -227,5 +233,6 @@
     root.SnackBossArt(c,city,t);
     c.restore();
   }
+  root.SnackStreetProps=streetProps;
   root.SnackBossEvents=Object.freeze({street:draw,photo});
 })(globalThis);

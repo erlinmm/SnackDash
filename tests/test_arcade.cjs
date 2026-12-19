@@ -231,6 +231,27 @@ test('each puppet parade has distinct spectators on both sides with local perfor
   assert.equal(cast[3],undefined);
 });
 
+test('all 50 races have distinct spectators and deterministic casting by level',()=>{
+  const {raceCast}=parade().audience;
+  for(let city=0;city<5;city++){
+    const lineups=new Set();
+    for(let event=1;event<=10;event++){
+      const level=city*10+event;
+      const cast=raceCast(city,level);
+      const portraits=cast.map(p=>p.row);
+      assert.equal(new Set(portraits).size,cast.length);
+      assert.ok(cast.every(p=>p.row>=0&&p.row<12&&p.suit&&p.x>=0&&p.x<390));
+      assert.deepEqual(raceCast(city,level),cast);
+      lineups.add(portraits.join(','));
+      if(city===2){
+        assert.equal(cast.length,12);
+        assert.ok(cast.some(p=>p.role==='horn')&&cast.some(p=>p.role==='drum'));
+      }
+    }
+    assert.equal(lineups.size,10);
+  }
+});
+
 test('parade crews lose operators, cap reinforcements, and only regroup between forms',()=>{
   const team=parade().team(0);
   assert.equal(team.count(0),6);

@@ -58,7 +58,7 @@ function createTokyoRenderer({
     const lights = city===0 ? ['fever','inferno'] :
       city===1 ? ['seoul_fever','seoul_sunset','seoul_inferno','seoul_night'] : [];
     const teams = ['team0','team1','team2','team3'];
-    const keys = mode==='cards' ? teams : mode==='boss' ? ['runners',...lights] : ['rear','blue',...teams,...lights];
+    const keys = mode==='cards' ? teams : mode==='boss' ? ['runners',...lights] : ['rear','blue',...teams,...lights,'runners'];
     wanted = new Set(keys.map(key=>images[key]));
     for (const [image,bitmap] of decoded) {
       if (!wanted.has(image)) {
@@ -475,6 +475,14 @@ function createTokyoRenderer({
   const amsterdam=createAmsterdamScene({ctx,images,berlin,festivalMotion,festivalTime,firework});
   function street(game) {
     if(game.bonus)aspectCorrection=1;
+    backdrop(game);
+    if(!game.bonus&&game.config){
+      const tools=SnackStreetProps(ctx,game.config.cityIndex,game.sceneTime);
+      tools.handFlag=london.handFlag;
+      parade.audience.race(ctx,game,tools);
+    }
+  }
+  function backdrop(game) {
     if(game.config?.cityIndex===4)return amsterdam.street(game);
     if (game.config?.cityIndex === 3) return berlin.street(game);
     if (game.config?.cityIndex === 2) return london.street(game);

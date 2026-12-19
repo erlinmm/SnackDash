@@ -1543,6 +1543,7 @@
       }
       if(this.followup)tutorial.record(this.followup,runner.id,yes);
       const fxX=this.runnerX(runner),fxY=this.runnerY(runner)+runnerVisualOffset(runner)-18*runnerScale(runner);
+      this.crowdCue={at:this.sceneTime,hit:yes,x:fxX,y:fxY};
       const previousMode=this.inferno?'inferno':this.fever?'fever':'normal';
       const outcome=resolveHit(this.combo,this.fever,runner.successes,yes);
       if(!t.mega)this.mega.ordinaryHit(outcome);

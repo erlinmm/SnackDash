@@ -406,6 +406,8 @@ async def check_london(browser):
           const proto=CanvasRenderingContext2D.prototype;
           const draw=proto.drawImage, text=c.fillText;
           const normalGestures=new Set(), flagSizes=new Set(), athletes=new Set();
+          const adults=new Set(), children=new Set();
+          let portraits;
           let poses, flags, lamps, fish, angel, front, fishLayer, mesh, layers, flightX, beamLayer;
           const fabrics=new Set();
           const footTracks=new Map([[42,[]],[60,[]],[74,[]]]);
@@ -416,6 +418,7 @@ async def check_london(browser):
           proto.drawImage=function(img,...a){
             if(img.width===768 && img.height===768){
               poses.push(a[0]);
+              adults.add(a[1]);
               const m=this.getTransform();
               if(this===c){
                 if(a[1]===384 && m.f/unit>220 && m.f/unit<400)throw Error('Duplicate purple spectator near booth');
@@ -428,6 +431,10 @@ async def check_london(browser):
               } else if(m.f/unit>223 && m.f/unit<270) {
                 neighbourHeight=Math.hypot(m.c,m.d)*a[7]/unit;
               }
+            }
+            if(this===c && img.width===384 && img.height===2304 && a[2]===164 && a[3]===101){
+              portraits++;
+              children.add(a[1]);
             }
             if(img.width===240 && img.height===120){
               const m=this.getTransform();
@@ -492,9 +499,12 @@ async def check_london(browser):
               const samples=[], gestures=[];
               for(const dt of [.07,.36]){
                 g.sceneTime+=dt;
+                adults.clear();children.clear();portraits=0;
                 fabrics.clear();frontFans=0;overTable=false;staffHeight=neighbourHeight=0;
                 poses=[];flags=[];lamps=fish=angel=0;flagSizes.clear();layers=[];athletes.clear();
                 g.draw();
+                if(poses.length!==4 || adults.size!==4 || portraits!==12 || children.size!==12)
+                  throw Error('Expected sixteen different London spectators '+[poses.length,adults.size,children.size]);
                 if(!poses.length || !!flags.length!==(k>=5) || !!fish!==(k>=10))
                   throw Error('Unexpected crowd, flags or lantern at '+k);
                 if(!neighbourHeight || staffHeight<neighbourHeight || staffHeight>1.21*neighbourHeight)
