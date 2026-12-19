@@ -71,12 +71,12 @@
         number,previous:null,owner:null,changed:-Infinity
       }));
       const slots=shuffle(this.options(),rng).slice(0,4);
-      this.sides=[0,1].map(()=>({slots:slots.slice(),active:0,combo:0,hits:0,misses:0,next:0}));
+      this.sides=[0,1].map(()=>({slots:slots.slice(),active:0,points:0,combo:0,hits:0,misses:0,next:0}));
     }
     options(){
       return pool.filter(n=>this.runners.some(r=>matches(n,r.number)));
     }
-    score(team){return this.runners.filter(r=>r.owner===team).length;}
+    score(team){return this.sides[team].points;}
     choose(team,index){
       if(Number.isInteger(index)&&index>=0&&index<4)this.sides[team].active=index;
     }
@@ -103,7 +103,11 @@
       r.number=transformRunnerNumber(r.number,n);
       r.owner=team;
       r.changed=ms;
-      side.combo++;
+      // Duel runners never leave the board. Use the tour's base points
+      // without compounding the same permanent runner's multiplier.
+      const reward=root.GameMath.resolveHit(side.combo,side.combo>=5,0,true);
+      side.points+=reward.delta;
+      side.combo=reward.combo;
       side.hits++;
       const options=this.options();
       this.refill(side,side.active,options);

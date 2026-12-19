@@ -1179,7 +1179,7 @@
       },{once:true});
       const city=this.config.cityIndex;
       TourModes.challenge(city,cityText(CITIES[city],'name'),progress.count(prefs.stamps,city),
-        debugMode,startEndless,{combo:this.combo,...reason});
+        debugMode,startEndless,{score:this.score,...reason});
     }
     update(dt){
       if(this.checkEndless())return;
@@ -1962,16 +1962,16 @@
       const scoreUnit=$('hudScore').nextElementSibling;
       scoreUnit.hidden=!!this.endless;
       if(!this.rules.souvenirs){
-        scoreLabel.textContent=this.endless?tr('hud.best'):tr('hud.points');
+        scoreLabel.textContent=tr('hud.points');
       }
       if(this.rules.souvenirs){
         const accuracy=Math.floor(100*this.correct/Math.max(1,this.correct+this.wrong));
         const text='✓ '+this.correct+' · '+accuracy+'%';
         if(scoreLabel.textContent!==text)scoreLabel.textContent=text;
       }
-      const hudDisplay=this.endless?String(Math.max(this.combo,TourModes.bestFor(this.config.cityIndex))):shortScoreText(this.score,1);
+      const hudDisplay=shortScoreText(this.score,1);
       $('hudScore').textContent=hudDisplay;
-      $('hudScore').title=this.endless?tr('hud.best')+' '+hudDisplay:tr('hud.scorePoints',{score:fullScoreText(this.score)});
+      $('hudScore').title=tr('hud.scorePoints',{score:fullScoreText(this.score)});
       $('hudScore').setAttribute('aria-label',$('hudScore').title);
       $('hudScore').style.fontSize=hudDisplay.length>8?'12px':hudDisplay.length>6?'14px':hudDisplay.length>4?'17px':'';
       $('hudScore').parentElement.parentElement.classList.toggle('goal-met',!this.endless&&this.score>=GOAL);

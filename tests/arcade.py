@@ -126,11 +126,14 @@ def heat(page):
     assert lanes.first.get_attribute('data-heat')=='fever'
     assert glowing(lanes.first.locator('.duelEffects'))
     assert not glowing(lanes.last.locator('.duelEffects'))
+    assert lanes.first.locator('.own').inner_text()=='Red 35'
     serve(1,10)
+    assert lanes.last.locator('.own').inner_text()=='Blue 365'
     assert lanes.first.get_attribute('data-heat')=='fever'
     assert lanes.last.get_attribute('data-heat')=='inferno'
     assert glowing(lanes.last.locator('.duelEffects'))
     serve(0,1,False)
+    assert lanes.last.locator('.other').inner_text()=='Red 35'
     assert lanes.first.get_attribute('data-heat')=='normal'
     assert not glowing(lanes.first.locator('.duelEffects'))
     assert lanes.last.get_attribute('data-heat')=='inferno'
@@ -228,9 +231,14 @@ def endless(page,engine):
       check(g.endless.left===now-2,'pause');
       shoot(true);
       check(g.combo===1&&g.endless.left===6,'free flight time');
+      shoot(true);
+      check(g.score>g.combo&&g.combo===2,'points exceed chain');
+      check(document.querySelector('#hudScore').textContent===String(g.score),'live points');
       shoot(false);
-      check(g.phase==='results'&&g.combo===1,'wrong throw');
-      check(SnackProfile.activities().endless[4]===1,'record');
+      check(g.phase==='results'&&g.combo===2,'wrong throw');
+      check(SnackProfile.activities().endlessPoints[4]===g.score,'record');
+      check(document.querySelector('.endlessTotal').textContent===g.score+' points','points result');
+      window.runPoints=g.score;
     }""")
     assert 'Missed!' in page.locator('#modePanel').inner_text()
     page.locator('#modePanel .primary').tap()
@@ -242,7 +250,7 @@ def endless(page,engine):
     assert 'Time’s up!' in page.locator('#modePanel').inner_text()
     page.locator('#modePanel .modeHead button').tap()
     page.wait_for_function('!SnackDashDebug.getGame()')
-    assert page.evaluate('SnackProfile.activities().endless[4]===1 && SnackProfile.lastRace()===null')
+    assert page.evaluate('SnackProfile.activities().endlessPoints[4]===runPoints && SnackProfile.lastRace()===null')
     page.locator('#startBtn').tap()
     assert not page.evaluate('!!SnackDashDebug.getGame().endless')
     page.locator('#levelsBtn').tap()

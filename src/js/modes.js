@@ -9,7 +9,7 @@
   const record=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
   const state={...record(data),missions:Array.isArray(data?.missions)?data.missions:[],
     days:Array.isArray(data?.days)?data.days:[],enabled:data?.enabled===true,
-    scores:record(data?.scores),endless:record(data?.endless)};
+    scores:record(data?.scores),endlessPoints:record(data?.endlessPoints)};
   function tick(){
     dailyButton.classList.toggle('done',[0,1,2].every(v=>state.scores[D.code(D.day(),v)]));
   }
@@ -216,15 +216,16 @@
     goals.forEach((goal,i)=>el('p',(state.missions.includes(i)?'🏅 ':'○ ')+
       GameI18n.t('city.'+GameMath.CITIES[i].id+'.name')+' · '+goal,'stampRow',list));
   }
-  const bestFor=i=>Number.isSafeInteger(state.endless[i])?state.endless[i]:0;
+  const bestFor=i=>Number.isFinite(state.endlessPoints[i])?state.endlessPoints[i]:0;
   function challenge(city,name,stamps,debug,start,result){
     screen('∞ '+name+' · '+GameI18n.t('home.endless'),'endless');
     const ranked=!debug&&stamps===10;
-    if(ranked&&result.combo>bestFor(city)){state.endless[city]=result.combo;save();}
-    el('b','COMBO ×'+result.combo,'endlessTotal');
+    if(ranked&&result.score>bestFor(city)){state.endlessPoints[city]=result.score;save();}
+    const points=n=>GameI18n.t('hud.scorePoints',{score:GameI18n.formatNumber(n)});
+    el('b',points(result.score),'endlessTotal');
     el('p',result.timeout?t('Time’s up!','出手超时！'):t('Missed! ','未命中！')+result.snack+' ↛ '+result.bib);
-    el('p',ranked?t('City best  ×','本城最佳  ×')+bestFor(city):debug?t('Playtest · No record saved','试玩 · 不记录成绩'):
-      t('Practice · Finish all 10 races to save your best.','试玩 · 本城 10 关全通后记录最佳连击。'),'status');
+    el('p',ranked?t('City best  ','本城最佳  ')+points(bestFor(city)):debug?t('Playtest · No record saved','试玩 · 不记录成绩'):
+      t('Practice · Finish all 10 races to save your high score.','试玩 · 本城 10 关全通后记录最高分。'),'status');
     button(row(),t('Retry','再来一次'),()=>{panel.close();start();},'primary');
   }
   root.TourModes={
@@ -234,7 +235,7 @@
         state.missions.push(i);save();missions();
       }
     },
-    bestFor,challenge
+    challenge
   };
   dailyButton.onclick=()=>daily();
   document.addEventListener('visibilitychange',tick);

@@ -116,7 +116,7 @@
           const us=v.team?blue:red,them=v.team?red:blue;
           const result=us===them?t('Draw','平局'):teamName(us>them?v.team:1-v.team)+t(' wins!','获胜！');
           v.overlay(result,rematch(),()=>duel(city),
-            teamName(v.team)+'  '+us+'  –  '+them+'  '+teamName(1-v.team));
+            teamName(v.team)+'  '+GameI18n.formatNumber(us)+'  –  '+GameI18n.formatNumber(them)+'  '+teamName(1-v.team)+t(' · Points',' · 得分'));
           word(v.time,'0');
           if(!calm())v.celebrate(us>them);
         }
@@ -128,17 +128,18 @@
         if(ms>=DUEL_MS)return finish();
         const v=views[team],side=match.sides[team];
         const {number:before,owner}=match.runners[index],n=side.slots[side.active];
+        const previous=side.points;
         const answer=match.tap(team,index,ms);
         if(answer==='blocked')return;
         const r=match.runners[index];
         if(!calm()){
           for(const view of views){
-            if(answer==='hit'||view===v)view.react(index,team,side.active,answer,side.combo,ms,owner);
+            if(answer==='hit'||view===v)view.react(index,team,side.active,answer,side.combo,ms,owner,side.points-previous);
           }
         }
         if(answer==='hit'){
           animation=-1;
-          v.message=before+(before>n?' ÷ ':' × ')+n+' = '+r.number;
+          v.message=before+(before>n?' ÷ ':' × ')+n+' = '+r.number+'  +'+(side.points-previous);
           audio.cardHit(side.combo,team);
         }else{
           const late=answer==='late';
@@ -205,7 +206,7 @@
                 {duration:950+i%5*210,delay:i%7*50}).onfinish=()=>bit.remove();
             }
           },
-          react(i,player,held,answer,streak,ms,owner){
+          react(i,player,held,answer,streak,ms,owner,gain){
             const actor=runners[i],mine=team===player,hit=answer==='hit';
             fx.toss(tray.at(held),actor.c.canvas,player,answer,streak,ms);
             if(answer!=='late')actor.c.canvas.animate([
@@ -221,11 +222,11 @@
               actor.bib.animate([{transform:'translate(-50%,-50%) scale(.85)'},
                 {transform:'translate(-50%,-50%) scale(1.15)'},{transform:'translate(-50%,-50%)'}],
                 {delay:135,duration:280});
-              if(owner!==player){
+              if(mine||owner!==player){
                 const chip=mine?score:other;
                 chip.animate([{transform:'scale(1)'},{transform:'scale(1.09)',filter:'brightness(1.6)'},{transform:'scale(1)'}],
                   {duration:380,delay:120});
-                const tag=el('strong','duelClaim',actor.btn,owner===null?'+1':t('STEAL!','抢到！'));
+                const tag=el('strong','duelClaim',actor.btn,mine||owner===null?'+'+gain:t('STEAL!','抢到！'));
                 tag.animate([{opacity:0,transform:'translateY(0)'},{opacity:1,offset:.22},
                   {opacity:1,offset:.65},{opacity:0,transform:'translateY(-65%)'}],
                   {duration:570,delay:135,fill:'both'}).onfinish=()=>tag.remove();
@@ -233,10 +234,15 @@
             }
           },
           sync(ms){
-            const count=match.score(team);
+            function total(node,id){
+              const points=match.score(id);
+              word(node,teamName(id)+'  '+points);
+              node.style.fontSize=points>=1000000?'3.1cqw':points>=10000?'3.6cqw':'';
+              node.title=teamName(id)+' '+GameI18n.t('hud.scorePoints',{score:GameI18n.formatNumber(points)});
+              node.setAttribute('aria-label',node.title);
+            }
             lane.dataset.heat=root.SnackHeat.tier(side.combo);
-            word(score,teamName(team)+'  '+count);
-            word(other,teamName(1-team)+'  '+match.score(1-team));
+            total(score,team);total(other,1-team);
             word(combo,(side.combo>=5?lane.dataset.heat.toUpperCase():'COMBO')+' ×'+side.combo);
             word(status,ms<view.noticeUntil?view.message:
               t('In hand ','手持 ')+side.slots[side.active]+'  ·  '+t('Tap a runner','点选跑者'));
@@ -249,8 +255,8 @@
             tray.update(side.slots,side.active);
           }
         };
-        overlay('2','',null,t('Pick a snack and tap a matching runner. Own more runners after 60s to win.',
-          '选补给，点跑者。60 秒后，抢到更多跑者的一方获胜。'));
+        overlay('2','',null,t('Pick a snack and tap a matching runner. Highest score after 60s wins.',
+          '选补给，点跑者。60 秒内总分高的一方获胜。'));
         return view;
       }
       function sync(ms){views.forEach(v=>v.sync(ms));}

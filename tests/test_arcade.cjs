@@ -47,9 +47,28 @@ test('24 ÷ 6 vs 24 ÷ 8: losing a close tap preserves hand, streak and new numb
   }
   assert.equal(d.tap(1,0,210),'hit');
   assert.equal(d.runners[0].number,32);
-  assert.equal(d.score(1),1);
-  assert.equal(d.score(0),0);
+  assert.equal(d.score(1),676);
+  assert.equal(d.score(0),1);
   assert.equal(d.tap(1,0,DUEL_MS),'blocked');
+});
+
+test('duel totals survive a miss, a takeover and a reset streak',()=>{
+  const d=new Duel(seededRandom(3));
+  for(let i=0;i<10;i++){
+    d.runners[0].number=24;
+    d.sides[0].slots[0]=3;
+    assert.equal(d.tap(0,0,i*300),'hit');
+    if(i===4)assert.equal(d.score(0),35);
+  }
+  assert.equal(d.score(0),365);
+  d.sides[1].slots[0]=2;
+  assert.equal(d.tap(1,0,3000),'hit');
+  d.sides[0].slots[0]=7;
+  assert.equal(d.tap(0,0,3300),'miss');
+  assert.equal(d.sides[0].combo,0);
+  assert.equal(d.score(0),365);
+  assert.equal(d.score(1),1);
+  assert.equal(d.runners[0].owner,1);
 });
 
 test('old-only match is protected, an actual error still breaks the streak',()=>{
@@ -80,8 +99,10 @@ test('seven shared runners and independent hands retain a capture opportunity',(
       assert.ok(choices.length);
       const [runner,n]=choices[Math.floor(rng()*choices.length)];
       d.choose(team,s.slots.indexOf(n));
-      assert.notEqual(d.tap(team,d.runners.indexOf(runner),i*150),'miss');
-      assert.ok(d.score(0)+d.score(1)<=7);
+      const before=d.score(team),combo=s.combo;
+      const answer=d.tap(team,d.runners.indexOf(runner),i*150);
+      assert.notEqual(answer,'miss');
+      assert.equal(d.score(team),before+(answer==='hit'?resolveHit(combo,combo>=5,0,true).delta:0));
     }
   }
 });
