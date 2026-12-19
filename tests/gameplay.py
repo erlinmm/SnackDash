@@ -44,7 +44,7 @@ with sync_playwright() as p:
         }
         check(traffic.nextId>initial,'no entrants '+city);
         const g=fresh(city);
-        g.pause();check(document.querySelector('#festivalMotion').textContent.includes('Gentle'),'motion');
+        g.pause();check(!document.querySelector('#festivalMotion'),'motion');
         g.pause();g.score=999;g.remaining=1/60;tap(g);g.update(1/60);
         check(g.phase==='settling' && !g.finished,'early finish');
         const last=g.throwing;

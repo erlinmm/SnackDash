@@ -361,6 +361,44 @@ def mega(page):
     }""")
 
 
+def reduced_characters(page):
+    # An old device setting and system reduction must not freeze the cast.
+    page.emulate_media(reduced_motion='reduce')
+    assert page.evaluate("TourModes.calm() && !document.querySelector('#festivalMotion')")
+    page.evaluate("""()=>{
+      window.bossTimes=[];
+      const draw=SnackBossArt;
+      window.SnackBossArt=Object.assign(function(...args){
+        bossTimes.push(args[2]);return draw(...args);
+      },draw);
+    }""")
+    page.locator('#bossBtn').tap()
+    advance(page,100)
+    page.evaluate("""()=>{
+      const c=document.querySelector('.bossCanvas').getContext('2d');
+      window.crowdPixels=()=>c.getImageData(0,820,124,370).data;
+      window.oldCrowd=crowdPixels();
+    }""")
+    advance(page,320)
+    assert page.evaluate("new Set(bossTimes).size>1 && crowdPixels().some((v,i)=>oldCrowd[i]!==v)")
+    page.locator('.bossHud button').first.tap()
+    page.evaluate('window.savedSeed=Date.now;Date.now=()=>Date.UTC(2026,11,19)')
+    for mode,selector in [('daily','.puzzleRunner canvas'),('duel','.duelSprite')]:
+        page.locator('#'+mode+'Btn').tap()
+        advance(page,2100)
+        sprite=page.locator(selector).first
+        before=sprite.evaluate('c=>c.toDataURL()')
+        advance(page,230)
+        assert sprite.evaluate('c=>c.toDataURL()')!=before,mode
+        if mode=='daily':
+            page.locator('#modePanel .modeHead button').tap()
+        else:
+            page.locator('.duelLane .arcIcon').last.tap()
+            page.locator('.duelLane .arcAlt').last.tap()
+    page.evaluate('Date.now=window.savedSeed')
+    page.emulate_media(reduced_motion='no-preference')
+
+
 def run(pw,engine,url):
     browser=getattr(pw,engine).launch(executable_path=os.getenv('PLAYWRIGHT_'+engine.upper()+'_EXECUTABLE') or None)
     # These assertions sample animated pixels. Do not inherit the headless
@@ -372,11 +410,13 @@ def run(pw,engine,url):
     page.on('pageerror',lambda e:errors.append(str(e)))
     page.add_init_script('''window.testTime=10000;performance.now=()=>window.testTime;
        Math.random=()=>.875;Date.now=()=>((.875*0xffffffff)^42)>>>0;
+       localStorage.setItem('snackDashSaveV3:settings',JSON.stringify({sound:false,festivalMotion:'off'}));
        localStorage.setItem('snackDashSaveV2',JSON.stringify({sound:false,best:{}}));
        for(const k of ['requestFullscreen','webkitRequestFullscreen'])Object.defineProperty(Element.prototype,k,{value:undefined});''')
     page.goto(url,timeout=90000)
     page.wait_for_function('TourModes.art.ready()',timeout=30000)
     assert page.evaluate('!TourModes.calm()')
+    reduced_characters(page)
     duel(page,engine)
     page.set_viewport_size({'width':390,'height':844})
     heat(page)

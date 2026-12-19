@@ -2,6 +2,20 @@
    coordinates, independent of touch targets, the puzzle solver and race RNG. */
 (function(root){
   'use strict';
+  // Observe the shared RAF once per frame. A slow window trims decorative
+  // particles only. Two healthy windows restore them without oscillating.
+  let span=0,frames=0,healthy=0,limited=false;
+  function sampleFrame(ms){
+    if(ms<=0||ms>500){span=frames=healthy=0;return;}
+    span+=ms;frames++;
+    if(span<1000)return;
+    const average=span/frames;
+    if(average>28)limited=true;
+    healthy=average<21?healthy+1:0;
+    if(healthy>=2)limited=false;
+    span=frames=0;
+  }
+  const particles=count=>limited?Math.ceil(count/2):count;
   const TAU=Math.PI*2;
   const tier=n=>n>=10?'inferno':n>=5?'fever':'normal';
   const colors={
@@ -44,7 +58,7 @@
         }
       }
       c.restore();
-      for(let j=0;j<22;j++){
+      for(let j=0;j<particles(22);j++){
         const k=(j*.618+side*.27+t*(.35+(j%4)/11))%1;
         const x=6+((j*37)%25)+Math.sin(j*13+t*4)*7;
         c.globalAlpha=Math.sin(Math.PI*k);
@@ -74,7 +88,7 @@
       c.strokeStyle=i?ink[2]:accent;c.lineWidth=(i?2:5)*(1-p);
       c.beginPath();c.arc(0,0,16+q*radius*(i?.54:.85),0,TAU);c.stroke();
     }
-    const count=neon?24:heat?18:12;
+    const count=particles(neon?24:heat?18:12);
     for(let j=0;j<count;j++){
       c.rotate(TAU/count);
       const r=17+q*radius*(.55+j%4*.2);
@@ -202,5 +216,5 @@
     }
     return {toss,paint};
   }
-  root.SnackHeat=Object.freeze({create,tier,edges});
+  root.SnackHeat=Object.freeze({create,tier,edges,sampleFrame,particles});
 })(globalThis);

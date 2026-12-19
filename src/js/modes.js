@@ -132,9 +132,9 @@
     }
     function react(i,hit,n){
       TourModes.chime(n,hit);
-      if(TourModes.calm())return;
       const target=bibs[i].btn,art=target.querySelector('canvas'),now=performance.now();
       reactions[i]={start:now+80,action:!hit?'miss':n>=10?'inferno':n>=5?'fever':'catch'};
+      if(TourModes.calm())return;
       fx.toss(slots[selected].btn,art,null,hit?'hit':'miss',n,now);
       art.animate([{transform:'none'},
         {transform:hit?'translateY(9%) scale(1.19,.76)':'translateX(-10%) rotate(-7deg)',offset:.13},
@@ -177,8 +177,8 @@
     function animate(){
       if(!panel.open||!road.isConnected)return;
       if(!TourModes.art.ready())return requestAnimationFrame(animate);
-      const now=performance.now(),still=TourModes.calm();
-      const frame=still?2:Math.floor(now/(board.combo>=10?78:board.combo>=5?96:128))%8;
+      const now=performance.now();
+      const frame=Math.floor(now/(board.combo>=10?78:board.combo>=5?96:128))%8;
       const active=reactions.some(r=>r&&now-r.start<610);
       if(frame!==last||active||done){
         for(const {ctx,runner,i} of sprites){
@@ -192,7 +192,7 @@
         last=frame;
       }
       fx.paint(now,board.combo);
-      if(!still&&(!done||active))requestAnimationFrame(animate);
+      if(!done||active)requestAnimationFrame(animate);
     }
     requestAnimationFrame(animate);
   }

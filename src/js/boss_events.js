@@ -304,7 +304,7 @@
     }
     if(knockout>0&&!photo){
       // Confetti cannons on the sidewalks leave the central bib readable.
-      for(let i=0;i<64;i++){
+      for(let i=0;i<root.SnackHeat.particles(64);i++){
         const p=knockout,side=i%2?-1:1;
         const x=195+side*(190-p*(55+i*17%117));
         const y=576-(220+i*37%365)*p*2+570*p*p;
@@ -313,7 +313,7 @@
     }
     if(!berlin){
       const h=photo?252:700;
-      for(let i=0;i<(photo?25:46);i++){
+      for(let i=0;i<root.SnackHeat.particles(photo?25:46);i++){
         const x=(i*79%393)+9*Math.sin(t*2+i);
         if(!photo&&x>86&&x<304)continue;
         const y=((i*137+t*(43+i%4*16))%h);

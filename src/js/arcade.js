@@ -34,7 +34,7 @@
   const teamName=i=>i?t('Blue','蓝队'):t('Red','红队');
   const home=()=>t('Home','首页');
   const rematch=()=>t('Play again','再来一局');
-  function mount({tokyo,profile,audio,calm,bodyMotion,enterRaceFullscreen,drawBossFrame,cityName,refresh}){
+  function mount({tokyo,profile,audio,calm,enterRaceFullscreen,drawBossFrame,cityName,refresh}){
     const panel=document.getElementById('arcade');
     let active=null,raf=0,loading=0,afterClose=null;
     function close(){
@@ -132,10 +132,8 @@
         const answer=match.tap(team,index,ms);
         if(answer==='blocked')return;
         const r=match.runners[index];
-        if(!calm()){
-          for(const view of views){
-            if(answer==='hit'||view===v)view.react(index,team,side.active,answer,side.combo,ms,owner,side.points-previous);
-          }
+        for(const view of views){
+          if(answer==='hit'||view===v)view.react(index,team,side.active,answer,side.combo,ms,owner,side.points-previous);
         }
         if(answer==='hit'){
           animation=-1;
@@ -209,16 +207,17 @@
           },
           react(i,player,held,answer,streak,ms,owner,gain){
             const actor=runners[i],mine=team===player,hit=answer==='hit';
+            if(answer!=='late'){
+              actor.action={ms,clip:!hit?'miss':streak>=10?'inferno':streak>=5?'fever':'catch'};
+              animation=-1;
+            }
+            if(calm())return;
             fx.toss(tray.at(held),actor.c.canvas,player,answer,streak,ms);
             if(answer!=='late')actor.c.canvas.animate([
               {transform:'none'},{transform:hit?'translateY(6%) scale(1.17,.76)':'translateX(-7%) rotate(-8deg)',offset:.13},
               {transform:hit?'translateY(-11%) scale(.92,1.13)':'translateX(7%) rotate(8deg)',offset:.45},
               {transform:'none'}],{duration:310,delay:155});
 
-            if(answer!=='late'){
-              actor.action={ms,clip:!hit?'miss':streak>=10?'inferno':streak>=5?'fever':'catch'};
-              animation=-1;
-            }
             if(hit){
               actor.bib.animate([{transform:'translate(-50%,-50%) scale(.85)'},
                 {transform:'translate(-50%,-50%) scale(1.15)'},{transform:'translate(-50%,-50%)'}],
@@ -296,7 +295,7 @@
             if(v.noticeUntil&&ms>=v.noticeUntil){v.noticeUntil=0;v.sync(ms);}
           }
         }
-        const frame=calm()||phase!=='playing'?2:Math.floor(ms/95)%8;
+        const frame=phase!=='playing'?2:Math.floor(ms/95)%8;
         if(frame!==animation){
           animation=frame;
           for(const v of views)for(let i=0;i<7;i++){
@@ -504,21 +503,21 @@
         scene.cheerFlash=latest?.hit?scene.feverImpact:0;
         progress.style.setProperty('--left',100*(1-distance)+'%');
         word(clock,Math.ceil((1-distance)*game.duration/1000)+'s');
-        const still=calm(),moving=bodyMotion();
-        const time=moving?scene.sceneTime:0;
+        const still=calm();
+        const time=scene.sceneTime;
         scene.motionTime=time;
-        scene.knockout=moving&&down?Math.min(1,since/DOWN):0;
-        scene.crowd=moving?(down?1:scene.cheerFlash)*(still?.45:1):0;
+        scene.knockout=down?Math.min(1,since/DOWN):0;
+        scene.crowd=(down?1:scene.cheerFlash)*(still?.45:1);
         const stride=root.SnackBossArt.stride(city,time);
-        const q=still?1:Math.min(1,age/340);
+        const q=Math.min(1,age/340);
         const change=latest?(latest.hit?-1:1):0;
         const size=(.96+rank*.14)*Math.min(1.29,Math.max(.65,Math.pow(1.08,bulk-change*(1-q)**3)));
-        const travel=!moving?lane:Math.max(0,Math.min(1,.17*arrival+.83*lane-.0025*Math.sin(stride*2)));
+        const travel=Math.max(0,Math.min(1,.17*arrival+.83*lane-(still?0:.0025*Math.sin(stride*2))));
         stage.dataset.action=down?'ko':entering?'entry':age<340?'impact':'run';
         drawBossFrame(c,scene,travel,(ctx,x,y,depth)=>{
           const scale=Math.min(1.28,Math.min((y-73)/225,.41+.62*depth)*size,(y-68)/222);
           const jump=Math.sin(Math.PI*q);
-          const recoil=jump*(latest?.hit?1:-.4);
+          const recoil=jump*(latest?.hit?1:-.4)*(still?.25:1);
           const fall=down?Math.min(1,Math.max(0,(age-110)/430)):0;
           const collapse=fall*fall*(3-2*fall);
           const fade=down?Math.max(0,Math.min(1,(DOWN-age)/200)):1;
@@ -549,11 +548,11 @@
           ctx.save();
           // Knees buckle before the shoulder lands. Keep the impact near
           // the lane centre, clear of the stationary number and the tray.
-          const tilt=moving?collapse*1.37:0;
+          const tilt=collapse*1.37;
           ctx.translate(-69*Math.sin(tilt),-22*recoil-40*collapse);
           ctx.rotate(recoil*.13+tilt);
           ctx.scale(1-.13*recoil,1+.08*recoil);
-          root.SnackBossArt(ctx,city,time,latest&&!latest.hit&&age<640,rank,moving?collapse:0,Math.max(0,recoil));
+          root.SnackBossArt(ctx,city,time,latest&&!latest.hit&&age<640,rank,collapse,latest?.hit?jump:0);
           ctx.restore();
           if(down){
             ctx.save();
@@ -640,8 +639,8 @@
       });
       const origin=performance.now();
       active={
-        pause(){},loaded(){},running:()=>tokyo.ready()&&!calm(),
-        draw(now){if(tokyo.ready())root.SnackBossEvents.photo(c,tokyo,city,calm()?0:(now-origin)/1000);}
+        pause(){},loaded(){},running:()=>tokyo.ready(),
+        draw(now){if(tokyo.ready())root.SnackBossEvents.photo(c,tokyo,city,(now-origin)/1000);}
       };
       more.focus({preventScroll:true});
       if(tokyo.ready())paint();

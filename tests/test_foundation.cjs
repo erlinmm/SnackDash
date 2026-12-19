@@ -36,7 +36,7 @@ test('invalid V1, invalid V2, shadow recovery and repeat migration',()=>{
     assert.deepEqual(d.stamps,[2,3]);
     assert.equal(d.unlockedCities,8);
     assert.equal(d.sound,false);
-    assert.equal(d.festivalMotion,'gentle');
+    assert.equal(d.festivalMotion,undefined);
     assert.deepEqual(d.invitationsAcknowledged,[1,2]);
     assert.equal(store.staff(),'male');
     assert.equal(store.practice().facts['7x3'].successes,5);
@@ -53,7 +53,7 @@ test('two stale tabs retain high scores, stamps, read invitations and shared set
   const d=open(db).load();
   assert.deepEqual(d.best,{1:2000,2:1000,3:1030});
   assert.deepEqual(d.invitationsAcknowledged,[1,2]);
-  assert.equal(d.unlockedCities,3);assert.equal(d.sound,false);assert.equal(d.festivalMotion,'off');
+  assert.equal(d.unlockedCities,3);assert.equal(d.sound,false);assert.equal(d.festivalMotion,undefined);
 });
 test('profile isolation, preview separation, deletion generation blocks stale writes',()=>{
   const db=memory({snackDashSaveV2:'{"best":{"1":1200}}'}),a=open(db),old=open(db);

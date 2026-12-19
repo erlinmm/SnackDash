@@ -352,7 +352,7 @@ function createTokyoRenderer({
     ctx.save();
     ctx.globalCompositeOperation = 'screen';
     ctx.lineCap = 'round';
-    for (let i = 0; i < 57; i++) {
+    for (let i = 0; i < SnackHeat.particles(57); i++) {
       const group = i % 3;
       const seed = (i * .618034) % 1;
       const age = (t + group * 1.24 + seed * .34) % 3.72;
@@ -1155,18 +1155,16 @@ function createTokyoRenderer({
     const row = mode * 2 + Number(male);
     const swap = game.swapCue && !game.throwing ?
       Math.sin(Math.PI * game.swapCue.age / game.swapCue.duration) : 0;
-    const still = reducedMotion();
     const release = releaseFor(game);
     let frame = 0, lift = 0, tilt = 0;
     if (elapsed < .41) {
       // Retain the portrait throw clock. The palm opens on cel five.
-      if (still) frame = elapsed < release ? 0 : 4;
-      else if (elapsed < release) frame = Math.floor(elapsed / release * 4);
+      if (elapsed < release) frame = Math.floor(elapsed / release * 4);
       else {
         const follow = (elapsed - release) / (.41 - release);
         frame = follow < .26 ? 4 : follow < .54 ? 5 : follow < .78 ? 6 : 7;
       }
-    } else if (!still) {
+    } else {
       if (elapsed < .6 || swap > 0) {
         frame = 7;
         tilt = .045 * (swap || Math.sin(Math.PI * (elapsed - .41) / .19));
@@ -1284,7 +1282,7 @@ function createTokyoRenderer({
     // Keep the value stable while the hand moves through the exchange.
     if (elapsed < releaseTime || game.throwing?.hit || !game.throwing) {
       const supply = elapsed < releaseTime ? game.throwing.supply : game.supplies.held;
-      const pickup = game.throwing?.hit && !reducedMotion() ? Math.max(0, Math.min(1, (elapsed - .41) / .19)) : 1;
+      const pickup = game.throwing?.hit ? Math.max(0, Math.min(1, (elapsed - .41) / .19)) : 1;
       const fruit = supply.type === 'orange' || supply.type === 'apple';
       const size = ((fruit ? 19 : 22) + 3 * swap) * Math.sqrt(pickup) * (inLondon || inBerlin || inAmsterdam ? .86 : 1);
       if (size > 0) {

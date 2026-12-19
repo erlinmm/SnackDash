@@ -6,7 +6,6 @@
   const level=k=>/^(?:[1-9]\d?|100)$/.test(k);
   const validScore=n=>Number.isSafeInteger(n) && n>=0;
   const validCity=n=>Number.isInteger(n) && n>=1 && n<=10;
-  const motion=x=>['gentle','full','off'].includes(x)?x:undefined;
   function scores(raw){
     return Object.fromEntries(Object.entries(object(raw)?raw:{}).filter(([k,v])=>level(k)&&validScore(v)));
   }
@@ -67,7 +66,7 @@
         invitationsAcknowledged:Array.isArray(d.invitationsAcknowledged)?
           [...new Set(d.invitationsAcknowledged.filter(n=>validCity(n)&&n<10))]:[],
         selectedCity:validCity(d.selectedCity+1)?d.selectedCity:0,
-        sound:d.sound!==false,festivalMotion:motion(d.festivalMotion),
+        sound:d.sound!==false,
         practice:history(legacy && parse(namespace+'snackDashPracticeV1')),
         staff:legacy && read(namespace+'snackDashTokyoPreviewStaffV1')==='male'?'male':'female'};
     }
@@ -84,8 +83,7 @@
       if(put('shadow',initial) && valid(get('shadow')))put('snapshot',initial);
     }
     const settings=parse(base+'settings')||{};
-    const device={contrast:settings.contrast===true,sound:typeof settings.sound==='boolean'?settings.sound:initial.sound!==false,
-      festivalMotion:motion(settings.festivalMotion)||motion(initial.festivalMotion)};
+    const device={contrast:settings.contrast===true,sound:typeof settings.sound==='boolean'?settings.sound:initial.sound!==false};
     if(!read(base+'settings') && live())write(base+'settings',JSON.stringify(device));
     const records='tour:classic-v1:';
     // Never switch, create or migrate inactive slots while reading a record.
@@ -171,7 +169,7 @@
       if(d.unlockedCities>current.unlockedCities && !put(records+'open:'+d.unlockedCities,true))ok=false;
       if(d.selectedCity!==current.selectedCity && !put('city',d.selectedCity))ok=false;
       const changes={};
-      for(const k of ['sound','festivalMotion','contrast'])if(d[k]!==device[k])changes[k]=d[k];
+      for(const k of ['sound','contrast'])if(d[k]!==device[k])changes[k]=d[k];
       if(Object.keys(changes).length){
         if(write(base+'settings',JSON.stringify({...device,...parse(base+'settings'),...changes})))
           Object.assign(device,changes);

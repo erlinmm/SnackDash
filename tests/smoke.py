@@ -327,7 +327,7 @@ async def check_seoul(browser):
         await page.locator('#startBtn').click()
         if event == 1:
             await page.locator('#pauseBtn').click()
-            assert await page.locator('#festivalMotion').inner_text() == 'Festival animation · Gentle'
+            assert await page.locator('#festivalMotion').count()==0
             await page.locator('#pauseBtn').click()
             await page.emulate_media(reduced_motion='no-preference')
         await page.evaluate("""event=>{
@@ -391,8 +391,7 @@ async def check_london(browser):
     assert await page.locator('#cityInvitationName').inner_text()=='LONDON'
     await page.evaluate("document.querySelector('#cityInvitationVisit').click()")
     for event in range(10):
-        # System reduce selects gentle motion. The explicit Off control
-        # remains available for players who need a fully still background.
+        # System reduction attenuates effects while retaining the throw.
         await page.emulate_media(reduced_motion='reduce' if event==1 else 'no-preference')
         await page.evaluate("""event=>{
           document.querySelectorAll('#tokyoStaff button')[event%2].click();
@@ -1424,25 +1423,10 @@ async def check_tokyo_festival(browser, preference):
       const defaults = [moving(false), moving(true)];
       if (!beamDepth) throw Error('Missing default spotlight');
       g.pause();
-      if (!button.offsetWidth) throw Error('Missing festival control');
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) button.click();
-      g.pause();
-      if (button.offsetWidth) throw Error('Control covers the race');
-      const full = moving(true);
-      if (beamDepth < 685) throw Error('Beam misses foreground');
-      g.pause();
-      button.click();
-      g.pause();
-      const off = moving(true);
-      if (beamDepth || cityLights) throw Error('Beam remains with animation off');
-      return [...defaults, full, off];
+      if (button || document.querySelector('#festivalMotion')) throw Error('Obsolete motion setting');
+      return defaults;
     }""")
-    assert result == [[True, True, False, False], [True, True, True, False],
-                      [True, True, True, False], [False]*4], result
-    await page.reload()
-    await page.locator('#startBtn').click()
-    await page.locator('#pauseBtn').click()
-    assert 'Off' in await page.locator('#festivalMotion').inner_text()
+    assert result == [[True, True, False, False], [True, True, True, False]], result
     await page.close()
 
 
@@ -1491,7 +1475,7 @@ async def check_tokyo_camera(browser, preference):
     assert frames[1:3] == [list(range(8))] * 2, frames
     # The left lane returns to its forward-facing cycle after the glance.
     assert frames[0] == list(range(8)) if preference == 'reduce' else len(frames[0]) >= 2, frames
-    assert frames[9] == ([0, 4] if preference == 'reduce' else list(range(8))), frames
+    assert frames[9] == list(range(8)), frames
     await page.close()
 
 

@@ -188,3 +188,18 @@ test('endless time tightens only on hits and excludes unavailable periods',()=>{
     assert.equal(clock.tick(60000+limit*1000-1199,true),true);
   }
 });
+
+test('a slow frame window trims particles, two healthy windows restore them',()=>{
+  const context={Path2D:class {}};
+  require('node:vm').runInNewContext(require('node:fs').readFileSync(require.resolve('../src/js/heat_fx.js'),'utf8'),context);
+  const {sampleFrame,particles}=context.SnackHeat;
+  function windowAt(ms){for(let i=0;i<1000;i+=ms)sampleFrame(ms);}
+  sampleFrame(3000);
+  assert.equal(particles(64),64);
+  windowAt(40);
+  assert.equal(particles(64),32);
+  windowAt(16);
+  assert.equal(particles(64),32);
+  windowAt(16);
+  assert.equal(particles(64),64);
+});

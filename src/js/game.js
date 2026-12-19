@@ -420,7 +420,10 @@
   // Release availability is independent of saved tour progress and debug mode.
   const releasedCities = window.SnackBuild.releasedCities;
   const illustratedCity = index => index === 0 || index === 1 || index === 2 || index === 3 || index === 4;
-  const festivalModes = ['gentle', 'full', 'off'];
+  // System preferences attenuate decorative effects only. Character clocks
+  // never depend on these values or on a device's old festival setting.
+  function festivalMotion(){return reducedMotion()?'gentle':'full';}
+  function calm(){return reducedMotion();}
   const profile=window.SnackProfile, metrics=window.SnackMetrics.local(profile);
   let prefs=profile.load(), unlockedCities=prefs.unlockedCities, selectedCity=0, selected=1;
   let invitationOpenIndex=null;
@@ -464,11 +467,6 @@
   let toastTimeout=null;
 
   // Motion preferences affect presentation only, never race physics.
-  function festivalMotion(){
-    if (prefs.festivalMotion) return prefs.festivalMotion;
-    return reducedMotion() ? 'gentle' : 'full';
-  }
-  function calm(){return reducedMotion()||festivalMotion()!=='full';}
   function syncAccessibility(){
     document.documentElement.classList.toggle('calm',calm());
     $('contrastBtn').setAttribute('aria-pressed',String(!!prefs.contrast));
@@ -479,28 +477,9 @@
     syncAccessibility();savePrefs();
   });
   window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change',()=>{
-    syncAccessibility();updateMotionButton();
+    syncAccessibility();
   });
   syncAccessibility();
-  const motionButton = document.createElement('button');
-  motionButton.id = 'festivalMotion';
-  motionButton.type = 'button';
-  motionButton.className = 'btn btn-outline hidden';
-  motionButton.style.cssText = 'position:absolute;top:63%;left:50%;transform:translateX(-50%);width:75%;min-height:44px';
-  stage.appendChild(motionButton);
-  function updateMotionButton(){
-    const show = illustratedCity(selectedCity) && game?.phase === 'paused';
-    motionButton.classList.toggle('hidden', !show);
-    if (show) motionButton.textContent = tr('tokyo.motion.' + festivalMotion());
-  }
-  motionButton.addEventListener('click', () => {
-    const next = (festivalModes.indexOf(festivalMotion()) + 1) % festivalModes.length;
-    prefs.festivalMotion = festivalModes[next];
-    syncAccessibility();
-    savePrefs();
-    updateMotionButton();
-  });
-
   function savePrefs(){
     if(debugMode)return;
     prefs.selectedCity=selectedCity;
@@ -600,7 +579,7 @@
     }
   }
   const audio=new Sfx();
-  const arcade=SnackArcade.mount({tokyo,profile,audio,calm,bodyMotion:()=>!reducedMotion()&&festivalMotion()!=='off',enterRaceFullscreen,drawBossFrame,
+  const arcade=SnackArcade.mount({tokyo,profile,audio,calm,enterRaceFullscreen,drawBossFrame,
     cityName:i=>cityText(CITIES[i],'name'),refresh:renderLevelGrid});
   $('duelBtn').addEventListener('click',()=>arcade.duel(selectedCity));
 
@@ -1950,7 +1929,6 @@
       else if(this.phase==='playing'||this.phase==='countdown'){
         this.wasPhase=this.phase;this.phase='paused';$('pauseBtn').dataset.paused='true';$('pauseBtn').setAttribute('aria-label',tr('game.resumeAria'));
       }
-      updateMotionButton();
       this.syncMega();
     }
     syncHUD(){
@@ -2092,7 +2070,7 @@
         }
       }
       if(this.phase==='celebrate'){
-        if(!calm())for(const c of this.confetti){ctx.save();ctx.translate(c.x,c.y);ctx.rotate(this.sceneTime*2+c.twist);ctx.fillStyle=c.color;ctx.fillRect(-c.size/2,-c.size/2,c.size,c.size*.62);ctx.restore();}
+        if(!calm())for(let i=0;i<SnackHeat.particles(this.confetti.length);i++){const c=this.confetti[i];ctx.save();ctx.translate(c.x,c.y);ctx.rotate(this.sceneTime*2+c.twist);ctx.fillStyle=c.color;ctx.fillRect(-c.size/2,-c.size/2,c.size,c.size*.62);ctx.restore();}
         if(this.celebrationTime<2.2){
           ctx.save();ctx.translate(W/2,89);if(!calm())ctx.rotate(Math.sin(this.sceneTime*8)*.035);
           roundedRect(-158,-36,316,70,20,'#fff8da','#2b4a4f',3);
@@ -3077,7 +3055,6 @@
     sizeScene();
     game=new Marathon(LEVELS[0],window.SnackRules.snapshot(1,42,build,false,build.options));
     guide=tutorial.guide(game,{tr,audio,tokyo,calm});
-    updateMotionButton();
     game.draw();
     audio.audio;
     requestAnimationFrame(sizeScene);
@@ -3135,7 +3112,6 @@
       game.followup=tutorial.opening(game);
       game.syncHUD();
     }
-    updateMotionButton();
     requestAnimationFrame(sizeScene);
     $('matchHint').textContent=tr('hud.tapRunner');
     window.scrollTo({top:0,behavior:'instant'});
@@ -3273,6 +3249,7 @@
     }
   });
   function frame(time){
+    SnackHeat.sampleFrame(time-prevFrame);
     const dt=Math.min(.05,Math.max(0,(time-prevFrame)/1000));prevFrame=time;
     if(game && !portraitBlocked()){try{
       if(guide)guide.update(dt);
