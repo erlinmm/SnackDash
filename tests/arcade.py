@@ -149,6 +149,47 @@ def heat(page):
     lanes.last.locator('.arcAlt').tap()
 
 
+def operator_animation(page):
+    # Isolate the crew from the moving road and audience. At an identical game
+    # time an impact may change head angle and expression even with lights dimmed.
+    page.evaluate("""()=>{
+      const canvas=document.createElement('canvas');
+      canvas.width=390;canvas.height=700;
+      const c=canvas.getContext('2d'), pins={};
+      for(const sign of [-1,1])for(const joint of ['shoulder','belt','head','wrist'])
+        pins[joint+sign]=[195+sign*41,290];
+      const draw=c.drawImage.bind(c),ellipse=c.ellipse.bind(c);
+      let heads,features;
+      c.drawImage=(img,...args)=>{
+        if(args.length===2&&img.width===164){
+          heads.push(c.getTransform().b);
+          features.push([]);
+        }
+        draw(img,...args);
+      };
+      c.ellipse=(x,y,rx,ry,...rest)=>{
+        if(features.length&&rx<8)features.at(-1).push([rx,ry]);
+        ellipse(x,y,rx,ry,...rest);
+      };
+      for(const city of [0,1,2,4]){
+        const crew=TourModes.art.parade.team(city);
+        function sample(t){
+          heads=[];features=[];c.clearRect(0,0,390,700);
+          crew.paint(c,t,195,400,1,pins,0,true);
+          if(heads.length!==6||features.some(f=>!f.length))throw Error('missing crew portrait');
+          return [JSON.stringify(heads),JSON.stringify(features)];
+        }
+        const idle=sample(440),step=sample(920),paused=sample(920);
+        crew.impact(800,true,false,false);
+        const hit=sample(920);
+        for(const i of [0,1]){
+          if(step[i]!==paused[i]||step[i]===idle[i]||step[i]===hit[i])
+            throw Error('crew animation or pause failed in city '+city);
+        }
+      }
+    }""")
+
+
 def boss(page):
     badge=page.locator('#citySymbol')
     direct=page.locator('#bossBtn')
@@ -454,6 +495,7 @@ def run(pw,engine,url):
     duel(page,engine)
     page.set_viewport_size({'width':390,'height':844})
     heat(page)
+    operator_animation(page)
     boss(page)
     endless(page,engine)
     mega(page)
