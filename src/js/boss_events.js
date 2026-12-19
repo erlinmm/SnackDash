@@ -11,7 +11,7 @@
     ['#e2f349','#3264ad','#e2f349','#c8eb55'],
     ['#e25163','#138bac','#ff7b2c','#ee5897']
   ];
-  function draw(c,city,t,cheer,combo,photo=false){
+  function draw(c,city,t,cheer,combo,photo=false,knockout=0){
     const tokyo=city===0,seoul=city===1,london=city===2,berlin=city===3,ams=city===4;
     const beat=t*(combo>=10?7:combo>=5?5.7:4.1);
     const wave=Math.sin(beat);
@@ -100,35 +100,57 @@
       rect(-15,-20,30,20,6,'#d53232');
       path('M-12 -14L-7 -2L0 -14L7 -2L12 -14',null,gold,2);
       dot(0,-17,16,6,white);
-      for(let j=-1;j<=1;j+=2){
-        const dy=Math.cos(beat*2+i)*6*j;
-        line(14*j,-27,6*j,-24+dy,'#714334',3);
-        dot(6*j,-24+dy,2,2,gold,ink,1);
-      }
+      const strike=Math.abs(Math.cos(beat*2+i));
+      if(strike>.83)dot(0,-17,11*strike,3,'#ffdc56',null);
     }
     function person(x,y,k,i,facing=1){
       const skin=['#ffc599','#ffddaa','#b8734b','#efad75','#ca8056'][i%5];
       const coat=outfits[city][i%4],hair=[ink,'#753c31','#28203c','#593a2e'][i%4];
       const police=berlin,guard=london&&i%2===0,drummer=(seoul&&i%2===0)||(tokyo&&i%4===2)||guard;
-      const pulse=Math.sin(beat+i*1.7);
+      // Stagger reactions along each pavement, with a separate drum cadence.
+      const rhythm=t*(3.5+.26*(i%4))+i*1.7+facing*.63;
+      const pulse=Math.sin(rhythm);
+      const wave=Math.max(0,Math.sin(Math.PI*Math.min(1,(knockout-(i%5)*.075)*1.52)));
+      const leap=police||guard?0:Math.max(0,pulse)**2*(drummer?2:6)+cheer*5+wave*14;
       at(x,y,k,()=>{
         c.scale(facing,1);
-        dot(0,1,21,5,'#281b4255',null);
-        c.translate(0,-Math.max(0,pulse)*(police?1:3)-cheer*(police?1:10));
+        dot(0,1,21-leap*.26,5,'#281b4255',null);
+        c.translate(0,-leap);
         for(const s of [-1,1]){
+          c.save();c.translate(6*s,-12);
+          c.rotate(-s*leap*.025);
+          c.translate(-6*s,12);
           rect(6*s-4,-14,8,13,3,navy);
           rect(6*s-5,-5,12,6,3,guard||police?ink:white);
+          c.restore();
         }
+        c.translate(0,-12);
+        c.rotate((police?.1:.16)*pulse+wave*.14);
+        c.translate(0,12+Math.min(0,pulse)*1.8);
         path('M-13 -11L-11 -28Q0 -39 11 -28L14 -11Z',coat);
         path('M-7 -31L2 -21L7 -31M-10 -17H11',null,police?'#f5ffee':white,3);
         if(!police)rect(-4,-19,7,5,1,gold,ink,1);
         else path('M-8 -29L-6 -15M7 -29L6 -15',null,'#2574ba',3);
+        if(drummer)at(0,1,.92,()=>drum(i));
         for(const s of [-1,1]){
-          const a=police?(s<0?.36:.18*pulse-.73):drummer?.33+.17*pulse*s:-.54-.41*pulse*s-cheer*.54;
+          const beatArm=Math.cos(beat*2+i)*s;
+          const a=police?(s<0?.3-.45*wave:.61*pulse-.72-wave*.46):
+            drummer?.18+.36*beatArm:-.62-.67*pulse*s-cheer*.38-wave*.55;
           at(10*s,-26,1,()=>{
             c.scale(s,1);c.rotate(a);
-            rect(0,-5,14,10,4,guard?red:police?navy:coat);
+            const cloth=guard?red:police?navy:coat;
+            rect(-2,-5,13,10,4,cloth);
+            c.translate(8,0);
+            c.rotate(drummer?1.13:police?-.26:-.51+.4*Math.sin(rhythm*2+s));
+            rect(-2,-4,12,8,4,cloth);
+            c.translate(-6,0);
             dot(15,0,4.6,4.6,guard?white:skin);
+            if(drummer){
+              c.save();c.translate(15,0);
+              c.rotate(1.65+.56*beatArm);
+              line(0,0,14,0,'#714334',3);
+              dot(14,0,2.6,2.6,gold,ink,1);c.restore();
+            }
             if(police&&s>0){
               line(17,0,35,0,ink,7);line(21,0,34,0,'#ff4936',5);line(24,-1,33,-1,'#fff8aa',1.7);
             }else if(!drummer&&!police&&s>0){
@@ -140,10 +162,12 @@
                   path('M0 0Q24 -5 10 -25Q9 -31 20 -32',null,gold,5);
                   path('M3 0Q28 -3 14 -25Q12 -28 21 -28',null,red,3);
                 }
-              },.52);
+              },.52+.38*Math.sin(rhythm*2));
             }
           });
         }
+        c.save();c.translate(0,-32);c.rotate(-pulse*.11+.1*wave);
+        c.translate(0,32+Math.sin(rhythm*2)*1.6);
         if(!police&&!guard&&i%3===1)dot(-12,-59,7,8,hair);
         dot(0,-45,17,16,hair);
         dot(1,-42,15,13,skin);
@@ -167,9 +191,9 @@
           else dot(u,-42,1.9,2.9,ink,null);
           dot(u+s*2,-37,3,1.7,'#ee6b6799',null);
         }
-        if(police)dot(2,-36,2,2.5,ink,null);
+        if(police||wave>.35||pulse>.73)dot(2,-36,2.6,3.3,ink,null);
         else path('M-2 -37H6Q2 -29 -2 -37Z','#e54a58',ink,1.2);
-        if(drummer)at(3,-5,.99,()=>drum(i));
+        c.restore();
       });
     }
     function policeCar(x,y,k){
@@ -276,6 +300,15 @@
           rect(base-(right?77:0),635,77,26,5,'#b8663e');
           for(let i=0;i<9;i++)tulip(base-side*9*i,641-(i%2)*10,1.28,i);
         }
+      }
+    }
+    if(knockout>0&&!photo){
+      // Confetti cannons on the sidewalks leave the central bib readable.
+      for(let i=0;i<64;i++){
+        const p=knockout,side=i%2?-1:1;
+        const x=195+side*(190-p*(55+i*17%117));
+        const y=576-(220+i*37%365)*p*2+570*p*p;
+        at(x,y,1,()=>rect(-2,-5,4,10,1,[gold,red,white,'#4addeb'][i%4],null),i+p*14);
       }
     }
     if(!berlin){

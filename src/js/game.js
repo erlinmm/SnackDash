@@ -600,7 +600,7 @@
     }
   }
   const audio=new Sfx();
-  const arcade=SnackArcade.mount({tokyo,profile,audio,calm,enterRaceFullscreen,drawBossFrame,
+  const arcade=SnackArcade.mount({tokyo,profile,audio,calm,bodyMotion:()=>!reducedMotion()&&festivalMotion()!=='off',enterRaceFullscreen,drawBossFrame,
     cityName:i=>cityText(CITIES[i],'name'),refresh:renderLevelGrid});
   $('duelBtn').addEventListener('click',()=>arcade.duel(selectedCity));
 
@@ -685,7 +685,7 @@
     }
     ctx.restore();
     const still=calm();
-    SnackBossEvents.street(ctx,city,still?0:scene.sceneTime,still?0:scene.cheerFlash,scene.combo);
+    SnackBossEvents.street(ctx,city,scene.motionTime,scene.crowd,scene.combo,false,scene.knockout);
     tokyo.staff(scene);
     const contact=paint(ctx,x,y,depth);
     if(scene.throwing)drawThrownSupply(scene.throwing,[],scene,contact);

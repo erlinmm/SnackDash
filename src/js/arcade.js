@@ -34,7 +34,7 @@
   const teamName=i=>i?t('Blue','蓝队'):t('Red','红队');
   const home=()=>t('Home','首页');
   const rematch=()=>t('Play again','再来一局');
-  function mount({tokyo,profile,audio,calm,enterRaceFullscreen,drawBossFrame,cityName,refresh}){
+  function mount({tokyo,profile,audio,calm,bodyMotion,enterRaceFullscreen,drawBossFrame,cityName,refresh}){
     const panel=document.getElementById('arcade');
     let active=null,raf=0,loading=0,afterClose=null;
     function close(){
@@ -320,6 +320,18 @@
       const ranked=!debug&&stamps===10;
       show('boss',t('Boss Rush','城市首领挑战'));
       const game=new Boss(city);
+      const fighters=[
+        [t('Sumo Rookie','青年相扑'),bossName(0),t('Yokozuna','横纲')],
+        [t('Tiger Cub','白虎幼崽'),bossName(1),t('Tiger King','金冠白虎王')],
+        [t('Royal Guard','皇家卫兵'),t('Cavalry Captain','骑兵队长'),t('Guard Commander','皇家卫队长')],
+        [t('Brown Bear','棕熊'),t('Black Bear','黑熊'),t('Polar Giant','巨型北极熊')],
+        [t('Clog Kid','木鞋少年'),bossName(4),t('Windmill King','风车国王')]
+      ][city];
+      // Wall time drives poses. The shared race clock excludes the two
+      // handovers, including when paused or a frame arrives late.
+      const DOWN=950,CHANGE=1650;
+      let rank=0,heldTime=0,roundStart=0,bulk=0,exchange=null;
+      const raceTime=ms=>ms-heldTime-(exchange?Math.min(CHANGE,Math.max(0,ms-exchange.at)):0);
       const scene={bonus:true,config:{cityIndex:city},sceneTime:0,combo:0,fever:false,inferno:false,
         phase:'playing',throwing:null,swapCue:null,feverImpact:0,cheerFlash:0};
       let phase='intro',origin=0,elapsed=0,latest=null;
@@ -355,7 +367,7 @@
       const combo=el('span','',power);
       const footer=el('div','bossFooter',stage);
       const held=el('b','bossHeld',footer);
-      const status=el('span','bossMath',footer,t('Divide to 1 three times','点首领投掷 · 三轮都除到 1'));
+      const status=el('span','bossMath',footer,t('Defeat all three · Divide to 1','击败三位首领 · 分别除到 1'));
       status.setAttribute('role','status');
       const notice=el('div','bossNotice',stage);
       const heading=el('h2','',notice);
@@ -371,7 +383,7 @@
       function play(){
         if(!tokyo.ready())return;
         origin=performance.now()-elapsed;
-        phase='playing';notice.hidden=true;stop.disabled=false;road.inert=false;
+        phase='playing';notice.hidden=true;stop.disabled=false;road.inert=!!exchange;
         if(!elapsed)audio.go();
         paint();
       }
@@ -409,17 +421,18 @@
           btn.dataset.number=n;
           btn.setAttribute('aria-label',t('Swap to ','换成 ')+n);
         });
-        word(title,bossName(city)+'  '+(game.round+1)+'/'+game.rounds.length);
-        word(value,String(game.number));
+        word(title,fighters[rank]+'  '+(rank+1)+'/'+game.rounds.length);
+        const bib=rank===game.round?game.number:1n;
+        word(value,String(bib));
         value.style.fontSize=Math.min(8,53/String(game.number).length)+'cqw';
-        target.setAttribute('aria-label',t('Throw at ','投向 ')+game.number);
+        target.setAttribute('aria-label',t('Throw at ','投向 ')+bib);
         stage.dataset.mode=game.inferno?'inferno':game.fever?'fever':'normal';
         word(mode,game.inferno?'INFERNO':game.fever?'FEVER':t('BONUS','奖励关'));
         word(combo,'COMBO ×'+game.combo);
         Object.assign(scene,{fever:game.fever,inferno:game.inferno,combo:game.combo});
       }
       function swap(i){
-        if(phase!=='playing'||scene.throwing&&!scene.throwing.hit)return;
+        if(phase!=='playing'||exchange||scene.throwing&&!scene.throwing.hit)return;
         const hand=scene.supplies;
         [hand.held,hand.queue[i]]=[hand.queue[i],hand.held];
         scene.throwing=null;
@@ -427,20 +440,21 @@
         audio.swapConfirm();sync();
       }
       function launch(){
-        if(phase!=='playing'||scene.throwing)return;
+        if(phase!=='playing'||exchange||scene.throwing)return;
         const at=performance.now()-origin;
-        if(game.advance(at))return finish();
+        if(game.advance(raceTime(at)))return finish();
         scene.swapCue=null;
         scene.throwing={supply:scene.supplies.held,elapsed:0,at,hit:false,feverAtRelease:game.fever};
         audio.throw();
       }
       function impact(shot){
         // A toss committed before the line always lands, even on the last frame.
-        const result=game.tap(game.slots.indexOf(shot.supply.number),shot.at);
+        const result=game.tap(game.slots.indexOf(shot.supply.number),raceTime(shot.at));
         shot.hit=true;
         latest={...result,at:shot.at+410};
         const {hit,before,n,after}=latest;
-        word(status,before+(hit?' ÷ ':' × ')+n+' = '+after+(after!==game.number?'  →  '+game.number:''));
+        bulk+=hit?-1:1;
+        word(status,before+(hit?' ÷ ':' × ')+n+' = '+after+(after===1n?'  K.O.!':''));
         status.style.fontSize=Math.min(4.8,99/status.textContent.length)+'cqw';
         footer.dataset.hit=String(hit);
         if(!hit)audio.wrong();
@@ -448,8 +462,14 @@
         else if(game.combo===5)audio.feverStart();
         else if(game.fever)audio.feverHit(game.combo);
         else audio.correct();
-        if(game.outcome==='won'){
-          phase='victory';elapsed=latest.at;road.inert=true;stop.disabled=true;sync();
+        if(after===1n){
+          exchange={at:latest.at};
+          road.inert=true;
+          audio.tone(98,.25,.055,'triangle');
+          if(game.outcome==='won'){
+            phase='victory';elapsed=latest.at;stop.disabled=true;
+          }
+          sync();
         }else deal();
       }
       function draw(now){
@@ -464,26 +484,44 @@
           scene.swapCue.age=(ms-scene.swapCue.start)/1000;
           if(scene.swapCue.age>=scene.swapCue.duration)scene.swapCue=null;
         }
-        const distance=Math.min(1,(phase==='victory'?elapsed:ms)/game.duration);
+        const race=raceTime(ms);
+        const since=exchange?ms-exchange.at:0;
+        if(exchange&&phase!=='victory'&&since>=DOWN&&rank!==game.round){
+          rank=game.round;roundStart=exchange.at-heldTime;bulk=0;latest=null;
+          deal();word(status,t('Next up · ','下一位 · ')+fighters[rank]);
+        }
+        if(exchange&&phase!=='victory'&&since>=CHANGE){
+          heldTime+=CHANGE;exchange=null;road.inert=false;
+        }
+        const down=!!exchange&&(phase==='victory'||since<DOWN);
+        const entering=!!exchange&&!down;
+        const distance=Math.min(1,race/game.duration);
+        const lane=Math.min(1,Math.max(0,(race-roundStart)/Math.max(1,game.duration-roundStart)));
+        const arrival=entering?Math.min(1,(since-DOWN)/(CHANGE-DOWN)):1;
         const age=latest?ms-latest.at:Infinity;
         scene.sceneTime=ms*.001;
         scene.feverImpact=Math.max(0,.55-age/1000);
         scene.cheerFlash=latest?.hit?scene.feverImpact:0;
         progress.style.setProperty('--left',100*(1-distance)+'%');
         word(clock,Math.ceil((1-distance)*game.duration/1000)+'s');
-        const still=calm(),time=still?0:scene.sceneTime;
+        const still=calm(),moving=bodyMotion();
+        const time=moving?scene.sceneTime:0;
+        scene.motionTime=time;
+        scene.knockout=moving&&down?Math.min(1,since/DOWN):0;
+        scene.crowd=moving?(down?1:scene.cheerFlash)*(still?.45:1):0;
         const stride=root.SnackBossArt.stride(city,time);
         const q=still?1:Math.min(1,age/340);
         const change=latest?(latest.hit?-1:1):0;
-        const size=Math.min(1.35,Math.max(.42,Math.pow(1.08,game.misses-game.hits-change*(1-q)**3)));
-        // Weight transfer at each landing, with all depth and lateral motion
-        // evaluated on the same city centre lane as the marathon.
-        const travel=still?distance:Math.max(0,Math.min(1,distance-.0013*Math.sin(stride*2)));
+        const size=(.96+rank*.14)*Math.min(1.29,Math.max(.65,Math.pow(1.08,bulk-change*(1-q)**3)));
+        const travel=!moving?lane:Math.max(0,Math.min(1,.17*arrival+.83*lane-.0025*Math.sin(stride*2)));
+        stage.dataset.action=down?'ko':entering?'entry':age<340?'impact':'run';
         drawBossFrame(c,scene,travel,(ctx,x,y,depth)=>{
           const scale=Math.min(1.28,Math.min((y-73)/225,.41+.62*depth)*size,(y-68)/222);
           const jump=Math.sin(Math.PI*q);
           const recoil=jump*(latest?.hit?1:-.4);
-          const vanish=phase==='victory'&&!still?Math.max(.01,1-(age/550)**2):1;
+          const fall=down?Math.min(1,Math.max(0,(age-110)/430)):0;
+          const collapse=fall*fall*(3-2*fall);
+          const fade=down?Math.max(0,Math.min(1,(DOWN-age)/200)):1;
           const top=y-216*scale;
           const at=(v,extent)=>100*v/extent+'%';
           target.style.left=at(x,390);
@@ -492,10 +530,11 @@
           target.style.height=at(y-top+42,700);
           ctx.save();
           ctx.translate(x,y);ctx.scale(scale,scale);
+          ctx.globalAlpha=fade;
           ctx.fillStyle='#17173469';ctx.beginPath();ctx.ellipse(0,0,67,11,0,0,Math.PI*2);ctx.fill();
-          if(!still){
+          if(!still&&!down){
             const step=stride/Math.PI,p=step%1;
-            const side=Math.floor(step)%2?-1:1;
+            const side=Math.floor(step)%2?1:-1;
             ctx.save();
             ctx.translate(side*(city===0?36:24),0);
             ctx.globalAlpha=(1-p)**2;
@@ -508,10 +547,33 @@
             ctx.restore();
           }
           ctx.save();
-          ctx.translate(0,-22*recoil);ctx.rotate(recoil*.13);
-          ctx.scale(vanish*(1-.13*recoil),vanish*(1+.08*recoil));
-          root.SnackBossArt(ctx,city,time,latest&&!latest.hit&&age<640);
+          // Knees buckle before the shoulder lands. Keep the impact near
+          // the lane centre, clear of the stationary number and the tray.
+          const tilt=moving?collapse*1.37:0;
+          ctx.translate(-69*Math.sin(tilt),-22*recoil-40*collapse);
+          ctx.rotate(recoil*.13+tilt);
+          ctx.scale(1-.13*recoil,1+.08*recoil);
+          root.SnackBossArt(ctx,city,time,latest&&!latest.hit&&age<640,rank,moving?collapse:0,Math.max(0,recoil));
           ctx.restore();
+          if(down){
+            ctx.save();
+            ctx.translate(0,-153);
+            if(!still)ctx.rotate(-.12);
+            ctx.lineJoin='round';ctx.textAlign='center';ctx.font='1000 45px system-ui';
+            ctx.strokeStyle='#36162e';ctx.lineWidth=10;ctx.strokeText('K.O.!',0,0);
+            ctx.fillStyle='#ffef75';ctx.fillText('K.O.!',0,0);
+            if(!still)for(let i=0;i<5;i++){
+              const a=i*1.257+age*.007;
+              ctx.save();ctx.translate(Math.sin(a)*79,52+Math.cos(a)*23);
+              ctx.beginPath();
+              for(let j=0;j<10;j++){
+                const r=j%2?5:12;
+                ctx.lineTo(Math.sin(j*Math.PI/5)*r,-Math.cos(j*Math.PI/5)*r);
+              }
+              ctx.closePath();ctx.lineWidth=2;ctx.stroke();ctx.fill();ctx.restore();
+            }
+            ctx.restore();
+          }
           if(age<430&&!still){
             ctx.translate(0,-106);
             ctx.globalAlpha=1-age/430;
@@ -523,7 +585,7 @@
           ctx.restore();
           return {x,y:y-106*scale,size:26};
         });
-        if((phase==='playing'&&(!shot||shot.hit)&&game.advance(ms))||(phase==='victory'&&age>=560))finish();
+        if((phase==='playing'&&(!shot||shot.hit)&&game.advance(race))||(phase==='victory'&&age>=1250))finish();
       }
       deal();
       notice.hidden=true;
@@ -569,7 +631,7 @@
       c.scale(2,2);
       el('b','',photo,'●  '+t('LIVE','现场'));
       el('p','',paper,body);
-      el('div','newsTip',paper,t('Swap snacks. Tap the boss. Divide to 1 in all three rounds.', '点补给换手，点首领投掷，三轮都除到 1 就赢。'));
+      el('div','newsTip',paper,t('Swap snacks. Tap the boss. Divide each of three bosses to 1.', '点补给换手，点首领投掷，把三位首领都除到 1 就赢。'));
       const actions=el('div','newsActions',paper);
       const more=button(actions,'newsNext',invited?t('Open invitation','查看邀请函'):onExit?t('Continue','继续'):home(),close);
       button(actions,'newsPlay',t('Play Boss Rush','挑战首领')+'  ➜',()=>{

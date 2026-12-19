@@ -181,6 +181,7 @@ def boss(page):
         assert victim.bounding_box()['y']>original['y']
         rounds=0
         for k in range(24):
+            title=page.locator('.bossName strong').inner_text()
             value=int(number.text_content())
             if value==1:
                 break
@@ -203,13 +204,27 @@ def boss(page):
             if value==n:
                 rounds+=1
             if value==n and rounds<3:
+                assert int(number.text_content())==1 and hud.get_attribute('data-action')=='ko'
+                assert page.locator('.bossName strong').inner_text()==title
+                clock=page.locator('.bossClock').inner_text()
+                if city==0 and rounds==1:
+                    page.locator('.bossHud .pauseIcon').tap()
+                    advance(page,5000)
+                    page.locator('.bossNotice .arcMain').tap()
+                    assert int(number.text_content())==1 and page.locator('.bossRoad').evaluate('e=>e.inert')
+                advance(page,780)
+                assert hud.get_attribute('data-action')=='entry'
+                assert page.locator('.bossClock').inner_text()==clock
+                assert page.locator('.bossName strong').inner_text()[:-4]!=title[:-4]
+                advance(page,870)
+                assert hud.get_attribute('data-action')=='run'
                 assert 36<=int(number.text_content())<=140
                 assert f'{rounds+1}/3' in page.locator('.bossName').inner_text()
             else:
                 assert int(number.text_content())==value//n
             assert hud.get_attribute('data-mode')==('inferno' if k>=9 else 'fever' if k>=4 else 'normal')
         assert k>=12 and rounds==3
-        advance(page,600)
+        advance(page,1200)
         assert page.locator('.bossNotice h2').inner_text()=='Boss defeated!'
         page.locator('.bossNotice .arcAlt').tap()
         assert '✓' in badge.inner_text()
