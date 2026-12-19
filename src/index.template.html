@@ -65,9 +65,9 @@
         <div class="section-header world-header">
           <div><span class="eyebrow" data-i18n="intro.tourKicker">✦ THE GREAT SNACK TOUR ✦</span><h2 data-i18n="intro.world">5 cities · 50 races</h2></div>
           <nav id="homeModes">
-            <button id="dailyBtn" type="button" data-i18n="home.daily">Daily 3</button>
+            <button id="dailyBtn" type="button" data-i18n="home.daily">Daily Combo Puzzle</button>
             <button id="duelBtn" type="button" data-i18n="home.duel">Turf War</button>
-            <button id="moreBtn" type="button" data-i18n="home.more">More games</button>
+            <button id="endlessBtn" type="button" data-i18n="home.endless">Endless Combo</button>
           </nav>
           <div class="progress-badge" id="progressBadge">0 / 50</div>
         </div>
@@ -102,6 +102,7 @@
               <button type="button" value="male" aria-pressed="false" data-i18n-aria-label="tokyo.male" data-i18n-title="tokyo.male"><canvas width="100" height="100" aria-hidden="true"></canvas></button>
             </div>
       <button type="button" id="contrastBtn" aria-pressed="false">High contrast bibs</button>
+      <section id="citySkills"></section>
       <button type="button" id="clearCounts" data-i18n="profile.clear">Clear race counts</button>
       <button type="button" id="deleteProfile" data-i18n="profile.delete">Delete this player's data</button>
       <form method="dialog"><button data-i18n="profile.close">Close</button></form>
@@ -231,12 +232,10 @@
   <!-- BUILD:PORTRAIT -->
   <!-- BUILD:TUTORIAL -->
   <dialog id="modePanel" aria-labelledby="modeTitle"></dialog>
-  <!-- BUILD:PRACTICE -->
-  <!-- BUILD:CALM -->
   <!-- BUILD:DAILY -->
   <!-- BUILD:PUZZLES -->
+  <!-- BUILD:COMBO_PUZZLES -->
   <!-- BUILD:CITY_MISSIONS -->
-  <!-- BUILD:RELAY -->
   <!-- BUILD:MODES -->
   <dialog id="arcade" aria-label="Snack Dash"></dialog>
   <!-- BUILD:ARCADE_RULES -->

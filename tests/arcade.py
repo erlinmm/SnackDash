@@ -46,6 +46,11 @@ def duel(page, engine):
     assert lanes.last.locator('.duelRunner').nth(i).get_attribute('data-owner')==owner
     assert lanes.first.locator('.duelBib').all_text_contents()==lanes.last.locator('.duelBib').all_text_contents()
     assert 'Too late' in lanes.nth(1-int(owner)).locator('.duelInfo').inner_text()
+    advance(page,95)
+    assert page.locator('.duelEffects').evaluate_all("""a=>a.every(c=>{
+      const data=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+      return data.some(channel=>channel>0);
+    })""")
     lanes.last.locator('.arcIcon').tap()
     advance(page, 62000)
     assert lanes.last.locator('.duelCard h2').inner_text()=='Paused'
@@ -73,15 +78,35 @@ def boss(page):
         page.locator('.city-stop').nth(city).evaluate('e=>e.click()')
         badge.tap()
         page.locator('.bossNotice .arcMain').tap()
-        for _ in range(18):
-            value=int(page.locator('.bossNumber').text_content())
+        hud=page.locator('.bossStage')
+        number=page.locator('.bossNumber')
+        victim=page.locator('.bossTarget')
+        original=victim.bounding_box()
+        advance(page,4000)
+        assert victim.bounding_box()['y']>original['y']
+        for k in range(18):
+            value=int(number.text_content())
             if value==1:
                 break
-            options=page.locator('.bossTable .snack')
-            n,i=max((int(s),i) for i,s in enumerate(options.all_text_contents()) if value%int(s)==0)
-            options.nth(i).tap()
-            advance(page,450)
-            assert int(page.locator('.bossNumber').text_content())==value//n
+            options=page.locator('.bossSwap')
+            held=page.locator('.bossHeld')
+            supplies=[int(held.inner_text().split()[-1])]+options.evaluate_all('a=>a.map(b=>+b.dataset.number)')
+            assert len(set(supplies))==4
+            n,i=max((n,i) for i,n in enumerate(supplies) if value%n==0)
+            if i:
+                options.nth(i-1).tap()
+                assert held.inner_text()=='Hand '+str(n)
+                assert int(number.text_content())==value
+            if value==n and city==0:
+                # The final throw is valid at one millisecond before timeout.
+                advance(page,42000-4000-700*k-1)
+            victim.tap(force=True)
+            advance(page,220)
+            assert int(number.text_content())==value
+            advance(page,480)
+            assert int(number.text_content())==value//n
+            assert hud.get_attribute('data-mode')==('inferno' if k>=9 else 'fever' if k>=4 else 'normal')
+        assert k>=12
         advance(page,600)
         assert page.locator('.bossNotice h2').inner_text()=='Boss defeated!'
         page.locator('.bossNotice .arcAlt').tap()
@@ -91,9 +116,78 @@ def boss(page):
     assert page.evaluate("SnackProfile.load().stamps.length===50 && SnackProfile.lastRace()===null")
     badge.tap()
     page.locator('.bossNotice .arcMain').tap()
-    advance(page,23000)
+    page.locator('.bossHud .pauseIcon').tap()
+    advance(page,46000)
+    assert page.locator('.bossNotice h2').inner_text()=='Paused'
+    page.locator('.bossNotice .arcMain').tap()
+    advance(page,43000)
     assert 'through' in page.locator('.bossNotice h2').inner_text()
     page.locator('.bossNotice .arcAlt').tap()
+
+
+def endless(page,engine):
+    page.locator('#endlessBtn').tap()
+    page.locator('#modePanel .primary').tap()
+    page.evaluate("""()=>{
+      const g=SnackDashDebug.getGame();
+      const check=(ok,msg)=>{if(!ok)throw Error(msg);};
+      check(g.endless&&!g.rules.saveTour&&!g.rules.official,'isolated run');
+      g.phase='playing';g.update(.01);
+      const shoot=correct=>{
+        const target=g.runners.find(r=>g.onScreen(r)&&!r.bibGone&&GameMath.matches(g.supplies.held.number,r.number)===correct);
+        check(target,'throw target');
+        g.launch(target);
+        for(let i=0;i<19;i++){window.testTime+=50;g.update(.05);}
+      };
+      const now=g.endless.left;
+      window.testTime+=2000;g.update(.01);
+      check(g.endless.left===now-2,'uncapped clock');
+      g.pause();window.testTime+=9000;g.update(.01);g.pause();g.update(.01);
+      check(g.endless.left===now-2,'pause');
+      shoot(true);
+      check(g.combo===1&&g.endless.left===6,'free flight time');
+      shoot(false);
+      check(g.phase==='results'&&g.combo===1,'wrong throw');
+      check(SnackProfile.activities().endless[4]===1,'record');
+    }""")
+    assert 'Missed!' in page.locator('#modePanel').inner_text()
+    page.locator('#modePanel .primary').tap()
+    page.evaluate("""()=>{
+      const g=SnackDashDebug.getGame();
+      if(!g.endless||g.combo!==0)throw Error('retry');
+      g.phase='playing';g.update(.05);window.testTime+=6001;g.update(.05);
+    }""")
+    assert 'Time’s up!' in page.locator('#modePanel').inner_text()
+    page.locator('#modePanel .modeHead button').tap()
+    page.wait_for_function('!SnackDashDebug.getGame()')
+    assert page.evaluate('SnackProfile.activities().endless[4]===1 && SnackProfile.lastRace()===null')
+    page.locator('#startBtn').tap()
+    assert not page.evaluate('!!SnackDashDebug.getGame().endless')
+    page.locator('#levelsBtn').tap()
+    if engine!='chromium':
+        return
+    # Over two minutes of simulated racing per city. A 60-second tour must
+    # never end an endless run, and no bonus result may unlock a tour race.
+    page.evaluate("""()=>{
+      SnackDashDebug.setDebug(true);
+      for(let city=0;city<5;city++){
+        document.querySelectorAll('.city-stop')[city].click();
+        document.getElementById('endlessBtn').click();
+        document.querySelector('#modePanel .primary').click();
+        const g=SnackDashDebug.getGame();
+        for(let j=0;j<6000&&g.combo<125;j++){
+          window.testTime+=50;g.update(.05);
+          if(g.phase==='results')throw Error('Unexpected end at '+g.combo);
+          if(j%4===0&&!g.throwing&&!g.pendingSupply&&g.phase==='playing'){
+            const r=g.runners.find(r=>g.onScreen(r)&&!r.bibGone&&GameMath.matches(g.supplies.held.number,r.number));
+            if(r)g.launch(r);
+          }
+        }
+        if(g.combo!==125||g.endless.left!==2||g.sceneTime<=60||g.rules.saveTour||g.canCast())
+          throw Error('Unexpected endurance state for city '+city);
+        document.getElementById('levelsBtn').click();
+      }
+    }""")
 
 
 def mega(page):
@@ -162,9 +256,10 @@ def run(pw,engine,url):
     duel(page,engine)
     page.set_viewport_size({'width':390,'height':844})
     boss(page)
+    endless(page,engine)
     mega(page)
     assert not errors,errors
-    print(engine,'split screen, five bosses and Mega Hit passed.')
+    print(engine,'split screen, five bosses, Endless Combo and Mega Hit passed.')
     browser.close()
 
 

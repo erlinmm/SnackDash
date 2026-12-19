@@ -1,47 +1,52 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
-for(const name of ['math','practice','calm','daily','puzzles','city_missions','relay'])require('../src/js/'+name+'.js');
-test('practice distinguishes arithmetic from bib rules and schedules a new representation',()=>{
-  const P=TourPractice;
-  assert.deepEqual([0,1,2,3,4].map(k=>P.question([3,4],k).answer),[12,4,3,4,true]);
-  assert.equal(P.question([3,1],1).answer,1);
-  assert.equal(GameMath.transformRunnerNumber(3,3),9);
-  for(let band=0;band<3;band++)for(let i=0;i<60;i++){
-    const items=P.round(band,i);
-    assert.equal(items.length,6);
-    for(const item of items){
-      const q=P.question(item.pair,item.kind);
-      assert.ok(q.choices.includes(q.answer));
-      assert.equal(new Set(q.choices).size,q.choices.length);
-    }
-    P.repeat(items,1);
-    assert.deepEqual(items[1].pair,items[3].pair);
-    assert.notEqual(items[1].kind,items[3].kind);
-  }
-});
-test('calm always has three stationary targets and one multiple',()=>{
-  for(let i=0;i<100;i++){
-    const {supply,bibs}=CalmTour.step(i);
-    assert.equal(bibs.length,3);
-    assert.equal(bibs.filter(n=>n%supply===0).length,1);
-  }
-});
-test('frozen UTC book has 84 unique orders, one complete path per puzzle',()=>{
-  const D=DailyTour;
+for(const name of ['math','daily','puzzles','combo_puzzles','city_missions'])require('../src/js/'+name+'.js');
+const {bands,solve}=require('../tools/generate_daily.cjs');
+const D=DailyTour;
+test('three offline puzzles per UTC day with a verified, reachable optimum',()=>{
   assert.equal(D.day(Date.parse('2026-12-18T23:59:59Z'))+1,D.day(Date.parse('2026-12-19T01:00:00+01:00')));
-  assert.deepEqual(D.solutions({order:[2,5,3],bibs:[24,30,20]}),[30]);
-  assert.equal(new Set(TourPuzzles.map(q=>q.order.join())).size,84);
-  for(let d=20000;d<20028;d++)for(let v=0;v<3;v++){
-    const q=D.read(D.code(d,v),20028);
-    assert.equal(D.solutions(q).length,1);
-    assert.equal(new Set(q.bibs).size,3);
-    assert.equal(q,TourPuzzles[(d%28)*3+v]);
+  assert.equal(ComboPuzzles.length,270);
+  assert.equal(new Set(ComboPuzzles.map(([seed])=>seed)).size,270);
+  for(let d=20000;d<20090;d++)for(let v=0;v<3;v++){
+    const {board,best}=D.read(D.code(d,v),20090);
+    const [min,max]=bands[v];
+    assert.ok(best>=min&&best<=max);
+    const result=solve(board);
+    assert.equal(result.longest,best);
+    assert.ok(result.shortest>=3&&result.shortest+4<=best);
+    assert.equal(new Set(board.bibs).size,4);
+    assert.equal(new Set(board.slots).size,4);
+    assert.ok(new Set(D.moves(board).map(p=>p[1])).size>=2);
+    assert.deepEqual(D.read(D.code(d,v),20090).board,board);
   }
-  for(const id of ['T2-20000-0','T1-20000-4','<img>','T1-20000-1?x','T1-20001-0'])
+  for(const id of ['T1-20000-0','C2-20000-4','<img>','C2-20000-1?x','C2-20001-0'])
     assert.equal(D.read(id,20000),null);
-  const id=D.code(D.day()),q=D.read(id),marks=q.bibs.slice(0,2).map(n=>TourRelay.marks(q,n));
-  assert.equal(TourRelay.card(id,marks),[id,...marks].join('\n'));
-  assert.equal(TourRelay.card(id,['30',marks[0]]),null);
+});
+test('T1 codes remain readable without entering them in the new score table',()=>{
+  for(let d=20000;d<20028;d++)for(let i=0;i<3;i++){
+    const q=D.archived('T1-'+d+'-'+i,20027);
+    assert.equal(q.path.length,4);
+    assert.ok(q.bibs.includes(q.path[0]));
+  }
+  assert.equal(D.archived('T1-20001-0',20000),null);
+  assert.equal(D.archived('C2-20000-0',20000),null);
+});
+test('four snacks can target any runner, no forced refill and no penalty for exploring',()=>{
+  const b={seed:201,bibs:[25,7,11,9],slots:[2,4,8,3],combo:99};
+  assert.deepEqual(D.moves(b),[[3,3]]);
+  assert.equal(D.play(b,0,0),null);
+  const c=D.play(b,3,3);
+  assert.deepEqual(c.bibs,[25,7,11,3]);
+  assert.equal(c.slots[3],D.next(b));
+  assert.equal(c.combo,100);
+  assert.deepEqual(c.slots.slice(0,3),b.slots.slice(0,3));
+  assert.deepEqual(b.bibs,[25,7,11,9]);
+  b.slots[3]=6;b.bibs[3]=3;
+  assert.equal(D.play(b,3,3).bibs[3],18);
+  b.slots[3]=3;
+  assert.equal(D.play(b,3,3).bibs[3],9);
+  b.slots[3]=10;
+  assert.deepEqual(D.moves(b),[]);
 });
 test('five city goals depend on race events, not screen coordinates',()=>{
   const track=CityMissions.tracker;

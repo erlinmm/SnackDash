@@ -8,8 +8,8 @@
   const races=cities*10;
   const i18n=root.GameI18n;
   i18n.registerLocale('en-GB',{
-    'home.daily':'Daily 3',
-    'home.more':'More games',
+    'home.daily':'Daily Combo Puzzle',
+    'home.endless':'Endless Combo',
     'home.duel':'Turf War',
     'mega.help':'In Inferno, tap Mega Hit to freeze the race for 2 seconds. Tap runners to select or deselect them. Every selection must match your held number or the combo ends with no points gained or lost. Land 5 more regular hits to recharge.',
     'mega.pick':'Pick targets',
@@ -112,6 +112,7 @@
     'hud.race':'RACE',
     'hud.time':'TIME',
     'hud.points':'POINTS',
+    'hud.best':'BEST',
     'hud.levels':'Levels',
     'hud.inHand':'IN YOUR HAND',
     'hud.findMatch':'Find a whole-number match!',
@@ -288,8 +289,8 @@
     "pwa.status.failed": "Could not switch versions yet. Please try again.",
   },{label:'English'});
   i18n.registerLocale('zh-Hans',{
-    'home.daily':'每日三投',
-    'home.more':'更多玩法',
+    'home.daily':'每日三连击',
+    'home.endless':'无限连',
     'home.duel':'抢人大战',
     'mega.help':'进入巅峰后，点「一投多响」冻结比赛 2 秒。点选多名跑者，再点可取消。所有人都要匹配手中的数字，选错任意一人，本次得分为零、连击清空。再普通命中 5 次即可恢复技能。',
     'mega.pick':'点选跑者',
@@ -392,6 +393,7 @@
     'hud.race':'比赛',
     'hud.time':'时间',
     'hud.points':'得分',
+    'hud.best':'最佳',
     'hud.levels':'关卡',
     'hud.inHand':'手中物品',
     'hud.findMatch':'寻找能整除配对的数字！',

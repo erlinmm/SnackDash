@@ -421,6 +421,7 @@ function createTokyoRenderer({
   const berlin = createBerlinScene({ctx, images, festivalMotion, festivalTime, firework, glow});
   const amsterdam=createAmsterdamScene({ctx,images,berlin,festivalMotion,festivalTime,firework});
   function street(game) {
+    if(game.bonus)aspectCorrection=1;
     if(game.config?.cityIndex===4)return amsterdam.street(game);
     if (game.config?.cityIndex === 3) return berlin.street(game);
     if (game.config?.cityIndex === 2) return london.street(game);
@@ -1080,9 +1081,16 @@ function createTokyoRenderer({
     c.drawImage(images.station,x,6*cellH+y,w,h,36-w*scale/2,36-h*scale/2,w*scale,h*scale);
   }
   const sash=new Path2D('M49 89L60 82Q72 95 84 82L95 89L91 103L90 132H54L53 103Z');
-  function drawRacer(c,index,frame,owner){
+  function drawRacer(c,index,frame,owner,action,cel){
     const sheet=images['run'+(index+1)],w=sheet.naturalWidth/8,h=w*4/3;
     if(!w)return;
+    if(action){
+      const image=images['team'+Math.floor(index/3)];
+      const cell=spec.frames[action][cel].cell;
+      const line=(index%3)*7+Math.floor(cell/8);
+      c.drawImage(image,cell%8*136,line*136,136,136,-32,-12,208,208);
+      return;
+    }
     c.drawImage(sheet,frame*w,0,w,h,0,0,144,192);
     if(owner===null)return;
     c.save();

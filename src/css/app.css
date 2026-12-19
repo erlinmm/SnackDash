@@ -1089,15 +1089,7 @@ html:lang(zh-Hans) .city-name,html:lang(zh-Hans) .passport-title h3{letter-spaci
 #modePanel .modeRow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:10px 0}
 #modePanel button,#modePanel input{font:inherit;border-radius:14px;min-width:0;min-height:50px;padding:9px 12px;flex:1 1 auto;color:#233756;background:white;border:2px solid #eed7bc;box-shadow:0 3px #edd8ba}
 #modePanel .primary{background:#176957;color:white;border-color:#176957;box-shadow:0 3px #104838}
-#modePanel .soft{background:#ffe1bd;border-color:#ffb673}
-#modePanel .menuItem{flex-basis:100%;text-align:left;padding:15px}
-#modePanel .menuItem:after{content:"›";float:right}
-#modePanel .equation{background:#20325c;color:white;letter-spacing:.02em;padding:16px 8px;border-radius:17px;font-size:1.42em;font-weight:800}
-#modePanel .choice{font-size:1.4em;min-height:62px;flex:1 1 22%}
 #modePanel .status{color:#04614e;background:#dcf6eb;padding:12px;border-radius:12px}
-#modePanel.calm button{min-height:56px;min-width:56px}
-#modePanel.calm :is(.choice,.equation){font-size:var(--type,1.5rem)}
-#modePanel .stampRow{text-align:left;border-top:1px solid #e7c9ad;padding-top:9px}
 #modePanel button:focus-visible{outline:3px solid #146996;outline-offset:2px}
 #modePanel .modeHead{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:14px;text-align:left}
 #modePanel .modeHead button{flex:none}
@@ -1106,10 +1098,5 @@ html:lang(zh-Hans) .city-name,html:lang(zh-Hans) .passport-title h3{letter-spaci
  #modePanel .status{animation:modeStep .2s ease-out}
  @keyframes modeStep{from{opacity:.6;transform:translateY(4px)}}
 }
-#moreBtn.earned:after{content:" 🏅"}
-#modePanel .bibChoice{background:linear-gradient(#e1f6ff,#fff 74%);padding:4px 6px}
-#modePanel .bibChoice:nth-child(2){background:linear-gradient(#ffead4,#fff 74%)}
-#modePanel .bibChoice:nth-child(3){background:linear-gradient(#eae3ff,#fff 74%)}
-#modePanel .bibChoice canvas{width:min(100%,72px);display:block;margin:auto}
 #modePanel summary{padding:12px 0;cursor:pointer;color:#344666}
 #homeModes{margin-right:6px}

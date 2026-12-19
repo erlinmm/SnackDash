@@ -399,7 +399,9 @@
   const tokyo = createTokyoRenderer({
     ctx, roundedRect, label, runnerScale, runnerVisualOffset, reducedMotion:calm, festivalMotion, highContrast:()=>prefs.contrast, drawThrownSupply, drawFeedback
   });
-  TourModes.previewRunner=tokyo.previewRunner;
+  TourModes.art=tokyo;
+  TourModes.calm=calm;
+  TourModes.chime=n=>audio.tone(360+25*n,.17,.045,'triangle');
   const SKIN=['#f7d6ae','#e8b990','#d59a70','#bd7957','#986344','#6d4736','#f0c49c','#a66d4f'];
   const HAIR=['#302636','#533a2c','#221f2b','#85603b','#cc784c','#423c4b','#805045'];
   const SHIRTS=['#f0a942','#71c7d7','#e47688','#a2c792','#a9a0db','#ef8c64','#7baad8','#e5bf65','#c78eb2'];
@@ -582,7 +584,7 @@
     }
   }
   const audio=new Sfx();
-  const arcade=SnackArcade.mount({tokyo,profile,audio,calm,enterRaceFullscreen,
+  const arcade=SnackArcade.mount({tokyo,profile,audio,calm,enterRaceFullscreen,drawBossFrame,
     cityName:i=>cityText(CITIES[i],'name'),refresh:renderLevelGrid});
   $('duelBtn').addEventListener('click',()=>arcade.duel(selectedCity));
 
@@ -642,6 +644,36 @@
     if (r.projection && tokyo.ready()) return r.projection.runnerX(r.projection.groundY(y),lane);
     return r.london && tokyo.ready() ? tokyo.london.runnerX(y,lane)
       : roadCenter(y)+lane*roadHalfWidth(y)*.89;
+  }
+  // Share the race projection, decoded artwork, volunteer and throw animation
+  // with the bonus round. The marathon canvas is idle while the menu is up.
+  function drawBossFrame(dest,scene,distance,paint){
+    if(!tokyo.ready())return;
+    const city=scene.config.cityIndex;
+    const runner={london:city===2,projection:city===3?tokyo.berlin:city===4?tokyo.amsterdam:null,
+      look:{height:1},successes:0};
+    const end=[598,598,568,528,529][city];
+    const z=mix([182,182,62,-26,-26][city],end,distance);
+    const x=runnerXAt(runner,z,0),depth=runnerScale(runner,z,false);
+    const y=runnerYAt(runner,z,false)+42*depth;
+    ctx.save();
+    ctx.setTransform(pixelRatio,0,0,pixelRatio,0,0);
+    tokyo.street(scene);
+    const lineY=runnerYAt(runner,end,false)+42*runnerScale(runner,end,false);
+    ctx.save();
+    ctx.translate(runnerXAt(runner,end,0),lineY);
+    ctx.globalAlpha=.76;
+    for(let row=0;row<2;row++)for(let col=-8;col<8;col++){
+      ctx.fillStyle=(row+col)%2?'#24213c':'#fffde7';
+      ctx.fillRect(col*20-row*2,row*7,20,7);
+    }
+    ctx.restore();
+    tokyo.staff(scene);
+    const contact=paint(ctx,x,y,depth);
+    if(scene.throwing)drawThrownSupply(scene.throwing,[],scene,contact);
+    tokyo.tray(scene.supplies.queue);
+    ctx.restore();
+    dest.drawImage(canvas,0,0,W,H);
   }
   function runnerFootprint(r,y=r.y,lane=r.lane){
     // Purely diagnostic outline; never blocks movement.
@@ -882,7 +914,8 @@
   }
 
   class Marathon {
-    constructor(config,rules){
+    constructor(config,rules,endless=false){
+      this.endless=endless?new SnackArcadeRules.EndlessClock():null;
       this.rules=rules;
       this.mission=rules.official && TourModes.tracker(config.cityIndex);
       const seed=rules.seed;
@@ -893,7 +926,7 @@
       this.supplies=this.director.createSupplies(numbers,held);
       this.runners=[];this.departing=[];this.nextId=1;this.score=0;this.correct=0;this.wrong=0;
       // Debug only seeds the opening streak. Hits and misses follow normal rules.
-      this.combo=rules.debug?Number($('debugModeSelect').value):0;
+      this.combo=rules.debug&&!endless?Number($('debugModeSelect').value):0;
       this.fever=this.combo>=5;this.inferno=this.combo>=10;this.maxCombo=this.combo;
       this.mega=new SnackArcadeRules.Mega(this.inferno);
       this.feverImpact=0;this.feverHits=0;this.usedSupplies=[];
@@ -1110,7 +1143,25 @@
       this.runners.push(replacement);
       this.traffic.plan(true);
     }
+    checkEndless(available=true){
+      if(!this.endless||this.phase!=='playing')return false;
+      const ready=available&&!this.throwing&&!this.pendingSupply&&this.supplies.held&&
+        this.runners.some(r=>!r.bibGone&&this.onScreen(r)&&matches(this.supplies.held.number,r.number));
+      if(!this.endless.tick(performance.now(),ready))return false;
+      this.endRun({timeout:true});
+      return true;
+    }
+    endRun(reason){
+      this.phase='results';this.throwing=null;this.buffered=null;
+      audio.fail();
+      const panel=$('modePanel');
+      panel.addEventListener('close',()=>{
+        if(game===this)showMenu();
+      },{once:true});
+      endlessMenu({combo:this.combo,...reason});
+    }
     update(dt){
+      if(this.checkEndless())return;
       if(this.phase==='paused'||this.phase==='results')return;
       if(this.mega.cast){
         this.advanceMega(performance.now());
@@ -1131,7 +1182,7 @@
       if(this.phase==='playing' && this.hitstopRemaining>0){
         const hold=Math.min(dt,this.hitstopRemaining);
         this.hitstopRemaining-=hold;
-        this.remaining=Math.max(0,this.remaining-hold);
+        if(!this.endless)this.remaining=Math.max(0,this.remaining-hold);
         dt-=hold;
         if(dt<=0||this.remaining<=0){
           if(this.remaining<=0)this.expire();
@@ -1156,7 +1207,7 @@
         this.tickRunners(dt);
       }else if(this.phase==='playing'){
         dt=Math.min(dt,this.remaining);
-        this.remaining=Math.max(0,this.remaining-dt);
+        if(!this.endless)this.remaining=Math.max(0,this.remaining-dt);
         if(this.remaining<1e-9)this.remaining=0;
         this.tickRunners(dt);
         this.tickThrow(dt);
@@ -1451,7 +1502,12 @@
         const runner=this.runners.find(r=>r.id===t.runnerId) || this.departing.find(r=>r.id===t.runnerId);
         if(!runner)throw Error('Throw target disappeared during flight');
         const yes=matches(t.supply.number,t.bib??runner.number);
+        if(this.endless&&!yes){
+          this.endRun({snack:t.supply.number,bib:t.bib});
+          return;
+        }
         this.applyImpact(runner,t,yes);
+        this.endless?.reset(this.combo);
         if(this.remaining<=0)return;
         this.consumeThrow(t.supply);
         t.reloaded=true;
@@ -1526,7 +1582,7 @@
           this.popEffect({kind:'feverEntry',mode:'fever',textKey:'mode.fever.short',x:W/2,y:H*.44,life:.55});
           showMessage(tr('mode.fever.enter'),1450);
           audio.feverStart();
-        } else if(this.score>=GOAL && this.score-outcome.delta<GOAL) showMessage(tr('game.goal'),1200);
+        } else if(!this.endless&&this.score>=GOAL && this.score-outcome.delta<GOAL) showMessage(tr('game.goal'),1200);
         const tier=outcome.delta<=20?1:outcome.delta<=30?2:3;
         this.popEffect({kind:'score',text:'+'+I18n.formatNumber(outcome.delta),x:fxX,y:fxY-48,
           size:tier===1?25:tier===2?29:34,color:this.inferno?'#ffdc65':this.fever?'#e8a048':'#0f9870',life:.52});
@@ -1569,7 +1625,7 @@
       this.rebuildSupplyTray();
     }
     canCast(){
-      return this.phase==='playing'&&this.inferno&&this.mega.ready&&this.remaining>0&&
+      return !this.endless&&this.phase==='playing'&&this.inferno&&this.mega.ready&&this.remaining>0&&
         !this.pendingSupply&&this.supplies.held&&!this.throwing&&!guide;
     }
     startMega(){
@@ -1611,7 +1667,7 @@
     }
     syncMega(){
       const btn=$('megaBtn'),c=this.mega.cast;
-      btn.hidden=!this.inferno||!['playing','paused','countdown'].includes(this.phase);
+      btn.hidden=!!this.endless||!this.inferno||!['playing','paused','countdown'].includes(this.phase);
       if(btn.hidden)return;
       btn.disabled=!this.canCast();
       btn.classList.toggle('freezing',!!c);
@@ -1733,6 +1789,7 @@
       this.launch(target);
     }
     launch(nearest){
+      if(this.checkEndless(false))return;
       this.swapCue=null;
       this.throwing={runnerId:nearest.id,bib:nearest.number,supply:this.supplies.held,elapsed:0,hit:false,reloaded:false,feverAtRelease:this.fever};
       if (illustratedCity(this.config.cityIndex)) tokyo.reach(this, nearest, matches(this.throwing.supply.number, nearest.number));
@@ -1848,6 +1905,7 @@
       renderLevelGrid();
     }
     pause(){
+      if(this.checkEndless(false))return;
       if(this.mega.cast){
         if(this.phase==='paused')this.mega.cast.last=performance.now();
         else this.advanceMega(performance.now());
@@ -1864,24 +1922,29 @@
       this.syncMega();
       if(this.followup)$('raceHint').classList.toggle('hidden',
         this.phase!=='playing'||this.remaining>55||this.correct>0||this.followup.helped);
-      $('hudLevel').textContent=this.config.event;
+      $('hudLevel').textContent=this.endless?'∞':this.config.event;
+      const scoreLabel=$('hudScore').closest('.total-pill').querySelector('.score-label');
+      const scoreUnit=$('hudScore').nextElementSibling;
+      scoreUnit.hidden=!!this.endless;
+      if(!this.rules.souvenirs){
+        scoreLabel.textContent=this.endless?tr('hud.best'):tr('hud.points');
+      }
       if(this.rules.souvenirs){
-        const label=$('hudScore').closest('.total-pill').querySelector('.score-label');
         const accuracy=Math.floor(100*this.correct/Math.max(1,this.correct+this.wrong));
         const text='✓ '+this.correct+' · '+accuracy+'%';
-        if(label.textContent!==text)label.textContent=text;
+        if(scoreLabel.textContent!==text)scoreLabel.textContent=text;
       }
-      const hudDisplay=shortScoreText(this.score,1);
+      const hudDisplay=this.endless?String(Math.max(this.combo,TourModes.bestFor(this.config.cityIndex))):shortScoreText(this.score,1);
       $('hudScore').textContent=hudDisplay;
-      $('hudScore').title=tr('hud.scorePoints',{score:fullScoreText(this.score)});
-      $('hudScore').setAttribute('aria-label',tr('hud.scorePoints',{score:fullScoreText(this.score)}));
+      $('hudScore').title=this.endless?tr('hud.best')+' '+hudDisplay:tr('hud.scorePoints',{score:fullScoreText(this.score)});
+      $('hudScore').setAttribute('aria-label',$('hudScore').title);
       $('hudScore').style.fontSize=hudDisplay.length>8?'12px':hudDisplay.length>6?'14px':hudDisplay.length>4?'17px':'';
-      $('hudScore').parentElement.parentElement.classList.toggle('goal-met',this.score>=GOAL);
+      $('hudScore').parentElement.parentElement.classList.toggle('goal-met',!this.endless&&this.score>=GOAL);
       const sec=Math.max(0,Math.ceil(this.remaining));
-      const t=`${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;
+      const t=this.endless?(Math.ceil(this.endless.left*10)/10).toFixed(1)+'s':`${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;
       if(lastHudText!==t){$('hudTime').textContent=t;lastHudText=t;}
       $('timePill').classList.toggle('warning',sec<=20&&sec>10);
-      $('timePill').classList.toggle('urgent',sec<=10);
+      $('timePill').classList.toggle('urgent',this.endless?this.endless.left<=1.5:sec<=10);
       $('heldNumber').textContent=this.supplies.held.number;
       $('heldIcon').textContent=EMOJI[this.supplies.held.type];
       $('comboPanel').classList.toggle('fever',this.fever);
@@ -2389,15 +2452,15 @@
     }
     ctx.restore();
   }
-  function drawThrownSupply(t,runners,game){
+  function drawThrownSupply(t,runners,game,bossTarget=null){
     if(t.elapsed>.41)return;
-    const runner=runners.find(r=>r.id===t.runnerId) || game.departing.find(r=>r.id===t.runnerId);if(!runner)return;
+    const runner=bossTarget?null:runners.find(r=>r.id===t.runnerId)||game.departing.find(r=>r.id===t.runnerId);
+    if(!runner&&!bossTarget)return;
     const launch = illustratedCity(game.config.cityIndex) && tokyo.ready() ? tokyo.launch(game) : null;
     const release = launch?.time ?? 0;
     if (t.elapsed < release) return;
     const f=clamp((t.elapsed-release)/(.41-release),0,1);
-    const correct = matches(t.supply.number, runner.number);
-    const contact = launch ? tokyo.target(game, runner, correct) : null;
+    const contact = bossTarget || (launch ? tokyo.target(game,runner,matches(t.supply.number,runner.number)) : null);
     const endX = contact?.x ?? game.runnerX(runner);
     const endY = contact?.y ?? game.runnerY(runner) + runnerVisualOffset(runner) + (correct ? -12 : -38) * runnerScale(runner);
     const inferno=t.feverAtRelease&&game.inferno,fever=t.feverAtRelease&&!inferno;
@@ -2816,6 +2879,8 @@
     tokyo.previewStaff(selectedCity);
     $('cityDetail').classList.toggle('tokyo', illustratedCity(selectedCity));
     arcade.badge(selectedCity,stamps,debugMode);
+    $('endlessBtn').dataset.locked=String(!debugMode&&stamps!==10);
+    $('endlessBtn').title=cityText(city,'name')+' · '+tr('home.endless')+' · '+stamps+'/10';
     $('cityCaption').textContent=tr('city.chapter',{index:String(selectedCity+1).padStart(2,'0'),country:cityText(city,'country')});
     $('cityTitle').textContent=cityText(city,'name');
     $('citySubtitle').textContent=cityText(city,'subtitle');
@@ -2997,19 +3062,28 @@
     renderLevelGrid();window.scrollTo({top:0,behavior:'instant'});
     showPendingCityInvitation();
   }
-  function startLevel(level,firstRace=false){
+  function endlessMenu(result=null){
+    const city=selectedCity,stamps=progress.count(prefs.stamps,city);
+    TourModes.challenge(city,cityText(CITIES[city],'name'),stamps,debugMode,()=>{
+      enterRaceFullscreen();
+      startLevel((city+1)*10,false,true);
+    },result);
+  }
+  $('endlessBtn').onclick=()=>endlessMenu();
+  function startLevel(level,firstRace=false,endless=false){
     if(portraitBlocked()||game?.phase==='settling'||!isOpen(level))return;
     resetPasswordQueue();
     guideUI(false);
-    stage.style.transform='';selected=level;selectedCity=Math.floor((level-1)/10);savePrefs();lastHudText='';
+    stage.style.transform='';lastHudText='';
+    if(!endless){selected=level;selectedCity=Math.floor((level-1)/10);savePrefs();}
     $('menuScreen').classList.add('hidden');$('gameScreen').classList.remove('hidden');$('app').classList.add('in-game');
     $('gameScreen').classList.toggle('tokyo', illustratedCity(selectedCity));
     sizeScene();const build=window.SnackBuild;
     // Only the practice scene is unscored. The race starts with fresh state.
     const seed=firstRace ? firstSeed : randSeed();
     firstSeed=null;
-    const rules=window.SnackRules.snapshot(level,seed,build,debugMode,{...build.options,tutorial:false});
-    game=new Marathon(window.SnackRules.raceConfig(LEVELS[level-1],rules,build.options),rules);
+    const rules=window.SnackRules.snapshot(level,seed,build,debugMode,{...build.options,mode:endless?'practice':build.options.mode,tutorial:false});
+    game=new Marathon(window.SnackRules.raceConfig(LEVELS[level-1],rules,build.options),rules,endless);
     if(rules.saveTour && profile.rememberRace(level))lastRace=level;
     if(firstRace){
       game.followup=tutorial.opening(game);
@@ -3090,11 +3164,11 @@
   });
   $('levelsBtn').addEventListener('click',showMenu);
   $('backBtn').addEventListener('click',showMenu);
-  $('retryBtn').addEventListener('click',()=>game&&startLevel(game.config.level));
+  $('retryBtn').addEventListener('click',()=>game&&startLevel(game.config.level,false,!!game.endless));
   $('resultPrimary').addEventListener('click',doPrimaryResult);
   $('megaBtn').addEventListener('click',()=>{if(!portraitBlocked())game?.startMega();});
   $('pauseBtn').addEventListener('click',()=>game&&game.pause());
-  $('restartBtn').addEventListener('click',()=>game&&startLevel(game.config.level));
+  $('restartBtn').addEventListener('click',()=>game&&startLevel(game.config.level,false,!!game.endless));
   $('soundBtn').addEventListener('click',()=>{
     prefs.sound=!prefs.sound;audio.enabled=prefs.sound;savePrefs();updateSoundIcon();
   });

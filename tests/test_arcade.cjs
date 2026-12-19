@@ -120,3 +120,42 @@ test('the table ends the challenge and extra taps cannot change the result',()=>
   assert.equal(b.outcome,'lost');
   assert.equal(b.number,old);
 });
+
+test('all guardians allow both heat stages and reset on a miss',()=>{
+  for(let i=0;i<5;i++)for(let k=0;k<80;k++){
+    const b=new Boss(i,seededRandom(k));
+    while(!b.outcome){
+      const n=Math.max(...b.slots.filter(n=>b.number%BigInt(n)===0n));
+      assert.equal(b.slots.length,4);
+      assert.ok(n>=2);
+      const shot=b.tap(b.slots.indexOf(n),b.hits*700);
+      assert.ok(shot.hit);
+      assert.equal(b.combo,b.hits);
+      assert.equal(b.fever,b.combo>=5);
+      assert.equal(b.inferno,b.combo>=10);
+      if(k%2===0&&b.combo===10){
+        const wrong=b.slots.findIndex(n=>b.number%BigInt(n)!==0n);
+        assert.equal(b.tap(wrong,7000).hit,false);
+        assert.ok(!b.fever&&!b.inferno);
+        assert.equal(b.combo,0);
+        assert.equal(b.maxCombo,10);
+        break;
+      }
+    }
+    if(k%2)assert.ok(b.maxCombo>=12&&b.outcome==='won');
+  }
+});
+
+test('endless time tightens only on hits and excludes unavailable periods',()=>{
+  const clock=new SnackArcadeRules.EndlessClock();
+  for(const [hits,limit] of [[0,6],[4,6],[5,5],[10,4],[20,3.5],[40,3],[70,2.5],[100,2],[10000,2]]){
+    clock.reset(hits);
+    assert.equal(clock.left,limit);
+    assert.equal(clock.tick(0,true),false);
+    assert.equal(clock.tick(1200,false),false);
+    clock.tick(60000,true);
+    assert.equal(clock.left,limit-1.2);
+    assert.equal(clock.tick(60000+limit*1000-1201,true),false);
+    assert.equal(clock.tick(60000+limit*1000-1199,true),true);
+  }
+});

@@ -13,6 +13,19 @@
     return out;
   }
 
+  class EndlessClock {
+    constructor(){this.reset(0);}
+    reset(combo){
+      this.left=combo>=100?2:combo>=70?2.5:combo>=40?3:combo>=20?3.5:combo>=10?4:combo>=5?5:6;
+      this.last=null;
+    }
+    tick(now,available){
+      if(this.last!==null)this.left=Math.max(0,this.left-Math.max(0,now-this.last)/1000);
+      this.last=available?now:null;
+      return this.left===0;
+    }
+  }
+
   class Mega {
     constructor(inferno=false){
       this.charge=inferno?RECHARGE:0;
@@ -105,14 +118,19 @@
     }
   }
 
-  // Factorable starts. All further factors come from the same 2..12 supply pool.
+  // Twelve or more prime factors leave room to actually play in Inferno.
   const bosses=[
-    {starts:[480,600,720,900],seconds:22},
-    {starts:[1008,1260,1512,1680],seconds:21},
-    {starts:[2520,3024,3960,5040],seconds:20},
-    {starts:[7560,9240,11088,12600],seconds:19},
-    {starts:[15120,18480,22680,27720],seconds:18}
+    {starts:[20736,31104,34560,51840],seconds:42},
+    {starts:[48384,72576,86400,77760],seconds:41},
+    {starts:[82944,93312,69120,103680],seconds:40},
+    {starts:[96768,145152,129600,155520],seconds:39},
+    {starts:[165888,186624,138240,207360],seconds:38}
   ];
+  const factors=n=>{
+    let count=0;
+    for(const f of [2n,3n,5n,7n,11n,13n])while(n%f===0n){count++;n/=f;}
+    return count;
+  };
   class Boss {
     constructor(city,rng=Math.random){
       const config=bosses[city];
@@ -120,17 +138,21 @@
       this.city=city;
       this.number=BigInt(pick(config.starts,rng));
       this.duration=config.seconds*1000;
-      this.next=0;this.hits=0;this.misses=0;
+      this.next=0;this.hits=0;this.misses=0;this.combo=0;this.maxCombo=0;
       this.outcome=null;
       this.deal();
     }
+    get fever(){return this.combo>=5;}
+    get inferno(){return this.combo>=10;}
     deal(){
       const yes=[],no=[];
-      for(const n of pool)(this.number%BigInt(n)===0n?yes:no).push(n);
-      // Reserve one divisor before drawing distractors. No rounding, even
-      // after many successive multiplications, and equality always wins.
-      const count=Math.max(4-no.length,Math.min(yes.length,this.city===0||this.rng()<.5?2:1));
-      this.slots=shuffle([...shuffle(yes,this.rng).slice(0,count),
+      for(const n of [...pool,13])(this.number%BigInt(n)===0n?yes:no).push(n);
+      // Permit larger divisors when they still leave twelve possible hits
+      // on a clean run. After a mistake, offer all routes back down to one.
+      const budget=this.hits+factors(this.number)-11;
+      const legal=this.misses?yes:yes.filter(n=>factors(BigInt(n))<=budget);
+      const count=Math.max(4-no.length,Math.min(legal.length,this.rng()<.37?2:1));
+      this.slots=shuffle([...shuffle(legal,this.rng).slice(0,count),
         ...shuffle(no,this.rng).slice(0,4-count)],this.rng);
     }
     advance(ms){
@@ -142,12 +164,15 @@
       const n=BigInt(this.slots[index]),before=this.number;
       const hit=before%n===0n;
       this.number=hit?before/n:before*n;
-      if(hit)this.hits++;else this.misses++;
+      if(hit){
+        this.hits++;this.combo++;
+        this.maxCombo=Math.max(this.maxCombo,this.combo);
+      }else{this.misses++;this.combo=0;}
       this.next=ms+400;
       if(this.number===1n)this.outcome='won';
       else this.deal();
       return {hit,before,n,after:this.number,index,at:ms};
     }
   }
-  root.SnackArcadeRules=Object.freeze({Mega,Boss,Duel,bosses,FREEZE_MS,RECHARGE,GRACE_MS,DUEL_MS});
+  root.SnackArcadeRules=Object.freeze({EndlessClock,Mega,Boss,Duel,bosses,FREEZE_MS,RECHARGE,GRACE_MS,DUEL_MS});
 })(globalThis);

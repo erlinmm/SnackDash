@@ -4,13 +4,14 @@
   'use strict';
   const ink='#27223b',gold='#ffbf46',ivory='#fff4cf',steel='#394769';
   const paths=new Map();
+  function stride(city,t){return t*[4.5,6.7,6,5,4.8][city];}
   function guardian(c,city,t,angry=false){
     const sumo=city===0,tiger=city===1,guard=city===2,bear=city===3,mill=city===4;
     const hide=['#ffbd83','#f3f5ff','#eb3950','#97512f','#229b9d'][city];
     const shade=['#d77759','#a4bbd6','#af2449','#663038','#186080'][city];
     const skin=guard?'#bb6841':mill?'#ffcf85':hide;
     const fur=tiger||bear;
-    const cycle=t*[4.5,6.7,6,5,4.8][city],step=Math.sin(cycle),bounce=Math.abs(step);
+    const cycle=stride(city,t),step=Math.sin(cycle),bounce=Math.abs(step);
     c.save();c.lineCap='round';c.lineJoin='round';
     function paint(path,fill,stroke,width){
       if(fill){c.fillStyle=fill;c.fill(path);}
@@ -57,8 +58,11 @@
     // Feet lift on alternating half cycles. The planted foot stays on the road.
     both(dir=>{
       const up=Math.max(0,step*dir);
-      c.translate(sumo?35+up*12:23+up*5,-9-up*(sumo?22:guard?17:12));
-      c.rotate(-.14*up);
+      const plant=Math.cos(cycle)*dir;
+      // Rotate around the hip, then bring the raised knee towards the viewer.
+      c.translate(sumo?34+up*21:23+up*10,-9-up*(sumo?34:guard?27:21)+plant*4);
+      c.rotate(-up*(guard?.54:sumo?.46:.34));
+      c.scale(1+plant*.13,1+plant*.12);
       const boot=guard||mill;
       band(-16,-42,32,43,12,boot?steel:hide);
       if(boot)band(-15,-32,5,26,2,guard?gold:'#8ac0df',null);
@@ -77,13 +81,13 @@
       }
     });
 
-    c.translate(step*3,-4-bounce*(tiger?10:5));
-    c.rotate(.027*step);
+    c.translate(step*(sumo?10:6),-4-bounce*(tiger?15:guard?8:10));
+    c.rotate((sumo?.09:.055)*step);
     // Arms swing out of phase with the feet.
     both(dir=>{
       const swing=-step*dir;
       c.save();c.translate(sumo?46:38,-91);
-      c.rotate((fur?-.7:-.42)+(sumo?.35:.59)*swing);
+      c.rotate((fur?-.7:-.42)+(sumo?.82:.95)*swing);
       band(-16,-10,34,61,16,hide);
       path('M13 3V25',null,shade,6);
       if(tiger)path('M-15 6L4 10L-16 15M-14 20L0 24L-15 30',steel,null);
@@ -92,7 +96,7 @@
         if(guard){path('M-15 23H15',null,gold,3);stud(11,27,3);}
       }
       c.translate(2,38+swing*4);
-      c.scale(1+.15*swing,1+.15*swing);
+      c.scale(1+.25*swing,1+.25*swing);
       if(sumo){
         c.rotate(2.35+swing*.55);
         path('M-13 9L-21 0Q-25 -13 -12 -6L-10 -17Q-8 -23 -1 -20Q5 -25 10 -20Q22 -19 18 -3L14 9Q1 20 -13 9Z',skin);
@@ -219,5 +223,6 @@
     });
     c.restore();
   }
+  guardian.stride=stride;
   root.SnackBossArt=guardian;
 })(globalThis);

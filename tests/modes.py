@@ -15,73 +15,62 @@ with sync_playwright() as pw:
     def click(name):
         panel.get_by_role('button',name=name,exact=True).click()
 
-    def mode(i):
-        page.locator('#moreBtn').click()
-        panel.locator('.menuItem').nth(i).click()
-
-    mode(0)
-    click('2 · 5 · 10')
-    click('Try it')
-    click('Hint')
-    panel.locator('.choice').first.click()
-    click('Next')
-    page.reload()
-    mode(0)
-    assert '2 / 6' in panel.inner_text()
-    click('Guess')
-    panel.locator('.choice').first.click()
-    click('Next')
-    for _ in range(4):
-        click('Skip')
-        click('Next')
-    assert 'Skip 4' in panel.inner_text()
-    assert page.evaluate('SnackProfile.activities().answers.map(a=>a.category)')==[1,2,3,3,3,3]
+    assert not page.locator('#moreBtn').count()
+    page.locator('#endlessBtn').click()
+    assert not panel.locator('.primary').count() and '0 / 10' in panel.inner_text()
     click('Home')
-    mode(1)
-    page.locator('#modePanel .choice').first.press('Enter')
-    click('Undo')
-    click('Text size 24')
-    click('Text size 32')
-    click('Pause')
-    page.reload()
-    mode(1)
-    click('Resume')
-    page.evaluate("document.documentElement.style.fontSize='200%'")
-    assert panel.evaluate('p=>p.scrollWidth<=p.clientWidth')
-    page.evaluate("document.documentElement.style.fontSize=''")
-    for _ in range(5):
-        panel.locator('.choice').first.click()
-        click('Repeat')
-        click('Next')
-    assert 'Five throws complete' in panel.inner_text()
+    page.locator('#dailyBtn').click()
+    assert 'Daily Combo Puzzle' in panel.inner_text()
+    assert panel.evaluate('p=>p.scrollWidth<=p.clientWidth && p.scrollHeight<=p.clientHeight')
+    # Exercise a deterministic legal playthrough using only visible button labels.
+    page.evaluate("""()=>{
+      const all=sel=>Array.from(document.querySelectorAll('#modePanel '+sel));
+      const values=sel=>all(sel).map(b=>Number(b.textContent));
+      const check=(x,msg)=>{if(!x)throw Error(msg);};
+      const D=DailyTour;
+      for(let i=0;i<3;i++){
+        const id=D.code(D.day(),i);
+        let b=D.read(id).board;
+        const start=all('.puzzleRunner b').map(e=>e.textContent);
+        const clickAt=(s,r)=>{
+          all('.puzzleSnack')[s].click();
+          all('.puzzleRunner')[r].click();
+        };
+        const wrong=b.bibs.findIndex(n=>!GameMath.matches(b.slots[0],n));
+        if(wrong>=0){
+          clickAt(0,wrong);
+          check(values('.puzzleRunner b').join()===start.join(),'invalid pair consumed snack');
+        }
+        while(D.moves(b).length){
+          const bibs=values('.puzzleRunner b'),slots=values('.puzzleSnack b');
+          check(slots.join()===b.slots.join()&&bibs.join()===b.bibs.join(),'different board');
+          check(b.combo<36&&!all('.puzzleRunner')[0].disabled,'premature end');
+          const [s,r]=D.moves(b)[0];
+          clickAt(s,r);
+          b=D.play(b,s,r);
+        }
+        check(all('.puzzleRunner').every(e=>e.disabled),'round still open');
+        check(SnackProfile.activities().scores[id]===b.combo,'saved score');
+        all('.puzzleActions button')[0].click();
+        check(start.join()===values('.puzzleRunner b').join(),'retry changed the puzzle');
+        all('.puzzleTabs button')[(i+1)%3].click();
+      }
+    }""")
     click('Home')
-    for _ in range(2):
-        page.locator('#dailyBtn').click()
-        for v in range(3):
-            n=page.evaluate('v=>DailyTour.solutions(DailyTour.read(DailyTour.code(DailyTour.day(),v)))[0]',v)
-            click(str(n))
-            if v<2:
-                panel.locator('.primary').click()
-        click('Home')
-    assert page.evaluate('SnackProfile.activities().days.length')==1
-    mode(2)
-    before=panel.locator('.choice').all_text_contents()
-    panel.locator('.choice').first.click()
-    assert not panel.locator('.choice,.status,.equation').count()
-    click('Player 2 ready')
-    assert before==panel.locator('.choice').all_text_contents()
-    panel.locator('.choice').last.click()
-    assert len(panel.locator('.status').text_content().splitlines())==3
-    assert not panel.get_by_text('Share',exact=True).count()
-    click('Home')
-    mode(3)
-    click('Enable goals')
-    click('Home')
+    assert page.evaluate('SnackProfile.activities().days.length===1')
+    page.locator('#profileBtn').click()
+    page.locator('#skillToggle').click()
+    assert page.locator('#skillToggle').get_attribute('aria-checked')=='true'
+    page.locator('#profiles form button').click()
     assert page.evaluate('SnackProfile.activities().enabled && SnackProfile.lastRace()===null')
+    page.reload()
+    assert page.evaluate('SnackProfile.activities().enabled && Object.keys(SnackProfile.activities().scores).length===3')
     page.locator('#languageSelect').select_option('zh-Hans')
     page.locator('#dailyBtn').click()
-    assert '每日三投' in panel.inner_text()
+    assert '每日三连击' in panel.inner_text()
     click('首页')
+    page.locator('#profileBtn').click()
+    assert '城市技巧挑战' in page.locator('#skillToggle').inner_text()
     assert not errors,errors
     page.close()
     # Run the same real race with and without the optional observer.
@@ -95,8 +84,7 @@ with sync_playwright() as pw:
         results=p.evaluate("""enable=>{
           const click=id=>document.getElementById(id).click(),out=[];
           if(enable){
-            click('moreBtn');document.querySelectorAll('.menuItem')[3].click();
-            document.querySelector('#modePanel .primary').click();document.querySelector('#modePanel').close();
+            click('profileBtn');click('skillToggle');document.querySelector('#profiles').close();
           }
           for(let c=0;c<5;c++){
             document.querySelectorAll('.city-stop')[c].click();click('startBtn');
