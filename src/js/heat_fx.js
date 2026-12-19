@@ -2,19 +2,23 @@
    coordinates, independent of touch targets, the puzzle solver and race RNG. */
 (function(root){
   'use strict';
-  // Observe the shared RAF once per frame. A slow window trims decorative
-  // particles only. Two healthy windows restore them without oscillating.
+  // Repeated missed frames lower the backing resolution on dense displays.
+  // Ignore isolated stalls. Restore after two healthy one-second windows.
   let span=0,frames=0,healthy=0,limited=false;
+  let late=0,scaled=false;
   function sampleFrame(ms){
-    if(ms<=0||ms>500){span=frames=healthy=0;return;}
+    if(ms<=0||ms>500){span=frames=healthy=late=0;return;}
+    late=ms>24?Math.min(6,late+1):Math.max(0,late-1);
+    if(late===6){scaled=true;healthy=0;}
     span+=ms;frames++;
     if(span<1000)return;
     const average=span/frames;
     if(average>28)limited=true;
     healthy=average<21?healthy+1:0;
-    if(healthy>=2)limited=false;
+    if(healthy>=2)limited=scaled=false;
     span=frames=0;
   }
+  const rasterRatio=ratio=>scaled?Math.min(1.4,ratio):ratio;
   const particles=count=>limited?Math.ceil(count/2):count;
   const TAU=Math.PI*2;
   const tier=n=>n>=10?'inferno':n>=5?'fever':'normal';
@@ -115,7 +119,6 @@
       return team===0?[1-x,1-y]:[x,y];
     };
     function toss(from,to,player,answer,streak,ms){
-      if(calm())return;
       const field=surface.getBoundingClientRect();
       const [x,y]=point(from,field),[u,v]=point(to,field);
       const own=team===player;
@@ -127,7 +130,7 @@
         from.querySelector('canvas').animate([{transform:'scale(1)'},{transform:'scale(.62,1.22) translateY(-13%)'},
           {transform:'scale(1.25,.79)'},{transform:'none'}],{duration:280});
         if(answer==='miss'&&!puzzle)host.querySelector('.heatCall')?.remove();
-        if(answer==='hit'&&(streak===5||streak===10)){
+        if(!calm()&&answer==='hit'&&(streak===5||streak===10)){
           host.querySelector('.heatCall')?.remove();
           const tag=document.createElement('span');
           if(puzzle){
@@ -147,14 +150,13 @@
       }
     }
     function paint(ms,n){
-      const motion=!calm();
-      if(!dirty&&(!motion||(!shots.length&&n<5)))return;
+      const light=!calm()&&n>=5;
+      if(!dirty&&!light&&!shots.length)return;
       const w=390,h=w*surface.clientHeight/Math.max(1,surface.clientWidth);
       if(!h)return;
       c.setTransform(2,0,0,surface.height/h,0,0);c.clearRect(0,0,w,h);
-      if(!motion){shots.length=0;dirty=false;return;}
       c.lineCap='round';c.lineJoin='round';
-      edges(c,w,h,ms,n);
+      if(light)edges(c,w,h,ms,n);
       for(let i=shots.length-1;i>=0;i--){
         const shot=shots[i],age=ms-shot.ms;
         if(age>640){shots.splice(i,1);continue;}
@@ -167,22 +169,22 @@
         const pos=p=>[sx+(tx-sx)*p+Math.sin(p*Math.PI)*(sx<tx?-19:19),
           sy+(ty-sy)*p-Math.sin(p*Math.PI)*Math.min(45,h*.11)];
         if(q<1){
-          for(let j=10;j>=1;j--){
+          for(let j=calm()?0:10;j>=1;j--){
             c.globalAlpha=1-j/11;c.lineWidth=(11-j)*(shot.streak>=5?1.9:1.25);
             c.strokeStyle=j<3?ink[2]:j<6?accent:ink[0];
             c.beginPath();c.moveTo(...pos(Math.max(0,q-j*.038)));
             c.lineTo(...pos(Math.max(0,q-(j-1)*.038)));c.stroke();
           }
           c.translate(...pos(q));c.rotate(q*4);
-          c.globalAlpha=1;c.shadowColor=accent;c.shadowBlur=16;
+          c.globalAlpha=1;c.shadowColor=accent;c.shadowBlur=calm()?0:16;
           const size=29+15*Math.sin(q*Math.PI);
           c.drawImage(shot.art,-size/2,-size/2,size,size);
         }else{
           const p=(age-160)/480;
           c.translate(tx,ty);
           if(shot.answer==='hit'){
-            burst(c,age-160,shot.streak,accent);
-            if(shot.own&&(shot.streak===5||shot.streak===10)){
+            if(!calm())burst(c,age-160,shot.streak,accent);
+            if(!calm()&&shot.own&&(shot.streak===5||shot.streak===10)){
               // A brief fan of speed lines radiates from the actual impact.
               c.save();c.globalAlpha=(1-p)**2;
               for(let j=0;j<24;j++){
@@ -212,9 +214,9 @@
         }
         c.restore();
       }
-      dirty=shots.length>0||n>=5;
+      dirty=shots.length>0||light;
     }
     return {toss,paint};
   }
-  root.SnackHeat=Object.freeze({create,tier,edges,sampleFrame,particles});
+  root.SnackHeat=Object.freeze({create,tier,edges,sampleFrame,rasterRatio,particles});
 })(globalThis);

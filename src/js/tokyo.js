@@ -15,6 +15,60 @@ function createTokyoRenderer({
     images[key] = image;
   }
 
+  // Ask the browser to decode upcoming action sheets one at a time.
+  // Use the embedded images directly so file: builds work offline in WebKit.
+  // Drawing never waits for the queue and falls back to the original image.
+  const decoded = new Map();
+  const prepared = image => decoded.get(image) || image;
+  let wanted=new Set(), decoding=false, releaseTimer;
+  async function decodeNext() {
+    if (decoding) return;
+    decoding=true;
+    try {
+      while (wanted.size) {
+        const image=[...wanted].find(img=>!decoded.has(img));
+        if (!image) break;
+        try {
+          await image.decode();
+          if (!wanted.has(image)) continue;
+          const bitmap=await createImageBitmap(image);
+          if (wanted.has(image)) decoded.set(image,bitmap);
+          else bitmap.close();
+        } catch {
+          wanted.delete(image);
+        }
+      }
+    } finally {
+      decoding=false;
+    }
+  }
+  // Keep sheets across instant retries but free native memory on the menu.
+  function releaseLater() {
+    clearTimeout(releaseTimer);
+    releaseTimer=setTimeout(()=>{
+      wanted.clear();
+      for (const bitmap of decoded.values()) bitmap.close();
+      decoded.clear();
+    },10000);
+  }
+  function prepare(city, mode='race') {
+    clearTimeout(releaseTimer);
+    if (city===2) london.prepare();
+    if (typeof createImageBitmap==='undefined' || !images.rear?.decode) return;
+    const lights = city===0 ? ['fever','inferno'] :
+      city===1 ? ['seoul_fever','seoul_sunset','seoul_inferno','seoul_night'] : [];
+    const teams = ['team0','team1','team2','team3'];
+    const keys = mode==='cards' ? teams : mode==='boss' ? lights : ['rear','blue',...teams,...lights];
+    wanted = new Set(keys.map(key=>images[key]));
+    for (const [image,bitmap] of decoded) {
+      if (!wanted.has(image)) {
+        bitmap.close();
+        decoded.delete(image);
+      }
+    }
+    decodeNext();
+  }
+
   const ink = '#182046';
   const tau = 2 * Math.PI;
   const icons = {
@@ -412,11 +466,10 @@ function createTokyoRenderer({
   }
 
   function festivalTime(game) {
-    const mode = festivalMotion();
-    return mode === 'off' ? 0 : game.sceneTime * (mode === 'gentle' ? .4 : 1);
+    return game.sceneTime;
   }
 
-  const seoul = createSeoulScene({ctx, images, firework, festivalTime, reducedMotion});
+  const seoul = createSeoulScene({ctx, images, firework, festivalTime, reducedMotion, prepared});
   const london = createLondonScene({ctx, images, festivalMotion, festivalTime});
   const berlin = createBerlinScene({ctx, images, festivalMotion, festivalTime, firework, glow});
   const amsterdam=createAmsterdamScene({ctx,images,berlin,festivalMotion,festivalTime,firework});
@@ -428,8 +481,8 @@ function createTokyoRenderer({
     if (game.config?.cityIndex === 1) return seoul.street(game);
     const {inferno, fever, sceneTime} = game;
     const plate = inferno ? images.inferno : fever ? images.fever : images.normal;
-    ctx.drawImage(plate, 0, 0, 390, 700);
-    const time = fever || inferno ? festivalTime(game) : reducedMotion() ? 0 : sceneTime;
+    ctx.drawImage(prepared(plate), 0, 0, 390, 700);
+    const time = fever || inferno ? festivalTime(game) : sceneTime;
     ctx.save();
     if (fever) {
       ctx.globalCompositeOperation = 'screen';
@@ -583,13 +636,13 @@ function createTokyoRenderer({
     const s = scale * 112 / 296;
     // V1 also lifts the whole target on high scores. Do not stack jumps.
     // The directional cycles already include compression and takeoff.
-    // Keep the essential gait in reduced motion and never double the lift.
+    // Preserve the authored stride without doubling the lift.
     // Settle the final stride before the palm closes. Keep the powered
     // jump intact so Inferno still takes the pass at the apex.
     const settle = player.action?.rearSide && cel.frame.cell === 27
       ? Math.max(0, (410 - cel.local) / 110) : 1;
     const height = Math.max(cel.jump || 0, cel.lift * settle);
-    const lift = directional || reducedMotion() ? 0 : Math.max(0, height * s + runnerVisualOffset(r));
+    const lift = directional ? 0 : Math.max(0, height * s + runnerVisualOffset(r));
     const baseY = game.runnerY?.(r) ?? r.y;
     const y = baseY + runnerVisualOffset(r) - lift;
     const side = player.action?.rearSide || 0;
@@ -614,7 +667,7 @@ function createTokyoRenderer({
   function glance(game, r, scale) {
     const state = motion.get(r);
     const remaining = stationGround(game) - ((game.runnerY?.(r) ?? r.y) + 42 * scale);
-    if (remaining <= 0 || reducedMotion()) return 0;
+    if (remaining <= 0) return 0;
     if (state.glanceStart == null) {
       const duration = [.72, .64, .56][r.laneIndex];
       const lead = Math.min(64, Math.max(17, r.speed * duration));
@@ -657,16 +710,16 @@ function createTokyoRenderer({
     const {camera, x, y, s, cel, rear} = pose;
     const frame = cel.frame.cell;
     if (pose.directional || camera) return strideSprite(game, r, pose, scale);
-    if (rear >= 0) return [images.rear, rear * 180, pose.row * 180, 180, 180,
+    if (rear >= 0) return [prepared(images.rear), rear * 180, pose.row * 180, 180, 180,
       x - 168 * s, y - 201 * s, 336 * s, 336 * s];
     if (pose.row) {
       const index = pose.row - 1;
       const page = images['team' + Math.floor(index / 3)];
       const line = (index % 3) * 7 + Math.floor(frame / 8);
-      return [page, frame % 8 * 136, line * 136, 136, 136,
+      return [prepared(page), frame % 8 * 136, line * 136, 136, 136,
         x - 168 * s, y - 201 * s, 336 * s, 336 * s];
     }
-    return [images.blue, frame % 8 * 216, Math.floor(frame / 8) * 224,
+    return [prepared(images.blue), frame % 8 * 216, Math.floor(frame / 8) * 224,
       216, 224, x - 163 * s, y - 201 * s, 326 * s, 336 * s];
   }
 
@@ -783,7 +836,7 @@ function createTokyoRenderer({
     if (correct && game.config?.cityIndex === 3) berlin.reward(game,runner);
     const player = motion.get(runner)?.player;
     if (!player) return false;
-    if (!correct && !reducedMotion()) {
+    if (!correct) {
       const point = target(game, runner, false);
       rebounds.set(game, {...point, start: game.sceneTime, supply});
     }
@@ -823,6 +876,23 @@ function createTokyoRenderer({
     return actionChest[pose.cel.frame.cell] || [0,-4];
   }
 
+  // Measuring on the live scene can flush pending canvas draws. Keep glyph
+  // layout on an independent context and reuse quarter-pixel bib sizes.
+  const ruler = document.createElement('canvas').getContext('2d');
+  ruler.canvas.width = ruler.canvas.height = 1;
+  const bibMetrics = new Map();
+  function measureBib(text, font) {
+    const key = font + ':' + text;
+    let metrics = bibMetrics.get(key);
+    if (!metrics) {
+      ruler.font = '900 ' + font + 'px system-ui,-apple-system,sans-serif';
+      metrics = ruler.measureText(text);
+      if (bibMetrics.size >= 512) bibMetrics.clear();
+      bibMetrics.set(key, metrics);
+    }
+    return metrics;
+  }
+
   function drawBib(badge, cx, cy, guide) {
     const {width, height, font, text, boosted, squeeze, baseline} = badge;
     ctx.save();
@@ -847,7 +917,7 @@ function createTokyoRenderer({
   }
 
   function athletes(game, runners) {
-    // A moving athlete always strides. Only optional effects use reduced motion.
+    // A moving athlete always strides, independent of light intensity.
     const cssScale = ctx.canvas.clientHeight / 700 || 1;
     aspectCorrection = cssScale / (ctx.canvas.clientWidth / 390 || 1);
     castRunners(runners);
@@ -875,10 +945,8 @@ function createTokyoRenderer({
       const [dx,dy] = chest(pose,runner);
       const text = runner.number == null ? '' : String(runner.number);
       const base = text.length >= 4 ? 19 : text.length === 3 ? 22 : 24;
-      const font = Math.max(18 / cssScale, base * scale);
-      ctx.font = '900 ' + font + 'px system-ui,-apple-system,sans-serif';
-      ctx.textBaseline = 'alphabetic';
-      const metrics = ctx.measureText(text);
+      const font = Math.ceil(Math.max(18 / cssScale, base * scale) * 4) / 4;
+      const metrics = measureBib(text, font);
       const squeeze = .95 * aspectCorrection;
       const pad = Math.max(2 / cssScale, 2.4 * scale);
       const width = Math.max(23 * scale, 15.5 / cssScale, metrics.width * squeeze + 2 * pad);
@@ -1085,7 +1153,7 @@ function createTokyoRenderer({
     const sheet=images['run'+(index+1)],w=sheet.naturalWidth/8,h=w*4/3;
     if(!w)return;
     if(action){
-      const image=images['team'+Math.floor(index/3)];
+      const image=prepared(images['team'+Math.floor(index/3)]);
       const cell=spec.frames[action][cel].cell;
       const line=(index%3)*7+Math.floor(cell/8);
       c.drawImage(image,cell%8*136,line*136,136,136,-32,-12,208,208);
@@ -1309,5 +1377,5 @@ function createTokyoRenderer({
     seoul.foreground(game, festivalMotion(), []);
   }
 
-  return {berlin, amsterdam, london, seoulFallback, previewStaff, previewTour, previewRunner, drawSnack, drawRacer, drawStreet, bibAt, plateFor:r=>placed.find(b=>b.runner===r), ready: () => imageCount > 0 && loaded === imageCount, street, athletes, tray, trayHitY, tableSlot, hand: game => staffPose(game, game.throwing?.elapsed ?? Infinity).grip, staff, item, launch, reach, target, impact};
+  return {prepare, releaseLater, berlin, amsterdam, london, seoulFallback, previewStaff, previewTour, previewRunner, drawSnack, drawRacer, drawStreet, bibAt, plateFor:r=>placed.find(b=>b.runner===r), ready: () => imageCount > 0 && loaded === imageCount, street, athletes, tray, trayHitY, tableSlot, hand: game => staffPose(game, game.throwing?.elapsed ?? Infinity).grip, staff, item, launch, reach, target, impact};
 }

@@ -15,6 +15,19 @@ with sync_playwright() as pw:
     def click(name):
         panel.get_by_role('button',name=name,exact=True).click()
 
+    # The device requests reduced motion. A new player still starts with full lights.
+    assert not page.evaluate('TourModes.calm()')
+    page.locator('#profileBtn').click()
+    lights=page.locator('#lightToggle')
+    assert lights.get_attribute('aria-checked')=='false'
+    lights.click()
+    for avatar,dim in [('panda',False),('fox',True)]:
+        page.locator(f'#avatars button[value="{avatar}"]').click()
+        page.wait_for_function(f"window.SnackProfile && SnackProfile.id==='{avatar}' && typeof window.TourModes?.calm==='function'")
+        page.locator('#profileBtn').click()
+        assert page.evaluate('TourModes.calm()')==dim
+        assert lights.get_attribute('aria-checked')==str(dim).lower()
+    page.locator('#profiles form button').click()
     assert not page.locator('#moreBtn').count()
     page.locator('#endlessBtn').click()
     assert page.evaluate('!!SnackDashDebug.getGame().endless')
@@ -51,8 +64,8 @@ with sync_playwright() as pw:
           clickAt(s,r);
           b=D.play(b,s,r);
           check(document.getElementById('modePanel').dataset.heat===(b.combo>=10?'inferno':b.combo>=5?'fever':'normal'),
-            'reduced motion keeps combo tiers');
-          check(!all('.heatCall').length,'unexpected animation under reduced motion');
+            'lower light intensity keeps combo tiers');
+          check(!all('.heatCall').length,'unexpected flash under reduced lights');
         }
         check(all('.puzzleRunner').every(e=>e.disabled),'round still open');
         check(SnackProfile.activities().scores[id]===b.combo,'saved score');

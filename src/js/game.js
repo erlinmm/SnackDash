@@ -84,7 +84,7 @@
     return {x:scene.x+38*VOLUNTEER_SCALE,y:scene.y-26*VOLUNTEER_SCALE};
   }
 
-  const reducedMotion=()=>typeof window.matchMedia==='function'&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let dimLights=false;
   function cityPoly(points,fill,stroke,width=2){
     ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
     ctx.closePath();ctx.fillStyle=fill;ctx.fill();
@@ -244,7 +244,7 @@
   function drawCityPlants(theme,time){
     // A large middle-distance plant and recognisable textures on the near verge.
     const plant=theme[1],ink=theme[7],accent=theme[4];
-    const sway=reducedMotion()?0:Math.sin(time*1.1)*1.4;
+    const sway=Math.sin(time*1.1)*1.4;
     ctx.save();ctx.lineCap='round';
     if(plant==='cherry'||plant==='ginkgo'||plant==='linden'||plant==='maple'||plant==='tree'||plant==='eucalyptus'){
       const trunk=plant==='eucalyptus'?'#d4c6b2':'#927967';
@@ -420,11 +420,11 @@
   // Release availability is independent of saved tour progress and debug mode.
   const releasedCities = window.SnackBuild.releasedCities;
   const illustratedCity = index => index === 0 || index === 1 || index === 2 || index === 3 || index === 4;
-  // System preferences attenuate decorative effects only. Character clocks
-  // never depend on these values or on a device's old festival setting.
-  function festivalMotion(){return reducedMotion()?'gentle':'full';}
-  function calm(){return reducedMotion();}
+  // Only this player's explicit preference controls light intensity.
+  function festivalMotion(){return dimLights?'gentle':'full';}
+  function calm(){return dimLights;}
   const profile=window.SnackProfile, metrics=window.SnackMetrics.local(profile);
+  dimLights=profile.reducedLights();
   let prefs=profile.load(), unlockedCities=prefs.unlockedCities, selectedCity=0, selected=1;
   let invitationOpenIndex=null;
   const pendingNews=new Set(),seenNews=new Set();
@@ -463,12 +463,13 @@
   let lastRace=profile.lastRace();
   if(!debugMode && lastRace && isOpen(lastRace))selectedCity=Math.floor((lastRace-1)/10);
   selected=!debugMode && lastRace && isOpen(lastRace)?lastRace:selectedCity*10+1;
-  let game=null, prevFrame=0, lastHudText='';
+  let game=null, prevFrame=0;
   let toastTimeout=null;
 
   // Motion preferences affect presentation only, never race physics.
   function syncAccessibility(){
-    document.documentElement.classList.toggle('calm',calm());
+    document.documentElement.classList.toggle('low-lights',dimLights);
+    $('lightToggle').setAttribute('aria-checked',String(dimLights));
     $('contrastBtn').setAttribute('aria-pressed',String(!!prefs.contrast));
     $('contrastBtn').textContent=tr(prefs.contrast?'profile.contrastOn':'profile.contrast');
   }
@@ -476,7 +477,9 @@
     prefs.contrast=!prefs.contrast;
     syncAccessibility();savePrefs();
   });
-  window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change',()=>{
+  $('lightToggle').addEventListener('click',()=>{
+    dimLights=!dimLights;
+    profile.setReducedLights(dimLights);
     syncAccessibility();
   });
   syncAccessibility();
@@ -501,17 +504,26 @@
     ctx.fillStyle=col;ctx.font=`${font} ${size}px system-ui,-apple-system,sans-serif`;
     ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillText(String(txt),x,y);
   }
+  // Avoid synchronising the active game canvas for label measurements.
+  const textRuler=document.createElement('canvas').getContext('2d');
+  textRuler.canvas.width=textRuler.canvas.height=1;
+  const labelWidths=new Map();
+  function labelWidth(value,size,weight=1000){
+    const key=weight+':'+size+':'+value;
+    if(!labelWidths.has(key)){
+      textRuler.font=weight+' '+size+'px system-ui,-apple-system,sans-serif';
+      if(labelWidths.size>=256)labelWidths.clear();
+      labelWidths.set(key,textRuler.measureText(value).width);
+    }
+    return labelWidths.get(key);
+  }
   // Canvas glyph fitting for CJK, accents and longer future translations.
   function fitLabel(txt,x,y,maxSize,maxWidth,col='#24374a',minSize=10){
     const value=String(txt);
     let size=maxSize;
     ctx.save();
-    for(;size>minSize;size--){
-      ctx.font=`1000 ${size}px system-ui,-apple-system,sans-serif`;
-      if(ctx.measureText(value).width<=maxWidth)break;
-    }
-    ctx.font=`1000 ${size}px system-ui,-apple-system,sans-serif`;
-    const measured=ctx.measureText(value).width;
+    while(size>minSize&&labelWidth(value,size)>maxWidth)size--;
+    const measured=labelWidth(value,size);
     const scale=measured>maxWidth?maxWidth/measured:1;
     ctx.translate(x,y);ctx.scale(scale,1);
     label(value,0,0,size,col);
@@ -644,6 +656,7 @@
   // with the bonus round. The marathon canvas is idle while the menu is up.
   function drawBossFrame(dest,scene,distance,paint){
     if(!tokyo.ready())return;
+    sizeBuffer();
     const city=scene.config.cityIndex;
     const runner={london:city===2,projection:city===3?tokyo.berlin:city===4?tokyo.amsterdam:null,
       look:{height:1},successes:0};
@@ -937,6 +950,7 @@
       this.goFlash=0;this.celebrationTime=0;this.resultsShown=false;this.fanfarePlayed=false;
       this.lastCheck=0;this.cheerFlash=0;this.emergencyRefills=0;
       this.populate(numbers);
+      tokyo.prepare(config.cityIndex);
       if([2,3,4].includes(config.cityIndex) && tokyo.ready()){
         this.entryScene=config.cityIndex===2?tokyo.london:config.cityIndex===4?tokyo.amsterdam:tokyo.berlin;
         this.entryPack=this.entryScene.makePack();
@@ -1562,12 +1576,12 @@
         if(this.fever){
           runner.feverCheerTimer=1.45;
           this.feverImpact=.68;this.feverHits++;
-          if(!calm() && outcome.delta>BIG_REWARD_JUMP){
+          if(outcome.delta>BIG_REWARD_JUMP){
             runner.joyJumpTimer=.84;
             runner.joyJumpHeight=Math.min(this.inferno?52:34,24+(outcome.delta-20)*.66);
           }
           if(outcome.delta>HEAVY_REWARD_IMPACT && this.inferno && !outcome.infernoActivated){
-            this.hitstopRemaining=reducedMotion()?0:.04;
+            this.hitstopRemaining=.04;
             this.shakeRemaining=calm()?0:.12;
             this.shakePower=2.7;this.impactFlash=0;
             if(!t.mega)audio.megaHit(outcome.delta);
@@ -1667,9 +1681,11 @@
     }
     syncMega(){
       const btn=$('megaBtn'),c=this.mega.cast;
-      btn.hidden=!!this.endless||!this.inferno||!['playing','paused','countdown'].includes(this.phase);
-      if(btn.hidden)return;
-      btn.disabled=!this.canCast();
+      const hidden=!!this.endless||!this.inferno||!['playing','paused','countdown'].includes(this.phase);
+      if(btn.hidden!==hidden)btn.hidden=hidden;
+      if(hidden)return;
+      const disabled=!this.canCast();
+      if(btn.disabled!==disabled)btn.disabled=disabled;
       btn.classList.toggle('freezing',!!c);
       btn.classList.toggle('charged',this.mega.ready);
       const name=I18n.locale()==='zh-Hans'?'一投多响':'MEGA HIT';
@@ -1935,6 +1951,25 @@
       this.syncMega();
       if(this.followup)$('raceHint').classList.toggle('hidden',
         this.phase!=='playing'||this.remaining>55||this.correct>0||this.followup.helped);
+      // Update the clock independently. Running animations need no DOM
+      // writes or number formatting while the visible score is unchanged.
+      const hud=this.hud||(this.hud={});
+      const sec=Math.max(0,Math.ceil(this.remaining));
+      const tick=this.endless?Math.ceil(this.endless.left*10):sec;
+      const urgent=this.endless?this.endless.left<=1.5:sec<=10;
+      const warning=sec<=20&&sec>10;
+      if(hud.tick!==tick||hud.urgent!==urgent||hud.warning!==warning){
+        Object.assign(hud,{tick,urgent,warning});
+        $('hudTime').textContent=this.endless?(tick/10).toFixed(1)+'s':
+          `${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;
+        $('timePill').classList.toggle('warning',warning);
+        $('timePill').classList.toggle('urgent',urgent);
+      }
+      const {number,type}=this.supplies.held,locale=I18n.locale();
+      const {score,correct,wrong,combo,fever,inferno}=this;
+      if(hud.locale===locale&&hud.score===score&&hud.correct===correct&&hud.wrong===wrong&&
+         hud.combo===combo&&hud.fever===fever&&hud.inferno===inferno&&hud.number===number&&hud.type===type)return;
+      Object.assign(hud,{locale,score,correct,wrong,combo,fever,inferno,number,type});
       $('hudLevel').textContent=this.endless?'∞':this.config.event;
       const scoreLabel=$('hudScore').closest('.total-pill').querySelector('.score-label');
       const scoreUnit=$('hudScore').nextElementSibling;
@@ -1953,11 +1988,6 @@
       $('hudScore').setAttribute('aria-label',$('hudScore').title);
       $('hudScore').style.fontSize=hudDisplay.length>8?'12px':hudDisplay.length>6?'14px':hudDisplay.length>4?'17px':'';
       $('hudScore').parentElement.parentElement.classList.toggle('goal-met',!this.endless&&this.score>=GOAL);
-      const sec=Math.max(0,Math.ceil(this.remaining));
-      const t=this.endless?(Math.ceil(this.endless.left*10)/10).toFixed(1)+'s':`${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;
-      if(lastHudText!==t){$('hudTime').textContent=t;lastHudText=t;}
-      $('timePill').classList.toggle('warning',sec<=20&&sec>10);
-      $('timePill').classList.toggle('urgent',this.endless?this.endless.left<=1.5:sec<=10);
       $('heldNumber').textContent=this.supplies.held.number;
       $('heldIcon').textContent=EMOJI[this.supplies.held.type];
       $('comboPanel').classList.toggle('fever',this.fever);
@@ -2070,9 +2100,9 @@
         }
       }
       if(this.phase==='celebrate'){
-        if(!calm())for(let i=0;i<SnackHeat.particles(this.confetti.length);i++){const c=this.confetti[i];ctx.save();ctx.translate(c.x,c.y);ctx.rotate(this.sceneTime*2+c.twist);ctx.fillStyle=c.color;ctx.fillRect(-c.size/2,-c.size/2,c.size,c.size*.62);ctx.restore();}
+        for(let i=0;i<SnackHeat.particles(this.confetti.length);i++){const c=this.confetti[i];ctx.save();ctx.translate(c.x,c.y);ctx.rotate(this.sceneTime*2+c.twist);ctx.fillStyle=c.color;ctx.fillRect(-c.size/2,-c.size/2,c.size,c.size*.62);ctx.restore();}
         if(this.celebrationTime<2.2){
-          ctx.save();ctx.translate(W/2,89);if(!calm())ctx.rotate(Math.sin(this.sceneTime*8)*.035);
+          ctx.save();ctx.translate(W/2,89);ctx.rotate(Math.sin(this.sceneTime*8)*.035);
           roundedRect(-158,-36,316,70,20,'#fff8da','#2b4a4f',3);
           fitLabel(tr(this.config.level===100?'celebration.allRaces':'celebration.stationHero'),0,-8,19,292,'#1a7775');
           fitLabel(tr('celebration.staffSuccess'),0,16,16,292,'#db7849');ctx.restore();
@@ -2558,7 +2588,7 @@
           inferno?(i%3===0?'#ff99da':i%2?'#ffe383':'#80e5f9'):
             (i%2?'#ffc364':'#fff4b2'),tier===3?3.9:2.7);
       }
-      if(tier===3 && !reducedMotion()){
+      if(tier===3 && !dimLights){
         for(let i=0;i<12;i++){
           const a=i*TAU/12+p*.4,d=33+(i%3)*11+33*p;
           circle(f.x+Math.cos(a)*d,f.y+Math.sin(a)*d,4.6*(1-p)+1,
@@ -2607,8 +2637,7 @@
       }
     }else if(f.kind==='combo'){
       const msg=f.textKey?tr(f.textKey):f.text;
-      ctx.font="1000 17px system-ui,-apple-system,sans-serif";
-      const bw=Math.min(W-20,Math.max(130,Math.ceil(ctx.measureText(msg).width+22)));
+      const bw=Math.min(W-20,Math.max(130,Math.ceil(labelWidth(msg,17)+22)));
       const x=clamp(f.x,bw/2+7,W-bw/2-7),y=Math.max(159,f.y-p*31);
       roundedRect(x-bw/2,y-17,bw,33,13,'#ffe271','#d4814c',2.6);
       fitLabel(msg,x,y-1,17,bw-20,'#b65043');
@@ -2619,8 +2648,7 @@
     }else if(f.kind==='athleteReaction'){
       // Athlete speech remains strictly in their native language, no gloss.
       const speech=f.reaction;
-      ctx.font="900 19px system-ui,-apple-system,sans-serif";
-      const bw=Math.min(W-24,Math.max(84,Math.ceil(ctx.measureText(speech.text).width+26)));
+      const bw=Math.min(W-24,Math.max(84,Math.ceil(labelWidth(speech.text,19,900)+26)));
       const height=38,x=clamp(f.x,bw/2+9,W-bw/2-9);
       // Keep replies clear of the sloping Tokyo tabletop.
       const nearTable = illustratedCity(game.config.cityIndex) && x-bw/2 < 135 && f.y >= 224 && f.y <= 354;
@@ -2641,7 +2669,7 @@
     ctx.restore();
   }
   function drawFeverLights(game){
-    const t=game.sceneTime,theme=SCENE_THEMES[CITIES[game.config.cityIndex].id],rm=reducedMotion();
+    const t=game.sceneTime,theme=SCENE_THEMES[CITIES[game.config.cityIndex].id],rm=dimLights;
     ctx.save();
     ctx.fillStyle='rgba(255,218,132,.09)';ctx.fillRect(0,138,W,H-138);
     ctx.globalCompositeOperation='screen';
@@ -2663,7 +2691,7 @@
     ctx.restore();
   }
   function drawInfernoLights(game){
-    const t=game.sceneTime,theme=SCENE_THEMES[CITIES[game.config.cityIndex].id],rm=reducedMotion();
+    const t=game.sceneTime,theme=SCENE_THEMES[CITIES[game.config.cityIndex].id],rm=dimLights;
     ctx.save();
     ctx.fillStyle='rgba(17,8,42,.145)';ctx.fillRect(0,0,W,H);
     ctx.globalCompositeOperation='screen';
@@ -2693,7 +2721,7 @@
     ctx.restore();
   }
     function drawInfernoOverlay(game){
-    const t=game.sceneTime,rm=reducedMotion();
+    const t=game.sceneTime,rm=dimLights;
     ctx.save();ctx.globalCompositeOperation='screen';
     for(let i=0;i<4;i++){
       const x=i%2?W-13:13,y=i<2?169:602;
@@ -2707,7 +2735,7 @@
     ctx.restore();
   }
   function drawFeverFrame(game){
-    const t=game.sceneTime,inferno=game.inferno,rm=reducedMotion();
+    const t=game.sceneTime,inferno=game.inferno,rm=dimLights;
     const theme=SCENE_THEMES[CITIES[game.config.cityIndex].id];
     const pulse=rm?1:.88+.12*Math.sin(t*TAU/(inferno?1.7:.85));
     const primary=inferno?'#ffe884':'#ffe9a3',secondary=inferno?'#b569f7':theme[4];
@@ -2990,13 +3018,19 @@
       stage.style.height=(Math.min(height,Math.round(width*H/W))+border)+'px';
       screen.style.setProperty('--road-width',(width+border)+'px');
     }
-    const ratio=Math.min(window.devicePixelRatio||1,2.5);
-    if(canvas.width!==Math.round(W*ratio)||canvas.height!==Math.round(H*ratio)){
-      canvas.width=Math.round(W*ratio);canvas.height=Math.round(H*ratio);
-    }
+    nativeRatio=Math.min(window.devicePixelRatio||1,2.5);
+    sizeBuffer();
+  }
+  // Resize immediately before painting, never between the draw and present.
+  // Keep world coordinates, touch targets and the DOM HUD at their normal scale.
+  let pixelRatio=0,nativeRatio=1;
+  function sizeBuffer(){
+    const ratio=SnackHeat.rasterRatio(nativeRatio);
+    if(pixelRatio===ratio)return;
+    canvas.width=Math.round(W*ratio);
+    canvas.height=Math.round(H*ratio);
     pixelRatio=ratio;
   }
-  let pixelRatio=1;
   // Starting a race requests fullscreen. Returning to levels retains the
   // fullscreen session; no dedicated fullscreen buttons appear in the UI.
   const standalone=()=>window.matchMedia('(display-mode: standalone)').matches
@@ -3054,7 +3088,7 @@
     guideUI(true);
     sizeScene();
     game=new Marathon(LEVELS[0],window.SnackRules.snapshot(1,42,build,false,build.options));
-    guide=tutorial.guide(game,{tr,audio,tokyo,calm});
+    guide=tutorial.guide(game,{tr,audio,tokyo});
     game.draw();
     audio.audio;
     requestAnimationFrame(sizeScene);
@@ -3081,6 +3115,7 @@
     guideUI(false);
     // Keep fullscreen active when returning to level selection.
     resetPasswordQueue();
+    tokyo.releaseLater();
     game=null;stage.style.transform='';stage.classList.remove('fever-active','inferno-active');$('app').classList.remove('in-game');$('gameScreen').classList.add('hidden');$('menuScreen').classList.remove('hidden');
     $('resultOverlay').classList.add('hidden');
     reconcileCityUnlocks();
@@ -3097,7 +3132,7 @@
     if(portraitBlocked()||game?.phase==='settling'||!isOpen(level))return;
     resetPasswordQueue();
     guideUI(false);
-    stage.style.transform='';lastHudText='';
+    stage.style.transform='';
     if(!endless){selected=level;selectedCity=Math.floor((level-1)/10);savePrefs();}
     $('menuScreen').classList.add('hidden');$('gameScreen').classList.remove('hidden');$('app').classList.add('in-game');
     $('gameScreen').classList.toggle('tokyo', illustratedCity(selectedCity));
@@ -3254,6 +3289,7 @@
     if(game && !portraitBlocked()){try{
       if(guide)guide.update(dt);
       else game.update(dt);
+      sizeBuffer();
       game.draw();
     }catch(e){console.error('Game error:',e);showMessage(tr('game.restart'),3500);game.phase='paused';}}
     requestAnimationFrame(frame);

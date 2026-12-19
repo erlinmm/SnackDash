@@ -167,3 +167,16 @@ test('last tour race survives reopening and stays scoped to player and build',()
   assert.equal(fox.rememberRace(4),false);
   assert.equal(owl.lastRace(),2);
 });
+
+test('light intensity is opt-in per player and deletion generation',()=>{
+  const db=memory(),fox=open(db);
+  assert.equal(fox.reducedLights(),false);
+  fox.setReducedLights(true);
+  assert.equal(open(db).reducedLights(),true);
+  fox.select('panda');
+  assert.equal(open(db).reducedLights(),false);
+  open(db).select('fox');
+  assert.equal(open(db).reducedLights(),true);
+  assert.ok(open(db).erase());
+  assert.equal(open(db).reducedLights(),false);
+});

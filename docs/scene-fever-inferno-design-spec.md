@@ -144,7 +144,7 @@ Current implementation can hitstop about 85 ms and shake more strongly. Those sh
 - If a burst overlaps an athlete number, clip/reposition it or draw the bib in a final foreground pass (without changing its hitbox).
 - City decorations must not impersonate runner bibs, labels or supplies.
 - Use existing 390×700 Canvas coordinates and preserve the viewport sizing code.
-- Respect prefers-reduced-motion: disable shake, high-speed sweep, flashes and excessive particle count while retaining clear state/score feedback.
+- Start with full effects. The per-player Reduce Light Effects switch softens strong sweeps, flashes and camera shake. Preserve character movement and clear state and score feedback.
 
 ## 9. Sound specification
 
@@ -206,7 +206,7 @@ Drive action effects from the same resolved hit, not by recalculating anything i
 | P1 | Ten city configurations, distinct static pavement/plant/furniture/landmark art | Ten city screenshots; geometric clip and supply/runner hitbox tests |
 | P2 | Correct layer order for scenery/light and number-bearing sprites | No darkened or obscured numbers; no scene geometry changes |
 | P3 | Fever warm ambience, throw trail, cheerful runner reward and HUD | Correct at combo 5, correct wrong-hit exit, sound-off test |
-| P4 | Inferno backdrop-only dimming, spotlights, trail, impact tiers, bounded shake | Correct at combo 10; T1/T2/T3 tier boundaries and reduced motion |
+| P4 | Inferno backdrop-only dimming, spotlights, trail, impact tiers, bounded shake | Correct at combo 10; T1/T2/T3 tier boundaries and both light settings |
 | P5 | Cross-city integration and QA | 10 cities × 3 states × 4 phone sizes; CI and Releases |
 
 ## 13. Acceptance tests

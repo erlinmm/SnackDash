@@ -364,7 +364,12 @@ def mega(page):
 def reduced_characters(page):
     # An old device setting and system reduction must not freeze the cast.
     page.emulate_media(reduced_motion='reduce')
-    assert page.evaluate("TourModes.calm() && !document.querySelector('#festivalMotion')")
+    assert page.evaluate("!TourModes.calm() && !document.querySelector('#festivalMotion')")
+    page.locator('#profileBtn').tap()
+    page.locator('#lightToggle').tap()
+    assert page.locator('#lightToggle').get_attribute('aria-checked')=='true'
+    page.locator('#profiles form button').tap()
+    assert page.evaluate("TourModes.calm()")
     page.evaluate("""()=>{
       window.bossTimes=[];
       const draw=SnackBossArt;
@@ -397,6 +402,11 @@ def reduced_characters(page):
             page.locator('.duelLane .arcAlt').last.tap()
     page.evaluate('Date.now=window.savedSeed')
     page.emulate_media(reduced_motion='no-preference')
+    assert page.evaluate("TourModes.calm()")
+    page.locator('#profileBtn').tap()
+    page.locator('#lightToggle').tap()
+    page.locator('#profiles form button').tap()
+    assert page.evaluate("!TourModes.calm()")
 
 
 def run(pw,engine,url):

@@ -214,6 +214,8 @@
       select:slot=>slots.includes(slot)&&write(base+'slot',slot),
       practice:()=>history(get('practice')||initial.practice),
       savePractice:d=>put('practice',history(d)),
+      reducedLights:()=>get('reducedLights')===true,
+      setReducedLights:value=>put('reducedLights',value===true),
       staff:()=>get('staff')||initial.staff,
       setStaff:value=>put('staff',value==='male'?'male':'female'),
       counters:()=>get('counters'),saveCounters:data=>put('counters',data)});

@@ -34,6 +34,13 @@ with sync_playwright() as p:
       for(let city=0;city<5;city++){
         const traffic=fresh(city);
         const initial=traffic.nextId;
+        const writes=new MutationObserver(()=>{});
+        writes.observe(document.getElementById('gameScreen'),{subtree:true,attributes:true,childList:true,characterData:true});
+        traffic.syncHUD();
+        writes.takeRecords();
+        for(let i=0;i<60;i++)traffic.syncHUD();
+        check(!writes.takeRecords().length,'unchanged HUD modified the DOM');
+        writes.disconnect();
         for(let i=0;i<500;i++){
           if(!traffic.throwing&&!traffic.pendingSupply){
             const r=traffic.runners.find(r=>traffic.onScreen(r)&&GameMath.matches(traffic.supplies.held.number,r.number));
@@ -92,7 +99,7 @@ with sync_playwright() as p:
         if(reason==='expiry')g.remaining=0;
         g.tickThrow(.14);check(!g.throwing&&!g.buffered,'stale '+reason);
       }
-      click('levelsBtn');click('contrastBtn');
+      click('levelsBtn');click('contrastBtn');click('lightToggle');
       check(SnackProfile.load().contrast,'contrast');
       const final=fresh(4);
       for(let combo of [0,5,10]){

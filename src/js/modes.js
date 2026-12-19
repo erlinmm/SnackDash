@@ -46,6 +46,8 @@
     if(!q)return;
     let board=q.board,selected=0,done=false;
     const {day,index,best}=q;
+    TourModes.art.prepare(null,'cards');
+    if(!panel.open)panel.addEventListener('close',TourModes.art.releaseLater,{once:true});
     screen(GameI18n.t('home.daily'),'puzzle');
     const tabRow=row('puzzleTabs');
     const tabs=[0,1,2].map(i=>{
@@ -134,13 +136,12 @@
       TourModes.chime(n,hit);
       const target=bibs[i].btn,art=target.querySelector('canvas'),now=performance.now();
       reactions[i]={start:now+80,action:!hit?'miss':n>=10?'inferno':n>=5?'fever':'catch'};
-      if(TourModes.calm())return;
       fx.toss(slots[selected].btn,art,null,hit?'hit':'miss',n,now);
       art.animate([{transform:'none'},
         {transform:hit?'translateY(9%) scale(1.19,.76)':'translateX(-10%) rotate(-7deg)',offset:.13},
         {transform:hit?'translateY(-15%) scale(.93,1.12)':'translateX(10%) rotate(7deg)',offset:.44},
         {transform:'none'}],{duration:330,delay:155});
-      target.animate([{boxShadow:'0 0 0 transparent'},
+      if(!TourModes.calm())target.animate([{boxShadow:'0 0 0 transparent'},
         {boxShadow:hit?'inset 0 0 24px #fff,0 0 0 4px #ffce38':'inset 0 0 20px #ff4646,0 0 0 3px #e13646',offset:.15},
         {boxShadow:'0 0 0 transparent'}],{duration:390,delay:145});
       if(hit){

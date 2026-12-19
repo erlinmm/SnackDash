@@ -41,6 +41,7 @@
       const next=afterClose;
       afterClose=null;
       cancelAnimationFrame(raf);cancelAnimationFrame(loading);active=null;
+      tokyo.releaseLater();
       panel.close();panel.replaceChildren();
       next?.();
     }
@@ -86,6 +87,7 @@
 
     function duel(city){
       if(!bosses[city])city=0;
+      tokyo.prepare(null,'cards');
       show('duel',t('Turf War','抢人大战'));
       const match=new Duel();
       let phase='ready',origin=0,elapsed=0,lastSecond=0,animation=-1;
@@ -118,7 +120,7 @@
           v.overlay(result,rematch(),()=>duel(city),
             teamName(v.team)+'  '+GameI18n.formatNumber(us)+'  –  '+GameI18n.formatNumber(them)+'  '+teamName(1-v.team)+t(' · Points',' · 得分'));
           word(v.time,'0');
-          if(!calm())v.celebrate(us>them);
+          v.celebrate(us>them);
         }
         audio.victory();
       }
@@ -211,7 +213,6 @@
               actor.action={ms,clip:!hit?'miss':streak>=10?'inferno':streak>=5?'fever':'catch'};
               animation=-1;
             }
-            if(calm())return;
             fx.toss(tray.at(held),actor.c.canvas,player,answer,streak,ms);
             if(answer!=='late')actor.c.canvas.animate([
               {transform:'none'},{transform:hit?'translateY(6%) scale(1.17,.76)':'translateX(-7%) rotate(-8deg)',offset:.13},
@@ -224,7 +225,7 @@
                 {delay:135,duration:280});
               if(mine||owner!==player){
                 const chip=mine?score:other;
-                chip.animate([{transform:'scale(1)'},{transform:'scale(1.09)',filter:'brightness(1.6)'},{transform:'scale(1)'}],
+                chip.animate([{transform:'scale(1)'},{transform:'scale(1.09)',filter:calm()?'none':'brightness(1.6)'},{transform:'scale(1)'}],
                   {duration:380,delay:120});
                 const stolen=owner!==null&&owner!==player;
                 const tag=el('strong','duelClaim',actor.btn,'+'+gain);
@@ -280,7 +281,7 @@
               lastSecond=digit;audio.countdown(digit);
               for(const v of views){
                 word(v.heading,String(digit));
-                if(!calm())v.heading.animate([{transform:'scale(2)'},{transform:'scale(1)'}],{duration:440});
+                v.heading.animate([{transform:'scale(2)'},{transform:'scale(1)'}],{duration:440});
               }
             }
           }else{
@@ -317,6 +318,7 @@
 
     function boss(city,stamps,debug){
       const ranked=!debug&&stamps===10;
+      tokyo.prepare(city,'boss');
       show('boss',t('Boss Rush','城市首领挑战'));
       const game=new Boss(city);
       const fighters=[
@@ -507,17 +509,17 @@
         const time=scene.sceneTime;
         scene.motionTime=time;
         scene.knockout=down?Math.min(1,since/DOWN):0;
-        scene.crowd=(down?1:scene.cheerFlash)*(still?.45:1);
+        scene.crowd=down?1:scene.cheerFlash;
         const stride=root.SnackBossArt.stride(city,time);
         const q=Math.min(1,age/340);
         const change=latest?(latest.hit?-1:1):0;
         const size=(.96+rank*.14)*Math.min(1.29,Math.max(.65,Math.pow(1.08,bulk-change*(1-q)**3)));
-        const travel=Math.max(0,Math.min(1,.17*arrival+.83*lane-(still?0:.0025*Math.sin(stride*2))));
+        const travel=Math.max(0,Math.min(1,.17*arrival+.83*lane-.0025*Math.sin(stride*2)));
         stage.dataset.action=down?'ko':entering?'entry':age<340?'impact':'run';
         drawBossFrame(c,scene,travel,(ctx,x,y,depth)=>{
           const scale=Math.min(1.28,Math.min((y-73)/225,.41+.62*depth)*size,(y-68)/222);
           const jump=Math.sin(Math.PI*q);
-          const recoil=jump*(latest?.hit?1:-.4)*(still?.25:1);
+          const recoil=jump*(latest?.hit?1:-.4);
           const fall=down?Math.min(1,Math.max(0,(age-110)/430)):0;
           const collapse=fall*fall*(3-2*fall);
           const fade=down?Math.max(0,Math.min(1,(DOWN-age)/200)):1;

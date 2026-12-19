@@ -1,5 +1,5 @@
 // All measurements are in the shared 390 × 700 portrait world.
-function createSeoulScene({ctx, images, firework, festivalTime, reducedMotion}) {
+function createSeoulScene({ctx, images, firework, festivalTime, reducedMotion, prepared=image=>image}) {
   const plates = [images.seoul_normal, images.seoul_fever, images.seoul_inferno];
   const costumes = [images.seoul_summer, images.seoul_sunset, images.seoul_night];
   // Match the two Tokyo dash trajectories. Perspective scales both paint
@@ -192,9 +192,9 @@ function createSeoulScene({ctx, images, firework, festivalTime, reducedMotion}) 
 
   function street(game, fallback) {
     const mode = game.inferno ? 2 : game.fever ? 1 : 0;
-    const t = mode ? festivalTime(game) : reducedMotion() ? 0 : game.sceneTime;
+    const t = mode ? festivalTime(game) : game.sceneTime;
     ctx.save();
-    const plate = plates[mode];
+    const plate = prepared(plates[mode]);
     const available = plate && (plate.naturalWidth ?? plate.width) > 0 && plate.complete !== false;
     if (available) ctx.drawImage(plate,0,0,390,700);
     else fallback();
@@ -267,7 +267,7 @@ function createSeoulScene({ctx, images, firework, festivalTime, reducedMotion}) 
     return grips[row][pose[frame]] || [166,139];
   }
   function volunteer(c,row,frame) {
-    const sheet = costumes[Math.floor(row/2)];
+    const sheet = prepared(costumes[Math.floor(row/2)]);
     const w = sheet.width/4;
     if (row >= 4) {
       // The gat extends above the halfway line. Split at the transparent

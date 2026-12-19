@@ -391,7 +391,7 @@ async def check_london(browser):
     assert await page.locator('#cityInvitationName').inner_text()=='LONDON'
     await page.evaluate("document.querySelector('#cityInvitationVisit').click()")
     for event in range(10):
-        # System reduction attenuates effects while retaining the throw.
+        # Device settings must not alter crowd movement or the throw.
         await page.emulate_media(reduced_motion='reduce' if event==1 else 'no-preference')
         await page.evaluate("""event=>{
           document.querySelectorAll('#tokyoStaff button')[event%2].click();
@@ -404,9 +404,9 @@ async def check_london(browser):
           // Inspect the foreground canvas as well as the final screen. A
           // runner sprite also appears in the shadow mask before its body.
           const proto=CanvasRenderingContext2D.prototype;
-          const draw=proto.drawImage, grad=c.createRadialGradient, text=c.fillText;
+          const draw=proto.drawImage, text=c.fillText;
           const normalGestures=new Set(), flagSizes=new Set(), athletes=new Set();
-          let poses, flags, lamps, fish, angel, front, fishLayer, mesh, layers, flightX;
+          let poses, flags, lamps, fish, angel, front, fishLayer, mesh, layers, flightX, beamLayer;
           const fabrics=new Set();
           const footTracks=new Map([[42,[]],[60,[]],[74,[]]]);
           let staffHeight, neighbourHeight, frontFans, overTable;
@@ -456,13 +456,15 @@ async def check_london(browser):
             }
             if(this.canvas.width===216 && this.canvas.height===100 && img.width!==1152)
               athletes.add(img);
+            if(img.width===160 && img.height===160 && a[2]>60 && a[2]<180)lamps++;
+            if(img.width===160 && img.height===256)beamLayer=this.canvas;
             if(this===c){
+              if(img===beamLayer){layers.push('shaft');beamLayer=null;}
               if(img.width===1152 && img.height===768){
                 const m=c.getTransform();
                 if(!layers.includes('staff'))staffHeight=Math.hypot(m.c,m.d)*a[7]/unit;
                 layers.push('staff');
               }
-              if(img.width===160 && img.height===256)layers.push('shaft');
               if(a[0]===58 && a[1]===235 && a[2]===92 && a[3]===101)layers.push('table');
               if(athletes.has(img))layers.push('runner');
               if(img.width===1792 && a[1]>=1536){
@@ -484,15 +486,12 @@ async def check_london(browser):
             }
             text.call(c,value,x,y,...args);
           };
-          c.createRadialGradient=function(...args){
-            if(args[5]>30 && args[5]<90)lamps++;
-            return grad.apply(c,args);
-          };
+
           try {
             for(let k=0;k<=10;k++){
               const samples=[], gestures=[];
               for(const dt of [.07,.36]){
-                g.sceneTime+=event===1 ? dt*2.5 : dt;
+                g.sceneTime+=dt;
                 fabrics.clear();frontFans=0;overTable=false;staffHeight=neighbourHeight=0;
                 poses=[];flags=[];lamps=fish=angel=0;flagSizes.clear();layers=[];athletes.clear();
                 g.draw();
@@ -509,7 +508,7 @@ async def check_london(browser):
                 if(k<5)normalGestures.add(poses.join(','));
                 if(k===5 && normalGestures.size<3)throw Error('Static Normal spectators');
                 if(k===10 && fishLayer!==front)throw Error('Fish outside foreground');
-                if(k===10 && lamps<6)throw Error('Missing light pools');
+                if(k===10 && lamps<12)throw Error('Missing light pools');
                 if(k===10 && (fish<.8 || angel<.5))
                   throw Error('Lanterns must span the street');
                 if(k===10 && (fabrics.size<4 || flagSizes.size<7))throw Error('Uniform flag sizes');
@@ -595,7 +594,7 @@ async def check_london(browser):
               throw Error('London flight '+flightX+' '+layers.join(','));
             if(layers.indexOf('reply')<0 || layers.indexOf('reply')>=layers.indexOf('bib'))
               throw Error('Speech over bib '+layers.join(','));
-          } finally {proto.drawImage=draw;c.fillText=text;c.createRadialGradient=grad}
+          } finally {proto.drawImage=draw;c.fillText=text}
           // Complete the flight and follow an individual around Regent Street.
           g.tickThrow(.8);
           g.fever=event%3>0;g.inferno=event%3===2;
@@ -932,7 +931,10 @@ async def check_city_mode_rendering(browser):
     assert all(abs(c['hand']['y']-(c['y']-26*.64))<.01 for c in actor_scenes)
     # A wide sample of pavements should not all look identical.
     assert len(set(paints))>=5,paints
-    # Reduced motion must not move the stage during a mega hit.
+    # The player's lower-light setting also suppresses the stage shake.
+    await page.locator('#profileBtn').click()
+    await page.locator('#lightToggle').click()
+    await page.locator('#profiles form button').click()
     await page.locator('.city-stop').nth(0).click()
     await page.locator('#startBtn').click()
     await page.emulate_media(reduced_motion='reduce')
@@ -1474,7 +1476,7 @@ async def check_tokyo_camera(browser, preference):
     }""")
     assert frames[1:3] == [list(range(8))] * 2, frames
     # The left lane returns to its forward-facing cycle after the glance.
-    assert frames[0] == list(range(8)) if preference == 'reduce' else len(frames[0]) >= 2, frames
+    assert len(frames[0]) >= 2, frames
     assert frames[9] == list(range(8)), frames
     await page.close()
 
@@ -1616,7 +1618,7 @@ async def check_tokyo_runner_actions(browser):
       const draw = ctx.drawImage.bind(ctx);
       ctx.drawImage = (image, ...args) => {
         const [x,y,w,h] = args;
-        if (image.naturalWidth === 1728 && w === 216 && h === 224)
+        if (image.width === 1728 && w === 216 && h === 224)
           cells.add(y / h * 8 + x / w);
         draw(image, ...args);
       };
@@ -1739,7 +1741,7 @@ async def main():
         await check_localized_canvas(browser)
         print('Localized Canvas transitions, celebrations and glyph fitting passed')
         await check_city_mode_rendering(browser)
-        print('Ten city / three-mode rendering and reduced motion passed')
+        print('Ten city / three-mode rendering and player light setting passed')
         await browser.close()
 
 

@@ -91,16 +91,16 @@
       c.save();
       c.globalAlpha=1-q*q;
       const col=miss?'#ff8e76':'#7bfff5';
+      const u=Math.min(1,q*1.6);
+      const point=v=>[hand.x+(p.x-hand.x)*v,hand.y+(p.y-hand.y)*v-Math.sin(v*Math.PI)*52];
       if(!still){
         c.lineCap='round';
-        const u=Math.min(1,q*1.6);
-        const point=v=>[hand.x+(p.x-hand.x)*v,hand.y+(p.y-hand.y)*v-Math.sin(v*Math.PI)*52];
         c.beginPath();
         for(let i=0;i<=10;i++)c.lineTo(...point(Math.max(0,u-(10-i)*.05)));
         c.strokeStyle='#4625a8aa';c.lineWidth=8;c.stroke();
         c.strokeStyle=col;c.lineWidth=3;c.stroke();
-        if(u<1)item(supply,...point(u),29,u*4);
       }
+      if(u<1)item(supply,...point(u),29,u*4);
       c.translate(p.x,p.y);c.strokeStyle=col;c.lineWidth=3;
       ring(c,still?24:14+q*38);
       c.restore();
