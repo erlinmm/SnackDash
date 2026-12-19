@@ -16,7 +16,7 @@
   class EndlessClock {
     constructor(){this.reset(0);}
     reset(combo){
-      this.left=combo>=100?2:combo>=70?2.5:combo>=40?3:combo>=20?3.5:combo>=10?4:combo>=5?5:6;
+      this.left=Math.max(30,80-combo)/10;
       this.last=null;
     }
     tick(now,available){
@@ -101,12 +101,13 @@
       }
       r.previous=r.number;
       r.number=transformRunnerNumber(r.number,n);
+      const multiplier=r.owner===null?1:r.owner===team ? 0.5 : 2;
       r.owner=team;
       r.changed=ms;
       // Duel runners never leave the board. Use the tour's base points
       // without compounding the same permanent runner's multiplier.
       const reward=root.GameMath.resolveHit(side.combo,side.combo>=5,0,true);
-      side.points+=reward.delta;
+      side.points+=reward.delta*multiplier;
       side.combo=reward.combo;
       side.hits++;
       const options=this.options();
@@ -122,13 +123,16 @@
     }
   }
 
-  // Twelve or more prime factors leave room to actually play in Inferno.
+  // Three short divisions share one clock and streak. All starting numbers
+  // divide 2^5 * 3^3 * 5 * 7. Stay in this set even after misses so that
+  // four distinct snacks always fit without crossing three digits.
+  const bossBase=30240n;
   const bosses=[
-    {starts:[20736,31104,34560,51840],seconds:42},
-    {starts:[48384,72576,86400,77760],seconds:41},
-    {starts:[82944,93312,69120,103680],seconds:40},
-    {starts:[96768,145152,129600,155520],seconds:39},
-    {starts:[165888,186624,138240,207360],seconds:38}
+    {starts:[36,40,48,60],seconds:34},
+    {starts:[54,60,72,84],seconds:33},
+    {starts:[72,84,90,96],seconds:32},
+    {starts:[90,96,108,120],seconds:31},
+    {starts:[108,120,126,140],seconds:30}
   ];
   const factors=n=>{
     let count=0;
@@ -140,7 +144,9 @@
       const config=bosses[city];
       this.rng=rng;
       this.city=city;
-      this.number=BigInt(pick(config.starts,rng));
+      this.rounds=shuffle(config.starts,rng).slice(0,3).map(BigInt);
+      this.round=0;
+      this.number=this.rounds[0];
       this.duration=config.seconds*1000;
       this.next=0;this.hits=0;this.misses=0;this.combo=0;this.maxCombo=0;
       this.outcome=null;
@@ -150,10 +156,15 @@
     get inferno(){return this.combo>=10;}
     deal(){
       const yes=[],no=[];
-      for(const n of [...pool,13])(this.number%BigInt(n)===0n?yes:no).push(n);
+      for(const n of pool){
+        const product=this.number*BigInt(n);
+        if(this.number%BigInt(n)===0n)yes.push(n);
+        else if(product<=999n&&bossBase%product===0n)no.push(n);
+      }
       // Permit larger divisors when they still leave twelve possible hits
       // on a clean run. After a mistake, offer all routes back down to one.
-      const budget=this.hits+factors(this.number)-11;
+      const remaining=this.rounds.slice(this.round+1).reduce((sum,n)=>sum+factors(n),0);
+      const budget=this.hits+factors(this.number)+remaining-11;
       const legal=this.misses?yes:yes.filter(n=>factors(BigInt(n))<=budget);
       const count=Math.max(4-no.length,Math.min(legal.length,this.rng()<.37?2:1));
       this.slots=shuffle([...shuffle(legal,this.rng).slice(0,count),
@@ -173,9 +184,13 @@
         this.maxCombo=Math.max(this.maxCombo,this.combo);
       }else{this.misses++;this.combo=0;}
       this.next=ms+400;
-      if(this.number===1n)this.outcome='won';
-      else this.deal();
-      return {hit,before,n,after:this.number,index,at:ms};
+      const after=this.number;
+      if(after===1n){
+        if(this.round+1===this.rounds.length)this.outcome='won';
+        else this.number=this.rounds[++this.round];
+      }
+      if(!this.outcome)this.deal();
+      return {hit,before,n,after,index,at:ms};
     }
   }
   root.SnackArcadeRules=Object.freeze({EndlessClock,Mega,Boss,Duel,bosses,FREEZE_MS,RECHARGE,GRACE_MS,DUEL_MS});

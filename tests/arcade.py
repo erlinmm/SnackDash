@@ -111,6 +111,7 @@ def heat(page):
         page.evaluate("""([team,count,hit])=>{
           const side=document.querySelectorAll('.duelLane')[team];
           const all=s=>Array.from(side.querySelectorAll(s));
+          let total=0;
           for(let i=0;i<count;i++){
             window.testTime+=800;
             const snacks=all('.snack b').map(b=>+b.textContent);
@@ -118,7 +119,14 @@ def heat(page):
             const s=snacks.findIndex(n=>bibs.some(b=>GameMath.matches(n,b)===hit));
             if(s<0)throw Error('No suitable throw');
             const r=bibs.findIndex(b=>GameMath.matches(snacks[s],b)===hit);
+            const owner=all('.duelRunner')[r].dataset.owner;
+            const scale=owner===''?1:+owner===team?0.5:2;
             all('.snack')[s].click();all('.duelRunner')[r].click();
+            if(hit){
+              total+=scale*GameMath.resolveHit(i,i>=5,0,true).delta;
+              if(scale===2&&!all('.duelRunner')[r].querySelector('.duelSteal'))throw Error('Missing steal burst');
+              if(+all('.own')[0].textContent.split(' ').pop()!==total)throw Error('Wrong total');
+            }
           }
         }""",[team,count,hit])
         advance(page,800)
@@ -126,14 +134,14 @@ def heat(page):
     assert lanes.first.get_attribute('data-heat')=='fever'
     assert glowing(lanes.first.locator('.duelEffects'))
     assert not glowing(lanes.last.locator('.duelEffects'))
-    assert lanes.first.locator('.own').inner_text()=='Red 35'
+    red=lanes.first.locator('.own').inner_text()
     serve(1,10)
-    assert lanes.last.locator('.own').inner_text()=='Blue 365'
+    assert lanes.last.locator('.own').inner_text()==lanes.first.locator('.other').inner_text()
     assert lanes.first.get_attribute('data-heat')=='fever'
     assert lanes.last.get_attribute('data-heat')=='inferno'
     assert glowing(lanes.last.locator('.duelEffects'))
     serve(0,1,False)
-    assert lanes.last.locator('.other').inner_text()=='Red 35'
+    assert lanes.last.locator('.other').inner_text()==red
     assert lanes.first.get_attribute('data-heat')=='normal'
     assert not glowing(lanes.first.locator('.duelEffects'))
     assert lanes.last.get_attribute('data-heat')=='inferno'
@@ -171,7 +179,8 @@ def boss(page):
         original=victim.bounding_box()
         advance(page,4000)
         assert victim.bounding_box()['y']>original['y']
-        for k in range(18):
+        rounds=0
+        for k in range(24):
             value=int(number.text_content())
             if value==1:
                 break
@@ -184,16 +193,22 @@ def boss(page):
                 options.nth(i-1).tap()
                 assert held.inner_text()=='Hand '+str(n)
                 assert int(number.text_content())==value
-            if value==n and city==0:
+            if value==n and rounds==2 and city==0:
                 # The final throw is valid at one millisecond before timeout.
-                advance(page,42000-4000-700*k-1)
+                advance(page,34000-4000-700*k-1)
             victim.tap(force=True)
             advance(page,220)
             assert int(number.text_content())==value
             advance(page,480)
-            assert int(number.text_content())==value//n
+            if value==n:
+                rounds+=1
+            if value==n and rounds<3:
+                assert 36<=int(number.text_content())<=140
+                assert f'{rounds+1}/3' in page.locator('.bossName').inner_text()
+            else:
+                assert int(number.text_content())==value//n
             assert hud.get_attribute('data-mode')==('inferno' if k>=9 else 'fever' if k>=4 else 'normal')
-        assert k>=12
+        assert k>=12 and rounds==3
         advance(page,600)
         assert page.locator('.bossNotice h2').inner_text()=='Boss defeated!'
         page.locator('.bossNotice .arcAlt').tap()
@@ -230,7 +245,7 @@ def endless(page,engine):
       g.pause();window.testTime+=9000;g.update(.01);g.pause();g.update(.01);
       check(g.endless.left===now-2,'pause');
       shoot(true);
-      check(g.combo===1&&g.endless.left===6,'free flight time');
+      check(g.combo===1&&g.endless.left===7.9,'free flight time');
       shoot(true);
       check(g.score>g.combo&&g.combo===2,'points exceed chain');
       check(document.querySelector('#hudScore').textContent===String(g.score),'live points');
@@ -245,7 +260,7 @@ def endless(page,engine):
     page.evaluate("""()=>{
       const g=SnackDashDebug.getGame();
       if(!g.endless||g.combo!==0)throw Error('retry');
-      g.phase='playing';g.update(.05);window.testTime+=6001;g.update(.05);
+      g.phase='playing';g.update(.05);window.testTime+=8001;g.update(.05);
     }""")
     assert 'Time’s up!' in page.locator('#modePanel').inner_text()
     page.locator('#modePanel .modeHead button').tap()
@@ -272,7 +287,7 @@ def endless(page,engine):
             if(r)g.launch(r);
           }
         }
-        if(g.combo!==125||g.endless.left!==2||g.sceneTime<=60||g.rules.saveTour||g.canCast())
+        if(g.combo!==125||g.endless.left!==3||g.sceneTime<=60||g.rules.saveTour||g.canCast())
           throw Error('Unexpected endurance state for city '+city);
         document.getElementById('levelsBtn').click();
       }

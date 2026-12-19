@@ -139,7 +139,8 @@
         }
         if(answer==='hit'){
           animation=-1;
-          v.message=before+(before>n?' ÷ ':' × ')+n+' = '+r.number+'  +'+(side.points-previous);
+          const bonus=owner===null?'':owner===team?'×0.5 ':t('STEAL ×2 ','抢夺 ×2 ');
+          v.message=bonus+before+(before>n?' ÷ ':' × ')+n+' = '+r.number+'  +'+(side.points-previous);
           audio.cardHit(side.combo,team);
         }else{
           const late=answer==='late';
@@ -226,7 +227,17 @@
                 const chip=mine?score:other;
                 chip.animate([{transform:'scale(1)'},{transform:'scale(1.09)',filter:'brightness(1.6)'},{transform:'scale(1)'}],
                   {duration:380,delay:120});
-                const tag=el('strong','duelClaim',actor.btn,mine||owner===null?'+'+gain:t('STEAL!','抢到！'));
+                const stolen=owner!==null&&owner!==player;
+                const tag=el('strong','duelClaim',actor.btn,'+'+gain);
+                if(stolen){
+                  const burst=el('span','duelSteal',actor.btn,'×2');
+                  burst.animate([
+                    {opacity:0,transform:'scale(.3) rotate(-24deg)'},
+                    {opacity:1,transform:'scale(1.25) rotate(6deg)',offset:.18},
+                    {opacity:1,transform:'scale(1) rotate(-9deg)',offset:.73},
+                    {opacity:0,transform:'translateY(-28%) scale(.9) rotate(-9deg)'}
+                  ],{delay:125,duration:720,fill:'both'}).onfinish=()=>burst.remove();
+                }
                 tag.animate([{opacity:0,transform:'translateY(0)'},{opacity:1,offset:.22},
                   {opacity:1,offset:.65},{opacity:0,transform:'translateY(-65%)'}],
                   {duration:570,delay:135,fill:'both'}).onfinish=()=>tag.remove();
@@ -318,7 +329,7 @@
       back.setAttribute('aria-label',home());
       const name=el('div','bossName',hud);
       el('small','',name,cityName(city)+'  /  '+(ranked?'BOSS RUSH':t('PRACTICE','试玩')));
-      el('strong','',name,bossName(city));
+      const title=el('strong','',name);
       const clock=el('b','bossClock',hud,game.duration/1000+'s');
       const stop=button(hud,'arcIcon pauseIcon','',pause);
       stop.setAttribute('aria-label',t('Pause','暂停'));
@@ -344,7 +355,7 @@
       const combo=el('span','',power);
       const footer=el('div','bossFooter',stage);
       const held=el('b','bossHeld',footer);
-      const status=el('span','bossMath',footer,t('Swap · Tap boss · Divide to 1','换补给 · 点首领 · 除到 1'));
+      const status=el('span','bossMath',footer,t('Divide to 1 three times','点首领投掷 · 三轮都除到 1'));
       status.setAttribute('role','status');
       const notice=el('div','bossNotice',stage);
       const heading=el('h2','',notice);
@@ -398,6 +409,7 @@
           btn.dataset.number=n;
           btn.setAttribute('aria-label',t('Swap to ','换成 ')+n);
         });
+        word(title,bossName(city)+'  '+(game.round+1)+'/'+game.rounds.length);
         word(value,String(game.number));
         value.style.fontSize=Math.min(8,53/String(game.number).length)+'cqw';
         target.setAttribute('aria-label',t('Throw at ','投向 ')+game.number);
@@ -428,7 +440,7 @@
         shot.hit=true;
         latest={...result,at:shot.at+410};
         const {hit,before,n,after}=latest;
-        word(status,before+(hit?' ÷ ':' × ')+n+' = '+after);
+        word(status,before+(hit?' ÷ ':' × ')+n+' = '+after+(after!==game.number?'  →  '+game.number:''));
         status.style.fontSize=Math.min(4.8,99/status.textContent.length)+'cqw';
         footer.dataset.hit=String(hit);
         if(!hit)audio.wrong();
@@ -557,7 +569,7 @@
       c.scale(2,2);
       el('b','',photo,'●  '+t('LIVE','现场'));
       el('p','',paper,body);
-      el('div','newsTip',paper,t('Swap snacks. Tap the boss. Divide down to 1.', '点补给换手，点首领投掷，除到 1 就赢。'));
+      el('div','newsTip',paper,t('Swap snacks. Tap the boss. Divide to 1 in all three rounds.', '点补给换手，点首领投掷，三轮都除到 1 就赢。'));
       const actions=el('div','newsActions',paper);
       const more=button(actions,'newsNext',invited?t('Open invitation','查看邀请函'):onExit?t('Continue','继续'):home(),close);
       button(actions,'newsPlay',t('Play Boss Rush','挑战首领')+'  ➜',()=>{

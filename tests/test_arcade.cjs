@@ -47,7 +47,7 @@ test('24 ÷ 6 vs 24 ÷ 8: losing a close tap preserves hand, streak and new numb
   }
   assert.equal(d.tap(1,0,210),'hit');
   assert.equal(d.runners[0].number,32);
-  assert.equal(d.score(1),676);
+  assert.equal(d.score(1),1352);
   assert.equal(d.score(0),1);
   assert.equal(d.tap(1,0,DUEL_MS),'blocked');
 });
@@ -58,16 +58,16 @@ test('duel totals survive a miss, a takeover and a reset streak',()=>{
     d.runners[0].number=24;
     d.sides[0].slots[0]=3;
     assert.equal(d.tap(0,0,i*300),'hit');
-    if(i===4)assert.equal(d.score(0),35);
+    if(i===4)assert.equal(d.score(0),18);
   }
-  assert.equal(d.score(0),365);
+  assert.equal(d.score(0),183);
   d.sides[1].slots[0]=2;
   assert.equal(d.tap(1,0,3000),'hit');
   d.sides[0].slots[0]=7;
   assert.equal(d.tap(0,0,3300),'miss');
   assert.equal(d.sides[0].combo,0);
-  assert.equal(d.score(0),365);
-  assert.equal(d.score(1),1);
+  assert.equal(d.score(0),183);
+  assert.equal(d.score(1),2);
   assert.equal(d.runners[0].owner,1);
 });
 
@@ -100,9 +100,10 @@ test('seven shared runners and independent hands retain a capture opportunity',(
       const [runner,n]=choices[Math.floor(rng()*choices.length)];
       d.choose(team,s.slots.indexOf(n));
       const before=d.score(team),combo=s.combo;
+      const scale=runner.owner===null?1:runner.owner===team?0.5:2;
       const answer=d.tap(team,d.runners.indexOf(runner),i*150);
       assert.notEqual(answer,'miss');
-      assert.equal(d.score(team),before+(answer==='hit'?resolveHit(combo,combo>=5,0,true).delta:0));
+      assert.equal(d.score(team),before+(answer==='hit'?scale*resolveHit(combo,combo>=5,0,true).delta:0));
     }
   }
 });
@@ -117,6 +118,7 @@ test('all five guardians remain solvable after misses, including the final equal
       const old=b.number,supply=b.slots[k];
       assert.equal(b.tap(k,ms).hit,false);
       assert.equal(b.number,old*BigInt(supply));
+      assert.ok(b.number<=999n);
       ms+=420;
     }
     while(!b.outcome){
@@ -124,8 +126,11 @@ test('all five guardians remain solvable after misses, including the final equal
       const k=b.slots.findIndex(n=>b.number%BigInt(n)===0n);
       assert.ok(k>=0);
       const old=b.number,supply=b.slots[k];
-      assert.equal(b.tap(k,ms).hit,true);
-      assert.equal(b.number,old/BigInt(supply));
+      const shot=b.tap(k,ms);
+      assert.equal(shot.hit,true);
+      assert.equal(shot.after,old/BigInt(supply));
+      if(shot.after===1n&&!b.outcome)assert.equal(b.number,b.rounds[b.round]);
+      else assert.equal(b.number,shot.after);
       ms+=420;
     }
     assert.equal(b.number,1n);
@@ -145,6 +150,9 @@ test('the table ends the challenge and extra taps cannot change the result',()=>
 test('all guardians allow both heat stages and reset on a miss',()=>{
   for(let i=0;i<5;i++)for(let k=0;k<80;k++){
     const b=new Boss(i,seededRandom(k));
+    assert.equal(b.duration,34000-1000*i);
+    assert.equal(new Set(b.rounds).size,3);
+    assert.ok(b.rounds.every(n=>n>=36n&&n<=140n));
     while(!b.outcome){
       const n=Math.max(...b.slots.filter(n=>b.number%BigInt(n)===0n));
       assert.equal(b.slots.length,4);
@@ -169,7 +177,7 @@ test('all guardians allow both heat stages and reset on a miss',()=>{
 
 test('endless time tightens only on hits and excludes unavailable periods',()=>{
   const clock=new SnackArcadeRules.EndlessClock();
-  for(const [hits,limit] of [[0,6],[4,6],[5,5],[10,4],[20,3.5],[40,3],[70,2.5],[100,2],[10000,2]]){
+  for(const [hits,limit] of [[0,8],[1,7.9],[5,7.5],[10,7],[20,6],[40,4],[49,3.1],[50,3],[51,3],[10000,3]]){
     clock.reset(hits);
     assert.equal(clock.left,limit);
     assert.equal(clock.tick(0,true),false);

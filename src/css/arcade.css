@@ -212,6 +212,12 @@ body:has(#arcade[open]){overflow:hidden;overscroll-behavior:none}
 .duelEffects{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 .duelClaim{position:absolute;right:0;top:17%;background:var(--plate);border:2px solid white;border-radius:8px;color:white;
  font:1000 clamp(12px,3.8cqw,25px)/1.2 system-ui;padding:0 4px;pointer-events:none;box-shadow:0 3px 5px #10193166;z-index:1}
+.duelSteal{position:absolute;left:0;top:1%;width:54%;height:48%;z-index:3;pointer-events:none;
+ display:grid;place-items:center;isolation:isolate;color:white;font:1000 italic min(7cqw,8cqh)/1 system-ui;
+ text-shadow:0 2px 0 #291348,1px -1px 0 #291348,-1px -1px 0 #291348;filter:drop-shadow(0 2px 2px #221039aa)}
+.duelSteal:before{content:"";position:absolute;inset:-9%;z-index:-1;
+ background:radial-gradient(ellipse,var(--plate) 35%,#ffb400 45%,#fff78c 66%);
+ clip-path:polygon(50% 0,59% 17%,84% 3%,80% 26%,100% 28%,87% 49%,100% 68%,77% 71%,79% 100%,54% 82%,35% 99%,29% 78%,3% 89%,15% 60%,0 47%,18% 36%,8% 10%,36% 21%)}
 .duelLane[data-heat=fever] .duelInfo b{background:#c6330f;color:#fff4a3;border-radius:9px;padding:0 .5em}
 .duelLane[data-heat=inferno] .duelInfo b{background:#59169a;color:#8bfff2;border-radius:9px;padding:0 .5em}
 .duelRibbon{position:absolute;top:-5%;width:1.6cqw;height:3cqw;border-radius:2px;pointer-events:none}
