@@ -601,10 +601,13 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
       canopy(t,amp,hit);
       lights(t,amp,hit,false);
     }
-    for (const {person,i} of rows) {
-      if (mode===2 || (i<crowd.length && (mode || person[5]))) fan(ctx,i,person,mode,t,1,hit);
+    // The bonus has its own pavement cast, including the distant families.
+    if (!game.bonus) {
+      for (const {person,i} of rows) {
+        if (mode===2 || (i<crowd.length && (mode || person[5]))) fan(ctx,i,person,mode,t,1,hit);
+      }
+      if (!mode) fan(ctx,crowd.length,leftFan,mode,t,1,hit);
     }
-    if (!mode) fan(ctx,crowd.length,leftFan,mode,t,1,hit);
     if (mode && amp) flecks(mode,t);
     ctx.restore();
   }

@@ -514,7 +514,7 @@
         const time=race*.001;
         scene.motionTime=scene.sceneTime;
         scene.knockout=down?Math.min(1,since/DOWN):0;
-        scene.crowd=down?1:scene.cheerFlash;
+        scene.crowd=down?0:latest&&!latest.hit?-scene.feverImpact:scene.cheerFlash;
         const stride=root.SnackBossArt.stride(city,time);
         const q=Math.min(1,age/340);
         const change=latest?(latest.hit?-1:1):0;

@@ -28,6 +28,7 @@ SOURCES = {
     '<!-- BUILD:MODES -->': ('src/js/modes.js', '<script>\n', '</script>'),
     '<!-- BUILD:ARCADE_RULES -->': ('src/js/arcade_rules.js', '<script>\n', '</script>'),
     '<!-- BUILD:MEGA_EFFECTS -->': ('src/js/mega_effects.js', '<script>\n', '</script>'),
+    '<!-- BUILD:AUDIENCE -->': ('src/js/audience.js', '<script>\n', '</script>'),
     '<!-- BUILD:PARADE -->': ('src/js/parade.js', '<script>\n', '</script>'),
     '<!-- BUILD:BEAR -->': ('src/js/bear.js', '<script>\n', '</script>'),
     '<!-- BUILD:BOSS_ART -->': ('src/js/boss_art.js', '<script>\n', '</script>'),

@@ -48,7 +48,7 @@ function SnackParade(sheet,london,prepared){
 
   // Mount the limbs on common pivots. Solve each elbow from its grip so
   // both hands stay on the shaft during the pull and the recovery.
-  function figure(c,row,city,phase,run,lean,crouch,grip,prop){
+  function figure(c,row,city,phase,run,lean,crouch,grip,prop,viewer){
     const y0=192*row,atlas=prepared(sheet);
     const cut=(x,y,w,h,dx,dy,dw,dh)=>c.drawImage(atlas,x,y0+y,w,h,dx,dy,dw,dh);
     function segment(x,y,u,v,sx,sw,sy,sh,w){
@@ -60,14 +60,37 @@ function SnackParade(sheet,london,prepared){
       const front=d*cycle,up=run*Math.max(0,front);
       const kx=d*16+up*17+crouch*d*12,ky=25+sink*.48-up*20;
       const ax=d*(17+crouch*11)+run*9*cos(phase)*d,ay=53-up*27;
-      segment(12*d,sink,kx,ky,174,36,1,66,29);
-      segment(kx,ky,ax,ay,218,28,4,59,23);
+      if(viewer){
+        const boot=city===2;
+        line(c,d*12,sink,kx,ky,ink,27);
+        line(c,kx,ky,ax,ay,ink,22);
+        const cloth=boot?'#384467':city===4?'#2e5b82':'#47395b';
+        line(c,12*d,sink,kx,ky,cloth,22);
+        line(c,kx,ky,ax,ay,boot?'#543949':cloth,17);
+        line(c,kx+2,ky,ax+2,ay,'#fff4c845',4);
+      }else{
+        segment(12*d,sink,kx,ky,174,36,1,66,29);
+        segment(kx,ky,ax,ay,218,28,4,59,23);
+      }
       c.save();c.translate(ax,ay);c.rotate(.12*d+up*.48);
-      cut(338,up>.48?132:70,40,49,-14,-11,29,31);c.restore();
+      if(viewer){
+        path(c,'M-10 -3Q0 -10 10 1Q24 1 23 15L-11 15Z',city===4?'#fdb13b':city===2?'#513846':'#5c4553');
+        line(c,-9,14,21,14,ivory,4);
+        line(c,4,2,13,4,'#ffdc998c',3);
+      }else cut(338,up>.48?132:70,40,49,-14,-11,29,31);
+      c.restore();
     }
     c.save();c.translate(0,sink);c.rotate(lean);
-    cut(0,0,164,183,-85,-hip[row],164,183);
-    jacket(c,city,row);
+    if(viewer){
+      viewer.clothes();
+      c.save();c.translate(0,-63);c.rotate(viewer.headTurn);c.translate(0,63);
+      cut(0,0,164,101,-85,-hip[row],164,101);
+      c.translate(row===9?-3:4,capLine[row]-hip[row]+6);viewer.headwear();
+      c.restore();
+    }else{
+      cut(0,0,164,183,-85,-hip[row],164,183);
+      jacket(c,city,row);
+    }
     if(city===3){
       // Peaked navy cap, reflective band and brass shield.
       c.save();c.translate(row===9?-3:4,capLine[row]-hip[row]);c.rotate(-.09);
@@ -81,53 +104,45 @@ function SnackParade(sheet,london,prepared){
       const [u,v]=grip(d),x=19*d,y=-46;
       const dx=u-x,dy=v-y,l=Math.max(1,Math.hypot(dx,dy));
       const bend=Math.sqrt(Math.max(0,39*39-l*l/4));
-      const kx=x+dx*.5-d*dy/l*bend,ky=y+dy*.5+d*dx/l*bend;
-      segment(x,y,kx,ky,258,28,1,55,24);
-      segment(kx,ky,u,v,298,28,5,53,25);
-      line(c,x,y,x+(kx-x)*.68,y+(ky-y)*.68,coats[city][row%3],21);
-      line(c,x+(kx-x)*.57,y+(ky-y)*.57,x+(kx-x)*.64,y+(ky-y)*.64,ivory,21);
+      const kx=x+dx*.5+d*(viewer?Math.abs(dy):-dy)*bend/l;
+      const ky=y+dy*.5+(viewer?Math.abs(dx):d*dx)*bend/l;
+      const sleeve=viewer?.suit.color||coats[city][row%3];
+      if(viewer){
+        line(c,x,y,kx,ky,ink,26);line(c,kx,ky,u,v,ink,21);
+        line(c,x,y,kx,ky,sleeve,22);
+        line(c,x+3,y,kx+3,ky,'#ffffff40',6);
+        line(c,kx,ky,u+(kx-u)*.18,v+(ky-v)*.18,sleeve,18);
+        c.save();c.lineCap='butt';
+        line(c,u+(kx-u)*.19,v+(ky-v)*.19,u+(kx-u)*.34,v+(ky-v)*.34,viewer.suit.band?gold:ivory,18);
+        c.restore();
+        oval(c,u,v,10.5,11,ink);
+        oval(c,u,v,8,9,['#ffca96','#ffc293','#965334','#ffc998','#b36d42','#ffcc9a',
+          '#ffd2a3','#ad6944','#e8a267','#ffcc99','#ffcb98','#904321'][row]);
+      }else{
+        segment(x,y,kx,ky,258,28,1,55,24);
+        segment(kx,ky,u,v,298,28,5,53,25);
+        line(c,x,y,x+(kx-x)*.68,y+(ky-y)*.68,sleeve,21);
+        line(c,x+(kx-x)*.57,y+(ky-y)*.57,x+(kx-x)*.64,y+(ky-y)*.64,ivory,21);
+      }
       prop?.(d,u,v);
     }
+    viewer?.accessory();
     c.restore();
   }
 
-  function spectator(c,city,x,y,k,i,facing,t,beat,cheer,wave,props){
-    const phase=t*(3.2+i%3*.39)+i*2.17+facing, pulse=sin(phase);
-    const jump=city===3?0:Math.max(0,pulse)**3*4+wave*13+cheer*4;
-    const row=(i*5+city*3+(facing===1?2:0))%12;
+  function officer(c,x,y,k,i,facing,t){
+    const phase=t*(3.2+i%3*.39)+i*2.17+facing,pulse=sin(phase);
+    const row=(i*5+9+(facing===1?2:0))%12;
     c.save();c.translate(x,y);c.scale(k*facing,k);
     oval(c,0,0,16,4,'#21143755');
-    c.translate(0,-jump);
-    if(city===2){
-      // The spectators already lining Regent Street have four cheering cels.
-      const pose=jump>4?3:pulse>.22?2:pulse>-.45?1:0;
-      c.drawImage(london,pose*192+25,(i%4)*192,142,192,-27,-77,55,79);
-      if(i%3===0){c.translate(13,-32);c.rotate(.36*pulse);props.flag();}
-    }else{
-      const drum=(city===0||city===1)&&i%4===1;
-      const police=city===3,raised=Math.min(1,(pulse+1)*.46+wave*.6);
-      c.translate(0,-21);c.scale(.304,.304);
-      figure(c,row,city,phase,0,.065*pulse,Math.max(0,-pulse)*.22,d=>{
-        if(drum)return [d*48,-45+17*sin(beat*2+i)*d];
-        if(police)return d>0?[68,-54-39*pulse]:[-37,-8];
-        return [d*(55+16*cos(phase+d)), -30-68*raised+15*sin(phase+d)];
-      },(d,u,v)=>{
-        c.save();c.translate(u,v);c.scale(3,3);
-        if(drum){
-          line(c,0,0,-d*9,11,'#67271a',2);
-          oval(c,-d*9,11,2.3,2.3,ivory);
-        }else if(d>0){
-          c.rotate(.32*pulse);
-          if(police){
-            line(c,0,2,8,-21,ink,5);line(c,3,-6,8,-21,'#ff422e',4);line(c,5,-9,8,-20,'#ffebad',1);
-          }else if(city===0)props.fan();
-          else if(city===4)i%2?props.pinwheel():props.tulip(0,0,1,i);
-          else props.lantern(6,0,.6,i);
-        }
+    c.translate(0,-21);c.scale(.304,.304);
+    figure(c,row,3,phase,0,.065*pulse,Math.max(0,-pulse)*.22,
+      d=>d>0?[68,-54-39*pulse]:[-37,-8],(d,u,v)=>{
+        if(d<0)return;
+        c.save();c.translate(u,v);c.scale(3,3);c.rotate(.32*pulse);
+        line(c,0,2,8,-21,ink,5);line(c,3,-6,8,-21,'#ff422e',4);line(c,5,-9,8,-20,'#ffebad',1);
         c.restore();
       });
-      if(drum){c.translate(0,21);c.scale(2.5,2.5);props.drum(i);}
-    }
     c.restore();
   }
 
@@ -136,7 +151,7 @@ function SnackParade(sheet,london,prepared){
   ];
   function team(city){
     const members=[];
-    let serial=0;
+    let serial=0,shock=-2000;
     function join(slot,start,help=false){
       members.push({slot,start,help,row:(serial++*5+city*2)%12});
     }
@@ -144,6 +159,7 @@ function SnackParade(sheet,london,prepared){
     function impact(ms,hit,ko,won){
       const standing=members.filter(m=>m.fall==null);
       if(hit){
+        shock=ms;
         const victims=ko?standing:standing.slice(-1);
         for(const m of victims)m.fall=ms;
         if(ko&&!won){
@@ -168,42 +184,52 @@ function SnackParade(sheet,london,prepared){
         if(exit>=1){members.splice(i,1);continue;}
         const side=m.slot%2?1:-1;
         const [offset,dy,key]=stations[m.slot>>1];
-        const a=ms*.012+m.slot*2.4,arrive=ease(age/(m.help?565:460));
-        const tx=Math.min(368,Math.max(22,x+side*z*(offset+collapse*21)))+2*cos(a*.45);
+        const pace=ms*(.009+.00053*(m.row%5));
+        const a=pace+m.slot*2.4,arrive=ease(age/(m.help?565:460));
+        const tug=ease(.5+.5*sin(ms*.0056+m.slot*.65));
+        const brace=sin(PI*clamp((ms-shock-m.slot*12)/380));
+        const strain=arrive*(1-collapse);
+        const offsetStep=(tug*9-4+brace*9)*strain;
+        const tx=Math.min(368,Math.max(22,x+side*z*(offset+collapse*21+offsetStep)))+2*cos(a*.45);
         const ty=Math.min(680,y+dy*z);
         const lane=m.slot>>1;
         const origin=side<0?12+lane*9:378-lane*9;
         const u=origin+(tx-origin)*arrive+side*22*ease(exit*2);
         const v=ty+(1-arrive)*(Math.min(685,Math.max(335+lane*44,ty+44+lane*14))-ty)+exit*18;
-        group.push({m,u,v,side,a,arrive,exit,pin:pins[key+side]});
+        group.push({m,u,v,side,a,tug,brace,arrive,exit,pin:pins[key+side]});
       }
       group.sort((a,b)=>a.v-b.v);
-      for(const {m,u,v,side,a,arrive,exit,pin} of group){
-        const lean=collapse*.29+.09*sin(a)*arrive+.16*(1-arrive)-.12;
-        const fall=ease(exit*2.1);
-        const kneel=collapse*arrive;
-        const reach=-62-20*collapse+7*sin(a*.7);
+      for(const {m,u,v,side,a,tug,brace,arrive,exit,pin} of group){
         const pole=m.slot<2||m.slot===6||m.slot===7;
+        // Plant a foot before the heave, reach along the rope, then lean back.
+        const fall=ease((exit-.07)/.55);
+        const flail=sin(PI*clamp(exit/.67));
+        const kneel=arrive*clamp(collapse+.38*brace+.32*tug+.43*flail);
+        const lean=(.26-.5*tug)*(1-collapse)*arrive+.4*collapse-.27*brace+.24*(1-arrive);
+        const reach=pole?-67-20*tug-17*collapse:-52+21*tug-14*collapse;
+        const handX=73-26*tug;
         function grip(d){
-          if(d>0)return [62,reach-8];
-          if(!pole||!pin)return [30,reach+20];
+          if(d>0)return [handX,reach-8];
+          if(!pole||!pin)return [handX-26,reach+10];
           // Convert the joint to the leaning operator's local space.
           const m=c.getTransform().inverse();
           const px=pin[0]*c.canvas.width/390,py=pin[1]*c.canvas.height/700;
-          const dx=m.a*px+m.c*py+m.e-62,dy=m.b*px+m.d*py+m.f-reach+8;
+          const dx=m.a*px+m.c*py+m.e-handX,dy=m.b*px+m.d*py+m.f-reach+8;
           const k=33/Math.max(1,Math.hypot(dx,dy));
-          return [62-dx*k,reach-8-dy*k];
+          return [handX-dx*k,reach-8-dy*k];
         }
-        const size=z*(m.slot<2?.249:.285);
+        const size=z*(m.slot<2?.265:.301);
         const attached=arrive>.83&&exit<.2;
         c.save();c.globalAlpha=1-ease((exit-.65)/.35);
         oval(c,u,v,19*z,4*z,'#160f315e');
         c.save();c.translate(u,v);
         c.scale(-side*size,size);
-        c.translate(0,-68+47*fall);c.rotate(-1.47*fall);
+        c.translate(0,-68+47*fall-31*flail);
+        c.rotate(-1.43*fall-.32*flail);
+        const stride=(1-.81*kneel)*(1-.6*tug*arrive)+flail;
         let hand,lower;
-        figure(c,m.row,city,a,1-kneel,lean,kneel,
-          d=>fall?[d*68,-47-fall*32]:arrive<.83?[d*(39+18*cos(a)), -28+d*36*sin(a)]:grip(d),
+        figure(c,m.row,city,a,stride,lean,kneel,
+          d=>exit>.09?[d*(68-13*flail),-47-fall*32+d*flail*42]:arrive<.83?[d*(39+18*cos(a)), -28+d*36*sin(a)]:grip(d),
           (d,gx,gy)=>{
             if(!attached||d<0&&!pole)return;
             const f=c.getTransform();
@@ -222,7 +248,9 @@ function SnackParade(sheet,london,prepared){
             line(c,bx,by,px,py,'#d48642',3.2*z);
             line(c,bx,by-1,px,py-1,'#ffdb96',1.1*z);
           }else{
-            const mx=(px+hx)*.5,my=(py+hy)*.5+z*(4+7*(1+sin(a*.51)))*(1-collapse);
+            const mx=(px+hx)*.5,my=(py+hy)*.5+z*(3+17*(1-tug))*(1-collapse);
+            // The loose end trails behind the pulling hand.
+            line(c,hx,hy,hx+side*12*z,hy+9*z,'#ac582c',3*z);
             c.beginPath();c.moveTo(hx,hy);c.quadraticCurveTo(mx,my,px,py);
             c.strokeStyle='#421e27';c.lineWidth=3.7*z;c.stroke();
             c.strokeStyle='#ffc766';c.lineWidth=1.9*z;c.stroke();
@@ -245,5 +273,6 @@ function SnackParade(sheet,london,prepared){
     }
     return {impact,paint,count:ms=>members.filter(m=>m.fall==null&&ms>=m.start).length};
   }
-  return {team,spectator};
+  const audience=SnackAudience(london,figure,{path,line,oval,ink,ivory,gold,clamp,ease});
+  return {team,officer,audience};
 }

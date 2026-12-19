@@ -209,10 +209,30 @@ test('a slow frame window trims particles, two healthy windows restore them',()=
   assert.equal(particles(64),64);
 });
 
-test('parade crews lose operators, cap reinforcements, and only regroup between forms',()=>{
+function parade(){
   const scope={};
-  require('node:vm').runInNewContext(require('node:fs').readFileSync(require.resolve('../src/js/parade.js'),'utf8'),scope);
-  const team=scope.SnackParade().team(0);
+  for(const name of ['audience','parade']){
+    const source=require('node:fs').readFileSync(require.resolve('../src/js/'+name+'.js'),'utf8');
+    require('node:vm').runInNewContext(source,scope);
+  }
+  return scope.SnackParade();
+}
+
+test('each puppet parade has distinct spectators on both sides with local performers',()=>{
+  const {cast}=parade().audience;
+  for(const [city,roles] of [[0,['fan','drum']],[1,['ribbon','lantern']],[2,['photo','horn','drum']],[4,['mill','flowers','guitar']]]){
+    const people=cast[city];
+    assert.equal(people.length,city===2?16:12);
+    assert.equal(new Set(people.map(p=>p.row)).size,people.length);
+    assert.ok(roles.every(role=>people.some(p=>p.role===role)));
+    for(const side of [-1,1])assert.ok(people.filter(p=>p.side===side).length>=5);
+    assert.ok(people.every(p=>p.y<300||p.x<90||p.x>300));
+  }
+  assert.equal(cast[3],undefined);
+});
+
+test('parade crews lose operators, cap reinforcements, and only regroup between forms',()=>{
+  const team=parade().team(0);
   assert.equal(team.count(0),6);
   team.impact(100,true,false,false);
   assert.equal(team.count(200),5);
