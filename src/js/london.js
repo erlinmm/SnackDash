@@ -107,7 +107,23 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
       ctx.restore();
     }
   }
+  // Keep only the current sky wash. All flags, spectators and lanterns
+  // still move independently over this static full-resolution plate.
+  let plate,plateMode;
   function backdrop(mode) {
+    const {width,height}=ctx.canvas;
+    if (!plate || plate.canvas.width!==width || plate.canvas.height!==height) {
+      plate=surface(width,height);
+      plate.setTransform(width/390,0,0,height/700,0,0);
+      plateMode=null;
+    }
+    if (plateMode!==mode) {
+      paintBackdrop(plate,mode);
+      plateMode=mode;
+    }
+    ctx.drawImage(plate.canvas,0,0,390,700);
+  }
+  function paintBackdrop(ctx,mode) {
     ctx.drawImage(streetArt,0,235,841,1475,0,0,390,700);
     ctx.fillStyle = ['#d2edff1f','#fa657226','#08073498'][mode];
     ctx.fillRect(0,0,390,700);
@@ -175,7 +191,7 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
 
   // A flag further up the street receives less of the warm shop light.
   // Tint the texture once, then reuse it through all of the cloth bends.
-  const clothAtDepth=[.55,.36,.18,0].map(shade=>{
+  const clothAtDepth=[.38,.27,.14,0].map(shade=>{
     const c=surface(240,120);
     c.drawImage(cloth,0,0);
     const tint=c.createLinearGradient(0,0,0,120);
@@ -237,33 +253,25 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
     ctx.restore();
   }
 
-  // [feet x, feet y, height, atlas row, cloth width, arrives in Normal].
-  // Deliberate gaps keep the phone box, staff's palm and table visible.
-  const crowd = [
-    [211,132,22,1,16],[202,136,25,2,0],[192,139,28,0,29,true],
-    [184,145,32,3,0],[176,150,35,1,23,true],[165,156,40,0,0],
-    [151,165,43,2,34],[140,174,47,3,0,true],[119,186,51,1,57],
-    [91,203,54,0,0,true],[74,220,60,3,33],[60,238,63,1,0,true],
-    [42,261,69,0,72,true],[17,285,78,3,0],
-    [104,192,51,3,32,true]
-  ];
-  const backRow = [
-    [187,130,25,3,16],[166,139,34,2,22],[149,149,41,1,49],
-    [136,161,48,0,0],[99,177,52,3,31],[73,196,60,2,68],
-    [44,227,58,1,22],[22,247,63,0,56]
-  ];
-
-  // The booth is baked into the pavement. Leave its footprint empty.
-  // Interleave both rows by ground contact, independent of the jump cycle.
+  // The four illustrated adults appear once each. Keep the foreground
+  // flag bearer separate for the moving runner mask and table overlap.
+  const neighbours=[[74,220,60,3,29],[60,238,63,1,0],[42,261,69,0,0]];
   const leftFan=[19,462,86,2,102];
-  const rows = crowd.map((person,i)=>({person,i}))
-    .concat(backRow.map((person,j)=>({person,i:crowd.length+1+j})))
-    .sort((a,b)=>a.person[1]-b.person[1]);
-  const feverFlags=new Set([4,8,12,14]);
+
+  // The small flags share the large flag's fabric and light falloff.
+  // Undo the hand scale so the cloth width is measured in street pixels.
+  function handFlag(c,person,phase,t,heat){
+    if(heat<person.flagHeat)return;
+    c.save();
+    const unit=216/(person.h*2.3);
+    c.scale(unit,unit);
+    flag(c,0,0,person.width,phase,1,person.y,t,false);
+    c.restore();
+  }
   function fan(ctx,i,person,mode,t,amp,hit) {
     const [x,y,h,row,size] = person;
     const phase = t*(2.3+.64*cos(3.94*i))+i*2.39;
-    const waving = mode===2 ? size>0 : mode===1 && (person===leftFan || feverFlags.has(i));
+    const waving = mode===2 ? size>0 : mode===1 && (person===leftFan || row===3);
     // Independent bursts, with a planted pause between hops.
     const period=1.31+.53*sin(19.3*i+1);
     const air=.255+.034*cos(8.2*i);
@@ -276,15 +284,18 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
       sin(PI*(elapsed-air)/.08) : 0;
     const cheer = hit>.1+(i%5)*.13;
     const clap = sin(phase*2.4);
+    const beat = (t*(1.48+.09*row)+i*.29)%1;
     // Hands down -> clap -> arms up -> clap. Avoid a static row of
-    // raised arms during a long combo, including on reduced-motion phones.
+    // raised arms during a long combo at either light level.
     const cycle=(t*(.77+.19*cos(i*4.1))+i*1.63)%4;
     let col;
     if (!mode) {
       col = cycle<.84 ? 0 : cycle<2.2 ? (clap>-.42?1:0) : cycle<3.1 ? 2 : 1;
       if (cheer && i%3!==0) col=2;
     } else {
-      col = clap>.18 || (cheer && sin(phase)>0) ? 2 : 1;
+      // Alternate claps and a wider arm sweep instead of holding the
+      // same cheer pose throughout a fast string of hits.
+      col = beat<.42 ? 1 : beat<.79 || cheer ? 2 : 0;
       if (jump>.48) col=3;
     }
     if (waving) col=2;
@@ -342,13 +353,40 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
     [402,176,197,382,'#ffbc63'],[390,288,110,508,'#897aff'],
     [18,373,138,507,'#18ebce'],[410,300,71,617,'#ff56bc']
   ];
-  const beams=new Map();
+  const beams=new Map(),pools=new Map();
+  function poolTexture(color) {
+    if (!pools.has(color)) {
+      const c=surface(160,160);
+      const pool=c.createRadialGradient(80,80,0,80,80,80);
+      pool.addColorStop(0,color+'fa');
+      pool.addColorStop(.33,color+'c4');
+      pool.addColorStop(.63,color+'55');
+      pool.addColorStop(1,color+'00');
+      c.fillStyle=pool;
+      c.fillRect(0,0,160,160);
+      pools.set(color,c.canvas);
+    }
+    return pools.get(color);
+  }
   // Use the same boundary as the backdrop scanlines.
   const road=new Path2D();
   for(let y=horizon;y<=700;y++)road.lineTo(projectX(y,-1),y);
   for(let y=700;y>=horizon;y--)road.lineTo(projectX(y,1),y);
   road.closePath();
+  // Blend broad, soft beams at logical resolution. Each depth layer now
+  // needs a single screen blend on the high-DPI surface.
+  let wash;
   function lights(t,amp,hit,shafts) {
+    if (!wash) wash=surface(390,700);
+    wash.clearRect(0,0,390,700);
+    paintLights(wash,t,amp,hit,shafts);
+    ctx.save();
+    ctx.globalCompositeOperation='screen';
+    ctx.globalAlpha=amp<1?.45:1;
+    ctx.drawImage(wash.canvas,0,0,390,700);
+    ctx.restore();
+  }
+  function paintLights(ctx,t,amp,hit,shafts) {
     ctx.save();
     if (!shafts) ctx.clip(road);
     ctx.globalCompositeOperation='screen';
@@ -374,17 +412,12 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
       ctx.translate(x,y);
       ctx.rotate(.12*amp*sin(p));
       ctx.scale(1,.34+amp*.08*sin(p));
-      const pool=ctx.createRadialGradient(0,0,0,0,0,r);
-      pool.addColorStop(0,color+'fa');
-      pool.addColorStop(.33,color+'c4');
-      pool.addColorStop(.63,color+'55');
-      pool.addColorStop(1,color+'00');
+      const pool=poolTexture(color);
       ctx.globalAlpha=intensity;
-      ctx.fillStyle=pool;
-      ctx.fillRect(-r,-r,2*r,2*r);
+      ctx.drawImage(pool,-r,-r,2*r,2*r);
       ctx.globalAlpha=.24*intensity;
       ctx.scale(1.45,2.2);
-      ctx.fillRect(-r,-r,2*r,2*r);
+      ctx.drawImage(pool,-r,-r,2*r,2*r);
       ctx.restore();
     });
     ctx.restore();
@@ -444,28 +477,59 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
       }
     }
     const texture=image===fish ? fishMesh(art,frame) : image;
-    return {texture,halo:halo.canvas,banks};
+    // Rasterise these thousands of tiny bulbs once. Only the brightness
+    // of each circuit changes while the lantern moves.
+    const circuits=banks.map(bank=>{
+      const c=surface(Math.ceil(w/2),Math.ceil(h/2));
+      c.scale(c.canvas.width/w,c.canvas.height/h);
+      c.fillStyle='#fff8cb';
+      c.fill(bank);
+      return c.canvas;
+    });
+    const light=surface(circuits[0].width,circuits[0].height);
+    return {texture,halo:halo.canvas,circuits,light};
   }
 
   const lanterns=new Map();
+  // Run expensive wire detection separately for each lantern before
+  // Inferno. An immediate start still uses the same lazy path below.
+  let warming=false;
+  function prepare() {
+    if (warming || lanterns.size===2) return;
+    warming=true;
+    const pending=[images.london_angel,fish];
+    const next=()=>{
+      const image=pending.shift();
+      if (image.naturalWidth && !lanterns.has(image)) lanterns.set(image,wireLights(image));
+      if (pending.length) schedule();
+      else warming=false;
+    };
+    const schedule=()=>window.requestIdleCallback ? requestIdleCallback(next,{timeout:500}) : setTimeout(next,100);
+    schedule();
+  }
   function lantern(ctx,image,x,y,w,h,t,hit) {
     if (!lanterns.has(image)) lanterns.set(image,wireLights(image));
-    const {texture,halo,banks}=lanterns.get(image);
+    const {texture,halo,circuits,light}=lanterns.get(image);
+    // Combine the six LED circuits before rotating the lantern. Blending
+    // six large rotated masks over the near crowd is costly on phones.
+    light.clearRect(0,0,light.canvas.width,light.canvas.height);
+    light.globalCompositeOperation='lighter';
+    light.globalAlpha=.59+.11*sin(t*2)+.12*hit;
+    light.drawImage(halo,0,0,light.canvas.width,light.canvas.height);
+    circuits.forEach((bank,i)=>{
+      light.globalAlpha=.3+.7*(.5+.5*cos(t*4-i*PI/3))**3;
+      light.drawImage(bank,0,0);
+    });
     ctx.save();
     ctx.translate(x,y);
     ctx.scale(w/image.width,h/image.height);
     ctx.globalAlpha=image===fish ? 1 : .94;
     ctx.drawImage(texture,0,0);
     ctx.globalCompositeOperation='lighter';
-    ctx.globalAlpha=.59+.11*sin(t*2)+.12*hit;
-    ctx.drawImage(halo,0,0,image.width,image.height);
+    ctx.globalAlpha=1;
+    ctx.drawImage(light.canvas,0,0,image.width,image.height);
     ctx.globalAlpha=(image===fish ? .21 : .46)+.09*sin(t*2);
     ctx.drawImage(texture,0,0);
-    ctx.fillStyle='#fff8cb';
-    banks.forEach((bank,i)=>{
-      ctx.globalAlpha=.3+.7*(.5+.5*cos(t*4-i*PI/3))**3;
-      ctx.fill(bank);
-    });
     ctx.restore();
   }
 
@@ -532,10 +596,10 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
       canopy(t,amp,hit);
       lights(t,amp,hit,false);
     }
-    for (const {person,i} of rows) {
-      if (mode===2 || (i<crowd.length && (mode || person[5]))) fan(ctx,i,person,mode,t,amp,hit);
+    if (!game.bonus) {
+      for (let i=0;i<neighbours.length;i++)fan(ctx,i+10,neighbours[i],mode,t,1,hit);
+      if (!mode) fan(ctx,15,leftFan,mode,t,1,hit);
     }
-    if (!mode) fan(ctx,crowd.length,leftFan,mode,t,amp,hit);
     if (mode && amp) flecks(mode,t);
     ctx.restore();
   }
@@ -550,7 +614,7 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
     if (!front) front=surface(780,1400);
     front.setTransform(2,0,0,2,0,0);
     front.clearRect(0,0,390,700);
-    fan(front,crowd.length,leftFan,mode,t,amp,hit);
+    fan(front,15,leftFan,mode,t,1,hit);
 
     front.save();
     front.globalCompositeOperation='destination-out';
@@ -608,5 +672,5 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
     }
     c.restore();
   }
-  return {street,foreground,volunteer,palm,projectX,projectY,runnerX,bodyScale,depthRate,travelCost,approachLength,gateX,makePack,movePack,takeLeader,drawPack};
+  return {prepare,street,handFlag,foreground,volunteer,palm,projectX,projectY,runnerX,bodyScale,depthRate,travelCost,approachLength,gateX,makePack,movePack,takeLeader,drawPack};
 }

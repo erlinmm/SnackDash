@@ -31,11 +31,18 @@ function createAmsterdamScene({ctx:c,images,berlin,festivalMotion,festivalTime,f
       c.scale(z,z);c.drawImage(img,Math.floor(phase*8)*w,2*h,w,h,-96,-249,192,256);c.restore();
     }
   }
+  const halos=new Map();
   function halo(x,y,w,h,color,alpha){
-    c.save();c.globalAlpha*=alpha;c.translate(x,y);c.scale(w,h);
-    const grad=c.createRadialGradient(0,0,0,0,0,1);
-    grad.addColorStop(0,color);grad.addColorStop(1,'transparent');
-    c.fillStyle=grad;c.fillRect(-1,-1,2,2);c.restore();
+    let tile=halos.get(color);
+    if(!tile){
+      tile=document.createElement('canvas');
+      tile.width=tile.height=128;
+      const b=tile.getContext('2d'),grad=b.createRadialGradient(64,64,0,64,64,64);
+      grad.addColorStop(0,color);grad.addColorStop(1,'transparent');
+      b.fillStyle=grad;b.fillRect(0,0,128,128);
+      halos.set(color,tile);
+    }
+    c.save();c.globalAlpha*=alpha;c.drawImage(tile,x-w,y-h,2*w,2*h);c.restore();
   }
   // Local show clock starts with the first Inferno frame, independent of race time.
   const shows=new WeakMap();

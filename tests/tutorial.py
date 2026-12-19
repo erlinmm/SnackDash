@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 URL=(Path(__file__).resolve().parents[1]/'dist'/'tutorial.html').as_uri()
 with sync_playwright() as p:
     for engine,sizes in [(p.chromium,[(320,568),(800,1280)]),(p.webkit,[(390,844),(768,1024)])]:
-        binary=os.getenv('PLAYWRIGHT_CHROMIUM_EXECUTABLE') if engine==p.chromium else None
+        binary=os.getenv('PLAYWRIGHT_'+engine.name.upper()+'_EXECUTABLE') or None
         browser=engine.launch(executable_path=binary)
         for w,h in sizes:
             page=browser.new_page(viewport=dict(width=w,height=h),is_mobile=True,has_touch=True)

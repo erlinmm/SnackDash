@@ -84,6 +84,9 @@ with ThreadingHTTPServer(('127.0.0.1',0),handler) as server, sync_playwright() a
             assert finish(400,12,5)[0]=='regular'
             menu()
         assert page.evaluate('SnackDashDebug.getUnlockedCities()')==2
+        assert page.locator('.edition').get_attribute('data-city')=='0'
+        assert page.locator('#cityInvitationOverlay').is_hidden()
+        page.evaluate("document.querySelector('.newsNext').click()")
         page.evaluate("document.querySelector('#cityInvitationVisit').click()")
         start(1)
         assert finish(999,12,5)[0] is None

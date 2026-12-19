@@ -14,6 +14,7 @@ with sync_playwright() as p:
           Math.random=()=>0;Date.now=()=>7301;
           localStorage.setItem('snackDashSaveV2',JSON.stringify({sound:false,best:{1:1000}}))""")
         page.goto((dist/'Snack_Dash.html').as_uri())
+        assert page.evaluate('TourModes.art.preload(0)')
         page.select_option('#languageSelect',language)
         page.evaluate("""()=>{
           document.querySelector('#startBtn').click();

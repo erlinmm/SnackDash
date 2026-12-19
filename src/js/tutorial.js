@@ -19,7 +19,7 @@
     if(correct && state.last===id)state[state.helped?'assisted':'independent']=true;
     state.last=correct?id:null;
   }
-  function guide(g,{tr,audio,tokyo,calm}){
+  function guide(g,{tr,audio,tokyo}){
     const el=id=>document.getElementById(id);
     const target=g.makeRunner(30,355,0),decoy=g.makeRunner(33,270,.67);
     g.runners=[target,decoy];
@@ -55,10 +55,8 @@
     function update(dt){
       const slow=step===3?dt:dt*.58;
       g.sceneTime+=slow;
-      if(!calm()){
-        target.y=Math.min(step===3?478:401,target.y+slow*(step===3?95:6));
-        decoy.y=Math.min(315,decoy.y+slow*5);
-      }
+      target.y=Math.min(step===3?478:401,target.y+slow*(step===3?95:6));
+      decoy.y=Math.min(315,decoy.y+slow*5);
       const flight=g.throwing;
       if(flight && (flight.elapsed+=slow)>=.41){
         tokyo.impact(g,target,true,flight.supply);

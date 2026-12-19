@@ -110,12 +110,16 @@ function createBerlinScene({ctx:c, images, festivalMotion, festivalTime, firewor
     s.blend[mode]=1-s.blend[(mode+1)%3]-s.blend[(mode+2)%3];
     return s;
   }
-  function stripe(lane,color,width,start=236,end=701,offset=0) {
-    c.beginPath();
-    for(let y=start;y<=end;y+=4)c.lineTo(projectX(y,lane)+offset,y);
+  const stripes=new Map();
+  function stripe(lane,color,width) {
+    if(!stripes.has(lane)){
+      const path=new Path2D();
+      for(let y=236;y<=701;y+=4)path.lineTo(projectX(y,lane),y);
+      stripes.set(lane,path);
+    }
     c.strokeStyle=color;
     c.lineWidth=width;
-    c.stroke();
+    c.stroke(stripes.get(lane));
   }
   // Use the gate uplights and barrier lamps as shared anchors for the
   // atmospheric scattering and the corresponding streaks on the asphalt.

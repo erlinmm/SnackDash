@@ -12,6 +12,8 @@ python scripts/build_pwa.py dist/Snack_Dash.html site
 node --check site/sw.js
 python tests/portrait.py
 python tests/gameplay.py
+python tests/modes.py
+python tests/arcade.py
 python tests/rewards.py
 python scripts/build.py --stamps trial --output dist/stamps.html
 python scripts/build.py --stamps rollback --output dist/stamps-rollback.html

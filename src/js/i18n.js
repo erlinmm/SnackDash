@@ -80,8 +80,11 @@
     listeners.add(callback);
     return ()=>listeners.delete(callback);
   }
-  function formatNumber(value,options={}){
-    return new Intl.NumberFormat(currentLocale,options).format(value);
+  const integers=new Map();
+  function formatNumber(value,options){
+    if(options)return new Intl.NumberFormat(currentLocale,options).format(value);
+    if(!integers.has(currentLocale))integers.set(currentLocale,new Intl.NumberFormat(currentLocale));
+    return integers.get(currentLocale).format(value);
   }
   // Festival records will keep a real, immutable native name and an independent
   // player-language key. No machine-generated or invented event names.

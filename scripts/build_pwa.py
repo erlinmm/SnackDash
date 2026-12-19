@@ -1,4 +1,5 @@
 """Package a tested offline HTML build as an installable web app."""
+import base64
 import hashlib
 import json
 import sys
@@ -11,6 +12,23 @@ from pwa_icon import icon
 def package(source, site):
     site.mkdir(parents=True,exist_ok=True)
     page=source.read_text(encoding='utf-8')
+    # Extract the exact bytes from the verified offline artifact. Immutable
+    # names let a new build reuse unchanged sheets without mixing versions.
+    files = {}
+    art = site/'art'
+    art.mkdir(exist_ok=True)
+    def extract(match):
+        key, encoded = match.groups()
+        data = base64.b64decode(encoded, validate=True)
+        name = key+'-'+hashlib.sha256(data).hexdigest()[:20]+'.webp'
+        (art/name).write_bytes(data)
+        files[key] = './art/'+name
+        return ''
+    page = re.sub(r'<script type="application/octet-stream" id="sheet-(\w+)">data:image/webp;base64,([A-Za-z0-9+/=]+)</script>',extract,page)
+    marker = re.search(r'const sources = (\{"normal": [^;]+\});',page)
+    if not marker or set(json.loads(marker[1]))!=set(files):
+        raise ValueError('Incomplete game art in offline build')
+    page = page[:marker.start(1)]+json.dumps(files)+page[marker.end(1):]
     brand=json.loads(re.search(r'window.SnackBuild=Object.freeze\((.+?)\);',page)[1])['brand']
     if brand['iconSet']!='banana':
         raise ValueError('Unknown PWA icon set')
@@ -25,6 +43,7 @@ def package(source, site):
     client=(templates/'update.js').read_text(encoding='utf-8')
     css=(templates/'update.css').read_text(encoding='utf-8')
     worker=(templates/'sw.js').read_text(encoding='utf-8')
+    worker=worker.replace('/* WEBP_ASSETS */ []',json.dumps(list(files.values())))
     payload=(page+head+client+css+worker).encode('utf-8')
     version=hashlib.sha256(payload+b''.join((site/f).read_bytes() for f in ('manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','icon-maskable-512.png'))).hexdigest()[:16]
     meta=f'<meta name="snackdash-version" content="{version}">'

@@ -36,7 +36,7 @@ test('invalid V1, invalid V2, shadow recovery and repeat migration',()=>{
     assert.deepEqual(d.stamps,[2,3]);
     assert.equal(d.unlockedCities,8);
     assert.equal(d.sound,false);
-    assert.equal(d.festivalMotion,'gentle');
+    assert.equal(d.festivalMotion,undefined);
     assert.deepEqual(d.invitationsAcknowledged,[1,2]);
     assert.equal(store.staff(),'male');
     assert.equal(store.practice().facts['7x3'].successes,5);
@@ -53,7 +53,7 @@ test('two stale tabs retain high scores, stamps, read invitations and shared set
   const d=open(db).load();
   assert.deepEqual(d.best,{1:2000,2:1000,3:1030});
   assert.deepEqual(d.invitationsAcknowledged,[1,2]);
-  assert.equal(d.unlockedCities,3);assert.equal(d.sound,false);assert.equal(d.festivalMotion,'off');
+  assert.equal(d.unlockedCities,3);assert.equal(d.sound,false);assert.equal(d.festivalMotion,undefined);
 });
 test('profile isolation, preview separation, deletion generation blocks stale writes',()=>{
   const db=memory({snackDashSaveV2:'{"best":{"1":1200}}'}),a=open(db),old=open(db);
@@ -71,6 +71,22 @@ test('profile isolation, preview separation, deletion generation blocks stale wr
   b.select('fox');
   assert.deepEqual(open(db).load().best,{});
   assert.equal(open(db).staff(),'female');
+});
+test('city editions survive restarts, stay read across stale tabs and respect profile deletion',()=>{
+  const db=memory(),a=open(db),stale=open(db);
+  assert.equal(a.queueEdition(5),false);
+  assert.ok(a.queueEdition(0));
+  assert.ok(open(db).editionQueued(0));
+  assert.equal(open(db).editionRead(0),false);
+  assert.ok(a.readEdition(0)&&stale.queueEdition(0));
+  assert.ok(open(db).editionRead(0));
+  assert.equal(open(db,'preview:').editionRead(0),false);
+  assert.ok(a.select('panda'));
+  assert.equal(open(db).editionQueued(0),false);
+  assert.ok(a.erase());
+  assert.equal(stale.queueEdition(0),false);
+  assert.ok(open(db).select('fox'));
+  assert.equal(open(db).editionRead(0),false);
 });
 test('denied storage, quota and failed shadow readback preserve the old record',()=>{
   for(const kind of ['blocked','quota','corrupt']){
@@ -131,4 +147,36 @@ test('race records read live slots without creating inactive profiles or mixing 
   assert.equal(fox.recordsByLevel().device[3],undefined);
   assert.deepEqual(open(db).recordsByLevel().mine,{});
   assert.deepEqual(trial.recordsByLevel().device[1],{holder:'fox',score:5000});
+});
+
+test('last tour race survives reopening and stays scoped to player and build',()=>{
+  const db=memory(),fox=open(db);
+  assert.equal(fox.lastRace(),null);
+  assert.equal(fox.rememberRace(37),true);
+  for(const invalid of [0,101,1.5,'7',NaN])assert.equal(fox.rememberRace(invalid),false);
+  assert.equal(open(db).lastRace(),37);
+  assert.equal(open(db,'preview:').lastRace(),null);
+  fox.select('owl');
+  const owl=open(db);
+  assert.equal(owl.lastRace(),null);
+  owl.rememberRace(2);
+  owl.select('fox');
+  assert.equal(open(db).lastRace(),37);
+  assert.equal(fox.erase(),true);
+  assert.equal(open(db).lastRace(),null);
+  assert.equal(fox.rememberRace(4),false);
+  assert.equal(owl.lastRace(),2);
+});
+
+test('light intensity is opt-in per player and deletion generation',()=>{
+  const db=memory(),fox=open(db);
+  assert.equal(fox.reducedLights(),false);
+  fox.setReducedLights(true);
+  assert.equal(open(db).reducedLights(),true);
+  fox.select('panda');
+  assert.equal(open(db).reducedLights(),false);
+  open(db).select('fox');
+  assert.equal(open(db).reducedLights(),true);
+  assert.ok(open(db).erase());
+  assert.equal(open(db).reducedLights(),false);
 });

@@ -9,6 +9,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = {
     '<!-- BUILD:CSS -->': ('src/css/app.css', '<style>\n', '</style>'),
+    '<!-- BUILD:ARCADE_CSS -->': ('src/css/arcade.css', '<style>\n', '</style>'),
     '<!-- BUILD:CAPABILITIES -->': ('src/js/capabilities.js', '<script>\n', '</script>'),
     '<!-- BUILD:RULES -->': ('src/js/rules.js', '<script>\n', '</script>'),
     '<!-- BUILD:PROFILES -->': ('src/js/profile_store.js', '<script>\n', '</script>'),
@@ -20,14 +21,28 @@ SOURCES = {
     '<!-- BUILD:PROGRESS -->': ('src/js/progress.js', '<script>\n', '</script>'),
     '<!-- BUILD:PORTRAIT -->': ('src/js/portrait.js', '<script>\n', '</script>'),
     '<!-- BUILD:TUTORIAL -->': ('src/js/tutorial.js', '<script>\n', '</script>'),
+    '<!-- BUILD:DAILY -->': ('src/js/daily.js', '<script>\n', '</script>'),
+    '<!-- BUILD:COMBO_PUZZLES -->': ('src/js/combo_puzzles.js', '<script>\n', '</script>'),
+    '<!-- BUILD:PUZZLES -->': ('src/js/puzzles.js', '<script>\n', '</script>'),
+    '<!-- BUILD:CITY_MISSIONS -->': ('src/js/city_missions.js', '<script>\n', '</script>'),
+    '<!-- BUILD:MODES -->': ('src/js/modes.js', '<script>\n', '</script>'),
+    '<!-- BUILD:ARCADE_RULES -->': ('src/js/arcade_rules.js', '<script>\n', '</script>'),
+    '<!-- BUILD:MEGA_EFFECTS -->': ('src/js/mega_effects.js', '<script>\n', '</script>'),
+    '<!-- BUILD:AUDIENCE -->': ('src/js/audience.js', '<script>\n', '</script>'),
+    '<!-- BUILD:PARADE -->': ('src/js/parade.js', '<script>\n', '</script>'),
+    '<!-- BUILD:BEAR -->': ('src/js/bear.js', '<script>\n', '</script>'),
+    '<!-- BUILD:BOSS_ART -->': ('src/js/boss_art.js', '<script>\n', '</script>'),
+    '<!-- BUILD:BOSS_EVENTS -->': ('src/js/boss_events.js', '<script>\n', '</script>'),
+    '<!-- BUILD:HEAT_FX -->': ('src/js/heat_fx.js', '<script>\n', '</script>'),
+    '<!-- BUILD:ARCADE -->': ('src/js/arcade.js', '<script>\n', '</script>'),
     '<!-- BUILD:GAME -->': ('src/js/game.js', '<script>\n', '</script>'),
 }
 
 
-def tokyo_renderer() -> str:
+def tokyo_renderer(preview=False):
     renderer = (ROOT / 'src/js/tokyo.js').read_text(encoding='utf-8')
     images = {}
-    for name in ('normal', 'fever', 'inferno', 'station', 'table', 'rear', 'camera', 'blue', 'sakura',
+    for name in ('normal', 'fever', 'inferno', 'station', 'table', 'rear', 'camera', 'blue', 'sakura', 'runners',
                  'team0', 'team1', 'team2', 'team3', *(f'run{i}' for i in range(1, 12))):
         data = (ROOT / 'assets/tokyo' / f'{name}.webp').read_bytes()
         images[name] = 'data:image/webp;base64,' + base64.b64encode(data).decode('ascii')
@@ -50,7 +65,14 @@ def tokyo_renderer() -> str:
     full = (ROOT / 'src/js/illustrated_runner.js').read_text(encoding='utf-8')
     spec = json.loads((ROOT / 'assets/tokyo/blue.json').read_text(encoding='utf-8'))
     renderer = renderer.replace('/* BLUE_SPEC */ {}', json.dumps(spec))
-    return full + '\n' + renderer.replace('/* TOKYO_IMAGES */ {}', json.dumps(images))
+    # Keep large strings out of the JavaScript parser. Only the opening city's
+    # two sheets precede the game. Other data blocks are read on demand.
+    opening = ('amsterdam_street','amsterdam_team') if preview else ('normal','station')
+    def blocks(keys):
+        return ''.join(f'<script type="application/octet-stream" id="sheet-{k}">{images[k]}</script>\n' for k in keys)
+    manifest = dict.fromkeys(images, '')
+    code = full + '\n' + renderer.replace('/* TOKYO_IMAGES */ {}', json.dumps(manifest))
+    return code, blocks(opening), blocks(k for k in images if k not in opening)
 
 
 PROFILES = ('production', 'preview', 'full-tour')
@@ -90,7 +112,10 @@ def build(destination: Path, *, profile='production', brand='SnackDash', mode='t
             raise RuntimeError(f'Expected exactly one {marker} in template')
         content = (ROOT / filename).read_text(encoding='utf-8')
         if filename == 'src/js/game.js':
-            content = tokyo_renderer() + '\n' + content
+            renderer, first, rest = tokyo_renderer(profile=='preview')
+            content = renderer + '\n' + content
+            prefix = first + prefix
+            suffix += '\n' + rest
         if filename.endswith('.js') and '</script' in content.lower():
             raise RuntimeError(f'{filename} contains an unsafe script-closing sequence')
         page = page.replace(marker, f'{prefix}{content}{suffix}')

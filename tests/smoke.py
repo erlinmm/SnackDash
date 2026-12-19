@@ -243,6 +243,7 @@ async def check_seoul(browser):
         best:Object.fromEntries(Array.from({length:10},(_,i)=>[i+1,1000])),sound:false
     }))""")
     await page.reload()
+    assert await page.evaluate('i=>TourModes.art.preload(i)', 1)
     assert await page.locator('#cityInvitationName').inner_text()=='SEOUL'
     await page.locator('#cityInvitationVisit').click()
     # Sample both dashes before runners or UI can obscure the road.
@@ -327,7 +328,7 @@ async def check_seoul(browser):
         await page.locator('#startBtn').click()
         if event == 1:
             await page.locator('#pauseBtn').click()
-            assert await page.locator('#festivalMotion').inner_text() == 'Festival animation · Gentle'
+            assert await page.locator('#festivalMotion').count()==0
             await page.locator('#pauseBtn').click()
             await page.emulate_media(reduced_motion='no-preference')
         await page.evaluate("""event=>{
@@ -359,6 +360,9 @@ async def check_seoul(browser):
         if event == 9:
             assert await page.locator('#cityInvitationOverlay').is_hidden()
         if event == 10:
+            assert await page.locator('#cityInvitationOverlay').is_hidden()
+            assert await page.locator('.edition').get_attribute('data-city')=='1'
+            await page.locator('.newsNext').click()
             assert await page.locator('#cityInvitationName').inner_text()=='LONDON'
             await page.locator('#cityInvitationVisit').click()
             await page.locator('.city-stop').nth(1).click()
@@ -385,11 +389,11 @@ async def check_london(browser):
       }));
     }""")
     await page.reload()
+    assert await page.evaluate('i=>TourModes.art.preload(i)', 2)
     assert await page.locator('#cityInvitationName').inner_text()=='LONDON'
     await page.evaluate("document.querySelector('#cityInvitationVisit').click()")
     for event in range(10):
-        # System reduce selects gentle motion. The explicit Off control
-        # remains available for players who need a fully still background.
+        # Device settings must not alter crowd movement or the throw.
         await page.emulate_media(reduced_motion='reduce' if event==1 else 'no-preference')
         await page.evaluate("""event=>{
           document.querySelectorAll('#tokyoStaff button')[event%2].click();
@@ -402,9 +406,11 @@ async def check_london(browser):
           // Inspect the foreground canvas as well as the final screen. A
           // runner sprite also appears in the shadow mask before its body.
           const proto=CanvasRenderingContext2D.prototype;
-          const draw=proto.drawImage, grad=c.createRadialGradient, text=c.fillText;
+          const draw=proto.drawImage, text=c.fillText;
           const normalGestures=new Set(), flagSizes=new Set(), athletes=new Set();
-          let poses, flags, lamps, fish, angel, front, fishLayer, mesh, layers, flightX;
+          const adults=new Set(), children=new Set();
+          let portraits;
+          let poses, flags, lamps, fish, angel, front, fishLayer, mesh, layers, flightX, beamLayer;
           const fabrics=new Set();
           const footTracks=new Map([[42,[]],[60,[]],[74,[]]]);
           let staffHeight, neighbourHeight, frontFans, overTable;
@@ -414,6 +420,7 @@ async def check_london(browser):
           proto.drawImage=function(img,...a){
             if(img.width===768 && img.height===768){
               poses.push(a[0]);
+              adults.add(a[1]);
               const m=this.getTransform();
               if(this===c){
                 if(a[1]===384 && m.f/unit>220 && m.f/unit<400)throw Error('Duplicate purple spectator near booth');
@@ -426,6 +433,10 @@ async def check_london(browser):
               } else if(m.f/unit>223 && m.f/unit<270) {
                 neighbourHeight=Math.hypot(m.c,m.d)*a[7]/unit;
               }
+            }
+            if(this===c && img.width===384 && img.height===2304 && a[2]===164 && a[3]===101){
+              portraits++;
+              children.add(a[1]);
             }
             if(img.width===240 && img.height===120){
               const m=this.getTransform();
@@ -454,13 +465,15 @@ async def check_london(browser):
             }
             if(this.canvas.width===216 && this.canvas.height===100 && img.width!==1152)
               athletes.add(img);
+            if(img.width===160 && img.height===160 && a[2]>60 && a[2]<180)lamps++;
+            if(img.width===160 && img.height===256)beamLayer=this.canvas;
             if(this===c){
+              if(img===beamLayer){layers.push('shaft');beamLayer=null;}
               if(img.width===1152 && img.height===768){
                 const m=c.getTransform();
                 if(!layers.includes('staff'))staffHeight=Math.hypot(m.c,m.d)*a[7]/unit;
                 layers.push('staff');
               }
-              if(img.width===160 && img.height===256)layers.push('shaft');
               if(a[0]===58 && a[1]===235 && a[2]===92 && a[3]===101)layers.push('table');
               if(athletes.has(img))layers.push('runner');
               if(img.width===1792 && a[1]>=1536){
@@ -482,18 +495,18 @@ async def check_london(browser):
             }
             text.call(c,value,x,y,...args);
           };
-          c.createRadialGradient=function(...args){
-            if(args[5]>30 && args[5]<90)lamps++;
-            return grad.apply(c,args);
-          };
+
           try {
             for(let k=0;k<=10;k++){
               const samples=[], gestures=[];
               for(const dt of [.07,.36]){
-                g.sceneTime+=event===1 ? dt*2.5 : dt;
+                g.sceneTime+=dt;
+                adults.clear();children.clear();portraits=0;
                 fabrics.clear();frontFans=0;overTable=false;staffHeight=neighbourHeight=0;
                 poses=[];flags=[];lamps=fish=angel=0;flagSizes.clear();layers=[];athletes.clear();
                 g.draw();
+                if(poses.length!==4 || adults.size!==4 || portraits!==12 || children.size!==12)
+                  throw Error('Expected sixteen different London spectators '+[poses.length,adults.size,children.size]);
                 if(!poses.length || !!flags.length!==(k>=5) || !!fish!==(k>=10))
                   throw Error('Unexpected crowd, flags or lantern at '+k);
                 if(!neighbourHeight || staffHeight<neighbourHeight || staffHeight>1.21*neighbourHeight)
@@ -507,7 +520,7 @@ async def check_london(browser):
                 if(k<5)normalGestures.add(poses.join(','));
                 if(k===5 && normalGestures.size<3)throw Error('Static Normal spectators');
                 if(k===10 && fishLayer!==front)throw Error('Fish outside foreground');
-                if(k===10 && lamps<6)throw Error('Missing light pools');
+                if(k===10 && lamps<12)throw Error('Missing light pools');
                 if(k===10 && (fish<.8 || angel<.5))
                   throw Error('Lanterns must span the street');
                 if(k===10 && (fabrics.size<4 || flagSizes.size<7))throw Error('Uniform flag sizes');
@@ -593,7 +606,7 @@ async def check_london(browser):
               throw Error('London flight '+flightX+' '+layers.join(','));
             if(layers.indexOf('reply')<0 || layers.indexOf('reply')>=layers.indexOf('bib'))
               throw Error('Speech over bib '+layers.join(','));
-          } finally {proto.drawImage=draw;c.fillText=text;c.createRadialGradient=grad}
+          } finally {proto.drawImage=draw;c.fillText=text}
           // Complete the flight and follow an individual around Regent Street.
           g.tickThrow(.8);
           g.fever=event%3>0;g.inferno=event%3===2;
@@ -653,6 +666,7 @@ async def check_berlin(browser):
       SnackProfile.save(save);
     }""")
     await page.reload()
+    assert await page.evaluate('i=>TourModes.art.preload(i)', 3)
     assert await page.locator('#cityInvitationName').inner_text()=='BERLIN'
     await page.evaluate("document.querySelector('#cityInvitationVisit').click()")
     for event in range(10):
@@ -754,8 +768,19 @@ async def check_five_city_release(browser):
       const g=SnackDashDebug.getGame();
       g.score=1000;g.finish();g.showResults(true);
     }""")
+    # Clearing Seoul 10 first gives the paper without unlocking another city.
+    assert await page.locator('#resultPrimary').get_attribute('data-action')=='passport'
+    await page.locator('#resultPrimary').click()
+    assert await page.locator('.edition').get_attribute('data-city')=='1'
+    await page.locator('.newsNext').click()
+    await page.locator('#startBtn').click()
+    await page.evaluate('''() => {
+      const g=SnackDashDebug.getGame();
+      g.score=1000;g.finish();g.showResults(true);
+    }''')
     assert await page.locator('#resultPrimary').get_attribute('data-next')=='12'
     await page.locator('#backBtn').click()
+    assert await page.locator('.edition').count()==0
     assert await page.locator('#cityInvitationOverlay').is_hidden()
     assert await page.locator('#progressBadge').inner_text()=='11 / 50'
     saved = await page.evaluate("SnackProfile.load()")
@@ -812,6 +837,16 @@ async def check_city_invitation(browser):
     assert await page.evaluate('window.SnackDashDebug.getUnlockedCities()')==1
     await page.locator('#backBtn').click()
     assert await page.evaluate('window.SnackDashDebug.getUnlockedCities()')==2
+    assert await page.locator('#cityInvitationOverlay').is_hidden()
+    assert 'Sumo' in await page.locator('.edition h2').inner_text()
+    assert await page.evaluate('window.SnackDashDebug.getPendingInvitation()') is None
+    await page.reload()
+    assert await page.locator('.edition').is_visible()
+    assert await page.locator('#cityInvitationOverlay').is_hidden()
+    await page.locator('.newsPlay').click()
+    assert await page.locator('.bossStage').is_visible()
+    assert await page.locator('#cityInvitationOverlay').is_hidden()
+    await page.locator('.bossHud button').first.click()
     assert await page.locator('#cityInvitationOverlay').is_visible()
     assert await page.locator('#cityInvitationName').inner_text()=='SEOUL'
     assert 'Seoul Marathon Organising Committee' in await page.locator('#cityInvitationText').inner_text()
@@ -875,6 +910,7 @@ async def check_city_mode_rendering(browser):
         assert not await page.locator('#tokyoStaff').is_visible()
         await page.locator('#startBtn').click()
         assert await page.evaluate("() => {const g=SnackDashDebug.getGame();return [g.combo,g.maxCombo,g.fever,g.inferno]}")==[combo,combo,combo>=5,combo>=10]
+        await page.wait_for_function("TourModes.art.ready()")
         result=await page.evaluate("""(city) => {
           const g=window.SnackDashDebug.getGame();
           if(g.config.cityIndex!==city)throw Error('Wrong city scene');
@@ -909,7 +945,10 @@ async def check_city_mode_rendering(browser):
     assert all(abs(c['hand']['y']-(c['y']-26*.64))<.01 for c in actor_scenes)
     # A wide sample of pavements should not all look identical.
     assert len(set(paints))>=5,paints
-    # Reduced motion must not move the stage during a mega hit.
+    # The player's lower-light setting also suppresses the stage shake.
+    await page.locator('#profileBtn').click()
+    await page.locator('#lightToggle').click()
+    await page.locator('#profiles form button').click()
     await page.locator('.city-stop').nth(0).click()
     await page.locator('#startBtn').click()
     await page.emulate_media(reduced_motion='reduce')
@@ -1153,6 +1192,7 @@ async def check_tokyo_staff(browser):
       c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(v => v))""")
     await staff.locator('[value="female"]').click()
     await page.reload()
+    assert await page.evaluate('i=>TourModes.art.preload(i)', 0)
     assert await active.get_attribute('value') == 'female'
     assert await page.locator('.city-stop').nth(1).is_disabled()
     assert not await staff.is_visible()
@@ -1263,6 +1303,7 @@ async def check_illustrated_bibs(browser, city=0):
                                      is_mobile=True,has_touch=True,device_scale_factor=2)
         await page.add_init_script("window.requestAnimationFrame=()=>0; Math.random=()=>.875;")
         await page.goto(HTML.as_uri())
+        assert await page.evaluate('i=>TourModes.art.preload(i)', city)
         if city:
             await page.evaluate("i=>{SnackDashDebug.setDebug(true);document.querySelectorAll('.city-stop')[i].click()}", city)
         await page.evaluate("""() => {
@@ -1353,6 +1394,7 @@ async def check_tokyo_festival(browser, preference):
                                   is_mobile=True, has_touch=True, reduced_motion=preference)
     await page.add_init_script("window.requestAnimationFrame=()=>0; Math.random=()=>.875;")
     await page.goto(HTML.as_uri())
+    assert await page.evaluate('i=>TourModes.art.preload(i)', 0)
     result = await page.evaluate("""() => {
       document.querySelector('#startBtn').click();
       const g = SnackDashDebug.getGame();
@@ -1400,25 +1442,10 @@ async def check_tokyo_festival(browser, preference):
       const defaults = [moving(false), moving(true)];
       if (!beamDepth) throw Error('Missing default spotlight');
       g.pause();
-      if (!button.offsetWidth) throw Error('Missing festival control');
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) button.click();
-      g.pause();
-      if (button.offsetWidth) throw Error('Control covers the race');
-      const full = moving(true);
-      if (beamDepth < 685) throw Error('Beam misses foreground');
-      g.pause();
-      button.click();
-      g.pause();
-      const off = moving(true);
-      if (beamDepth || cityLights) throw Error('Beam remains with animation off');
-      return [...defaults, full, off];
+      if (button || document.querySelector('#festivalMotion')) throw Error('Obsolete motion setting');
+      return defaults;
     }""")
-    assert result == [[True, True, False, False], [True, True, True, False],
-                      [True, True, True, False], [False]*4], result
-    await page.reload()
-    await page.locator('#startBtn').click()
-    await page.locator('#pauseBtn').click()
-    assert 'Off' in await page.locator('#festivalMotion').inner_text()
+    assert result == [[True, True, False, False], [True, True, True, False]], result
     await page.close()
 
 
@@ -1428,6 +1455,7 @@ async def check_tokyo_camera(browser, preference):
     await page.add_init_script("""window.requestAnimationFrame=()=>0;
         Math.random=()=>.875; Date.now=()=>17290982012;""")
     await page.goto(HTML.as_uri())
+    assert await page.evaluate('i=>TourModes.art.preload(i)', 0)
     frames = await page.evaluate("""() => {
       const ctx = document.querySelector('#scene').getContext('2d');
       const draw = ctx.drawImage.bind(ctx);
@@ -1466,8 +1494,8 @@ async def check_tokyo_camera(browser, preference):
     }""")
     assert frames[1:3] == [list(range(8))] * 2, frames
     # The left lane returns to its forward-facing cycle after the glance.
-    assert frames[0] == list(range(8)) if preference == 'reduce' else len(frames[0]) >= 2, frames
-    assert frames[9] == ([0, 4] if preference == 'reduce' else list(range(8))), frames
+    assert len(frames[0]) >= 2, frames
+    assert frames[9] == list(range(8)), frames
     await page.close()
 
 
@@ -1482,7 +1510,7 @@ async def check_tokyo_roster(browser):
       const renderer = createTokyoRenderer({ctx, roundedRect:noop, label:noop,
         runnerScale:()=>1, runnerVisualOffset:()=>0, reducedMotion:()=>reduced,
         festivalMotion:()=>reduced?'gentle':'full'});
-      while (!renderer.ready()) await new Promise(resolve=>setTimeout(resolve,20));
+      if(!await renderer.preload(0))throw Error('Roster artwork unavailable');
       const runners = Array.from({length:13}, (_, id) => ({
         id, seed:id / 4, look:{genderPresentation:id<7?0:1}, speed:32, baseSpeed:32,
         laneIndex:0, y:200, number:24, successes:0
@@ -1601,6 +1629,7 @@ async def check_tokyo_runner_actions(browser):
     await page.add_init_script("""window.requestAnimationFrame=()=>0;
         Math.random=()=>.875; Date.now=()=>17290982012;""")
     await page.goto(HTML.as_uri())
+    assert await page.evaluate('i=>TourModes.art.preload(i)', 0)
     actions = await page.evaluate("""() => {
       const seen = [];
       const cells = new Set(), names = new Set();
@@ -1608,7 +1637,7 @@ async def check_tokyo_runner_actions(browser):
       const draw = ctx.drawImage.bind(ctx);
       ctx.drawImage = (image, ...args) => {
         const [x,y,w,h] = args;
-        if (image.naturalWidth === 1728 && w === 216 && h === 224)
+        if (image.width === 1728 && w === 216 && h === 224)
           cells.add(y / h * 8 + x / w);
         draw(image, ...args);
       };
@@ -1656,6 +1685,33 @@ async def check_tokyo_runner_actions(browser):
     await page.close()
 
 
+async def check_home_resume(browser):
+    page=await browser.new_page(viewport={'width':320,'height':568},reduced_motion='reduce')
+    await page.context.set_offline(True)
+    await page.add_init_script("Object.defineProperty(Element.prototype,'requestFullscreen',{value:undefined})")
+    await page.goto(HTML.as_uri())
+    label=page.locator('#launchText')
+    assert await label.text_content()=='Play'
+    await page.locator('.level-tile').nth(6).click()
+    await page.locator('#startBtn').click()
+    assert await page.evaluate("SnackProfile.lastRace()") == 7
+    await page.locator('#levelsBtn').click()
+    await page.locator('.level-tile').nth(2).click()
+    assert await label.text_content()=='Play'
+    await page.reload()
+    assert await label.text_content()=='Continue'
+    assert await page.locator('.level-tile').nth(6).get_attribute('aria-pressed')=='true'
+    await page.locator('#languageSelect').select_option('zh-Hans')
+    assert await label.text_content()=='继续巡回'
+    await assert_selection_fits(page,320,568)
+    for slot,event in [('panda',1),('fox',7)]:
+        await page.locator('#profileBtn').click()
+        async with page.expect_navigation():
+            await page.locator(f'#avatars button[value="{slot}"]').click()
+        assert await page.locator('.level-tile').nth(event-1).get_attribute('aria-pressed')=='true'
+    await page.close()
+
+
 async def main():
     async with async_playwright() as p:
         browser=await p.chromium.launch(headless=True, executable_path=os.environ.get('PLAYWRIGHT_CHROMIUM_EXECUTABLE') or None, args=['--no-sandbox'])
@@ -1688,6 +1744,7 @@ async def main():
         print('Tokyo staff portraits, persistence, localization and city scope passed')
         await check_installed_controls(browser)
         print('Installed app passed: portrait lock, no fullscreen buttons, Restart/Pause width')
+        await check_home_resume(browser)
         await check_fullscreen_flow(browser)
         print('Fullscreen flow passed: auto Serve fullscreen, portrait lock, level return')
         await check_five_city_release(browser)
@@ -1703,7 +1760,7 @@ async def main():
         await check_localized_canvas(browser)
         print('Localized Canvas transitions, celebrations and glyph fitting passed')
         await check_city_mode_rendering(browser)
-        print('Ten city / three-mode rendering and reduced motion passed')
+        print('Ten city / three-mode rendering and player light setting passed')
         await browser.close()
 
 

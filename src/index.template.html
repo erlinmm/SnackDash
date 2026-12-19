@@ -8,6 +8,7 @@
   <meta name="description" content="@@DISPLAY@@! A marathon aid-station maths game. Match runners with supplies and complete each support mission." data-i18n-content="app.description">
   <title>@@DISPLAY@@! V26 — Natural Arrivals & Learning Loops</title>
   <!-- BUILD:CSS -->
+  <!-- BUILD:ARCADE_CSS -->
 </head>
 <body>
   <main class="app" id="app">
@@ -43,26 +44,16 @@
           <option value="10">Inferno</option>
         </select>
       </div>
-      <div class="intro-card">
-        <div class="intro-copy">
-          <span class="eyebrow" data-i18n="intro.kicker">THE BIGGEST LITTLE SNACK TOUR</span>
-          <h1><span data-i18n="intro.line1">50 races.</span><br><em data-i18n="intro.line2">One snack hero!</em></h1>
-          <p data-i18n="intro.description">Five catches light FEVER. Ten ignite INFERNO!</p>
-          <div class="rules-chips">
-            <span data-i18n="intro.ruleModes">🔥 5 → FEVER · 10 → INFERNO!</span>
-            <span data-i18n="intro.ruleInferno">🪩 INFERNO Combo² × (Combo−9)!</span>
-            <span data-i18n="intro.ruleGoal">🏆 Goal 1,000 points</span>
-          </div>
+      <section class="tour-launch" aria-labelledby="selectedTitle">
+        <canvas id="tourArt" width="760" height="420" aria-hidden="true"></canvas>
+        <div class="launch-copy">
+          <span class="launch-label" data-i18n="home.tour">WORLD TOUR</span>
+          <h1 id="selectedTitle"></h1>
+          <small id="selectedMeta"></small>
         </div>
-        <div class="intro-illustration" aria-hidden="true">
-          <div class="road-streak a"></div><div class="road-streak b"></div>
-          <span class="intro-runner r1">🏃🏾‍♀️</span>
-          <span class="intro-runner r2">🏃🏻</span>
-          <span class="intro-snack">🍌<small>8</small></span>
-          <span class="intro-spark">✦</span>
-          <span class="intro-numbers">24 ÷ 8 = 3!</span>
-        </div>
-      </div>
+        <button class="btn btn-primary" id="startBtn" type="button" aria-describedby="selectedTitle"><span id="launchText"></span> <span aria-hidden="true">➜</span></button>
+      </section>
+
 
       <section class="instructions" aria-label="How to play" data-i18n-aria-label="intro.howToPlay">
         <div class="instruction"><span class="instruction-emoji">1️⃣</span><span data-i18n="instructions.step1">The staff member picks up supplies. Tap a table item to swap it with the one in hand.</span></div>
@@ -73,23 +64,25 @@
       <section class="tour-section" aria-label="World tour city map">
         <div class="section-header world-header">
           <div><span class="eyebrow" data-i18n="intro.tourKicker">✦ THE GREAT SNACK TOUR ✦</span><h2 data-i18n="intro.world">5 cities · 50 races</h2></div>
+          <nav id="homeModes">
+            <button id="dailyBtn" type="button" data-i18n="home.daily">Daily Combo Puzzle</button>
+            <button id="duelBtn" type="button" data-i18n="home.duel">Turf War</button>
+            <button id="endlessBtn" type="button" data-i18n="home.endless">Endless Combo</button>
+            <button id="bossBtn" type="button" data-i18n="home.boss">Boss Rush</button>
+          </nav>
           <div class="progress-badge" id="progressBadge">0 / 50</div>
         </div>
         <p class="world-subtitle" data-i18n="intro.worldSubtitle">More cities coming soon!</p>
         <div class="tour-map" id="cityMap" aria-label="Choose a marathon city" data-i18n-aria-label="intro.chooseCity"></div>
         <div class="passport-card" id="cityDetail" aria-label="Select a race" data-i18n-aria-label="intro.pickRace">
           <div class="passport-header">
-            <div class="passport-symbol" id="citySymbol">🌸</div>
+            <button class="passport-symbol" id="citySymbol" type="button">🌸</button>
             <div class="passport-title"><span class="eyebrow" id="cityCaption">CITY 01 / 10</span><h3 id="cityTitle">TOKYO</h3><p id="citySubtitle">Cherry Blossom Sprint</p></div>
             <div class="records" id="raceRecords" aria-live="polite"></div>
             <div class="passport-stamp" id="cityStamp">0 / 10<br>STAMPS</div>
           </div>
           <div class="event-label"><span data-i18n="intro.pickRace">CHOOSE YOUR RACE</span><span id="cityEventRange">01 — 10</span></div>
           <div class="level-grid" id="levelGrid"></div>
-          <div class="selection-bar">
-            <div class="selection-copy"><span id="selectedTitle">RACE 01</span><small id="selectedMeta">QUARTER MARATHON · 6 runners · 60 sec</small></div>
-            <button class="btn btn-primary" id="startBtn" type="button"><span data-i18n="intro.start">LET'S SERVE!</span> <span aria-hidden="true">➜</span></button>
-          </div>
         </div>
       </section>
       <p class="save-hint" data-i18n="intro.saveHint">🔒 Your city stamps and best scores are saved on this device.</p>
@@ -110,6 +103,8 @@
               <button type="button" value="male" aria-pressed="false" data-i18n-aria-label="tokyo.male" data-i18n-title="tokyo.male"><canvas width="100" height="100" aria-hidden="true"></canvas></button>
             </div>
       <button type="button" id="contrastBtn" aria-pressed="false">High contrast bibs</button>
+      <button type="button" id="lightToggle" role="switch" aria-checked="false" data-i18n="profile.lights">Reduce Light Effects</button>
+      <section id="citySkills"></section>
       <button type="button" id="clearCounts" data-i18n="profile.clear">Clear race counts</button>
       <button type="button" id="deleteProfile" data-i18n="profile.delete">Delete this player's data</button>
       <form method="dialog"><button data-i18n="profile.close">Close</button></form>
@@ -131,6 +126,7 @@
         <p data-i18n="help.repeat">Serve the same runner as many times as you can. Every extra supply brings a bigger reward.</p>
         <p data-i18n="help.combo">Keep your combo growing! The higher your combo, the bigger your rewards.</p>
         <p data-i18n="stamp.help"></p>
+        <p data-i18n="mega.help"></p>
         <h3 data-i18n="help.ready">Ready? Let the race begin!</h3>
       </div>
       <button class="btn btn-primary" id="howToPlayClose" type="button" data-i18n="intro.close">Close</button>
@@ -173,6 +169,7 @@
         <button class="small-btn pause-btn" id="pauseBtn" type="button" aria-label="Pause game" data-i18n-aria-label="game.pause"></button>
       </div>
       <div class="combo-panel" id="comboPanel" aria-live="off">
+        <span class="combo-lights" aria-hidden="true"></span>
         <div class="combo-indicator"><span id="comboIcon">⚡</span><strong id="comboValue"></strong></div>
         <div class="tier" id="feverTrack"><b id="feverLabel"></b><i></i></div>
         <div class="tier" id="infernoTrack"><b id="infernoLabel"></b><i></i></div>
@@ -211,6 +208,7 @@
       </div>
       <div class="game-control-strip">
         <div class="held-status"><span class="held-icon" id="heldIcon">💧</span><div><small data-i18n="hud.inHand">IN YOUR HAND</small><strong id="heldNumber">6</strong></div></div>
+        <button id="megaBtn" type="button" hidden></button>
         <div class="hand-rule"><strong data-i18n="hud.findMatch">Find a whole-number match!</strong><span id="matchHint" role="status" data-i18n="hud.tapRunner">Tap a runner to throw.</span></div>
       </div>
       <p class="game-footnote" data-i18n="instructions.footnote">5 Combo → Fever · 10 Combo → Inferno. Tap table items to swap. FEVER: Combo² × 3^(prior hits); INFERNO: Combo² × (Combo−9) × 4^(prior hits); misses end bonus mode without a penalty.</p>
@@ -236,6 +234,22 @@
   <!-- BUILD:PROGRESS -->
   <!-- BUILD:PORTRAIT -->
   <!-- BUILD:TUTORIAL -->
+  <dialog id="modePanel" aria-labelledby="modeTitle"></dialog>
+  <!-- BUILD:DAILY -->
+  <!-- BUILD:PUZZLES -->
+  <!-- BUILD:COMBO_PUZZLES -->
+  <!-- BUILD:CITY_MISSIONS -->
+  <!-- BUILD:MODES -->
+  <dialog id="arcade" aria-label="Snack Dash"></dialog>
+  <!-- BUILD:ARCADE_RULES -->
+  <!-- BUILD:MEGA_EFFECTS -->
+  <!-- BUILD:AUDIENCE -->
+  <!-- BUILD:PARADE -->
+  <!-- BUILD:BEAR -->
+  <!-- BUILD:BOSS_ART -->
+  <!-- BUILD:BOSS_EVENTS -->
+  <!-- BUILD:HEAT_FX -->
+  <!-- BUILD:ARCADE -->
   <!-- BUILD:GAME -->
 </body>
 </html>

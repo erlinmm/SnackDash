@@ -47,8 +47,7 @@ async def check(url, live, next_site):
         await second.locator('#startBtn').click()
 
         # Publish the next version while both races are open.
-        for f in next_site.iterdir():
-            shutil.copy2(f, live/f.name)
+        shutil.copytree(next_site, live, dirs_exist_ok=True)
         await page.evaluate('navigator.serviceWorker.getRegistration().then(r=>r.update())')
         await page.wait_for_function('async()=>!!(await navigator.serviceWorker.getRegistration()).waiting', timeout=20000)
         assert await page.locator('#pwaUpdatePanel').is_hidden()
@@ -90,7 +89,7 @@ async def check(url, live, next_site):
         await page.reload()
         assert await page.locator('meta[name="snackdash-version"]').get_attribute('content') == new
         await page.locator('#startBtn').click()
-        assert await page.locator('#scene').is_visible()
+        await page.locator('#scene').wait_for()
         assert not errors,errors
         await browser.close()
 

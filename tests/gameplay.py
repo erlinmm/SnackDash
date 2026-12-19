@@ -16,6 +16,8 @@ with sync_playwright() as p:
         localStorage.setItem('snackDashSaveV2',JSON.stringify({sound:false,best:{},
           unlockedCities:5,invitationsAcknowledged:[1,2,3,4]}));""")
     page.goto(HTML.as_uri())
+    # Each city is drawn and hit-tested within one synchronous simulation.
+    assert page.evaluate('async()=> (await Promise.all([0,1,2,3,4].map(i=>TourModes.art.preload(i)))).every(Boolean)')
     page.evaluate("""() => {
       const check=(ok,msg)=>{if(!ok)throw Error(msg)};
       const click=id=>document.getElementById(id).click();
@@ -34,6 +36,13 @@ with sync_playwright() as p:
       for(let city=0;city<5;city++){
         const traffic=fresh(city);
         const initial=traffic.nextId;
+        const writes=new MutationObserver(()=>{});
+        writes.observe(document.getElementById('gameScreen'),{subtree:true,attributes:true,childList:true,characterData:true});
+        traffic.syncHUD();
+        writes.takeRecords();
+        for(let i=0;i<60;i++)traffic.syncHUD();
+        check(!writes.takeRecords().length,'unchanged HUD modified the DOM');
+        writes.disconnect();
         for(let i=0;i<500;i++){
           if(!traffic.throwing&&!traffic.pendingSupply){
             const r=traffic.runners.find(r=>traffic.onScreen(r)&&GameMath.matches(traffic.supplies.held.number,r.number));
@@ -44,7 +53,7 @@ with sync_playwright() as p:
         }
         check(traffic.nextId>initial,'no entrants '+city);
         const g=fresh(city);
-        g.pause();check(document.querySelector('#festivalMotion').textContent.includes('Gentle'),'motion');
+        g.pause();check(!document.querySelector('#festivalMotion'),'motion');
         g.pause();g.score=999;g.remaining=1/60;tap(g);g.update(1/60);
         check(g.phase==='settling' && !g.finished,'early finish');
         const last=g.throwing;
@@ -92,7 +101,7 @@ with sync_playwright() as p:
         if(reason==='expiry')g.remaining=0;
         g.tickThrow(.14);check(!g.throwing&&!g.buffered,'stale '+reason);
       }
-      click('levelsBtn');click('contrastBtn');
+      click('levelsBtn');click('contrastBtn');click('lightToggle');
       check(SnackProfile.load().contrast,'contrast');
       const final=fresh(4);
       for(let combo of [0,5,10]){
@@ -122,6 +131,9 @@ with sync_playwright() as p:
         if missing==50:
             assert 'FIVE CITIES' in page.locator('#resultHeading').inner_text()
         page.evaluate("document.querySelector('#resultPrimary').click()")
+        assert page.evaluate('SnackDashDebug.getPendingInvitation()') is None
+        assert page.locator('.edition').get_attribute('data-city')==('0' if missing==2 else '4')
+        page.evaluate("document.querySelector('.newsNext').click()")
         assert page.evaluate('SnackDashDebug.getPendingInvitation()')==(1 if missing==2 else None)
         if missing==2:
             page.evaluate("document.querySelector('#cityInvitationLater').click()")

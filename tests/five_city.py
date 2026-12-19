@@ -23,11 +23,15 @@ async def matrix(browser, html):
       if(g.config.level!==40) throw Error('Expected race 40');
       g.score=1000;g.finish();g.showResults(true);
       document.querySelector('#backBtn').click();
+      if(SnackDashDebug.getPendingInvitation()!==null || document.querySelector('.edition')?.dataset.city!=='3')
+        throw Error('Berlin bear report should precede Amsterdam');
+      document.querySelector('.newsNext').click();
       if(SnackDashDebug.getPendingInvitation()!==4) throw Error('Missing Amsterdam invitation');
       document.querySelector('#cityInvitationVisit').click();
     }""")
     assert await page.evaluate('SnackDashDebug.getSelectedCity()') == 4
     for city in (4,0,1,2,3):
+        assert await page.evaluate('i=>TourModes.art.preload(i)',city)
         for event in range(10):
             level = city*10 + event + 1
             await page.evaluate("""([city,event,level])=>{
