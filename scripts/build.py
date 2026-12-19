@@ -28,6 +28,8 @@ SOURCES = {
     '<!-- BUILD:MODES -->': ('src/js/modes.js', '<script>\n', '</script>'),
     '<!-- BUILD:ARCADE_RULES -->': ('src/js/arcade_rules.js', '<script>\n', '</script>'),
     '<!-- BUILD:MEGA_EFFECTS -->': ('src/js/mega_effects.js', '<script>\n', '</script>'),
+    '<!-- BUILD:PARADE -->': ('src/js/parade.js', '<script>\n', '</script>'),
+    '<!-- BUILD:BEAR -->': ('src/js/bear.js', '<script>\n', '</script>'),
     '<!-- BUILD:BOSS_ART -->': ('src/js/boss_art.js', '<script>\n', '</script>'),
     '<!-- BUILD:BOSS_EVENTS -->': ('src/js/boss_events.js', '<script>\n', '</script>'),
     '<!-- BUILD:HEAT_FX -->': ('src/js/heat_fx.js', '<script>\n', '</script>'),
@@ -39,7 +41,7 @@ SOURCES = {
 def tokyo_renderer() -> str:
     renderer = (ROOT / 'src/js/tokyo.js').read_text(encoding='utf-8')
     images = {}
-    for name in ('normal', 'fever', 'inferno', 'station', 'table', 'rear', 'camera', 'blue', 'sakura',
+    for name in ('normal', 'fever', 'inferno', 'station', 'table', 'rear', 'camera', 'blue', 'sakura', 'runners',
                  'team0', 'team1', 'team2', 'team3', *(f'run{i}' for i in range(1, 12))):
         data = (ROOT / 'assets/tokyo' / f'{name}.webp').read_bytes()
         images[name] = 'data:image/webp;base64,' + base64.b64encode(data).decode('ascii')

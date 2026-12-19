@@ -58,7 +58,7 @@ function createTokyoRenderer({
     const lights = city===0 ? ['fever','inferno'] :
       city===1 ? ['seoul_fever','seoul_sunset','seoul_inferno','seoul_night'] : [];
     const teams = ['team0','team1','team2','team3'];
-    const keys = mode==='cards' ? teams : mode==='boss' ? lights : ['rear','blue',...teams,...lights];
+    const keys = mode==='cards' ? teams : mode==='boss' ? ['runners',...lights] : ['rear','blue',...teams,...lights];
     wanted = new Set(keys.map(key=>images[key]));
     for (const [image,bitmap] of decoded) {
       if (!wanted.has(image)) {
@@ -1377,5 +1377,6 @@ function createTokyoRenderer({
     seoul.foreground(game, festivalMotion(), []);
   }
 
-  return {prepare, releaseLater, berlin, amsterdam, london, seoulFallback, previewStaff, previewTour, previewRunner, drawSnack, drawRacer, drawStreet, bibAt, plateFor:r=>placed.find(b=>b.runner===r), ready: () => imageCount > 0 && loaded === imageCount, street, athletes, tray, trayHitY, tableSlot, hand: game => staffPose(game, game.throwing?.elapsed ?? Infinity).grip, staff, item, launch, reach, target, impact};
+  const parade=SnackParade(images.runners,images.london_crowd,prepared);
+  return {parade, prepare, releaseLater, berlin, amsterdam, london, seoulFallback, previewStaff, previewTour, previewRunner, drawSnack, drawRacer, drawStreet, bibAt, plateFor:r=>placed.find(b=>b.runner===r), ready: () => imageCount > 0 && loaded === imageCount, street, athletes, tray, trayHitY, tableSlot, hand: game => staffPose(game, game.throwing?.elapsed ?? Infinity).grip, staff, item, launch, reach, target, impact};
 }

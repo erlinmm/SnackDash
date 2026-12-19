@@ -156,6 +156,19 @@ def boss(page):
     assert not page.locator('.bossNotice').is_visible()
     assert 'PRACTICE' in page.locator('.bossName').inner_text()
     assert page.locator('.bossTarget').is_visible()
+    hud=page.locator('.bossStage')
+    assert hud.get_attribute('data-crew')=='6'
+    value=int(page.locator('.bossNumber').text_content())
+    hand=int(page.locator('.bossHeld').inner_text().split()[-1])
+    if value%hand==0:
+        options=page.locator('.bossSwap')
+        supplies=options.evaluate_all('a=>a.map(b=>+b.dataset.number)')
+        hand=next(n for n in supplies if value%n)
+        options.nth(supplies.index(hand)).tap()
+    page.locator('.bossTarget').tap()
+    advance(page,1100)
+    assert int(page.locator('.bossNumber').text_content())==value*hand
+    assert hud.get_attribute('data-crew')=='8'
     page.locator('.bossHud button').first.tap()
     page.evaluate("""()=>{
       const prefs=SnackProfile.load();
@@ -176,9 +189,12 @@ def boss(page):
         hud=page.locator('.bossStage')
         number=page.locator('.bossNumber')
         victim=page.locator('.bossTarget')
+        def foot():
+            return victim.evaluate("e=>[parseFloat(e.style.left),parseFloat(e.style.top)+parseFloat(e.style.height)]")
         original=victim.bounding_box()
         advance(page,4000)
         assert victim.bounding_box()['y']>original['y']
+        assert hud.get_attribute('data-crew')==(None if city==3 else '6')
         rounds=0
         for k in range(24):
             title=page.locator('.bossName strong').inner_text()
@@ -201,11 +217,14 @@ def boss(page):
             advance(page,220)
             assert int(number.text_content())==value
             advance(page,480)
+            if k==0 and city!=3:
+                assert hud.get_attribute('data-crew')=='5'
             if value==n:
                 rounds+=1
             if value==n and rounds<3:
                 assert int(number.text_content())==1 and hud.get_attribute('data-action')=='ko'
                 assert page.locator('.bossName strong').inner_text()==title
+                position=foot()
                 clock=page.locator('.bossClock').inner_text()
                 if city==0 and rounds==1:
                     page.locator('.bossHud .pauseIcon').tap()
@@ -213,10 +232,15 @@ def boss(page):
                     page.locator('.bossNotice .arcMain').tap()
                     assert int(number.text_content())==1 and page.locator('.bossRoad').evaluate('e=>e.inert')
                 advance(page,780)
-                assert hud.get_attribute('data-action')=='entry'
+                assert hud.get_attribute('data-action')=='revive'
+                assert hud.get_attribute('data-crew')==(None if city==3 else '6')
+                assert all(abs(a-b)<.002 for a,b in zip(position,foot()))
                 assert page.locator('.bossClock').inner_text()==clock
                 assert page.locator('.bossName strong').inner_text()[:-4]!=title[:-4]
-                advance(page,870)
+                advance(page,350)
+                assert all(abs(a-b)<.002 for a,b in zip(position,foot()))
+                advance(page,520)
+                assert foot()[1]>position[1]
                 assert hud.get_attribute('data-action')=='run'
                 assert 36<=int(number.text_content())<=140
                 assert f'{rounds+1}/3' in page.locator('.bossName').inner_text()

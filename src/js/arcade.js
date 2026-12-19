@@ -331,7 +331,9 @@
       // Wall time drives poses. The shared race clock excludes the two
       // handovers, including when paused or a frame arrives late.
       const DOWN=950,CHANGE=1650;
-      let rank=0,heldTime=0,roundStart=0,bulk=0,exchange=null;
+      const crew=city===3?null:tokyo.parade.team(city);
+      let rank=0,heldTime=0,bulk=0,exchange=null;
+      const bodySize=()=> (.96+rank*.14)*Math.min(1.29,Math.max(.65,Math.pow(1.08,bulk)));
       const raceTime=ms=>ms-heldTime-(exchange?Math.min(CHANGE,Math.max(0,ms-exchange.at)):0);
       const scene={bonus:true,config:{cityIndex:city},sceneTime:0,combo:0,fever:false,inferno:false,
         phase:'playing',throwing:null,swapCue:null,feverImpact:0,cheerFlash:0};
@@ -368,7 +370,7 @@
       const combo=el('span','',power);
       const footer=el('div','bossFooter',stage);
       const held=el('b','bossHeld',footer);
-      const status=el('span','bossMath',footer,t('Defeat all three · Divide to 1','击败三位首领 · 分别除到 1'));
+      const status=el('span','bossMath',footer,t('Three forms · Divide to 1','三种形态 · 分别除到 1'));
       status.setAttribute('role','status');
       const notice=el('div','bossNotice',stage);
       const heading=el('h2','',notice);
@@ -455,6 +457,7 @@
         latest={...result,at:shot.at+410};
         const {hit,before,n,after}=latest;
         bulk+=hit?-1:1;
+        crew?.impact(latest.at,hit,after===1n,game.outcome==='won');
         word(status,before+(hit?' ÷ ':' × ')+n+' = '+after+(after===1n?'  K.O.!':''));
         status.style.fontSize=Math.min(4.8,99/status.textContent.length)+'cqw';
         footer.dataset.hit=String(hit);
@@ -464,7 +467,7 @@
         else if(game.fever)audio.feverHit(game.combo);
         else audio.correct();
         if(after===1n){
-          exchange={at:latest.at};
+          exchange={at:latest.at,small:bodySize()};
           road.inert=true;
           audio.tone(98,.25,.055,'triangle');
           if(game.outcome==='won'){
@@ -488,17 +491,17 @@
         const race=raceTime(ms);
         const since=exchange?ms-exchange.at:0;
         if(exchange&&phase!=='victory'&&since>=DOWN&&rank!==game.round){
-          rank=game.round;roundStart=exchange.at-heldTime;bulk=0;latest=null;
-          deal();word(status,t('Next up · ','下一位 · ')+fighters[rank]);
+          rank=game.round;bulk=0;latest=null;
+          deal();word(status,t('Revived · ','原地复活 · ')+fighters[rank]);
         }
         if(exchange&&phase!=='victory'&&since>=CHANGE){
           heldTime+=CHANGE;exchange=null;road.inert=false;
         }
         const down=!!exchange&&(phase==='victory'||since<DOWN);
-        const entering=!!exchange&&!down;
+        const rising=!!exchange&&!down;
         const distance=Math.min(1,race/game.duration);
-        const lane=Math.min(1,Math.max(0,(race-roundStart)/Math.max(1,game.duration-roundStart)));
-        const arrival=entering?Math.min(1,(since-DOWN)/(CHANGE-DOWN)):1;
+        const rise=rising?(since-DOWN)/(CHANGE-DOWN):1;
+        const lift=rise*rise*(3-2*rise);
         const age=latest?ms-latest.at:Infinity;
         scene.sceneTime=ms*.001;
         scene.feverImpact=Math.max(0,.55-age/1000);
@@ -506,23 +509,28 @@
         progress.style.setProperty('--left',100*(1-distance)+'%');
         word(clock,Math.ceil((1-distance)*game.duration/1000)+'s');
         const still=calm();
-        const time=scene.sceneTime;
-        scene.motionTime=time;
+        // Freeze the foot position and gait while the crowd lifts the puppet.
+        // Spectators and the recovery action still use the pausable scene clock.
+        const time=race*.001;
+        scene.motionTime=scene.sceneTime;
         scene.knockout=down?Math.min(1,since/DOWN):0;
         scene.crowd=down?1:scene.cheerFlash;
         const stride=root.SnackBossArt.stride(city,time);
         const q=Math.min(1,age/340);
         const change=latest?(latest.hit?-1:1):0;
-        const size=(.96+rank*.14)*Math.min(1.29,Math.max(.65,Math.pow(1.08,bulk-change*(1-q)**3)));
-        const travel=Math.max(0,Math.min(1,.17*arrival+.83*lane-.0025*Math.sin(stride*2)));
-        stage.dataset.action=down?'ko':entering?'entry':age<340?'impact':'run';
+        const size=rising?exchange.small+(bodySize()-exchange.small)*lift:
+          (.96+rank*.14)*Math.min(1.29,Math.max(.65,Math.pow(1.08,bulk-change*(1-q)**3)));
+        const travel=.17+.83*distance;
+        const action=down?'ko':rising?'revive':age<340?'impact':'run';
+        if(stage.dataset.action!==action)stage.dataset.action=action;
         drawBossFrame(c,scene,travel,(ctx,x,y,depth)=>{
           const scale=Math.min(1.28,Math.min((y-73)/225,.41+.62*depth)*size,(y-68)/222);
           const jump=Math.sin(Math.PI*q);
           const recoil=jump*(latest?.hit?1:-.4);
           const fall=down?Math.min(1,Math.max(0,(age-110)/430)):0;
-          const collapse=fall*fall*(3-2*fall);
-          const fade=down?Math.max(0,Math.min(1,(DOWN-age)/200)):1;
+          const collapse=rising?1-lift:fall*fall*(3-2*fall);
+          const fade=phase==='victory'?Math.max(0,Math.min(1,(DOWN-age)/200)):1;
+          const pins=crew?{}:null;
           const top=y-216*scale;
           const at=(v,extent)=>100*v/extent+'%';
           target.style.left=at(x,390);
@@ -533,7 +541,7 @@
           ctx.translate(x,y);ctx.scale(scale,scale);
           ctx.globalAlpha=fade;
           ctx.fillStyle='#17173469';ctx.beginPath();ctx.ellipse(0,0,67,11,0,0,Math.PI*2);ctx.fill();
-          if(!still&&!down){
+          if(!still&&!exchange){
             const step=stride/Math.PI,p=step%1;
             const side=Math.floor(step)%2?1:-1;
             ctx.save();
@@ -550,12 +558,30 @@
           ctx.save();
           // Knees buckle before the shoulder lands. Keep the impact near
           // the lane centre, clear of the stationary number and the tray.
-          const tilt=collapse*1.37;
-          ctx.translate(-69*Math.sin(tilt),-22*recoil-40*collapse);
-          ctx.rotate(recoil*.13+tilt);
+          const tilt=crew?collapse*1.37:0;
+          const settle=rising?Math.sin(rise*Math.PI*3)*rise*(1-rise)*.33:0;
+          ctx.translate(-69*Math.sin(tilt),-22*recoil-(crew?40*collapse:0));
+          ctx.rotate(recoil*.13+tilt+settle);
           ctx.scale(1-.13*recoil,1+.08*recoil);
-          root.SnackBossArt(ctx,city,time,latest&&!latest.hit&&age<640,rank,collapse,latest?.hit?jump:0);
+          // Blend markings and headwear while the body is still low.
+          if(rising&&rise<.25){
+            root.SnackBossArt(ctx,city,time,false,rank-1,collapse,0);
+            ctx.globalAlpha=4*rise;
+          }
+          root.SnackBossArt(ctx,city,time,latest&&!latest.hit&&age<640,rank,collapse,latest?.hit?jump:0,pins);
           ctx.restore();
+          if(rising&&!still){
+            ctx.save();
+            ctx.globalAlpha=Math.sin(Math.PI*rise);
+            ctx.strokeStyle='#ffec83';ctx.lineWidth=4;
+            ctx.beginPath();ctx.ellipse(0,-8-148*lift,80+22*rise,14,0,0,Math.PI*2);ctx.stroke();
+            ctx.fillStyle='#fff6bb';
+            for(let i=0;i<14;i++){
+              const a=i*2.4+rise;
+              ctx.fillRect(96*Math.sin(a),-20-155*lift+Math.cos(a)*18,4,9);
+            }
+            ctx.restore();
+          }
           if(down){
             ctx.save();
             ctx.translate(0,-153);
@@ -584,6 +610,11 @@
             for(let i=0;i<12;i++){ctx.rotate(Math.PI/6);ctx.fillRect(-3,39+age*.2,6,18);}
           }
           ctx.restore();
+          if(crew){
+            crew.paint(ctx,ms,x,y,depth,pins,collapse,still);
+            const count=String(crew.count(ms));
+            if(stage.dataset.crew!==count)stage.dataset.crew=count;
+          }
           return {x,y:y-106*scale,size:26};
         });
         if((phase==='playing'&&(!shot||shot.hit)&&game.advance(race))||(phase==='victory'&&age>=1250))finish();
@@ -632,7 +663,7 @@
       c.scale(2,2);
       el('b','',photo,'●  '+t('LIVE','现场'));
       el('p','',paper,body);
-      el('div','newsTip',paper,t('Swap snacks. Tap the boss. Divide each of three bosses to 1.', '点补给换手，点首领投掷，把三位首领都除到 1 就赢。'));
+      el('div','newsTip',paper,t('Swap snacks and tap the boss. Divide all three forms down to 1.', '点补给换手，点首领投掷。把三种形态的号码都除到 1 就赢。'));
       const actions=el('div','newsActions',paper);
       const more=button(actions,'newsNext',invited?t('Open invitation','查看邀请函'):onExit?t('Continue','继续'):home(),close);
       button(actions,'newsPlay',t('Play Boss Rush','挑战首领')+'  ➜',()=>{

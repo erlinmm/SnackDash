@@ -208,3 +208,20 @@ test('a slow frame window trims particles, two healthy windows restore them',()=
   assert.equal(rasterRatio(2.5),2.5);
   assert.equal(particles(64),64);
 });
+
+test('parade crews lose operators, cap reinforcements, and only regroup between forms',()=>{
+  const scope={};
+  require('node:vm').runInNewContext(require('node:fs').readFileSync(require.resolve('../src/js/parade.js'),'utf8'),scope);
+  const team=scope.SnackParade().team(0);
+  assert.equal(team.count(0),6);
+  team.impact(100,true,false,false);
+  assert.equal(team.count(200),5);
+  for(const t of [1000,2000,3000])team.impact(t,false,false,false);
+  assert.equal(team.count(3800),10);
+  team.impact(4000,true,true,false);
+  assert.equal(team.count(4000),0);
+  assert.ok(team.count(4400)>0&&team.count(4400)<6);
+  assert.equal(team.count(5650),6);
+  team.impact(6500,true,true,true);
+  assert.equal(team.count(9000),0);
+});

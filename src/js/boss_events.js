@@ -4,14 +4,7 @@
   'use strict';
   const ink='#282039',white='#fff8e3',gold='#ffca47',red='#ea3546',navy='#244181';
   const outlines=new Map();
-  const outfits=[
-    ['#2b68b1','#da3945','#167e91','#f28537'],
-    ['#ee6377','#2cb99c','#305cbf','#ffb02b'],
-    [red,navy,red,'#217e8b'],
-    ['#e2f349','#3264ad','#e2f349','#c8eb55'],
-    ['#e25163','#138bac','#ff7b2c','#ee5897']
-  ];
-  function draw(c,city,t,cheer,combo,photo=false,knockout=0){
+  function draw(c,city,t,cheer,combo,photo=false,knockout=0,parade){
     const tokyo=city===0,seoul=city===1,london=city===2,berlin=city===3,ams=city===4;
     const beat=t*(combo>=10?7:combo>=5?5.7:4.1);
     const wave=Math.sin(beat);
@@ -104,97 +97,9 @@
       if(strike>.83)dot(0,-17,11*strike,3,'#ffdc56',null);
     }
     function person(x,y,k,i,facing=1){
-      const skin=['#ffc599','#ffddaa','#b8734b','#efad75','#ca8056'][i%5];
-      const coat=outfits[city][i%4],hair=[ink,'#753c31','#28203c','#593a2e'][i%4];
-      const police=berlin,guard=london&&i%2===0,drummer=(seoul&&i%2===0)||(tokyo&&i%4===2)||guard;
-      // Stagger reactions along each pavement, with a separate drum cadence.
-      const rhythm=t*(3.5+.26*(i%4))+i*1.7+facing*.63;
-      const pulse=Math.sin(rhythm);
-      const wave=Math.max(0,Math.sin(Math.PI*Math.min(1,(knockout-(i%5)*.075)*1.52)));
-      const leap=police||guard?0:Math.max(0,pulse)**2*(drummer?2:6)+cheer*5+wave*14;
-      at(x,y,k,()=>{
-        c.scale(facing,1);
-        dot(0,1,21-leap*.26,5,'#281b4255',null);
-        c.translate(0,-leap);
-        for(const s of [-1,1]){
-          c.save();c.translate(6*s,-12);
-          c.rotate(-s*leap*.025);
-          c.translate(-6*s,12);
-          rect(6*s-4,-14,8,13,3,navy);
-          rect(6*s-5,-5,12,6,3,guard||police?ink:white);
-          c.restore();
-        }
-        c.translate(0,-12);
-        c.rotate((police?.1:.16)*pulse+wave*.14);
-        c.translate(0,12+Math.min(0,pulse)*1.8);
-        path('M-13 -11L-11 -28Q0 -39 11 -28L14 -11Z',coat);
-        path('M-7 -31L2 -21L7 -31M-10 -17H11',null,police?'#f5ffee':white,3);
-        if(!police)rect(-4,-19,7,5,1,gold,ink,1);
-        else path('M-8 -29L-6 -15M7 -29L6 -15',null,'#2574ba',3);
-        if(drummer)at(0,1,.92,()=>drum(i));
-        for(const s of [-1,1]){
-          const beatArm=Math.cos(beat*2+i)*s;
-          const a=police?(s<0?.3-.45*wave:.61*pulse-.72-wave*.46):
-            drummer?.18+.36*beatArm:-.62-.67*pulse*s-cheer*.38-wave*.55;
-          at(10*s,-26,1,()=>{
-            c.scale(s,1);c.rotate(a);
-            const cloth=guard?red:police?navy:coat;
-            rect(-2,-5,13,10,4,cloth);
-            c.translate(8,0);
-            c.rotate(drummer?1.13:police?-.26:-.51+.4*Math.sin(rhythm*2+s));
-            rect(-2,-4,12,8,4,cloth);
-            c.translate(-6,0);
-            dot(15,0,4.6,4.6,guard?white:skin);
-            if(drummer){
-              c.save();c.translate(15,0);
-              c.rotate(1.65+.56*beatArm);
-              line(0,0,14,0,'#714334',3);
-              dot(14,0,2.6,2.6,gold,ink,1);c.restore();
-            }
-            if(police&&s>0){
-              line(17,0,35,0,ink,7);line(21,0,34,0,'#ff4936',5);line(24,-1,33,-1,'#fff8aa',1.7);
-            }else if(!drummer&&!police&&s>0){
-              at(15,0,.87,()=>{
-                if(tokyo)fan();
-                if(london)flag();
-                if(ams)i%2?pinwheel():tulip(0,0,1.1,i);
-                if(seoul){
-                  path('M0 0Q24 -5 10 -25Q9 -31 20 -32',null,gold,5);
-                  path('M3 0Q28 -3 14 -25Q12 -28 21 -28',null,red,3);
-                }
-              },.52+.38*Math.sin(rhythm*2));
-            }
-          });
-        }
-        c.save();c.translate(0,-32);c.rotate(-pulse*.11+.1*wave);
-        c.translate(0,32+Math.sin(rhythm*2)*1.6);
-        if(!police&&!guard&&i%3===1)dot(-12,-59,7,8,hair);
-        dot(0,-45,17,16,hair);
-        dot(1,-42,15,13,skin);
-        path('M-15 -46Q-16 -62 3 -59Q16 -57 16 -46L6 -51L4 -47L-2 -51L-8 -46L-9 -49Z',hair,null);
-        if(police){
-          path('M-17 -54L-19 -60Q0 -70 19 -60L16 -54Z',navy);
-          rect(-17,-56,35,6,2,'#519de7');
-          path('M-14 -51Q1 -44 19 -51Z',ink);
-          dot(2,-57,4,4,gold);
-        }else if(guard){
-          rect(-16,-75,34,28,11,ink);
-          path('M-11 -63Q-11 -72 -3 -71',null,'#5b5672',4);
-          rect(-2,-55,7,6,2,gold);
-        }else if(tokyo||seoul){
-          path('M-16 -53Q0 -57 16 -53',null,white,5);
-          dot(3,-54,3,3,tokyo?red:navy,null);
-        }else if(ams)path('M-16 -49L-20 -60L-8 -57Q0 -70 12 -57L18 -61L16 -49Q0 -55 -16 -49Z',white);
-        for(const s of [-1,1]){
-          const u=2+s*6.7;
-          if(!police&&(i%3===1||cheer>.24))path(s===1?'M6 -41Q9 -46 12 -41':'M-8 -41Q-5 -46 -2 -41',null,ink,1.9);
-          else dot(u,-42,1.9,2.9,ink,null);
-          dot(u+s*2,-37,3,1.7,'#ee6b6799',null);
-        }
-        if(police||wave>.35||pulse>.73)dot(2,-36,2.6,3.3,ink,null);
-        else path('M-2 -37H6Q2 -29 -2 -37Z','#e54a58',ink,1.2);
-        c.restore();
-      });
+      const delay=(i%5)*.065;
+      const jump=Math.sin(Math.PI*Math.min(1,Math.max(0,(knockout-delay)*1.48)));
+      parade.spectator(c,city,x,y,k,i,facing,t,beat,cheer,jump,{flag,tulip,pinwheel,fan,drum,lantern});
     }
     function policeCar(x,y,k){
       at(x,y,k,()=>{
@@ -331,7 +236,7 @@
     const shade=c.createLinearGradient(0,0,0,252);
     shade.addColorStop(0,'#2c1c3444');shade.addColorStop(.45,'#30174700');shade.addColorStop(1,'#2c142788');
     c.fillStyle=shade;c.fillRect(0,0,390,252);
-    draw(c,city,t,0,0,true);
+    draw(c,city,t,0,0,true,0,art.parade);
     c.save();c.translate(195,238);c.scale(.87,.87);
     c.fillStyle='#240e3c77';c.beginPath();c.ellipse(0,0,77,11,0,0,Math.PI*2);c.fill();
     root.SnackBossArt(c,city,t);

@@ -5,13 +5,19 @@
   const ink='#27223b',gold='#ffbf46',ivory='#fff4cf',steel='#394769';
   const paths=new Map();
   function stride(city,t){return t*[4.5,6.7,6,5,4.8][city];}
-  function guardian(c,city,t,angry=false,rank=1,fall=0,flinch=0){
-    const sumo=city===0,tiger=city===1,guard=city===2,bear=city===3,mill=city===4;
+  function guardian(c,city,t,angry=false,rank=1,fall=0,flinch=0,pins){
+    if(city===3)return root.SnackBear(c,t,angry,rank,fall,flinch);
+    // The joint's current matrix includes sway, elbow pitch and the fall.
+    function anchor(key){
+      if(!pins)return;
+      const m=c.getTransform();
+      pins[key]=[m.e*390/c.canvas.width,m.f*700/c.canvas.height];
+    }
+    const sumo=city===0,tiger=city===1,guard=city===2,mill=city===4;
     const hide=[['#ffd399','#ffbd83','#de895a'],['#fff8ef','#f3f5ff','#def4ff'],
-      ['#eb3950','#284b99','#ac1536'],['#97512f','#403549','#fff9e8'],['#3998d1','#229b9d','#633aa1']][city][rank];
-    const shade=['#d77759','#a4bbd6','#af2449',['#663038','#282136','#98bacc'][rank],'#186080'][city];
+      ['#eb3950','#284b99','#ac1536'],null,['#3998d1','#229b9d','#633aa1']][city][rank];
+    const shade=['#d77759','#a4bbd6','#af2449',null,'#186080'][city];
     const skin=guard?'#bb6841':mill?'#ffcf85':hide;
-    const fur=tiger||bear;
     const cycle=stride(city,t),step=Math.sin(cycle)*(1-fall),bounce=Math.abs(step);
     const spring=Math.pow(bounce,tiger?2:1.35);
     const lift=spring*[12,28,7,14,19][city];
@@ -94,20 +100,24 @@
           path('M-14 2H21',null,'#a76d45',3);oval(14,-9,6,2,'#afb8d2',null);
         }else{
           path('M-13 -2Q0 4 15 0',null,shade,4);
-          for(let i=0;i<3;i++)oval(12-i*8,2,2.7,3,fur?ivory:skin,ink,1.4);
+          for(let i=0;i<3;i++)oval(12-i*8,2,2.7,3,tiger?ivory:skin,ink,1.4);
         }
       }
     });
 
     c.translate(step*(sumo?13:8),-4-lift+fall*25+flinch*6);
     c.rotate(lean-.18*flinch+.22*fall);
+    if(pins)both(dir=>{
+      c.save();c.translate(34,-54);anchor('belt'+dir);c.restore();
+      c.translate(36,-101);anchor('shoulder'+dir);
+    });
     // Arms swing out of phase with the feet.
     both(dir=>{
       const swing=-step*dir;
-      const thrust=Math.max(0,swing),reach=fur?swipe:thrust;
+      const thrust=Math.max(0,swing),reach=tiger?swipe:thrust;
       c.save();c.translate(sumo?46:38,-91);
-      // Sumo pushes open palms, tiger pounces, bear swipes, guard pumps fists.
-      const arm=(fur?-.76:-.52)-swing*(guard?.84:.67)-reach*(bear?.94:.38)-fall*1.28-flinch*.9;
+      // Sumo pushes open palms, tiger pounces, guard pumps fists.
+      const arm=(tiger?-.76:-.52)-swing*(guard?.84:.67)-reach*.38-fall*1.28-flinch*.9;
       c.rotate(arm);
       limb(0,0,0,25,27,hide);
       c.translate(0,24);
@@ -118,17 +128,17 @@
         band(-15,10,30,11,4,guard?ink:'#f5f2d5');
         if(guard)path('M-12 14H12',null,gold,3);
       }
-      c.translate(0,25);
+      c.translate(0,25);anchor('wrist'+dir);
       c.scale(1+.39*thrust+.18*reach,1+.39*thrust+.18*reach);
       if(sumo){
         c.rotate(2.35+swing*.55);
         path('M-13 9L-21 0Q-25 -13 -12 -6L-10 -17Q-8 -23 -1 -20Q5 -25 10 -20Q22 -19 18 -3L14 9Q1 20 -13 9Z',skin);
         path('M-9 -16L-9 -10M0 -19L0 -11M9 -18V-10M-12 -6Q-4 -5 -5 1',null,shade,2);
       }else{
-        oval(0,3,fur?19:15,fur?18:14,guard?ivory:skin);
-        if(fur){
-          oval(1,8,9,6,tiger?'#e79797':shade,null);
-          for(let j=-1;j<=1;j++)oval(10*j,-4-Math.cos(j)*3,3.3,3.9,tiger?'#edaaa0':'#54283b',null);
+        oval(0,3,tiger?19:15,tiger?18:14,guard?ivory:skin);
+        if(tiger){
+          oval(1,8,9,6,'#e79797',null);
+          for(let j=-1;j<=1;j++)oval(10*j,-4-Math.cos(j)*3,3.3,3.9,'#edaaa0',null);
         }else oval(-9,0,6,7,guard?ivory:skin,ink,1.8);
       }
       c.restore();
@@ -150,11 +160,11 @@
           path('M-6 0H6L3 9H8L-2 22L-1 13H-7Z','#fffef2',ink,1.5);c.restore();
         }
       }
-    }else if(fur){
+    }else if(tiger){
       oval(0,-66,47,49,hide);
-      oval(0,-60,32,35,bear?'#e8a25c':'#fffaf0',null);
-      both(()=>{if(tiger)path('M42 -76L22 -70L45 -65L30 -58L45 -54',steel,null);});
-      if(tiger&&rank===1){
+      oval(0,-60,32,35,'#fffaf0',null);
+      both(()=>{path('M42 -76L22 -70L45 -65L30 -58L45 -54',steel,null);});
+      if(rank===1){
         path('M-42 -88L-45 -43L-7 -31L0 -57L7 -31L45 -43L42 -88Z','#2a5db4');
         path('M-36 -90L0 -56L34 -89',null,ivory,5);
       }
@@ -162,13 +172,8 @@
       path('M18 -101L81 -88L68 -78L73 -66L20 -80Z',trim);c.restore();
       path('M-41 -101Q0 -80 41 -101L38 -80Q4 -59 -38 -80Z',trim);
       path('M-36 -90Q0 -72 36 -90',null,ivory,3);
-      if(tiger){
-        oval(0,-78,11,11,'#f14650',ink,2);
-        path('M-10 -78Q-5 -68 0 -78Q5 -88 10 -78A10 10 0 0 1 -10 -78','#2862b3',null);
-      }else{
-        oval(0,-77,13,13,gold,ink,2);
-        path('M-8 -82L-4 -78L0 -84L4 -78L8 -82L6 -73H-6Z','#9d3d31',null);
-      }
+      oval(0,-78,11,11,'#f14650',ink,2);
+      path('M-10 -78Q-5 -68 0 -78Q5 -88 10 -78A10 10 0 0 1 -10 -78','#2862b3',null);
     }else{
       band(-39,-111,78,88,17,hide);
       band(-38,-46,76,13,3,ink);
@@ -189,31 +194,29 @@
     }
     c.translate(0,-133+(guard?11:0)+Math.sin(cycle*2)*1.6);
     c.rotate(-lean*.72+Math.sin(cycle*2-.5)*.06+flinch*.18);
-    if(fur){
+    if(pins)both(dir=>{c.translate(39,-7);anchor('head'+dir);});
+    if(tiger){
       both(()=>{
-        oval(32,-24,17,18,hide);oval(33,-24,10,11,bear?'#643037':'#ea968e',ink,2);
+        oval(32,-24,17,18,hide);oval(33,-24,10,11,'#ea968e',ink,2);
       });
-      if(tiger)path('M-41 -16Q0 -52 41 -16L44 6L51 14L43 16L49 25L33 25Q0 55 -33 25L-49 25L-43 16L-51 14L-44 6Z',hide);
-      else oval(0,0,45,41,hide);
+      path('M-41 -16Q0 -52 41 -16L44 6L51 14L43 16L49 25L33 25Q0 55 -33 25L-49 25L-43 16L-51 14L-44 6Z',hide);
       both(()=>{
-        if(tiger)path('M45 -6L27 -2L44 4M46 11L34 15L45 19M26 -21L21 -10L34 -18',steel,null);
-        oval(26,14,10,5,bear?'#ce6950':'#ffa597',null);
+        path('M45 -6L27 -2L44 4M46 11L34 15L45 19M26 -21L21 -10L34 -18',steel,null);
+        oval(26,14,10,5,'#ffa597',null);
       });
-      if(tiger){
-        path('M-11 -24L0 -8L11 -24',steel,null);
-        if(rank===1){
+      path('M-11 -24L0 -8L11 -24',steel,null);
+      if(rank===1){
         // Traditional wide-brimmed black gat with a translucent blue rim.
         path('M-21 -29L-16 -62Q0 -68 16 -62L21 -29Z','#26233c');
         path('M-16 -57L-11 -58L-13 -35H-18Z','#4b567b',null);
         oval(0,-28,56,8,'#282744');
         path('M-47 -28Q0 -22 47 -28',null,'#8295b9',2);
         for(const s of [-1,1])for(let i=0;i<5;i++)stud(s*(40+2*i),-24+6*i,2.6);
-        }
       }
-      oval(0,18,24,17,bear?'#ffd193':'#fffaf0',null);
+      oval(0,18,24,17,'#fffaf0',null);
       path('M-10 9Q0 3 10 9Q10 16 0 17Q-10 16 -10 9Z',ink,null);
       oval(-3,10,3,1.6,'#908294',null);
-      if(angry||bear&&step>.67){
+      if(angry){
         oval(0,25,13,9,'#532037',ink,2);
         oval(0,29,7,3,'#f86a72',null);
         both(()=>path('M5 18H11L7 25Z',ivory,null));
@@ -265,6 +268,7 @@
     }
     both(()=>{
       if(fall>.18)path('M10 -3L22 7M10 7L22 -3',null,ink,3.5);
+      else if((t+city*.47)%3.25<.11)path('M10 3Q16 6 22 3',null,ink,3);
       else if(flinch>.4)path('M23 -3L10 2L23 6',null,ink,3.5);
       else if(sumo&&!angry)path('M9 4Q16 -1 24 3',null,ink,3.5);
       else{

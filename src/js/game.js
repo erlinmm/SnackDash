@@ -677,7 +677,7 @@
     }
     ctx.restore();
     const still=calm();
-    SnackBossEvents.street(ctx,city,scene.motionTime,scene.crowd,scene.combo,false,scene.knockout);
+    SnackBossEvents.street(ctx,city,scene.motionTime,scene.crowd,scene.combo,false,scene.knockout,tokyo.parade);
     tokyo.staff(scene);
     const contact=paint(ctx,x,y,depth);
     if(scene.throwing)drawThrownSupply(scene.throwing,[],scene,contact);
@@ -3262,6 +3262,14 @@
   // Fullscreen changes the visible phone height even without a normal resize.
   for(const eventName of ['fullscreenchange','webkitfullscreenchange']){
     document.addEventListener(eventName,()=>{
+      // Fullscreen pushes the document above an already-open modal in
+      // Chromium. Restore the game dialog without restarting its clock.
+      const modal=$('arcade');
+      if(fullscreenIsActive()&&modal.open&&!portraitBlocked()){
+        const focus=document.activeElement;
+        modal.close();modal.showModal();
+        if(modal.contains(focus))focus.focus({preventScroll:true});
+      }
       requestPortraitOrientation();
       sizeScene();requestAnimationFrame(sizeScene);
     });
