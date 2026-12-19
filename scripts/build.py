@@ -29,6 +29,8 @@ SOURCES = {
     '<!-- BUILD:ARCADE_RULES -->': ('src/js/arcade_rules.js', '<script>\n', '</script>'),
     '<!-- BUILD:MEGA_EFFECTS -->': ('src/js/mega_effects.js', '<script>\n', '</script>'),
     '<!-- BUILD:BOSS_ART -->': ('src/js/boss_art.js', '<script>\n', '</script>'),
+    '<!-- BUILD:BOSS_EVENTS -->': ('src/js/boss_events.js', '<script>\n', '</script>'),
+    '<!-- BUILD:HEAT_FX -->': ('src/js/heat_fx.js', '<script>\n', '</script>'),
     '<!-- BUILD:ARCADE -->': ('src/js/arcade.js', '<script>\n', '</script>'),
     '<!-- BUILD:GAME -->': ('src/js/game.js', '<script>\n', '</script>'),
 }

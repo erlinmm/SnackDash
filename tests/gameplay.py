@@ -122,6 +122,9 @@ with sync_playwright() as p:
         if missing==50:
             assert 'FIVE CITIES' in page.locator('#resultHeading').inner_text()
         page.evaluate("document.querySelector('#resultPrimary').click()")
+        assert page.evaluate('SnackDashDebug.getPendingInvitation()') is None
+        assert page.locator('.edition').get_attribute('data-city')==('0' if missing==2 else '4')
+        page.evaluate("document.querySelector('.newsNext').click()")
         assert page.evaluate('SnackDashDebug.getPendingInvitation()')==(1 if missing==2 else None)
         if missing==2:
             page.evaluate("document.querySelector('#cityInvitationLater').click()")

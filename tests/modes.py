@@ -17,10 +17,12 @@ with sync_playwright() as pw:
 
     assert not page.locator('#moreBtn').count()
     page.locator('#endlessBtn').click()
-    assert not panel.locator('.primary').count() and '0 / 10' in panel.inner_text()
-    click('Home')
+    assert page.evaluate('!!SnackDashDebug.getGame().endless')
+    assert not panel.is_visible()
+    page.locator('#levelsBtn').click()
     page.locator('#dailyBtn').click()
     assert 'Daily Combo Puzzle' in panel.inner_text()
+    assert page.evaluate('TourModes.calm()')
     assert panel.evaluate('p=>p.scrollWidth<=p.clientWidth && p.scrollHeight<=p.clientHeight')
     # Exercise a deterministic legal playthrough using only visible button labels.
     page.evaluate("""()=>{
@@ -48,6 +50,9 @@ with sync_playwright() as pw:
           const [s,r]=D.moves(b)[0];
           clickAt(s,r);
           b=D.play(b,s,r);
+          check(document.getElementById('modePanel').dataset.heat===(b.combo>=10?'inferno':b.combo>=5?'fever':'normal'),
+            'reduced motion keeps combo tiers');
+          check(!all('.heatCall').length,'unexpected animation under reduced motion');
         }
         check(all('.puzzleRunner').every(e=>e.disabled),'round still open');
         check(SnackProfile.activities().scores[id]===b.combo,'saved score');

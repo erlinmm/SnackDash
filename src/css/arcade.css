@@ -8,11 +8,9 @@
 #cityDetail #citySymbol:enabled{display:grid;position:relative;padding:0;place-items:center;
  background:radial-gradient(ellipse at 50% 110%,#c86a21,#47285b 80%);box-shadow:0 2px 0 #733551;
  border:2px solid #edb14d;transform:rotate(-4deg);min-width:43px;min-height:43px}
-#cityDetail #citySymbol[data-locked=true]{background:#515679;border-color:#87879e;box-shadow:0 2px 0 #302946}
 #citySymbol .bossIcon{width:100%;height:100%;position:absolute;top:-9%;left:0}
 #citySymbol .bossTag{position:absolute;bottom:-3px;background:#ffd365;border:1px solid #724035;
  font:1000 10px/1.2 system-ui;border-radius:5px;padding:0 2px;color:#502535;letter-spacing:.3px;white-space:nowrap}
-#citySymbol[data-locked=true] .bossTag{background:#363559;border-color:#6b678a;color:#fff;font-size:9px}
 @media(max-width:365px){
  #homeModes{gap:4px}
  #homeModes button{font-size:11px}
@@ -101,7 +99,7 @@ body:has(#arcade[open]){overflow:hidden;overscroll-behavior:none}
 #arcade .snack[aria-pressed=true]{background:#ffde61;border-color:#fffbcb;
  box-shadow:inset 0 -3px #ffae2f,0 0 0 2px #ffb238,0 0 12px #ffe86e9e;transform:translateY(-3px)}
 .duelSheet{display:grid;align-items:center;justify-items:center;position:absolute;inset:0;
- background:linear-gradient(120deg,#111735ad,var(--side));padding:3cqw;z-index:2}
+ background:linear-gradient(120deg,#111735ad,var(--side));padding:3cqw;z-index:5}
 .duelCard,.bossNotice{background:linear-gradient(145deg,#26335b,#1c1c43);border:2px solid #dad4ff88;
  box-shadow:0 6px 0 #12142fb3,0 15px 32px #14142a66;text-align:center;border-radius:22px}
 .duelCard{width:min(93%,530px);padding:min(5cqh,27px) min(5cqw,30px)}
@@ -153,15 +151,26 @@ body:has(#arcade[open]){overflow:hidden;overscroll-behavior:none}
 
 /* Daily Combo Puzzle */
 #homeModes #endlessBtn{color:#492274;background:#ede3ff;border-color:#c5abf4}
-#homeModes #endlessBtn[data-locked=true]{color:#555b76;background:#efeff3;border-color:#b3b9ce}
+#homeModes #bossBtn{color:#7f271f;background:linear-gradient(130deg,#ffedbd,#ffca94);border-color:#f29966}
+#homeModes button:active{transform:translateY(2px)}
 #homeModes button{white-space:normal;text-wrap:balance;line-height:1.1;min-width:0;padding:4px 7px}
-#homeModes #dailyBtn{flex:1.4}
-#homeModes #duelBtn{flex:.85}
-#homeModes #endlessBtn{flex:1.12}
-#homeModes{min-width:0;max-width:480px}
+#homeModes #dailyBtn{flex:1.52}
+#homeModes #duelBtn{flex:.88}
+#homeModes #endlessBtn{flex:1.05}
+#homeModes #bossBtn{flex:.88}
+#homeModes{min-width:0;max-width:540px}
+#dailyBtn.done{position:relative}
+#dailyBtn.done:after{position:absolute;background:#14654b;color:white;border-radius:50%;padding:2px 4px;top:-4px;right:-3px;font-size:10px}
 @media(max-width:750px){
  #homeModes button{padding:2px 3px;font-size:clamp(11px,3.2vw,14px)}
- #homeModes{margin-right:0}
+ #homeModes{margin-right:3px}
+ #homeModes button{box-shadow:inset 0 -2px #2c2a5714}
+
+}
+@media(min-width:751px){
+ .app:not(.in-game) .world-header h2{font-size:clamp(15px,2.5vw,21px)}
+ .world-header>div:first-child{margin-right:10px}
+ .world-header{align-items:center}
 }
 @media(min-width:751px) and (max-width:890px){
  #homeModes button{padding:3px;font-size:12px}
@@ -194,8 +203,6 @@ body:has(#arcade[open]){overflow:hidden;overscroll-behavior:none}
 #modePanel.puzzle .puzzleSnack{flex:1 1 0;display:flex;position:relative;justify-content:center;align-items:center;min-height:15cqw}
 .puzzleSnack canvas{width:8cqw}
 #modePanel.puzzle .puzzleSnack[aria-pressed=true]{background:#ffdf6d;border-color:#ae6517;box-shadow:0 3px #ae6517;transform:translateY(-3px)}
-.puzzleSnack .puzzleFlight{position:absolute;left:20%;top:10%;z-index:2;display:grid;place-items:center;width:12cqw;height:12cqw;
- border-radius:50%;font-size:6cqw;color:#262b55;background:#ffe885;pointer-events:none;border:2px solid white}
 .puzzleNext{color:#096451;font-size:clamp(14px,4.6cqw,21px);font-weight:900}
 #modePanel.puzzle .puzzleActions{margin-bottom:2px}
 #modePanel.puzzle summary{font-size:clamp(12px,3.5cqw,16px);padding:8px 0 0}
@@ -209,3 +216,65 @@ body:has(#arcade[open]){overflow:hidden;overscroll-behavior:none}
 .duelLane[data-heat=inferno] .duelInfo b{background:#59169a;color:#8bfff2;border-radius:9px;padding:0 .5em}
 .duelRibbon{position:absolute;top:-5%;width:1.6cqw;height:3cqw;border-radius:2px;pointer-events:none}
 .bossStage:has(.bossNotice:not([hidden])) .bossFooter{visibility:hidden}
+
+/* Keep numbers on an opaque plate at every combo tier. */
+.puzzleEffects{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.puzzleMeter{min-height:7.5cqw;white-space:nowrap;font-variant-numeric:tabular-nums}
+.puzzleMeter b{font-size:5.3cqw}
+.puzzleRunner b,.puzzleSnack b{display:inline-block}
+.heatBadge:empty{display:none}
+.heatBadge{transform:skew(-9deg);border-radius:5px;padding:1cqw 1.6cqw;font:1000 3.65cqw/1 system-ui;letter-spacing:.02em}
+#modePanel.puzzle[data-heat=fever]{
+ color:#fff6cd;background:radial-gradient(ellipse at 50% 80%,#ed781a,transparent 60%),linear-gradient(152deg,#661744,#a22315 52%,#84173e);
+ border-color:#ffe269;box-shadow:0 0 50px #ff6424c9,inset 0 0 25px #ff9943}
+#modePanel.puzzle[data-heat=fever]::backdrop{background:radial-gradient(ellipse,#fe8c3075,#2d0921df)}
+#modePanel.puzzle[data-heat=inferno]{
+ color:#e8faff;background:radial-gradient(ellipse at 75% 5%,#223492,transparent 48%),linear-gradient(145deg,#380b61,#6c107d 50%,#151549);
+ border-color:#7afff5;box-shadow:0 0 45px #a656ff,inset 0 0 24px #6442ff}
+#modePanel.puzzle[data-heat=inferno]::backdrop{background:radial-gradient(ellipse,#8245ef99,#101337ed)}
+#modePanel.puzzle:is([data-heat=fever],[data-heat=inferno]) :is(.puzzleMeter b,.puzzleNext,summary){color:inherit}
+#modePanel.puzzle:is([data-heat=fever],[data-heat=inferno]) .puzzleTrack{
+ background:linear-gradient(90deg,var(--power),white) 0 0/var(--fill) 100% no-repeat,#25133699;box-shadow:0 0 8px var(--power)}
+#modePanel.puzzle:is([data-heat=fever],[data-heat=inferno]) :is(.puzzleRunner,.puzzleStatus,.puzzleTabs [aria-pressed=true]){
+ border-color:var(--power);box-shadow:0 2px 0 #241143,0 0 9px var(--power)}
+#modePanel.puzzle:is([data-heat=fever],[data-heat=inferno]) .puzzleSnack[aria-pressed=true]{
+ background:var(--power);box-shadow:0 3px #422657,0 0 12px var(--power);border-color:white}
+[data-heat=fever],.heatCall.fever{--power:#ffde47;--core:#ad290b}
+[data-heat=inferno],.heatCall.inferno{--power:#5afffd;--core:#6612c3}
+.heatBadge{color:#242149;background:var(--power);box-shadow:0 2px 0 var(--core),0 0 10px var(--power)}
+.duelLane[data-heat=fever]:before{background:linear-gradient(#bc382846,#fc5b1882 60%,#7d1521 78%),radial-gradient(ellipse,#ffb65d70,#ce21297f)}
+.duelLane[data-heat=inferno]:before{background:linear-gradient(#392b855e,#5129d566 59%,#381160 78%),radial-gradient(ellipse,#0ceaff52,#690f9ccc)}
+.duelLane:is([data-heat=fever],[data-heat=inferno]) .duelInfo b{box-shadow:0 0 7px var(--power);border:1px solid var(--power);white-space:nowrap}
+.duelBib,.duelInfo,.duelHud,.puzzleRunner b,.puzzleSnack b{z-index:3}
+.puzzleRunner b,.puzzleSnack b{position:relative}
+#modePanel.puzzle .heatCall{display:grid;place-items:center;background:linear-gradient(90deg,transparent,var(--core) 16% 84%,transparent)}
+.duelInfo span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.heatCall{display:block;position:absolute;top:54%;left:8%;right:8%;z-index:2;text-align:center;
+ pointer-events:none;background:linear-gradient(90deg,transparent,var(--core) 23% 77%,transparent);
+ font:1000 italic 8cqw/1.26 system-ui;color:var(--power);letter-spacing:.05em;
+ text-shadow:0 3px 0 #160d46,1px 0 0 #fff,0 0 6px #fff9c4}
+.duelLane .heatCall{top:35%;font-size:min(8cqw,9cqh)}
+/* The city paper is one live photo and one brief story, with two exits. */
+#arcade.news{background:radial-gradient(ellipse at top,#465474,#17152d 85%);touch-action:pan-y}
+.edition{width:min(93vw,60dvh,530px);max-height:98%;overflow:auto;overscroll-behavior:contain;
+ container-type:inline-size;position:relative;padding:min(4vw,2.5dvh,22px);background:linear-gradient(130deg,#fffdf2,#f7eaca);
+ color:#272239;box-shadow:3px 4px #d6b992,6px 8px #ae8c77,0 21px 45px #090e278c;border:2px solid #fffdee;
+ font-family:system-ui,sans-serif}
+.newsMast,.newsRule,.newsActions{display:flex;align-items:center;justify-content:space-between;gap:2cqw}
+.newsMast strong{font:1000 italic 12cqw/.98 Georgia,serif;letter-spacing:-.06em}
+.newsMast b{border:3px double #c22c27;color:#be231b;font:1000 5.4cqw/1.2 system-ui;transform:rotate(-7deg);padding:0 1.6cqw}
+.newsRule{border-top:4px double currentColor;border-bottom:1px solid;margin:2.8cqw 0;
+ padding:1.3cqw 0;font:900 3.4cqw/1.2 system-ui;letter-spacing:.09em}
+#arcade .edition h2{font-size:7.5cqw;line-height:1.07;font-weight:1000;letter-spacing:-.04em;text-wrap:balance}
+.newsPhoto{position:relative;border:2px solid #282439;margin:3cqw 0;isolation:isolate;overflow:hidden}
+.newsArt{width:100%;display:block;background:#324075}
+.newsPhoto b{position:absolute;left:2cqw;top:2cqw;background:#bb201c;color:white;
+ font-size:3.5cqw;letter-spacing:.1em;padding:1cqw 2cqw;border-radius:3px}
+#arcade .edition p{margin:0;color:#292435;font-size:clamp(13px,4.4cqw,20px);max-width:none;line-height:1.34;text-wrap:pretty}
+.newsTip{margin:3cqw 0 4cqw;padding-top:2.5cqw;border-top:1px dashed #b29974;color:#713626;
+ font-size:clamp(12px,3.8cqw,18px);font-weight:800;line-height:1.27}
+#arcade .newsActions button{border-radius:11px;padding:2cqw 1cqw;min-height:clamp(42px,14cqw,66px);
+ font:850 clamp(12px,4.3cqw,21px)/1.2 system-ui;flex:1}
+#arcade .newsActions .newsNext{background:#fffaf0;color:#252c49;border:1px solid #b5a489}
+#arcade .newsActions .newsPlay{background:#b72d23;color:#fff8ed;box-shadow:0 3px #711e21;flex:1.35}
+#arcade .newsActions button:active{transform:translateY(2px)}

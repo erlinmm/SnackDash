@@ -72,6 +72,22 @@ test('profile isolation, preview separation, deletion generation blocks stale wr
   assert.deepEqual(open(db).load().best,{});
   assert.equal(open(db).staff(),'female');
 });
+test('city editions survive restarts, stay read across stale tabs and respect profile deletion',()=>{
+  const db=memory(),a=open(db),stale=open(db);
+  assert.equal(a.queueEdition(5),false);
+  assert.ok(a.queueEdition(0));
+  assert.ok(open(db).editionQueued(0));
+  assert.equal(open(db).editionRead(0),false);
+  assert.ok(a.readEdition(0)&&stale.queueEdition(0));
+  assert.ok(open(db).editionRead(0));
+  assert.equal(open(db,'preview:').editionRead(0),false);
+  assert.ok(a.select('panda'));
+  assert.equal(open(db).editionQueued(0),false);
+  assert.ok(a.erase());
+  assert.equal(stale.queueEdition(0),false);
+  assert.ok(open(db).select('fox'));
+  assert.equal(open(db).editionRead(0),false);
+});
 test('denied storage, quota and failed shadow readback preserve the old record',()=>{
   for(const kind of ['blocked','quota','corrupt']){
     const original='{"best":{"1":1234}}',db=memory({snackDashSaveV2:original});

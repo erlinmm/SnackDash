@@ -359,6 +359,9 @@ async def check_seoul(browser):
         if event == 9:
             assert await page.locator('#cityInvitationOverlay').is_hidden()
         if event == 10:
+            assert await page.locator('#cityInvitationOverlay').is_hidden()
+            assert await page.locator('.edition').get_attribute('data-city')=='1'
+            await page.locator('.newsNext').click()
             assert await page.locator('#cityInvitationName').inner_text()=='LONDON'
             await page.locator('#cityInvitationVisit').click()
             await page.locator('.city-stop').nth(1).click()
@@ -754,8 +757,19 @@ async def check_five_city_release(browser):
       const g=SnackDashDebug.getGame();
       g.score=1000;g.finish();g.showResults(true);
     }""")
+    # Clearing Seoul 10 first gives the paper without unlocking another city.
+    assert await page.locator('#resultPrimary').get_attribute('data-action')=='passport'
+    await page.locator('#resultPrimary').click()
+    assert await page.locator('.edition').get_attribute('data-city')=='1'
+    await page.locator('.newsNext').click()
+    await page.locator('#startBtn').click()
+    await page.evaluate('''() => {
+      const g=SnackDashDebug.getGame();
+      g.score=1000;g.finish();g.showResults(true);
+    }''')
     assert await page.locator('#resultPrimary').get_attribute('data-next')=='12'
     await page.locator('#backBtn').click()
+    assert await page.locator('.edition').count()==0
     assert await page.locator('#cityInvitationOverlay').is_hidden()
     assert await page.locator('#progressBadge').inner_text()=='11 / 50'
     saved = await page.evaluate("SnackProfile.load()")
@@ -812,6 +826,16 @@ async def check_city_invitation(browser):
     assert await page.evaluate('window.SnackDashDebug.getUnlockedCities()')==1
     await page.locator('#backBtn').click()
     assert await page.evaluate('window.SnackDashDebug.getUnlockedCities()')==2
+    assert await page.locator('#cityInvitationOverlay').is_hidden()
+    assert 'Sumo' in await page.locator('.edition h2').inner_text()
+    assert await page.evaluate('window.SnackDashDebug.getPendingInvitation()') is None
+    await page.reload()
+    assert await page.locator('.edition').is_visible()
+    assert await page.locator('#cityInvitationOverlay').is_hidden()
+    await page.locator('.newsPlay').click()
+    assert await page.locator('.bossStage').is_visible()
+    assert await page.locator('#cityInvitationOverlay').is_hidden()
+    await page.locator('.bossHud button').first.click()
     assert await page.locator('#cityInvitationOverlay').is_visible()
     assert await page.locator('#cityInvitationName').inner_text()=='SEOUL'
     assert 'Seoul Marathon Organising Committee' in await page.locator('#cityInvitationText').inner_text()

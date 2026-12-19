@@ -27,80 +27,6 @@
     e.width=w;e.height=h;e.setAttribute('aria-hidden','true');
     return e.getContext('2d');
   }
-  // All coordinates are local to a player's half, including the rotated view.
-  // Resolve touch ownership first. Animation never changes the tap targets.
-  function duelEffects(lane,team){
-    const c=canvas(lane,'duelEffects',780,800);
-    const shots=[];
-    let dirty=false;
-    function point(node){
-      const field=lane.getBoundingClientRect(),box=node.getBoundingClientRect();
-      const x=(box.left+box.width/2-field.left)/field.width;
-      const y=(box.top+box.height/2-field.top)/field.height;
-      return team?[x,y]:[1-x,1-y];
-    }
-    function toss(from,to,player,answer,streak,ms){
-      const [x,y]=point(from),[u,v]=point(to);
-      shots.push({x:player===team?x:1-x,y:player===team?y:.08,u,v,art:from.querySelector('canvas'),
-        player,answer,streak,ms});
-    }
-    function paint(ms){
-      if(!dirty&&!shots.length)return;
-      const w=390,h=390*lane.clientHeight/lane.clientWidth;
-      c.setTransform(2,0,0,800/h,0,0);c.clearRect(0,0,w,h);
-      for(let i=shots.length-1;i>=0;i--){
-        const shot=shots[i],age=ms-shot.ms;
-        if(age>640){shots.splice(i,1);continue;}
-        const sx=shot.x*w,sy=shot.y*h,tx=shot.u*w,ty=shot.v*h;
-        const q=Math.max(0,Math.min(1,age/180)),theta=Math.sin(q*Math.PI);
-        const color=shot.player?'#4abbff':'#ff567a';
-        const accent=shot.streak>=10?'#e5a2ff':shot.streak>=5?'#ffcd48':color;
-        c.save();
-        const pos=p=>[sx+(tx-sx)*p+Math.sin(p*Math.PI)*(shot.player?24:-24),
-          sy+(ty-sy)*p-Math.sin(p*Math.PI)*Math.min(35,h*.08)];
-        if(q<1){
-          c.lineCap='round';
-          for(let j=8;j>=1;j--){
-            c.globalAlpha=1-j/10;
-            c.lineWidth=(9-j)*(shot.streak>=5?1.7:1.1);
-            c.strokeStyle=j<3?'#fffad2':accent;
-            c.beginPath();c.moveTo(...pos(Math.max(0,q-j*.045)));
-            c.lineTo(...pos(Math.max(0,q-(j-1)*.045)));c.stroke();
-          }
-          c.translate(...pos(q));c.rotate(q*4);
-          c.globalAlpha=1;c.shadowColor=color;c.shadowBlur=16;
-          const size=27+14*theta;
-          c.drawImage(shot.art,-size/2,-size/2,size,size);
-        }else{
-          const p=(age-180)/460;
-          c.translate(tx,ty);
-          c.globalAlpha=Math.max(0,1-p);
-          if(shot.answer==='hit'){
-            c.lineWidth=4*(1-p);c.strokeStyle=color;c.beginPath();c.arc(0,0,22+39*p,0,2*Math.PI);c.stroke();
-            for(let k=0;k<12;k++){
-              c.rotate(Math.PI/6);
-              c.fillStyle=k%3===0?'#fffce0':k%3===1?accent:'#ffe486';
-              c.fillRect(-2,22+Math.sqrt(p)*(24+k%3*9),3.5,14*(1-p));
-            }
-          }else{
-            const late=shot.answer==='late';
-            c.strokeStyle=late?'#9bffef':'#ffd4b0';c.lineWidth=4;
-            if(late){
-              c.beginPath();c.arc(0,0,22+10*p,0,2*Math.PI);c.stroke();
-            }else{
-              c.beginPath();c.moveTo(-11,-11);c.lineTo(11,11);
-              c.moveTo(11,-11);c.lineTo(-11,11);c.stroke();
-            }
-            c.translate(45*p*(shot.player?1:-1),(shot.player===team?1:-1)*78*p-44*Math.sin(p*Math.PI));
-            c.rotate(p*10);c.drawImage(shot.art,-15,-15,30,30);
-          }
-        }
-        c.restore();
-      }
-      dirty=shots.length>0;
-    }
-    return {toss,paint};
-  }
   const bossName=city=>[
     t('Sumo Giant','相扑巨人'),t('White Tiger','黑笠白虎'),t('Clockwork Guard','皇家发条卫兵'),
     t('Berlin Bear','柏林巨熊'),t('Windmill Giant','风车木鞋巨人')
@@ -110,10 +36,13 @@
   const rematch=()=>t('Play again','再来一局');
   function mount({tokyo,profile,audio,calm,enterRaceFullscreen,drawBossFrame,cityName,refresh}){
     const panel=document.getElementById('arcade');
-    let active=null,raf=0;
+    let active=null,raf=0,loading=0,afterClose=null;
     function close(){
-      cancelAnimationFrame(raf);active=null;
+      const next=afterClose;
+      afterClose=null;
+      cancelAnimationFrame(raf);cancelAnimationFrame(loading);active=null;
       panel.close();panel.replaceChildren();
+      next?.();
     }
     function frame(){
       if(!active)return;
@@ -126,10 +55,11 @@
       panel.replaceChildren();panel.className=cls;
       panel.setAttribute('aria-label',title);
       if(!panel.open)panel.showModal();
-      if(!tokyo.ready())requestAnimationFrame(function retry(){
+      cancelAnimationFrame(loading);
+      if(!tokyo.ready())loading=requestAnimationFrame(function retry(){
         if(!active)return;
         if(tokyo.ready()){active.loaded();paint();}
-        else requestAnimationFrame(retry);
+        else loading=requestAnimationFrame(retry);
       });
     }
     function suspend(){active?.pause();}
@@ -164,7 +94,7 @@
         if(phase!=='ready')return;
         phase='countdown';origin=performance.now()+2000;lastSecond=0;
         for(const v of views)v.action.hidden=true;
-        enterRaceFullscreen();paint();
+        paint();
       }
       function pause(){
         if(phase!=='playing'&&phase!=='countdown')return;
@@ -185,7 +115,7 @@
         for(const v of views){
           const us=v.team?blue:red,them=v.team?red:blue;
           const result=us===them?t('Draw','平局'):teamName(us>them?v.team:1-v.team)+t(' wins!','获胜！');
-          v.overlay(result,rematch,()=>duel(city),
+          v.overlay(result,rematch(),()=>duel(city),
             teamName(v.team)+'  '+us+'  –  '+them+'  '+teamName(1-v.team));
           word(v.time,'0');
           if(!calm())v.celebrate(us>them);
@@ -209,13 +139,12 @@
         if(answer==='hit'){
           animation=-1;
           v.message=before+(before>n?' ÷ ':' × ')+n+' = '+r.number;
-          audio.tone(team?659:523,.16,.055,'triangle');
-          if(side.combo===5)audio.feverStart();
-          if(side.combo===10)audio.infernoStart();
+          audio.cardHit(side.combo,team);
         }else{
           const late=answer==='late';
           v.message=late?t('Too late! · Safe','慢了一步 · 不受罚'):t('Miss · Combo reset','失误 · 连击清零');
-          audio.tone(late?376:183,.14,.04,'triangle');
+          if(late)audio.tone(376,.14,.04,'triangle');
+          else audio.wrong();
         }
         v.noticeUntil=ms+950;
         sync(ms);
@@ -245,7 +174,7 @@
           match.choose(team,i);tray.update(side.slots,side.active);
           audio.tone(420+i*50,.07,.026);
         });
-        const fx=duelEffects(lane,team);
+        const fx=root.SnackHeat.create(lane,team,calm);
         const sheet=el('div','duelSheet',lane);
         const card=el('div','duelCard',sheet);
         el('small','',card,teamName(team)+'  /  '+t('TURF WAR','抢人大战'));
@@ -259,12 +188,11 @@
           heading.textContent=title;hint.textContent=copy;hint.hidden=!copy;
           action.textContent=label;action.onclick=fn;
         }
-        let ready=false;
         const view={team,runners,heading,time,overlay,action,sheet,noticeUntil:0,
           loaded(){
             tokyo.drawStreet(plate,city);tray.loaded();
           },
-          fx,
+          fx,side,
           celebrate(won){
             card.animate([{transform:'translateY(15%) scale(.8)',opacity:.3},
               {transform:'translateY(-3%) scale(1.04)'},{transform:'none',opacity:1}],{duration:440});
@@ -279,7 +207,12 @@
           },
           react(i,player,held,answer,streak,ms,owner){
             const actor=runners[i],mine=team===player,hit=answer==='hit';
-            fx.toss(tray.at(held),actor.bib,player,answer,streak,ms);
+            fx.toss(tray.at(held),actor.c.canvas,player,answer,streak,ms);
+            if(answer!=='late')actor.c.canvas.animate([
+              {transform:'none'},{transform:hit?'translateY(6%) scale(1.17,.76)':'translateX(-7%) rotate(-8deg)',offset:.13},
+              {transform:hit?'translateY(-11%) scale(.92,1.13)':'translateX(7%) rotate(8deg)',offset:.45},
+              {transform:'none'}],{duration:310,delay:155});
+
             if(answer!=='late'){
               actor.action={ms,clip:!hit?'miss':streak>=10?'inferno':streak>=5?'fever':'catch'};
               animation=-1;
@@ -297,18 +230,14 @@
                   {opacity:1,offset:.65},{opacity:0,transform:'translateY(-65%)'}],
                   {duration:570,delay:135,fill:'both'}).onfinish=()=>tag.remove();
               }
-              if(mine&&streak%5===0){
-                lane.animate([{boxShadow:'inset 0 0 0 transparent'},{boxShadow:'inset 0 0 34px 9px #ffd364'},
-                  {boxShadow:'inset 0 0 0 transparent'}],{duration:680,delay:145});
-              }
             }
           },
           sync(ms){
             const count=match.score(team);
-            lane.dataset.heat=side.combo>=10?'inferno':side.combo>=5?'fever':'normal';
+            lane.dataset.heat=root.SnackHeat.tier(side.combo);
             word(score,teamName(team)+'  '+count);
             word(other,teamName(1-team)+'  '+match.score(1-team));
-            word(combo,(side.combo>=10?'🔥 ':side.combo>=5?'⚡ ':'')+'COMBO ×'+side.combo);
+            word(combo,(side.combo>=5?lane.dataset.heat.toUpperCase():'COMBO')+' ×'+side.combo);
             word(status,ms<view.noticeUntil?view.message:
               t('In hand ','手持 ')+side.slots[side.active]+'  ·  '+t('Tap a runner','点选跑者'));
             for(const [i,{btn,bib}] of runners.entries()){
@@ -318,20 +247,16 @@
               btn.setAttribute('aria-label',number+' · '+(owner===null?t('Free','未占领'):teamName(owner)));
             }
             tray.update(side.slots,side.active);
-          },
-          ready:()=>ready
+          }
         };
-        overlay(t('Claim the runners','抢下跑者'),t('Ready','准备好了'),()=>{
-          ready=true;action.hidden=true;
-          word(heading,t('Waiting for ','等待')+teamName(1-team));
-          if(views.every(v=>v.ready()))start();
-        },t('Pick a snack, then tap a runner. Match to claim or steal. Hold more runners after 60s to win.',
-          '选补给，再点跑者。匹配就能抢到手，60 秒后占有更多跑者的一方获胜。'));
+        overlay('2','',null,t('Pick a snack and tap a matching runner. Own more runners after 60s to win.',
+          '选补给，点跑者。60 秒后，抢到更多跑者的一方获胜。'));
         return view;
       }
       function sync(ms){views.forEach(v=>v.sync(ms));}
       function draw(now){
         const ms=now-origin;
+        if(!tokyo.ready())return;
         if(phase==='countdown'){
           if(ms<0){
             const digit=Math.ceil(-ms/1000);
@@ -350,7 +275,7 @@
           if(ms>=DUEL_MS)return finish();
           for(const v of views){
             word(v.time,String(Math.ceil((DUEL_MS-ms)/1000)));
-            v.fx.paint(ms);
+            v.fx.paint(ms,v.side.combo);
             if(v.noticeUntil&&ms>=v.noticeUntil){v.noticeUntil=0;v.sync(ms);}
           }
         }
@@ -359,7 +284,8 @@
           animation=frame;
           for(const v of views)for(let i=0;i<7;i++){
             const actor=v.runners[i],c=actor.c;
-            const action=actor.action,cel=action?Math.floor((ms-action.ms)/76):8;
+            const action=actor.action;
+            const cel=action?Math.floor((ms-action.ms)/76):8;
             if(cel>=8)actor.action=null;
             c.clearRect(0,0,144,192);
             tokyo.drawRacer(c,[0,2,4,5,7,8,10][i],(frame+3*i)%8,match.runners[i].owner,actor.action?.clip,cel);
@@ -368,13 +294,14 @@
       }
       views.push(createSide(0),createSide(1));
       active={draw,pause,running:()=>['countdown','playing'].includes(phase),
-        loaded(){animation=-1;views.forEach(v=>v.loaded());}};
-      active.loaded();sync(0);paint();
+        loaded(){animation=-1;views.forEach(v=>v.loaded());start();}};
+      enterRaceFullscreen();sync(0);
+      if(tokyo.ready())active.loaded();
     }
 
     function boss(city,stamps,debug){
-      const unlocked=debug||stamps===10;
-      show('boss',t('Boss Runner','城市首领挑战'));
+      const ranked=!debug&&stamps===10;
+      show('boss',t('Boss Rush','城市首领挑战'));
       const game=new Boss(city);
       const scene={bonus:true,config:{cityIndex:city},sceneTime:0,combo:0,fever:false,inferno:false,
         phase:'playing',throwing:null,swapCue:null,feverImpact:0,cheerFlash:0};
@@ -384,7 +311,7 @@
       const back=button(hud,'arcIcon','‹',close);
       back.setAttribute('aria-label',home());
       const name=el('div','bossName',hud);
-      el('small','',name,cityName(city)+'  /  BONUS');
+      el('small','',name,cityName(city)+'  /  '+(ranked?'BOSS RUSH':t('PRACTICE','试玩')));
       el('strong','',name,bossName(city));
       const clock=el('b','bossClock',hud,game.duration/1000+'s');
       const stop=button(hud,'arcIcon pauseIcon','',pause);
@@ -411,7 +338,7 @@
       const combo=el('span','',power);
       const footer=el('div','bossFooter',stage);
       const held=el('b','bossHeld',footer);
-      const status=el('span','bossMath',footer,t('Tap the boss to throw','点首领投出补给'));
+      const status=el('span','bossMath',footer,t('Swap · Tap boss · Divide to 1','换补给 · 点首领 · 除到 1'));
       status.setAttribute('role','status');
       const notice=el('div','bossNotice',stage);
       const heading=el('h2','',notice);
@@ -428,7 +355,7 @@
         if(!tokyo.ready())return;
         origin=performance.now()-elapsed;
         phase='playing';notice.hidden=true;stop.disabled=false;road.inert=false;
-        if(!elapsed){enterRaceFullscreen();audio.go();}
+        if(!elapsed)audio.go();
         paint();
       }
       function pause(){
@@ -445,10 +372,11 @@
         const won=game.outcome==='won';
         if(won){
           audio.victory();
-          if(!debug&&profile.winBoss(city))refresh();
+          if(ranked&&profile.winBoss(city))refresh();
         }else audio.fail();
         overlay(won?t('Boss defeated!','击败首领！'):t('The boss made it through!','首领冲过终点！'),
-          t('Best combo ×','最高连击 ×')+game.maxCombo+'  ·  '+game.misses+t(' misses',' 次失误'),
+          t('Best combo ×','最高连击 ×')+game.maxCombo+'  ·  '+game.misses+t(' misses',' 次失误')+
+          (ranked||debug?'':t(' · Practice. Clear all 10 races to save wins.',' · 试玩。本城 10 关全通后记录胜利。')),
           rematch(),()=>boss(city,stamps,debug));
       }
       function deal(){
@@ -521,7 +449,8 @@
         const distance=Math.min(1,(phase==='victory'?elapsed:ms)/game.duration);
         const age=latest?ms-latest.at:Infinity;
         scene.sceneTime=ms*.001;
-        scene.feverImpact=scene.cheerFlash=Math.max(0,.55-age/1000);
+        scene.feverImpact=Math.max(0,.55-age/1000);
+        scene.cheerFlash=latest?.hit?scene.feverImpact:0;
         progress.style.setProperty('--left',100*(1-distance)+'%');
         word(clock,Math.ceil((1-distance)*game.duration/1000)+'s');
         const still=calm(),time=still?0:scene.sceneTime;
@@ -579,35 +508,86 @@
         if((phase==='playing'&&(!shot||shot.hit)&&game.advance(ms))||(phase==='victory'&&age>=560))finish();
       }
       deal();
-      if(unlocked)overlay(t('Boss Runner','城市首领挑战'),
-        t('Tap the tray to swap. Tap the boss to throw. Divide down to 1 before the finish. A miss multiplies the number! 5 hits for Fever, 10 for Inferno.',
-          '点桌上补给换手，再点首领投掷。赶在终点前除到 1。投错会乘上去！5 连击进入 Fever，10 连击进入 Inferno。'),
-        t('Play','挑战'),play);
-      else overlay(t('Boss Runner','城市首领挑战'),
-        t('Finish all 10 races in this city to play.','打通这座城市的 10 关即可挑战。')+'  '+stamps+' / 10','',null);
+      notice.hidden=true;
+      enterRaceFullscreen();
       active={draw,pause,running:()=>['playing','victory'].includes(phase),
-        loaded(){action.disabled=!tokyo.ready();}};
-      active.loaded();paint();
+        loaded(){if(phase==='intro')play();}};
+      active.loaded();
     }
+    // A report and its optional race share one modal. Only leaving it
+    // advances the passport, including Escape, replay and the HUD back button.
+    function report(city,stamps,debug,invited,onRead,onExit){
+      const stories=[
+        [t('Sumo takes over Tokyo!', '相扑节，巨人上街啦！'),
+          t('Lanterns are lit and the crowd is waving fans. The Sumo Giant has joined the race. Can you shrink him before the finish?',
+            '灯笼亮起，街边的观众摇着团扇。相扑巨人也冲上了跑道！快在终点前把他变小。')],
+        [t('A tiger in the lantern parade!', '白虎闯进汉江灯会！'),
+          t('Drums ring out along the Han. A white tiger in a black hat is racing the lantern parade to the finish line.',
+            '汉江边鼓声响起，黑笠白虎从灯彩间跃出，正要抢在巡游队伍前冲线！')],
+        [t('The guard won’t stop!', '发条卫兵停不下来！'),
+          t('A runaway clockwork guard has broken ranks on Regent Street. The marching band is playing double time to keep up!',
+            '摄政街换岗仪式上，皇家卫兵的发条拧过了头。乐队快把鼓敲破了，也追不上他！')],
+        [t('Bear on the loose!', '巨熊闯入柏林！'),
+          t('A bear has charged through the Brandenburg Gate. Police have closed the road and waved the crowd to safety. Your turn!',
+            '巨熊冲过勃兰登堡门！警察正封锁路口，疏散围观人群。快用补给拦住它！')],
+        [t('Giant clogs shake the bridge!', '木鞋巨人震动花桥！'),
+          t('A gust caught the sails of the Windmill Giant. Now he’s clomping over the canal bridge, scattering tulips in his wake!',
+            '一阵大风吹动了木鞋巨人背上的风车。他踏上运河吊桥，花车上的郁金香被震得漫天飞舞！')]
+      ];
+      const [headline,body]=stories[city];
+      show('news',headline);
+      afterClose=()=>{onRead?.();onExit?.();};
+      const paper=el('article','edition',panel);
+      paper.dataset.city=city;
+      const mast=el('div','newsMast',paper);
+      el('strong','',mast,t('Dash Daily','奔跑日报'));
+      el('b','',mast,t('EXTRA','号外'));
+      const rule=el('div','newsRule',paper);
+      el('span','',rule,cityName(city));
+      el('span','',rule,'BOSS RUSH  /  0'+(city+1));
+      el('h2','',paper,headline);
+      const photo=el('div','newsPhoto',paper);
+      const c=canvas(photo,'newsArt',780,504);
+      c.scale(2,2);
+      el('b','',photo,'●  '+t('LIVE','现场'));
+      el('p','',paper,body);
+      el('div','newsTip',paper,t('Swap snacks. Tap the boss. Divide down to 1.', '点补给换手，点首领投掷，除到 1 就赢。'));
+      const actions=el('div','newsActions',paper);
+      const more=button(actions,'newsNext',invited?t('Open invitation','查看邀请函'):onExit?t('Continue','继续'):home(),close);
+      button(actions,'newsPlay',t('Play Boss Rush','挑战首领')+'  ➜',()=>{
+        onRead?.();afterClose=onExit;
+        boss(city,stamps,debug);
+      });
+      const origin=performance.now();
+      active={
+        pause(){},loaded(){},running:()=>tokyo.ready()&&!calm(),
+        draw(now){if(tokyo.ready())root.SnackBossEvents.photo(c,tokyo,city,calm()?0:(now-origin)/1000);}
+      };
+      more.focus({preventScroll:true});
+      if(tokyo.ready())paint();
+    }
+
     function badge(city,stamps,debug){
       const e=document.getElementById('citySymbol');
+      const direct=document.getElementById('bossBtn');
+      direct.disabled=!bosses[city];
+      direct.onclick=bosses[city]?()=>boss(city,stamps,debug):null;
       e.replaceChildren();
       if(!bosses[city]){
         e.textContent=GameMath.CITIES[city].icon;e.disabled=true;e.onclick=null;
         e.removeAttribute('aria-label');return;
       }
       e.disabled=false;
-      const won=profile.bossWon(city),locked=!debug&&stamps<10;
-      e.setAttribute('aria-label','Boss Runner · '+bossName(city)+' · '+
-        (locked?stamps+'/10':won?t('Defeated','已击败'):t('Play','挑战')));
-      e.dataset.locked=String(locked);
+      const won=profile.bossWon(city);
+      e.setAttribute('aria-label',t('Boss Rush news','首领号外')+' · '+bossName(city)+
+        (won?t(' · Defeated',' · 已击败'):''));
       const c=canvas(e,'bossIcon',144,144);
       c.translate(72,140);c.scale(.65,.65);
       root.SnackBossArt(c,city,.23);
-      el('b','bossTag',e,(locked?'🔒':won?'✓ ':'')+'BOSS');
-      e.onclick=()=>boss(city,stamps,debug);
+      el('b','bossTag',e,(won?'✓ ':'')+t('NEWS','号外'));
+      e.onclick=()=>report(city,stamps,debug,false);
     }
-    return {duel,suspend,badge};
+    return {duel,suspend,badge,report};
   }
   root.SnackArcade={mount};
 })(globalThis);

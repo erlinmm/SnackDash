@@ -18,8 +18,7 @@ def advance(page, ms):
 
 def duel(page, engine):
     page.locator('#duelBtn').tap()
-    for ready in page.locator('#arcade .arcMain').all():
-        ready.tap()
+    assert not page.locator('#arcade .arcMain').first.is_visible()
     advance(page, 2030)
     lanes=page.locator('.duelLane')
     assert lanes.count()==2
@@ -47,25 +46,106 @@ def duel(page, engine):
     assert lanes.first.locator('.duelBib').all_text_contents()==lanes.last.locator('.duelBib').all_text_contents()
     assert 'Too late' in lanes.nth(1-int(owner)).locator('.duelInfo').inner_text()
     advance(page,95)
-    assert page.locator('.duelEffects').evaluate_all("""a=>a.every(c=>{
+    flights=page.locator('.duelEffects').evaluate_all("""a=>a.map(c=>{
       const data=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
-      return data.some(channel=>channel>0);
+      return data.some((channel,i)=>i%4===3 && channel>0);
     })""")
+    assert flights==[True,True],(engine,flights,page.evaluate('[performance.now(),TourModes.calm()]'))
     lanes.last.locator('.arcIcon').tap()
     advance(page, 62000)
     assert lanes.last.locator('.duelCard h2').inner_text()=='Paused'
     lanes.last.locator('.arcMain').tap()
     advance(page, 60000)
     assert 'wins!' in lanes.first.locator('.duelCard h2').inner_text()
+    assert lanes.last.locator('.arcMain').inner_text()=='Play again'
     lanes.last.locator('.arcAlt').tap()
     assert not page.locator('#arcade').is_visible()
 
 
+def heat(page):
+    # The race seed in run() predates puzzle IDs. Freeze a real puzzle day
+    # for the cards, then put the deterministic race seed back.
+    page.evaluate("""()=>{
+      window.raceSeedClock=Date.now;
+      Date.now=()=>Date.UTC(2026,11,19);
+      const D=DailyTour;
+      function path(board){
+        if(board.combo===11)return [];
+        for(const [s,r] of D.moves(board)){
+          const rest=path(D.play(board,s,r));
+          if(rest)return [[s,r],...rest];
+        }
+      }
+      window.movesLeft=path(D.read(D.code(D.day(),2)).board);
+      document.getElementById('dailyBtn').click();
+      document.querySelectorAll('.puzzleTabs button')[2].click();
+    }""")
+    panel=page.locator('#modePanel')
+    def glowing(surface):
+        # Read a strip where only the persistent fire / lightning can remain.
+        return surface.evaluate("""c=>c.getContext('2d').getImageData(0,0,12,c.height)
+          .data.some((v,i)=>i%4===3&&v>0)""")
+    for n in [1,5,10]:
+        page.evaluate("""n=>{
+          while(11-movesLeft.length<n){
+            window.testTime+=800;
+            const [s,r]=movesLeft.shift();
+            document.querySelectorAll('.puzzleSnack')[s].click();
+            document.querySelectorAll('.puzzleRunner')[r].click();
+          }
+        }""",n)
+        advance(page,220)
+        assert panel.get_attribute('data-heat')=={1:'normal',5:'fever',10:'inferno'}[n]
+        assert panel.locator('.puzzleEffects').evaluate("""c=>c.getContext('2d')
+          .getImageData(0,0,c.width,c.height).data.some(v=>v)""")
+        advance(page,900)
+        assert glowing(panel.locator('.puzzleEffects'))==(n>=5)
+    panel.locator('.puzzleActions button').first.tap()
+    assert panel.get_attribute('data-heat')=='normal'
+    panel.locator('.modeHead button').tap()
+    page.evaluate('Date.now=window.raceSeedClock')
+    page.locator('#duelBtn').tap()
+    advance(page,2100)
+    lanes=page.locator('.duelLane')
+    def serve(team,count,hit=True):
+        page.evaluate("""([team,count,hit])=>{
+          const side=document.querySelectorAll('.duelLane')[team];
+          const all=s=>Array.from(side.querySelectorAll(s));
+          for(let i=0;i<count;i++){
+            window.testTime+=800;
+            const snacks=all('.snack b').map(b=>+b.textContent);
+            const bibs=all('.duelBib').map(b=>+b.textContent);
+            const s=snacks.findIndex(n=>bibs.some(b=>GameMath.matches(n,b)===hit));
+            if(s<0)throw Error('No suitable throw');
+            const r=bibs.findIndex(b=>GameMath.matches(snacks[s],b)===hit);
+            all('.snack')[s].click();all('.duelRunner')[r].click();
+          }
+        }""",[team,count,hit])
+        advance(page,800)
+    serve(0,5)
+    assert lanes.first.get_attribute('data-heat')=='fever'
+    assert glowing(lanes.first.locator('.duelEffects'))
+    assert not glowing(lanes.last.locator('.duelEffects'))
+    serve(1,10)
+    assert lanes.first.get_attribute('data-heat')=='fever'
+    assert lanes.last.get_attribute('data-heat')=='inferno'
+    assert glowing(lanes.last.locator('.duelEffects'))
+    serve(0,1,False)
+    assert lanes.first.get_attribute('data-heat')=='normal'
+    assert not glowing(lanes.first.locator('.duelEffects'))
+    assert lanes.last.get_attribute('data-heat')=='inferno'
+    lanes.last.locator('.arcIcon').tap()
+    lanes.last.locator('.arcAlt').tap()
+
+
 def boss(page):
     badge=page.locator('#citySymbol')
-    badge.tap()
-    assert not page.locator('.bossNotice .arcMain').is_visible()
-    page.locator('.bossNotice .arcAlt').tap()
+    direct=page.locator('#bossBtn')
+    direct.tap()
+    assert not page.locator('.bossNotice').is_visible()
+    assert 'PRACTICE' in page.locator('.bossName').inner_text()
+    assert page.locator('.bossTarget').is_visible()
+    page.locator('.bossHud button').first.tap()
     page.evaluate("""()=>{
       const prefs=SnackProfile.load();
       prefs.stamps=Array.from({length:50},(_,i)=>i+1);
@@ -77,7 +157,11 @@ def boss(page):
     for city in range(5):
         page.locator('.city-stop').nth(city).evaluate('e=>e.click()')
         badge.tap()
-        page.locator('.bossNotice .arcMain').tap()
+        assert page.locator('.edition').get_attribute('data-city')==str(city)
+        assert not page.locator('#cityInvitationOverlay').is_visible()
+        page.locator('.newsNext').tap()
+        direct.tap()
+        assert not page.locator('.bossNotice').is_visible()
         hud=page.locator('.bossStage')
         number=page.locator('.bossNumber')
         victim=page.locator('.bossTarget')
@@ -114,8 +198,7 @@ def boss(page):
     page.reload(timeout=90000)
     assert page.evaluate('()=>[0,1,2,3,4].every(i=>SnackProfile.bossWon(i))')
     assert page.evaluate("SnackProfile.load().stamps.length===50 && SnackProfile.lastRace()===null")
-    badge.tap()
-    page.locator('.bossNotice .arcMain').tap()
+    direct.tap()
     page.locator('.bossHud .pauseIcon').tap()
     advance(page,46000)
     assert page.locator('.bossNotice h2').inner_text()=='Paused'
@@ -127,7 +210,6 @@ def boss(page):
 
 def endless(page,engine):
     page.locator('#endlessBtn').tap()
-    page.locator('#modePanel .primary').tap()
     page.evaluate("""()=>{
       const g=SnackDashDebug.getGame();
       const check=(ok,msg)=>{if(!ok)throw Error(msg);};
@@ -173,7 +255,6 @@ def endless(page,engine):
       for(let city=0;city<5;city++){
         document.querySelectorAll('.city-stop')[city].click();
         document.getElementById('endlessBtn').click();
-        document.querySelector('#modePanel .primary').click();
         const g=SnackDashDebug.getGame();
         for(let j=0;j<6000&&g.combo<125;j++){
           window.testTime+=50;g.update(.05);
@@ -244,7 +325,10 @@ def mega(page):
 
 def run(pw,engine,url):
     browser=getattr(pw,engine).launch(executable_path=os.getenv('PLAYWRIGHT_'+engine.upper()+'_EXECUTABLE') or None)
-    page=browser.new_page(viewport={'width':768,'height':1024},has_touch=True,is_mobile=True)
+    # These assertions sample animated pixels. Do not inherit the headless
+    # host's accessibility defaults. modes.py exercises the reduced setting.
+    page=browser.new_page(viewport={'width':768,'height':1024},has_touch=True,is_mobile=True,
+                          reduced_motion='no-preference')
     page.set_default_timeout(10000)
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
@@ -253,13 +337,16 @@ def run(pw,engine,url):
        localStorage.setItem('snackDashSaveV2',JSON.stringify({sound:false,best:{}}));
        for(const k of ['requestFullscreen','webkitRequestFullscreen'])Object.defineProperty(Element.prototype,k,{value:undefined});''')
     page.goto(url,timeout=90000)
+    page.wait_for_function('TourModes.art.ready()',timeout=30000)
+    assert page.evaluate('!TourModes.calm()')
     duel(page,engine)
     page.set_viewport_size({'width':390,'height':844})
+    heat(page)
     boss(page)
     endless(page,engine)
     mega(page)
     assert not errors,errors
-    print(engine,'split screen, five bosses, Endless Combo and Mega Hit passed.')
+    print(engine,'daily and split-screen heat effects, five bosses, Endless Combo and Mega Hit passed.')
     browser.close()
 
 

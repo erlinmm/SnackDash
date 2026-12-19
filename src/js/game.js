@@ -401,7 +401,8 @@
   });
   TourModes.art=tokyo;
   TourModes.calm=calm;
-  TourModes.chime=n=>audio.tone(360+25*n,.17,.045,'triangle');
+  TourModes.chime=(n,hit)=>hit?audio.cardHit(n):audio.wrong();
+  TourModes.choose=()=>audio.swapConfirm();
   const SKIN=['#f7d6ae','#e8b990','#d59a70','#bd7957','#986344','#6d4736','#f0c49c','#a66d4f'];
   const HAIR=['#302636','#533a2c','#221f2b','#85603b','#cc784c','#423c4b','#805045'];
   const SHIRTS=['#f0a942','#71c7d7','#e47688','#a2c792','#a9a0db','#ef8c64','#7baad8','#e5bf65','#c78eb2'];
@@ -423,6 +424,11 @@
   const profile=window.SnackProfile, metrics=window.SnackMetrics.local(profile);
   let prefs=profile.load(), unlockedCities=prefs.unlockedCities, selectedCity=0, selected=1;
   let invitationOpenIndex=null;
+  const pendingNews=new Set(),seenNews=new Set();
+  for(let i=0;i<releasedCities;i++){
+    if(illustratedCity(i)&&profile.editionQueued(i)&&!profile.editionRead(i))pendingNews.add(i);
+  }
+  let previewNews=null;
   let debugMode=window.SnackBuild.debug;
   const DEBUG_TAP_SEQUENCE=[1,9,8,6];
   const passwordQueue=[];
@@ -566,6 +572,16 @@
     feverStart(){[587,740,880].forEach((f,i)=>this.tone(f,.12,.045,'triangle',i*.07));}
     infernoStart(){[330,660,990].forEach((f,i)=>this.tone(f,.19,.05,i===0?'sine':'triangle',i*.095));}
     feverHit(streak){this.tone(920+(streak%8)*45,.12,.065,'triangle');this.tone(1420,.1,.045,'sine',.09);this.tone(520,.1,.025,'square',.14);}
+    cardHit(streak,team=null){
+      const base=team===null?440:team?659:523;
+      // A short pick-up and a low thump on contact, plus the escalating chord.
+      this.tone(330,.06,.025,'triangle');
+      this.tone(streak>=10?78:108,.16,.095,'sine',.155,.003);
+      this.tone(base*(1+.07*(streak%5)),.16,.054,'triangle',.16);
+      if(streak===5)this.feverStart();
+      else if(streak===10)this.infernoStart();
+      else if(streak>=5)this.tone(streak>=10?1568:1175,.12,.04,'sine',.22);
+    }
     megaHit(points){
       this.tone(160,.16,.085,'sawtooth');this.tone(86,.28,.083,'triangle',.035);
       [830,1108,1480].forEach((f,i)=>this.tone(f,.18,.057,'triangle',i*.045));
@@ -668,10 +684,13 @@
       ctx.fillRect(col*20-row*2,row*7,20,7);
     }
     ctx.restore();
+    const still=calm();
+    SnackBossEvents.street(ctx,city,still?0:scene.sceneTime,still?0:scene.cheerFlash,scene.combo);
     tokyo.staff(scene);
     const contact=paint(ctx,x,y,depth);
     if(scene.throwing)drawThrownSupply(scene.throwing,[],scene,contact);
     tokyo.tray(scene.supplies.queue);
+    if(!still)SnackHeat.edges(ctx,W,H,scene.sceneTime*1000,scene.combo);
     ctx.restore();
     dest.drawImage(canvas,0,0,W,H);
   }
@@ -1158,7 +1177,9 @@
       panel.addEventListener('close',()=>{
         if(game===this)showMenu();
       },{once:true});
-      endlessMenu({combo:this.combo,...reason});
+      const city=this.config.cityIndex;
+      TourModes.challenge(city,cityText(CITIES[city],'name'),progress.count(prefs.stamps,city),
+        debugMode,startEndless,{combo:this.combo,...reason});
     }
     update(dt){
       if(this.checkEndless())return;
@@ -1813,6 +1834,9 @@
       this.collected=progress.souvenir(this.rules,this.correct,this.wrong);
       this.award=progress.award(this.rules,this.score,this.correct,this.wrong);
       const won=!!this.award;
+      const city=this.config.cityIndex;
+      const finale=won && this.config.level%10===0 && illustratedCity(city);
+      const firstFinale=finale && !isWon(this.config.level);
       if(this.rules.saveTour && !debugMode){
         const before=profile.recordsByLevel();
         this.milestone=progress.record(prefs,this.config.level,this.score,this.award,releasedCities,this.collected);
@@ -1820,6 +1844,17 @@
         if(savePrefs() && this.score>0 && this.score>(before.mine[level]??0)){
           this.recordLabel=this.score>(before.device[level]?.score??0)?'records.deviceNew':'records.new';
         }
+      }
+      // Race 10 can be won out of order. The last stamp also covers
+      // older saves which already had race 10 before editions existed.
+      if(debugMode&&finale){
+        previewNews=city;
+        this.news=true;
+      }else if(this.rules.saveTour&&!debugMode&&illustratedCity(city)&&
+        (firstFinale||this.milestone?.cityComplete)&&!seenNews.has(city)&&!profile.editionRead(city)){
+        pendingNews.add(city);
+        profile.queueEdition(city);
+        this.news=true;
       }
       if(won){
         this.phase='celebrate';this.celebrationTime=0;this.throwing=null;
@@ -1891,14 +1926,14 @@
       });
       $('bestCombo').textContent=tr('rewards.best',{combo:this.maxCombo})+' · '+gap;
       $('resultStats').textContent=tr('rewards.stats',{correct:this.correct,wrong:this.wrong,accuracy});
-      const passport=!!this.milestone?.cityComplete;
+      const passport=this.news||!!this.milestone?.cityComplete;
       if(this.milestone?.tourComplete && releasedCities===5){
         $('resultHeading').textContent=tr('result.five');
         $('resultText').textContent=tr('result.fifty');
         $('resultMascot').textContent='🏅';
       }
       const next=won&&!passport?nextPlayable(this.config.level):null;
-      $('resultPrimary').textContent=tr(passport?'result.passport':next?'result.next':'result.playAgain');
+      $('resultPrimary').textContent=tr(this.news?'boss.news':passport?'result.passport':next?'result.next':'result.playAgain');
       $('resultPrimary').dataset.next=String(next||'');
       $('resultPrimary').dataset.action=passport?'passport':next?'next':'retry';
       $('resultOverlay').classList.remove('hidden');
@@ -2758,9 +2793,23 @@
     return null;
   }
   function showPendingCityInvitation(){
-    if(debugMode || !$('gameScreen').classList.contains('hidden'))return;
+    if(!$('gameScreen').classList.contains('hidden')||$('arcade').open)return;
     const index=nextPendingCityInvitation();
     const overlay=$('cityInvitationOverlay');
+    const cityIndex=debugMode?previewNews:[...pendingNews].find(i=>!profile.editionRead(i)&&i<availableCities());
+    if(cityIndex!=null){
+      invitationOpenIndex=null;
+      overlay.classList.add('hidden');
+      arcade.report(cityIndex,progress.count(prefs.stamps,cityIndex),debugMode,index!==null,()=>{
+        if(debugMode)previewNews=null;
+        else{
+          pendingNews.delete(cityIndex);seenNews.add(cityIndex);
+          profile.readEdition(cityIndex);
+        }
+      },showPendingCityInvitation);
+      return;
+    }
+    if(debugMode)return;
     if(index===null){
       invitationOpenIndex=null;
       overlay.classList.add('hidden');
@@ -2879,7 +2928,6 @@
     tokyo.previewStaff(selectedCity);
     $('cityDetail').classList.toggle('tokyo', illustratedCity(selectedCity));
     arcade.badge(selectedCity,stamps,debugMode);
-    $('endlessBtn').dataset.locked=String(!debugMode&&stamps!==10);
     $('endlessBtn').title=cityText(city,'name')+' · '+tr('home.endless')+' · '+stamps+'/10';
     $('cityCaption').textContent=tr('city.chapter',{index:String(selectedCity+1).padStart(2,'0'),country:cityText(city,'country')});
     $('cityTitle').textContent=cityText(city,'name');
@@ -3062,14 +3110,12 @@
     renderLevelGrid();window.scrollTo({top:0,behavior:'instant'});
     showPendingCityInvitation();
   }
-  function endlessMenu(result=null){
-    const city=selectedCity,stamps=progress.count(prefs.stamps,city);
-    TourModes.challenge(city,cityText(CITIES[city],'name'),stamps,debugMode,()=>{
-      enterRaceFullscreen();
-      startLevel((city+1)*10,false,true);
-    },result);
+  function startEndless(){
+    enterRaceFullscreen();
+    startLevel((selectedCity+1)*10,false,true);
+    showMessage(tr(debugMode||progress.count(prefs.stamps,selectedCity)!==10?'endless.trial':'endless.hint'),2200);
   }
-  $('endlessBtn').onclick=()=>endlessMenu();
+  $('endlessBtn').onclick=startEndless;
   function startLevel(level,firstRace=false,endless=false){
     if(portraitBlocked()||game?.phase==='settling'||!isOpen(level))return;
     resetPasswordQueue();

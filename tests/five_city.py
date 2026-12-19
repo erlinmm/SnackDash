@@ -23,6 +23,9 @@ async def matrix(browser, html):
       if(g.config.level!==40) throw Error('Expected race 40');
       g.score=1000;g.finish();g.showResults(true);
       document.querySelector('#backBtn').click();
+      if(SnackDashDebug.getPendingInvitation()!==null || document.querySelector('.edition')?.dataset.city!=='3')
+        throw Error('Berlin bear report should precede Amsterdam');
+      document.querySelector('.newsNext').click();
       if(SnackDashDebug.getPendingInvitation()!==4) throw Error('Missing Amsterdam invitation');
       document.querySelector('#cityInvitationVisit').click();
     }""")

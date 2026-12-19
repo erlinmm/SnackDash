@@ -198,6 +198,11 @@
       }catch(_){warn();return false;}
     }
     return Object.freeze({id,load,save,erase,recordsByLevel,
+      // A later write from a stale tab cannot un-read a city edition.
+      editionRead:city=>get('editionRead:'+city)===true,
+      editionQueued:city=>get('editionQueue:'+city)===true,
+      queueEdition:city=>Number.isInteger(city)&&city>=0&&city<5&&put('editionQueue:'+city,true),
+      readEdition:city=>Number.isInteger(city)&&city>=0&&city<5&&put('editionRead:'+city,true),
       bossWon:city=>get('bossWin:'+city)===true,
       winBoss:city=>Number.isInteger(city)&&city>=0&&city<5&&put('bossWin:'+city,true),
       activities:()=>get('activitiesV1'),
