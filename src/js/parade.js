@@ -6,11 +6,7 @@ function SnackParade(sheet,london,prepared){
   const ink='#352439',gold='#ffd96a',ivory='#fff4d5';
   const hip=[166,165,169,168,174,172,172,172,167,165,165,166];
   const capLine=[42,42,55,51,55,54,54,54,44,40,44,45];
-  const coats=[
-    ['#245698','#cc3840','#1c848d'],['#ed617f','#237faf','#1b9489'],
-    ['#ac2144','#285289','#a84937'],['#194573','#173460','#164c77'],
-    ['#db5a23','#157990','#ef7823']
-  ];
+  const policeCoats=['#194573','#173460','#164c77'];
   const clamp=n=>Math.max(0,Math.min(1,n));
   const ease=n=>clamp(n)**2*(3-2*clamp(n));
   const shapes=new Map();
@@ -26,24 +22,193 @@ function SnackParade(sheet,london,prepared){
   function oval(c,x,y,w,h,col){
     c.fillStyle=col;c.beginPath();c.ellipse(x,y,w,h,0,0,2*PI);c.fill();
   }
-  function jacket(c,city,id){
-    const coat=coats[city][id%3],trim=city===3?'#dfff5f':ivory;
+  function officerJacket(c,row){
+    const coat=policeCoats[row%3];
     path(c,'M-21 -56Q0 -43 21 -56L28 -4Q0 3 -28 -4Z',coat,'#4524419e',2);
     path(c,'M-23 -40L-20 -10L9 -7L-10 -19Z','#24063345',null);
-    if(city===3){
-      path(c,'M-23 -48L-16 -47L-14 -20H14L16 -47L23 -48L24 -13H-24Z',trim,null);
-      path(c,'M-24 -15H24',null,ivory,3);
-      path(c,'M-2 -41H10V-33L4 -29L-2 -33Z',gold,null);
+    path(c,'M-23 -48L-16 -47L-14 -20H14L16 -47L23 -48L24 -13H-24Z','#dfff5f',null);
+    path(c,'M-24 -15H24',null,ivory,3);
+    path(c,'M-2 -41H10V-33L4 -29L-2 -33Z',gold,null);
+  }
+
+  // Wardrobes are bound to a portrait, so the same costume follows a
+  // performer through a run-in, a tumble and a lift, even with lights dimmed.
+  const wardrobes=[
+    ['#234a9a','#d13a38','#087a88','#423f95'],
+    ['#56caf1','#fd899c','#ffd258','#7cdfc8'],
+    ['#e72840','#cb1838','#ed3838','#dd1e31'],
+    null, // Berlin's bear has no operators.
+    ['#e85319','#275193','#e16b17','#197f91']
+  ].map((colors,city)=>colors&&Array.from({length:12},(_,row)=>({
+    city,row,color:colors[row%4],trim:['#244da0','#af245c','#64439b','#1b8085'][row%4],
+    skirt:city===1&&[2,5,6,7,8,9].includes(row),
+    bonnet:city===4&&[2,5,6,8,9].includes(row)
+  })));
+
+  // Anchor to the brow, not the top of each hair sprite. Leave room for
+  // the expressive eyes when the performer flinches or calls out.
+  function crewHat(c,suit,pose){
+    const {city,row,color,trim,skirt,bonnet}=suit;
+    const [lx,ly,rx,ry]=features[row],s=(rx-lx)/24;
+    c.save();
+    c.translate((lx+rx)/2-4*s,Math.min(ly,ry)-15*s+(row===4?2:0));
+    c.scale(.45+.55*s,.45+.55*s);
+    c.rotate(-.035+.05*pose.nod);
+    if(city===0){
+      // Knotted festival headcloth.
+      c.save();c.translate(-30,0);c.rotate(.22*pose.heave-.32*pose.dash);
+      path(c,'M2 -4Q-9 -18 -23 -12L-12 -2L-24 9Q-11 15 2 2Z',ivory,ink,1.8);
+      c.restore();
+      path(c,'M-33 -7Q0 -18 34 -8L35 3Q0 -6 -33 5Z',ivory,ink,1.8);
+      path(c,'M-30 -2Q-16 -7 -5 -7M13 -7L30 -4',null,color,3);
+      oval(c,4,-6,5,5,'#ed3840');
+    }else if(city===1){
+      if(skirt){
+        path(c,'M-31 -3Q-9 -20 27 -11',null,trim,5);
+        c.translate(-23,-8);
+        for(let i=0;i<5;i++){
+          c.rotate(PI*.4);oval(c,0,-7,5,7,'#9e2856');oval(c,0,-7,4,6,'#ff8eb3');
+        }
+        oval(c,0,0,5,5,gold);
+      }else{
+        path(c,'M-24 -7L-19 -28Q-2 -36 19 -28L24 -7Z','#213359');
+        path(c,'M-23 -16Q0 -21 22 -15V-8H-23Z','#da2847',null);
+        path(c,'M-46 -3Q-24 -16 29 -10L45 -3Q39 1 -1 0Q-38 3 -46 -3Z','#18253d');
+        path(c,'M-17 -31Q-28 -49 -36 -40L-25 -26Z','#fc6564',ink,2);
+        oval(c,-18,-29,4,4,gold);
+      }
     }else if(city===2){
-      path(c,'M-17 -52L18 -12',null,trim,7);
-      path(c,'M-21 -20H22',null,gold,5);
+      if(row%3===2){
+        path(c,'M-31 0L-37 -19Q-11 -35 37 -21L31 -1Z','#1e2a4b');
+        path(c,'M-31 -6Q0 -12 32 -7',null,color,6);
+        path(c,'M-14 -2L31 -5L43 1Q27 6 -14 -2Z','#15152c');
+        oval(c,7,-11,4,5,gold);
+      }else{
+        // Rounded guards' caps with a side plume and brass band.
+        path(c,'M-33 1Q-46 -41 -25 -49Q-10 -58 15 -53Q43 -50 34 -3Q8 -6 -33 1Z','#151727');
+        path(c,'M-29 -7Q-39 -45 -10 -47L-16 -40L-5 -41Q-23 -30 -22 -10Z','#383951',null);
+        path(c,'M-31 -6Q-3 -1 32 -8',null,gold,2.8);
+        path(c,'M-32 -10Q-45 -24 -34 -36Q-24 -29 -32 -10Z',row%2?ivory:'#ff424d',null);
+      }
+    }else if(bonnet){
+      path(c,'M-35 6L-46 -14L-32 -13Q-21 -49 4 -38Q24 -38 34 -15L45 -19L37 5Q4 -17 -35 6Z','#fff8e5');
+      path(c,'M-34 1L-30 -13Q-24 -23 -15 -24L-23 -8L6 -8Z','#b8d8e9',null);
+      path(c,'M-24 -6Q0 -15 30 -5',null,'#ff8319',4);
     }else{
-      path(c,'M-17 -52L7 -26M17 -52L-9 -25',null,trim,5);
-      path(c,'M-24 -21H24',null,city===4?'#254577':'#412656',9);
-      path(c,'M-23 -21H24',null,gold,2);
-      if(city===1)path(c,'M7 -31L18 -10L10 -7L5 -26L-1 -9L-7 -12Z','#ffd152',null);
-      if(city===4)path(c,'M-19 -52L-2 -31L18 -52L0 -43Z','#ff493e',null);
+      path(c,'M-31 0Q-48 -24 -16 -30Q20 -38 35 -11L27 -2Z',row%2?'#214d88':'#ff7e11');
+      path(c,'M-25 -3Q-2 -12 33 -9L43 -3Q26 2 -25 -3Z','#172648');
+      path(c,'M-26 -16Q-17 -25 1 -24',null,'#ffffff68',4);
+      oval(c,12,-12,4,4,gold);
     }
+    c.restore();
+  }
+
+  function crewBody(c,suit,pose,phase,lean){
+    const {city,row,color,trim,skirt,bonnet}=suit;
+    const sway=.1*sin(phase+.5)+.18*pose.dash-.25*pose.heave;
+    oval(c,0,-60,12,14,features[row][6]);
+    if(city===0){
+      path(c,'M-23 -56H22L34 15L6 18L0 6L-6 18L-33 15Z',color);
+      path(c,'M-17 -56L-7 -16H7L16 -56Z',ivory,null);
+      path(c,'M-17 -57L-8 -22M16 -57L7 -22',null,'#172449',8);
+      path(c,'M-28 -21H28V-9H-28Z','#222443',ink,2);
+      path(c,'M-27 -15H27M-29 7H-7M7 7H29',null,ivory,3);
+      for(const x of [-24,-14,14,24])oval(c,x,1,3,3,ivory);
+    }else if(city===1){
+      c.save();c.rotate(-lean*.68+sway*.3);
+      if(skirt){
+        path(c,'M-21 -34Q-40 -15 -43 29Q0 44 43 29Q39 -17 20 -34Z',trim);
+        path(c,'M-12 -25L-27 26M0 -27L1 32M14 -26L24 28',null,'#ffffff49',5);
+        path(c,'M-40 22Q-2 36 40 22',null,gold,4);
+      }else{
+        path(c,'M-24 -39H24L31 6Q0 16 -31 6Z',trim);
+        path(c,'M-26 -4Q0 3 26 -4',null,ivory,4);
+      }
+      c.restore();
+      path(c,'M-22 -56L22 -56L29 -25Q-2 -19 -29 -25Z',color);
+      path(c,'M16 -57L-1 -46M-16 -57L10 -35',null,ivory,7);
+      c.save();c.translate(5,-36);c.rotate(sway);
+      path(c,'M0 0Q19 -14 21 -4Q22 3 9 3L17 28L9 30L2 6L-9 22L-15 17Z','#cc2857',ink,1.5);
+      oval(c,1,0,4,4,gold);c.restore();
+    }else if(city===2){
+      path(c,'M-26 -55L26 -55L30 13L-30 13Z',color);
+      path(c,'M-18 -56L17 -56V-48H-18Z','#203050',ink,2);
+      path(c,'M-24 -50H-15M15 -50H24M0 -46V-17',null,gold,4);
+      for(const y of [-42,-32,-22])for(const x of [-9,9])oval(c,x,y,3,3,gold);
+      path(c,'M-28 -15H28V-5H-28Z',ivory,ink,2);
+      path(c,'M-7 -16H7V-4H-7Z',gold,ink,2);
+    }else{
+      path(c,'M-24 -56H24L26 7H-26Z',ivory);
+      path(c,'M-22 -43H22M-22 -33H22M-21 -23H21',null,'#216299',5);
+      path(c,'M-20 -54L-12 -26M20 -54L12 -26',null,color,10);
+      path(c,'M-21 -30H21L28 8H-28Z',row%3===1?'#c54c15':'#255386');
+      path(c,'M-11 -16Q0 -13 11 -16V-9Q0 2 -11 -9Z',row%3===1?'#fa9732':'#5a96c9',ivory,2);
+      for(const x of [-13,13])oval(c,x,-24,3.5,3.5,gold);
+      c.save();c.rotate(sway*.4);
+      path(c,'M-19 -56Q0 -49 20 -56L7 -44L18 -31L4 -33L0 -42L-10 -33L-13 -39L-6 -45Z',bonnet?'#ed3835':'#ff8a17',ink,2);
+      c.restore();
+    }
+  }
+
+  function crewLeg(c,suit,x,y,kx,ky,ax,ay){
+    const {city,trim}=suit;
+    const cloth=city===0?'#202d57':city===1?'#fff2d5':city===2?'#293353':'#254877';
+    const width=city===1?31:city===4?27:21;
+    line(c,x,y,kx,ky,ink,width+5);line(c,kx,ky,ax,ay,ink,23);
+    line(c,x,y,kx,ky,cloth,width);
+    line(c,kx,ky,ax,ay,city===2?'#161a2b':city===0?ivory:cloth,18);
+    if(city===2){
+      line(c,x-5,y,kx-5,ky,'#f3404b',4);
+      line(c,kx-7,ky,kx+7,ky,'#474969',5);
+    }else if(city===1){
+      line(c,ax-8,ay-5,ax+8,ay-5,trim,5);
+    }else if(city===0){
+      line(c,kx,ky,kx+(ax-kx)*.48,ky+(ay-ky)*.48,cloth,18);
+    }
+    line(c,kx+4,ky,ax+4,ay,'#ffffff38',4);
+  }
+  function crewShoe(c,city){
+    if(city===4){
+      path(c,'M-13 -3Q-9 -9 2 -6Q14 2 27 -3Q29 16 7 16H-9Q-17 13 -13 -3Z','#ffb124');
+      path(c,'M-11 10Q8 15 24 6Q17 17 -9 14Z','#c36519',null);
+      path(c,'M0 1L12 5',null,ivory,4);
+    }else{
+      path(c,'M-11 -4Q-4 -8 9 -4L13 2Q27 3 22 15H-11Z',city===0?ivory:city===1?'#5b314d':'#17192c');
+      path(c,'M-10 13H21',null,city===1?'#ffbc85':ink,3);
+      path(c,'M5 2L13 5',null,city===0?'#29476b':'#ffffff82',4);
+      if(city===0)line(c,16,11,20,8,ink,2);
+    }
+  }
+
+  // Draw bands in limb space, keeping the cuffs behind the gripping fingers.
+  function crewArm(c,suit,x,y,kx,ky,u,v){
+    const {city,color,row}=suit,skin=features[row][6];
+    const top=city===4?ivory:color,width=city===1?25:22;
+    const cuff=city===2?'#20284a':city===4?'#225a8b':ivory;
+    line(c,x,y,kx,ky,ink,width+5);
+    line(c,kx,ky,u,v,ink,22);
+    line(c,x,y,kx,ky,top,width);
+    line(c,kx,ky,u,v,city===0?skin:top,18);
+    c.save();c.lineCap='butt';
+    function stripe(a,b,fill,lower=false){
+      const [sx,sy,dx,dy]=lower?[kx,ky,u-kx,v-ky]:[x,y,kx-x,ky-y];
+      line(c,sx+dx*a,sy+dy*a,sx+dx*b,sy+dy*b,fill,lower?18:width);
+    }
+    if(city===1){
+      stripe(.32,.55,'#f63f5f');stripe(.55,.79,gold);stripe(.79,1,'#23948a');
+      stripe(0,.29,'#365eb4',true);stripe(.29,.55,'#fa7a93',true);
+      stripe(.55,.82,ivory,true);
+    }else if(city===2){
+      stripe(0,.23,gold);stripe(.39,.82,cuff,true);stripe(.43,.52,gold,true);
+    }else if(city===4){
+      stripe(.18,.37,cuff);stripe(.62,.81,cuff);
+      stripe(.1,.28,cuff,true);stripe(.52,.7,cuff,true);
+    }else{
+      stripe(.6,.85,ivory);stripe(.85,1,'#172449');
+    }
+    line(c,x+4,y,kx+4,ky,'#ffffff3a',4);
+    c.restore();
+    oval(c,u,v,10,10,ink);oval(c,u,v,8,8,skin);
   }
 
   // Eye centres, mouth and complexion in each runner's own atlas frame.
@@ -77,10 +242,10 @@ function SnackParade(sheet,london,prepared){
     heads[row]=art;
     return art;
   }
-  function operatorHead(c,atlas,row,pose){
+  function operatorHead(c,atlas,row,pose,suit){
     const [lx,ly,rx,ry,mx,my]=features[row],s=(rx-lx)/24;
     const {effort,startle,dazed,blink,smile,look,nod,call}=pose;
-    c.save();c.translate(0,-61);c.rotate(nod);
+    c.save();c.translate(0,-58);c.rotate(nod);
     // Keep the chin on the collar even for the shorter portraits.
     const scale=1.16+(24-(rx-lx))*.014;
     c.scale(scale,scale);c.translate(-85,-chin[row]);
@@ -116,6 +281,7 @@ function SnackParade(sheet,london,prepared){
       path(c,'M-5 0Q0 -2 5 0',null,'#4e2725',2.7);
       c.restore();
     }
+    crewHat(c,suit,pose);
     c.translate(mx,my);c.scale(s,s);
     if(mouth>.2){
       oval(c,0,.5,4+mouth,2+5*mouth,'#581c28');
@@ -135,6 +301,7 @@ function SnackParade(sheet,london,prepared){
   // both hands stay on the shaft during the pull and the recovery.
   function figure(c,row,city,phase,run,lean,crouch,grip,prop,viewer,operator){
     const y0=192*row,atlas=prepared(sheet);
+    const suit=operator&&wardrobes[city][row];
     const cut=(x,y,w,h,dx,dy,dw,dh)=>c.drawImage(atlas,x,y0+y,w,h,dx,dy,dw,dh);
     function segment(x,y,u,v,sx,sw,sy,sh,w){
       c.save();c.translate(x,y);c.rotate(-Math.atan2(u-x,v-y));
@@ -155,6 +322,8 @@ function SnackParade(sheet,london,prepared){
         line(c,12*d,sink,kx,ky,cloth,22);
         line(c,kx,ky,ax,ay,boot?'#543949':cloth,17);
         line(c,kx+2,ky,ax+2,ay,'#fff4c845',4);
+      }else if(operator){
+        crewLeg(c,suit,12*d,sink,kx,ky,ax,ay);
       }else{
         segment(12*d,sink,kx,ky,174,36,1,66,29);
         segment(kx,ky,ax,ay,218,28,4,59,23);
@@ -164,7 +333,8 @@ function SnackParade(sheet,london,prepared){
         path(c,'M-10 -3Q0 -10 10 1Q24 1 23 15L-11 15Z',city===4?'#fdb13b':city===2?'#513846':'#5c4553');
         line(c,-9,14,21,14,ivory,4);
         line(c,4,2,13,4,'#ffdc998c',3);
-      }else cut(338,up>.48?132:70,40,49,-14,-11,29,31);
+      }else if(operator)crewShoe(c,city);
+      else cut(338,up>.48?132:70,40,49,-14,-11,29,31);
       c.restore();
     }
     c.save();c.translate(0,sink);c.rotate(lean);
@@ -174,19 +344,12 @@ function SnackParade(sheet,london,prepared){
       cut(0,0,164,101,-85,-hip[row],164,101);
       c.translate(row===9?-3:4,capLine[row]-hip[row]+6);viewer.headwear();
       c.restore();
+    }else if(operator){
+      crewBody(c,suit,operator,phase,lean);
+      operatorHead(c,atlas,row,operator,suit);
     }else{
-      if(operator){
-        const coat=coats[city][row%3];
-        path(c,'M-18 -59Q-33 -53 -27 -32L-30 6Q0 14 30 6L26 -32Q31 -55 16 -59Z',coat);
-        path(c,'M-26 -36L-14 -1L24 3L24 7L-27 5Z','#230f3847',null);
-        path(c,'M-20 -50Q-22 -33 -15 -28L-14 -42Z','#fff3bd66',null);
-        path(c,'M-21 -57Q0 -69 20 -57L9 -42H-9Z',ivory);
-        oval(c,0,-61,12,14,features[row][6]);
-      }else cut(0,0,164,183,-85,-hip[row],164,183);
-      jacket(c,city,row);
-      if(operator)operatorHead(c,atlas,row,operator);
-    }
-    if(city===3&&!viewer){
+      cut(0,0,164,183,-85,-hip[row],164,183);
+      officerJacket(c,row);
       // Peaked navy cap, reflective band and brass shield.
       c.save();c.translate(row===9?-3:4,capLine[row]-hip[row]);c.rotate(-.09);
       path(c,'M-36 3L-44 -13Q-6 -42 43 -16L37 2Z','#213964');
@@ -203,8 +366,8 @@ function SnackParade(sheet,london,prepared){
       const fold=operator?d+(1-d)*operator.lock:0;
       const kx=x+dx*.5+(operator?-fold*dy:d*(viewer?Math.abs(dy):-dy))*bend/l;
       const ky=y+dy*.5+(operator||viewer?Math.abs(dx):d*dx)*bend/l;
-      const sleeve=viewer?.suit.color||coats[city][row%3];
       if(viewer){
+        const sleeve=viewer.suit.color;
         line(c,x,y,kx,ky,ink,26);line(c,kx,ky,u,v,ink,21);
         line(c,x,y,kx,ky,sleeve,22);
         line(c,x+3,y,kx+3,ky,'#ffffff40',6);
@@ -215,29 +378,14 @@ function SnackParade(sheet,london,prepared){
         oval(c,u,v,10.5,11,ink);
         oval(c,u,v,8,9,['#ffca96','#ffc293','#965334','#ffc998','#b36d42','#ffcc9a',
           '#ffd2a3','#ad6944','#e8a267','#ffcc99','#ffcb98','#904321'][row]);
+      }else if(operator){
+        crewArm(c,suit,x,y,kx,ky,u,v);
       }else{
-        if(operator){
-          line(c,x,y,kx,ky,ink,25);
-          line(c,kx,ky,u,v,ink,21);
-          line(c,kx,ky,u,v,features[row][6],17);
-          line(c,kx+2,ky-2,u+2,v-2,'#fff7db55',5);
-        }else{
-          segment(x,y,kx,ky,258,28,1,55,24);
-          segment(kx,ky,u,v,298,28,5,53,25);
-        }
-        if(operator){
-          line(c,x,y,kx,ky,sleeve,21);
-          line(c,x+3,y,kx+3,ky,'#ffffff42',5);
-          c.save();c.lineCap='butt';
-          line(c,x+(kx-x)*.68,y+(ky-y)*.68,x+(kx-x)*.85,y+(ky-y)*.85,ivory,21);
-          c.restore();
-        }else{
-          line(c,x,y,x+(kx-x)*.68,y+(ky-y)*.68,sleeve,21);
-          line(c,x+(kx-x)*.57,y+(ky-y)*.57,x+(kx-x)*.64,y+(ky-y)*.64,ivory,21);
-        }
-      }
-      if(operator){
-        oval(c,u,v,10,10,ink);oval(c,u,v,8,8,features[row][6]);
+        const sleeve=policeCoats[row%3];
+        segment(x,y,kx,ky,258,28,1,55,24);
+        segment(kx,ky,u,v,298,28,5,53,25);
+        line(c,x,y,x+(kx-x)*.68,y+(ky-y)*.68,sleeve,21);
+        line(c,x+(kx-x)*.57,y+(ky-y)*.57,x+(kx-x)*.64,y+(ky-y)*.64,ivory,21);
       }
       prop?.(d,u,v);
     }
@@ -345,13 +493,16 @@ function SnackParade(sheet,london,prepared){
         if(exit>=1){members.splice(i,1);continue;}
         const side=m.slot%2?1:-1;
         const [offset,dy,key]=stations[m.slot>>1];
+        // Fan the rows apart so the taller caps don't obscure the next face.
+        const clearance=city===2?14:city===1?9:5;
+        const stagger=m.slot<2?-clearance:m.slot===4||m.slot===5?clearance:0;
         const pace=ms*(.011+.00043*(m.row%5));
         const a=pace+m.slot*2.4,arrive=ease(age/(m.help?565:460));
         const pose=operatorPose(m,ms,arrive,exit,collapse,shock,boost);
         const offsetStep=pose.lock*((pose.pole?3:11)*pose.set-3+pose.brace*10);
-        const edge=m.slot<6?320:362;
+        const edge=m.slot<6? (m.slot===3?326:314):362;
         const tx=Math.min(edge,Math.max(35,x+side*z*(offset+8+collapse*17+offsetStep)))+2*cos(a*.45);
-        const ty=Math.min(680,y+(dy+(m.slot===3?5:0))*z);
+        const ty=Math.min(680,y+(dy+stagger)*z);
         const lane=m.slot>>1;
         const origin=side<0?12+lane*9:378-lane*9;
         // Keep the tumble on the roadway, even at a crowded kerb.
