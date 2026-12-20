@@ -71,3 +71,8 @@ test('telemetry success with no PlayStream ids, explicit server rejection',async
   assert.equal(profile.retention.pending().length,0);
   r.disconnect();
 });
+test('revoking consent stops the other tab even with a stale grant',async()=>{
+  const {create,grant,run,events,profile}=fixture(),a=create(),b=create();
+  a.connect(grant);b.connect(grant);a.revoke();b.start(run);await b.flush();
+  assert.deepEqual(events,[]);assert.deepEqual(profile.retention.pending(),[]);
+});

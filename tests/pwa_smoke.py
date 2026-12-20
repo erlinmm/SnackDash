@@ -86,6 +86,27 @@ async def check(url):
           document.querySelector('#clearCounts').click();
           if(Object.keys(SnackProfile.counters()).length)throw Error('Clear failed');
         }""")
+        # An approved synthetic session fails while the URL game stays playable.
+        await page.evaluate("""async () => {
+          const gate={telemetry:true};
+          const policy=()=>({audience:'adult',region:gate,platform:gate,audiencePolicy:gate,consent:gate});
+          let attempts=0;
+          const ok=SnackResearch.connect({profile:SnackProfile,policy,environment:'test',binding:'smoke',
+            channel:'ci',region:'GB',version:'test',queueDays:1,
+            write:async()=>{attempts++;throw Error('offline')}});
+          if(!ok)throw Error('Test grant failed');
+          document.querySelector('#startBtn').click();
+          const game=SnackDashDebug.getGame();
+          game.finish();
+          await SnackResearch.flush();
+          if(!attempts || SnackProfile.counters().races!==1 ||
+             !SnackProfile.retention.pending().some(x=>x.value.event.kind==='finish'))
+            throw Error('Transport failure affected play or lost queue');
+          SnackResearch.revoke();
+          if(SnackProfile.retention.pending().length)throw Error('Revoked queue retained');
+          document.querySelector('#backBtn').click();
+          document.querySelector('#clearCounts').click();
+        }""")
         assert not await page.locator('#tokyoStaff').is_visible()
         await page.locator('#profileBtn').click()
         await page.locator('#profiles #tokyoStaff [value=male]').click()

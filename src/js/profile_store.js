@@ -200,6 +200,8 @@
     const active=()=>live() && (read(base+'slot')||slots[0])===id;
     const retention=Object.freeze({
       active,
+      revision:()=>get('retentionRevision')||0,
+      invalidate:()=>active() && put('retentionRevision',(get('retentionRevision')||0)+1),
       pending:()=>active()?keys(queue).map(key=>({key:key.slice(queue.length),value:parse(key)})):[],
       add:(key,value)=>active() && put('retentionV1:'+key,value),
       remove:key=>{

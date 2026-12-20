@@ -19,12 +19,13 @@
     }
     function revoke(){
       disconnect();
+      queue.invalidate();
       for(const row of queue.pending())queue.remove(row.key);
     }
     function allowed(s){
       if(!s || session!==s)return false;
       try{
-        if(queue.active() && root.SnackCapabilities.resolve(s.policy(),true).telemetry)return true;
+        if(queue.active() && s.revision===queue.revision() && root.SnackCapabilities.resolve(s.policy(),true).telemetry)return true;
       }catch(_){}
       disconnect();
       return false;
@@ -38,7 +39,9 @@
       for(const {key,value} of queue.pending()){
         const p=value?.event;
         if(value?.binding!==s.binding || !p || p.id!==key || !names.has(p.kind) ||
-           !Number.isSafeInteger(p.at) || p.at<clock()-s.ttl){
+           p.environment!==s.tags.environment || ![p.version,p.channel,p.region,key].every(label) ||
+           (p.kind!=='open' && (!label(p.race)||!Number.isInteger(p.level)||p.level<1||p.level>100)) ||
+           !Number.isSafeInteger(p.at) || p.at<clock()-s.ttl || p.at>clock()+300000){
           queue.remove(key);
           continue;
         }
@@ -61,7 +64,7 @@
           EventNamespace:'custom.snackdash',Name:'tour_'+p.kind,
           OriginalId:p.id,OriginalTimestamp:new Date(p.at).toISOString(),Payload:{schema:1,id:p.id,kind:p.kind,at:p.at,
             version:p.version,channel:p.channel,region:p.region,environment:p.environment,
-            race:p.race,level:p.level}
+            race:p.kind==='open'?undefined:p.race,level:p.kind==='open'?undefined:p.level}
         }))};
         const result=await Promise.race([
           s.write(request,controller.signal),
@@ -107,7 +110,7 @@
            ![grant.version,grant.channel,grant.region].every(label) ||
            !Number.isInteger(grant.queueDays)||grant.queueDays<1||grant.queueDays>31)return false;
         const {environment,version,channel,region,policy,write}=grant;
-        session={policy,write,binding:environment+':'+grant.binding,ttl:grant.queueDays*DAY,
+        session={policy,write,revision:queue.revision(),binding:environment+':'+grant.binding,ttl:grant.queueDays*DAY,
           tags:{environment,version,channel,region},retry:1000};
         if(emit('open'))return true;
       }catch(_){}
