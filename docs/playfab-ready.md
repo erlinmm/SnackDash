@@ -27,7 +27,7 @@ storage. Do not embed title secrets. Verify login, entity attribution, expiry,
 consent withdrawal and deletion in a separate test title before enabling live.
 Call disconnect on sign-out or session loss and revoke on withdrawal before
 switching profiles. Revoke clears pending local events and invalidates active
-sessions in sibling tabs. Handle server deletion separately. Cloud save,
+sessions in sibling tabs. Handle server deletion separately. Live PlayFab storage,
 account registration and consent UI are independent outstanding work.
 
 Queue entries are per profile and deletion generation. Expired entries are
@@ -56,3 +56,72 @@ does not qualify. Null means the day is incomplete. Start, followup (another
 throw at a previously served runner) and finish events share a race ID for
 funnel analysis. Report small cohorts with counts. These rates describe
 consenting participants only.
+
+## Cloud save contract and local simulator
+
+The tour now has a provider-independent save client. Real account authentication,
+cloud authorization UI and the PlayFab storage adapter remain separate work.
+The public URL and standalone HTML ship with no provider attached. No mock
+credentials, endpoints, server code or account prompts are bundled.
+
+Run the synthetic two-device suite with:
+
+    node --test tests/test_cloud.cjs
+
+Run the in-memory simulator by itself with:
+
+    node tools/mock_cloud.cjs
+
+It listens on a random loopback port and prints one synthetic ticket and URL.
+Send POST JSON to that URL using Authorization Bearer followed by the token.
+For example, use the Node client in the test suite. No real credentials or
+customer data belong in this process. Stopping it discards all mock data.
+Separate tickets for the same account share one cloud record. The mock checks
+account scope, generation, version and data shape. It does not authenticate
+real users or implement verified scoring.
+
+### Account integration
+
+After an adult explicitly selects a profile, pass the following to
+window.SnackCloudSave.connect. Call without awaiting it in the game boot path.
+
+- profile holds the exact current SnackProfile object and confirmed is true.
+- account is a stable opaque provider-scoped identifier distinct from research
+  and display identifiers. generation is a positive server-issued integer.
+- policy() returns the current adult capability policy with cloudSave enabled
+  independently for region, platform, audiencePolicy and consent.
+- request(body, signal) returns a promise for a normalized response. Bind
+  credentials to that session in memory and honor AbortSignal. The provider
+  must independently authorize the caller and validate the deletion generation.
+
+A false connect result can mean offline. Check status() for pending, denied,
+invalid, deleted or local. A pending session retries automatically. Call
+flush() to explicitly refresh from the server. The game calls it at five
+unacknowledged races, important rewards, backgrounding and network recovery.
+Progress is saved locally first. Unique race IDs and the local tour records
+survive reload. Reconnect with the same authorized identity after reload.
+No automatic account restoration occurs from a matching avatar.
+
+Each read, write or delete sends op, account and generation. A successful
+response returns status ok, account, generation, integer version and data.
+Writes also send expected version, ids (up to 50) and a nullable progress
+patch. Apply the patch and deduplicate IDs atomically under the version check.
+Return conflict on version mismatch. The client reads again and merges.
+Reject stale generations with deleted and unauthorized callers with denied.
+A confirmed deletion returns deleted with the requested account and generation.
+Keep a tombstone so old clients cannot recreate a deleted record.
+
+The medals-v1 schema reconciles best scores, regular and podium stamps,
+souvenirs, cities, invitations, editions and boss wins. Scores alone never
+create new stamps. Practice, daily puzzles, endless mode, device preferences,
+avatar appearance, local counters and research events are excluded.
+Cloud scores are personal records only.
+
+- disconnect() stops this session while preserving the binding and queue.
+- unlink() stops sync, drops queued race IDs and preserves local progress.
+  The slot retains origin metadata to prevent sending another player's progress
+  to a different account. Choose a fresh slot or explicitly erase it to reuse.
+- The existing delete-profile button erases local data only.
+- removeCloud(true) requests deletion of the remote save only after confirmation.
+  Failure returns false. Check delete-unconfirmed and verify before retrying.
+  Account deletion and research-data deletion must be handled separately.

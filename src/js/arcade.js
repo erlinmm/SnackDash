@@ -404,7 +404,7 @@
         const won=game.outcome==='won';
         if(won){
           audio.victory();
-          if(ranked&&profile.winBoss(city))refresh();
+          if(ranked&&profile.winBoss(city)){refresh();void root.SnackCloudSave?.flush();}
         }else audio.fail();
         overlay(won?t('Boss defeated!','击败首领！'):t('The boss made it through!','首领冲过终点！'),
           t('Best combo ×','最高连击 ×')+game.maxCombo+'  ·  '+game.misses+t(' misses',' 次失误')+

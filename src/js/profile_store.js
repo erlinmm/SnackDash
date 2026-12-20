@@ -208,7 +208,29 @@
         try{storage.removeItem(queue+key);return true;}catch(_){return false;}
       }
     });
-    return Object.freeze({id,load,save,erase,recordsByLevel,retention,
+    // Local progress is the durable outbox. Race keys only track unacknowledged IDs.
+    const racePrefix=prefix+'cloudRace:';
+    const cloud=Object.freeze({
+      active,
+      binding:()=>get('cloudBinding'),
+      bind:value=>{
+        if(!active())return false;
+        for(const slot of slots){
+          if(slot===id)continue;
+          const path=base+slot+':'+(read(base+slot+':generation')||'0')+':';
+          const other=parse(path+'cloudBinding');
+          if(other?.linked && other.account===value.account)return false;
+        }
+        return put('cloudBinding',value);
+      },
+      queue:key=>active() && put('cloudRace:'+key,true),
+      pending:()=>keys(racePrefix).map(k=>k.slice(racePrefix.length)),
+      clear:ids=>{
+        try{for(const key of ids)storage.removeItem(racePrefix+key);return true;}
+        catch(_){warn();return false;}
+      }
+    });
+    return Object.freeze({id,load,save,erase,recordsByLevel,retention,cloud,
       // A later write from a stale tab cannot un-read a city edition.
       editionRead:city=>get('editionRead:'+city)===true,
       editionQueued:city=>get('editionQueue:'+city)===true,

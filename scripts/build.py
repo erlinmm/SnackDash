@@ -14,6 +14,8 @@ SOURCES = {
     '<!-- BUILD:RULES -->': ('src/js/rules.js', '<script>\n', '</script>'),
     '<!-- BUILD:PROFILES -->': ('src/js/profile_store.js', '<script>\n', '</script>'),
     '<!-- BUILD:RETENTION -->': ('src/js/retention.js', '<script>\n', '</script>'),
+    '<!-- BUILD:CLOUD_PROGRESS -->': ('src/js/cloud_progress.js', '<script>\n', '</script>'),
+    '<!-- BUILD:CLOUD_SAVE -->': ('src/js/cloud_save.js', '<script>\n', '</script>'),
     '<!-- BUILD:METRICS -->': ('src/js/metrics_local.js', '<script>\n', '</script>'),
     '<!-- BUILD:I18N -->': ('src/js/i18n.js', '<script>\n', '</script>'),
     '<!-- BUILD:LOCALES -->': ('src/js/locales.js', '<script>\n', '</script>'),

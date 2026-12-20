@@ -80,6 +80,7 @@ async def check(url):
           document.querySelector('#startBtn').click();
           const g=SnackDashDebug.getGame();
           g.finish();
+          if(SnackProfile.cloud.binding()||SnackProfile.cloud.pending().length)throw Error('Guest cloud state');
           if(SnackProfile.retention.pending().length)throw Error('Guest events retained');
           if(SnackProfile.counters().races!==1)throw Error('Missing local count');
           document.querySelector('#backBtn').click();
@@ -88,6 +89,11 @@ async def check(url):
         }""")
         # An approved synthetic session fails while the URL game stays playable.
         await page.evaluate("""async () => {
+          const save={cloudSave:true};
+          const linked=await SnackCloudSave.connect({profile:SnackProfile,confirmed:true,
+            generation:1,account:'fixture',request:async()=>{throw Error('offline')},
+            policy:()=>({audience:'adult',region:save,platform:save,audiencePolicy:save,consent:save})});
+          if(linked||SnackCloudSave.status()!=='pending')throw Error('Expected offline cloud');
           const gate={telemetry:true};
           const policy=()=>({audience:'adult',region:gate,platform:gate,audiencePolicy:gate,consent:gate});
           let attempts=0;
@@ -102,6 +108,9 @@ async def check(url):
           if(!attempts || SnackProfile.counters().races!==1 ||
              !SnackProfile.retention.pending().some(x=>x.value.event.kind==='finish'))
             throw Error('Transport failure affected play or lost queue');
+          if(SnackProfile.cloud.pending().length!==1 || !SnackCloudSave.unlink() ||
+             SnackProfile.cloud.pending().length || SnackProfile.load().best[1]!==1400)
+            throw Error('Offline race or unlink failure');
           SnackResearch.revoke();
           if(SnackProfile.retention.pending().length)throw Error('Revoked queue retained');
           document.querySelector('#backBtn').click();

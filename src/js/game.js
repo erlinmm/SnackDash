@@ -426,6 +426,18 @@
   const profile=window.SnackProfile, metrics=window.SnackMetrics.local(profile);
   const retention=window.SnackRetention.create(profile,window.SnackBuild);
   window.SnackResearch=retention;
+  const cloud=window.SnackCloudSave=window.SnackCloud.create(profile,window.SnackBuild,()=>{
+    prefs=profile.load();
+    unlockedCities=prefs.unlockedCities;
+    for(let i=0;i<releasedCities;i++){
+      if(profile.editionRead(i))pendingNews.delete(i);
+      else if(profile.editionQueued(i))pendingNews.add(i);
+    }
+    if(!game){reconcileCityUnlocks();renderLevelGrid();}
+  });
+  window.addEventListener('online',cloud.flush);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)void cloud.flush();});
+  window.addEventListener('pagehide',cloud.flush);
   window.addEventListener('online',retention.flush);
   document.addEventListener('visibilitychange',retention.flush);
   dimLights=profile.reducedLights();
@@ -1860,6 +1872,7 @@
         profile.queueEdition(city);
         this.news=true;
       }
+      if(!debugMode)cloud.finished(this,won||this.collected);
       if(won){
         this.phase='celebrate';this.celebrationTime=0;this.throwing=null;
         audio.victory();
@@ -3180,7 +3193,7 @@
     else startLevel(game.config.level);
   }
   function setDebugMode(enabled){
-    if(enabled)retention.disconnect();
+    if(enabled){retention.disconnect();cloud.disconnect();}
     debugMode=Boolean(enabled);
     $('debugModeSelect').value='0';
     resetPasswordQueue();
@@ -3196,7 +3209,10 @@
     if(button.value===profile.id)$('profileBtn').textContent=button.textContent;
     button.addEventListener('click',()=>{
       if(button.value===profile.id)$('profiles').close();
-      else if(profile.select(button.value))location.reload();
+      else{
+        cloud.disconnect();retention.disconnect();
+        if(profile.select(button.value))location.reload();
+      }
     });
   }
   $('profileBtn').addEventListener('click',()=>$('profiles').showModal());
@@ -3206,6 +3222,7 @@
   });
   $('deleteProfile').addEventListener('click',()=>{
     if(!confirm(tr('profile.confirm')))return;
+    cloud.disconnect();
     retention.revoke();
     if(profile.erase())location.reload();
     else $('profiles').close();
