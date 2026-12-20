@@ -195,7 +195,18 @@
         return true;
       }catch(_){warn();return false;}
     }
-    return Object.freeze({id,load,save,erase,recordsByLevel,
+    // Separate keys let concurrent tabs acknowledge only their own batch.
+    const queue=prefix+'retentionV1:';
+    const active=()=>live() && (read(base+'slot')||slots[0])===id;
+    const retention=Object.freeze({
+      active,
+      pending:()=>active()?keys(queue).map(key=>({key:key.slice(queue.length),value:parse(key)})):[],
+      add:(key,value)=>active() && put('retentionV1:'+key,value),
+      remove:key=>{
+        try{storage.removeItem(queue+key);return true;}catch(_){return false;}
+      }
+    });
+    return Object.freeze({id,load,save,erase,recordsByLevel,retention,
       // A later write from a stale tab cannot un-read a city edition.
       editionRead:city=>get('editionRead:'+city)===true,
       editionQueued:city=>get('editionQueue:'+city)===true,

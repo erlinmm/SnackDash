@@ -424,6 +424,10 @@
   function festivalMotion(){return dimLights?'gentle':'full';}
   function calm(){return dimLights;}
   const profile=window.SnackProfile, metrics=window.SnackMetrics.local(profile);
+  const retention=window.SnackRetention.create(profile,window.SnackBuild);
+  window.SnackResearch=retention;
+  window.addEventListener('online',retention.flush);
+  document.addEventListener('visibilitychange',retention.flush);
   dimLights=profile.reducedLights();
   let prefs=profile.load(), unlockedCities=prefs.unlockedCities, selectedCity=0, selected=1;
   let invitationOpenIndex=null;
@@ -1810,6 +1814,7 @@
       this.swapCue=null;
       this.throwing={runnerId:nearest.id,bib:nearest.number,supply:this.supplies.held,elapsed:0,hit:false,reloaded:false,feverAtRelease:this.fever};
       if (illustratedCity(this.config.cityIndex)) tokyo.reach(this, nearest, matches(this.throwing.supply.number, nearest.number));
+      if(!debugMode)retention.action(this,nearest.successes>0);
       audio.throw();
     }
     popEffect(fx){this.effects.push({age:0,...fx});}
@@ -1826,7 +1831,10 @@
       if(this.finished||this.phase==='guide')return;
       this.finished=true;
       this.cancelBuffered();
-      if(!debugMode)metrics.record(this);
+      if(!debugMode){
+        metrics.record(this);
+        retention.finish(this);
+      }
       this.collected=progress.souvenir(this.rules,this.correct,this.wrong);
       this.award=progress.award(this.rules,this.score,this.correct,this.wrong);
       const won=!!this.award;
@@ -3147,6 +3155,7 @@
     firstSeed=null;
     const rules=window.SnackRules.snapshot(level,seed,build,debugMode,{...build.options,mode:endless?'practice':build.options.mode,tutorial:false});
     game=new Marathon(window.SnackRules.raceConfig(LEVELS[level-1],rules,build.options),rules,endless);
+    if(!debugMode)retention.start(game);
     if(rules.saveTour && profile.rememberRace(level))lastRace=level;
     if(firstRace){
       game.followup=tutorial.opening(game);
@@ -3171,6 +3180,7 @@
     else startLevel(game.config.level);
   }
   function setDebugMode(enabled){
+    if(enabled)retention.disconnect();
     debugMode=Boolean(enabled);
     $('debugModeSelect').value='0';
     resetPasswordQueue();
@@ -3196,6 +3206,7 @@
   });
   $('deleteProfile').addEventListener('click',()=>{
     if(!confirm(tr('profile.confirm')))return;
+    retention.revoke();
     if(profile.erase())location.reload();
     else $('profiles').close();
   });

@@ -80,6 +80,7 @@ async def check(url):
           document.querySelector('#startBtn').click();
           const g=SnackDashDebug.getGame();
           g.finish();
+          if(SnackProfile.retention.pending().length)throw Error('Guest events retained');
           if(SnackProfile.counters().races!==1)throw Error('Missing local count');
           document.querySelector('#backBtn').click();
           document.querySelector('#clearCounts').click();
