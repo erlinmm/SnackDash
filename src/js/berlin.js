@@ -1,6 +1,5 @@
-// Berlin: project the race onto the plaza without changing simulation time.
-function createBerlinScene({ctx:c, images, festivalMotion, festivalTime, firework, glow}) {
-  const {sin,cos,PI}=Math;
+// Shared with the Node verifier. Track construction must not load images or canvas.
+function createBerlinTrack(){
   const clamp=x=>Math.max(0,Math.min(1,x));
   const projectY=y=>y+268*Math.max(0,1-y/700);
   // Negative depth belongs to the approach from the Brandenburg Gate.
@@ -57,6 +56,17 @@ function createBerlinScene({ctx:c, images, festivalMotion, festivalTime, firewor
     pack.push({x:Math.max(22,pack[pack.length-1].x-11),row:first.row,phase:first.phase});
     return first.row;
   }
+  function projectX(y,lane){
+    return 195+lane*(28+clamp((y-234)/466)*197);
+  }
+  return {clamp,depthRate,makePack,movePack,takeLeader,gateX,runnerX,approachLength,projectX,projectY,bodyScale,groundY,bend,desk};
+}
+if(typeof module!=='undefined' && module.exports)module.exports=createBerlinTrack;
+
+// Berlin: project the race onto the plaza without changing simulation time.
+function createBerlinScene({ctx:c, images, festivalMotion, festivalTime, firework, glow}) {
+  const {sin,cos,PI}=Math;
+  const {clamp,depthRate,makePack,movePack,takeLeader,gateX,runnerX,approachLength,projectX,projectY,bodyScale,groundY,bend,desk}=createBerlinTrack();
   function drawPack(pack){
     if(!pack)return;
     c.save();
@@ -74,9 +84,6 @@ function createBerlinScene({ctx:c, images, festivalMotion, festivalTime, firewor
       c.restore();
     }
     c.restore();
-  }
-  function projectX(y,lane){
-    return 195+lane*(28+clamp((y-234)/466)*197);
   }
   const levels=[[5,.35],[9,.50],[10,.70],[15,.80],[20,.90],[30,1]];
   function charge(combo) {

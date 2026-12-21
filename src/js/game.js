@@ -1,6 +1,9 @@
 /* Snack Dash! V26 — natural top-entry runners + occasional spaced multiplication opportunities — original canvas art, animation, UI, and audio.
    No libraries, backend, external fonts, or network requests required. */
-(function(){
+(function(boot){
+  if(typeof module!=='undefined' && module.exports)module.exports=boot;
+  else boot(window);
+})(function(window,tracks){
   'use strict';
   const {GOAL,LEVELS,CITIES,seededRandom,randInt,pick,matches,transformRunnerNumber,resolveHit,NumberDirector,legalBib}=window.GameMath;
   const progress=window.SnackProgress;
@@ -394,15 +397,6 @@
 
   const W=390,H=700,TAU=Math.PI*2;
   const $=id=>document.getElementById(id);
-  const canvas=$('scene'), ctx=canvas.getContext('2d',{alpha:false});
-  const stage=$('sceneShell');
-  const tokyo = createTokyoRenderer({
-    ctx, roundedRect, label, runnerScale, runnerVisualOffset, reducedMotion:calm, festivalMotion, highContrast:()=>prefs.contrast, drawThrownSupply, drawFeedback
-  });
-  TourModes.art=tokyo;
-  TourModes.calm=calm;
-  TourModes.chime=(n,hit)=>hit?audio.cardHit(n):audio.wrong();
-  TourModes.choose=()=>audio.swapConfirm();
   const SKIN=['#f7d6ae','#e8b990','#d59a70','#bd7957','#986344','#6d4736','#f0c49c','#a66d4f'];
   const HAIR=['#302636','#533a2c','#221f2b','#85603b','#cc784c','#423c4b','#805045'];
   const SHIRTS=['#f0a942','#71c7d7','#e47688','#a2c792','#a9a0db','#ef8c64','#7baad8','#e5bf65','#c78eb2'];
@@ -423,93 +417,6 @@
   // Only this player's explicit preference controls light intensity.
   function festivalMotion(){return dimLights?'gentle':'full';}
   function calm(){return dimLights;}
-  const profile=window.SnackProfile, metrics=window.SnackMetrics.local(profile);
-  const retention=window.SnackRetention.create(profile,window.SnackBuild);
-  window.SnackResearch=retention;
-  const cloud=window.SnackCloudSave=window.SnackCloud.create(profile,window.SnackBuild,()=>{
-    prefs=profile.load();
-    unlockedCities=prefs.unlockedCities;
-    for(let i=0;i<releasedCities;i++){
-      if(profile.editionRead(i))pendingNews.delete(i);
-      else if(profile.editionQueued(i))pendingNews.add(i);
-    }
-    if(!game){reconcileCityUnlocks();renderLevelGrid();}
-  });
-  window.addEventListener('online',cloud.flush);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)void cloud.flush();});
-  window.addEventListener('pagehide',cloud.flush);
-  window.addEventListener('online',retention.flush);
-  document.addEventListener('visibilitychange',retention.flush);
-  dimLights=profile.reducedLights();
-  let prefs=profile.load(), unlockedCities=prefs.unlockedCities, selectedCity=0, selected=1;
-  let invitationOpenIndex=null;
-  const pendingNews=new Set(),seenNews=new Set();
-  for(let i=0;i<releasedCities;i++){
-    if(illustratedCity(i)&&profile.editionQueued(i)&&!profile.editionRead(i))pendingNews.add(i);
-  }
-  let previewNews=null;
-  let debugMode=window.SnackBuild.debug;
-  const DEBUG_TAP_SEQUENCE=[1,9,8,6];
-  const passwordQueue=[];
-  function resetPasswordQueue(){passwordQueue.length=0;}
-  function recordRaceTap(localRace){
-    passwordQueue.push(localRace);
-    if(passwordQueue.length>DEBUG_TAP_SEQUENCE.length)passwordQueue.shift();
-    if(!debugMode && passwordQueue.length===DEBUG_TAP_SEQUENCE.length &&
-        passwordQueue.every((number,i)=>number===DEBUG_TAP_SEQUENCE[i])){
-      setDebugMode(true);return true;
-    }
-    return false;
-  }
-  // The world's ten city chapters are unlocked as groups of ten races.
-  function availableCities(){
-    return Math.min(releasedCities, debugMode ? CITIES.length : unlockedCities);
-  }
-  function isOpen(level){return level>=1 && level<=availableCities()*10;}
-  function isWon(level){return prefs.stamps.includes(level);}
-  function nextPlayable(level){
-    if(debugMode)return isOpen(level+1)?level+1:null;
-    const city=Math.floor((level-1)/10);
-    for(let i=city*10+1;i<=city*10+10;i++)if(!isWon(i))return i;
-    if(isOpen(city*10+11))return city*10+11;
-    return null;
-  }
-
-  selectedCity=debugMode?4:clamp(prefs.selectedCity||0,0,availableCities()-1);
-  let lastRace=profile.lastRace();
-  if(!debugMode && lastRace && isOpen(lastRace))selectedCity=Math.floor((lastRace-1)/10);
-  selected=!debugMode && lastRace && isOpen(lastRace)?lastRace:selectedCity*10+1;
-  let game=null, prevFrame=0;
-  let toastTimeout=null;
-
-  // Motion preferences affect presentation only, never race physics.
-  function syncAccessibility(){
-    document.documentElement.classList.toggle('low-lights',dimLights);
-    $('lightToggle').setAttribute('aria-checked',String(dimLights));
-    $('contrastBtn').setAttribute('aria-pressed',String(!!prefs.contrast));
-    $('contrastBtn').textContent=tr(prefs.contrast?'profile.contrastOn':'profile.contrast');
-  }
-  $('contrastBtn').addEventListener('click',()=>{
-    prefs.contrast=!prefs.contrast;
-    syncAccessibility();savePrefs();
-  });
-  $('lightToggle').addEventListener('click',()=>{
-    dimLights=!dimLights;
-    profile.setReducedLights(dimLights);
-    syncAccessibility();
-  });
-  syncAccessibility();
-  function savePrefs(){
-    if(debugMode)return;
-    prefs.selectedCity=selectedCity;
-    prefs.unlockedCities=unlockedCities;
-    const saved=profile.save(prefs);
-    unlockedCities=prefs.unlockedCities;
-    return saved;
-  }
-
-
-
   function roundedRect(x,y,w,h,r,fill,stroke,sw=1){
     const rad=Math.min(r,Math.abs(w)/2,Math.abs(h)/2);ctx.beginPath();ctx.roundRect(x,y,w,h,rad);
     if(fill){ctx.fillStyle=fill;ctx.fill();} if(stroke){ctx.lineWidth=sw;ctx.strokeStyle=stroke;ctx.stroke();}
@@ -521,9 +428,6 @@
     ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillText(String(txt),x,y);
   }
   // Avoid synchronising the active game canvas for label measurements.
-  const textRuler=document.createElement('canvas').getContext('2d');
-  textRuler.canvas.width=textRuler.canvas.height=1;
-  const labelWidths=new Map();
   function labelWidth(value,size,weight=1000){
     const key=weight+':'+size+':'+value;
     if(!labelWidths.has(key)){
@@ -606,11 +510,6 @@
       if(step===0||step===3||step===5)this.tone([392,440,523][[0,3,5].indexOf(step)],.12,.012,'sine');
     }
   }
-  const audio=new Sfx();
-  const arcade=SnackArcade.mount({tokyo,profile,audio,calm,enterRaceFullscreen,drawBossFrame,
-    cityName:i=>cityText(CITIES[i],'name'),refresh:renderLevelGrid});
-  $('duelBtn').addEventListener('click',()=>arcade.duel(selectedCity));
-
   function createLook(rng){return {
     skin:pick(rng,SKIN),hair:pick(rng,HAIR),shirt:pick(rng,SHIRTS),shorts:pick(rng,SHORTS),
     hairStyle:randInt(rng,0,5),genderPresentation:randInt(rng,0,2),height:rr(rng,.91,1.08),
@@ -1945,6 +1844,7 @@
         this.news=true;
       }
       if(!debugMode)cloud.finished(this,won||this.collected);
+      if(!debugMode && this.rules.challengeId)competition.finished(this);
       if(won){
         this.phase='celebrate';this.celebrationTime=0;this.throwing=null;
         audio.victory();
@@ -2207,6 +2107,118 @@
       if(this.phase==='paused')drawPause();
     }
   }
+
+  // All race logic above runs identically in a browser or a Node process.
+  // In verification mode the only available scene data is track geometry.
+  const tutorial=window.SnackTutorial;
+  let tokyo=tracks;
+  if(tracks)return simulateReplay;
+
+  const canvas=$('scene'), ctx=canvas.getContext('2d',{alpha:false});
+  const stage=$('sceneShell');
+  tokyo = createTokyoRenderer({
+    ctx, roundedRect, label, runnerScale, runnerVisualOffset, reducedMotion:calm, festivalMotion, highContrast:()=>prefs.contrast, drawThrownSupply, drawFeedback
+  });
+  TourModes.art=tokyo;
+  TourModes.calm=calm;
+  TourModes.chime=(n,hit)=>hit?audio.cardHit(n):audio.wrong();
+  TourModes.choose=()=>audio.swapConfirm();
+  const profile=window.SnackProfile, metrics=window.SnackMetrics.local(profile);
+  const retention=window.SnackRetention.create(profile,window.SnackBuild);
+  window.SnackResearch=retention;
+  const competition=window.SnackCompetitionClient.create(profile,window.SnackBuild);
+  window.SnackCompetition=competition.api;
+  const cloud=window.SnackCloudSave=window.SnackCloud.create(profile,window.SnackBuild,()=>{
+    prefs=profile.load();
+    unlockedCities=prefs.unlockedCities;
+    for(let i=0;i<releasedCities;i++){
+      if(profile.editionRead(i))pendingNews.delete(i);
+      else if(profile.editionQueued(i))pendingNews.add(i);
+    }
+    if(!game){reconcileCityUnlocks();renderLevelGrid();}
+  });
+  window.addEventListener('online',cloud.flush);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)void cloud.flush();});
+  window.addEventListener('pagehide',cloud.flush);
+  window.addEventListener('online',retention.flush);
+  document.addEventListener('visibilitychange',retention.flush);
+  dimLights=profile.reducedLights();
+  let prefs=profile.load(), unlockedCities=prefs.unlockedCities, selectedCity=0, selected=1;
+  let invitationOpenIndex=null;
+  const pendingNews=new Set(),seenNews=new Set();
+  for(let i=0;i<releasedCities;i++){
+    if(illustratedCity(i)&&profile.editionQueued(i)&&!profile.editionRead(i))pendingNews.add(i);
+  }
+  let previewNews=null;
+  let debugMode=window.SnackBuild.debug;
+  const DEBUG_TAP_SEQUENCE=[1,9,8,6];
+  const passwordQueue=[];
+  function resetPasswordQueue(){passwordQueue.length=0;}
+  function recordRaceTap(localRace){
+    passwordQueue.push(localRace);
+    if(passwordQueue.length>DEBUG_TAP_SEQUENCE.length)passwordQueue.shift();
+    if(!debugMode && passwordQueue.length===DEBUG_TAP_SEQUENCE.length &&
+        passwordQueue.every((number,i)=>number===DEBUG_TAP_SEQUENCE[i])){
+      setDebugMode(true);return true;
+    }
+    return false;
+  }
+  // The world's ten city chapters are unlocked as groups of ten races.
+  function availableCities(){
+    return Math.min(releasedCities, debugMode ? CITIES.length : unlockedCities);
+  }
+  function isOpen(level){return level>=1 && level<=availableCities()*10;}
+  function isWon(level){return prefs.stamps.includes(level);}
+  function nextPlayable(level){
+    if(debugMode)return isOpen(level+1)?level+1:null;
+    const city=Math.floor((level-1)/10);
+    for(let i=city*10+1;i<=city*10+10;i++)if(!isWon(i))return i;
+    if(isOpen(city*10+11))return city*10+11;
+    return null;
+  }
+
+  selectedCity=debugMode?4:clamp(prefs.selectedCity||0,0,availableCities()-1);
+  let lastRace=profile.lastRace();
+  if(!debugMode && lastRace && isOpen(lastRace))selectedCity=Math.floor((lastRace-1)/10);
+  selected=!debugMode && lastRace && isOpen(lastRace)?lastRace:selectedCity*10+1;
+  let game=null, prevFrame=0;
+  let toastTimeout=null;
+
+  // Motion preferences affect presentation only, never race physics.
+  function syncAccessibility(){
+    document.documentElement.classList.toggle('low-lights',dimLights);
+    $('lightToggle').setAttribute('aria-checked',String(dimLights));
+    $('contrastBtn').setAttribute('aria-pressed',String(!!prefs.contrast));
+    $('contrastBtn').textContent=tr(prefs.contrast?'profile.contrastOn':'profile.contrast');
+  }
+  $('contrastBtn').addEventListener('click',()=>{
+    prefs.contrast=!prefs.contrast;
+    syncAccessibility();savePrefs();
+  });
+  $('lightToggle').addEventListener('click',()=>{
+    dimLights=!dimLights;
+    profile.setReducedLights(dimLights);
+    syncAccessibility();
+  });
+  syncAccessibility();
+  function savePrefs(){
+    if(debugMode)return;
+    prefs.selectedCity=selectedCity;
+    prefs.unlockedCities=unlockedCities;
+    const saved=profile.save(prefs);
+    unlockedCities=prefs.unlockedCities;
+    return saved;
+  }
+
+
+
+  const textRuler=document.createElement('canvas').getContext('2d');
+  textRuler.canvas.width=textRuler.canvas.height=1;
+  const labelWidths=new Map();
+  const audio=new Sfx();
+  const arcade=SnackArcade.mount({tokyo,profile,audio,calm,enterRaceFullscreen,drawBossFrame,
+    cityName:i=>cityText(CITIES[i],'name'),refresh:renderLevelGrid});
+  $('duelBtn').addEventListener('click',()=>arcade.duel(selectedCity));
 
   /* ---------- Draw the world ---------- */
   function drawGround(t){
@@ -3167,7 +3179,6 @@
     }catch(_){}
   }
   const guideEnabled=window.SnackBuild.options.tutorial;
-  const tutorial=window.SnackTutorial;
   let guide=null,firstSeed=null;
   function guideUI(active){
     $('gameScreen').classList.toggle('guiding',active);
@@ -3213,6 +3224,7 @@
     guideUI(false);
     // Keep fullscreen active when returning to level selection.
     resetPasswordQueue();
+    competition.abandon();
     tokyo.releaseLater();
     game=null;stage.style.transform='';stage.classList.remove('fever-active','inferno-active');$('app').classList.remove('in-game');$('gameScreen').classList.add('hidden');$('menuScreen').classList.remove('hidden');
     $('resultOverlay').classList.add('hidden');
@@ -3238,7 +3250,8 @@
     // Only the practice scene is unscored. The race starts with fresh state.
     const seed=firstRace ? firstSeed : randSeed();
     firstSeed=null;
-    const rules=window.SnackRules.snapshot(level,seed,build,debugMode,{...build.options,mode:endless?'practice':build.options.mode,tutorial:false});
+    const localRules=window.SnackRules.snapshot(level,seed,build,debugMode,{...build.options,mode:endless?'practice':build.options.mode,tutorial:false});
+    const rules=competition.take(localRules,firstRace);
     game=new Marathon(window.SnackRules.raceConfig(LEVELS[level-1],rules,build.options),rules,endless);
     if(!debugMode)retention.start(game);
     if(rules.saveTour && profile.rememberRace(level))lastRace=level;
@@ -3265,7 +3278,7 @@
     else startLevel(game.config.level);
   }
   function setDebugMode(enabled){
-    if(enabled){retention.disconnect();cloud.disconnect();}
+    if(enabled){retention.disconnect();cloud.disconnect();competition.api.disconnect();}
     debugMode=Boolean(enabled);
     $('debugModeSelect').value='0';
     resetPasswordQueue();
@@ -3282,7 +3295,7 @@
     button.addEventListener('click',()=>{
       if(button.value===profile.id)$('profiles').close();
       else{
-        cloud.disconnect();retention.disconnect();
+        cloud.disconnect();competition.api.disconnect();retention.disconnect();
         if(profile.select(button.value))location.reload();
       }
     });
@@ -3294,7 +3307,7 @@
   });
   $('deleteProfile').addEventListener('click',()=>{
     if(!confirm(tr('profile.confirm')))return;
-    cloud.disconnect();
+    cloud.disconnect();competition.api.disconnect();
     retention.revoke();
     if(profile.erase())location.reload();
     else $('profiles').close();
@@ -3437,4 +3450,4 @@
       replans:game.traffic.replans,overlaps:game.traffic.overlaps(),
       runners:game.runners.map(r=>({id:r.id,y:r.y,lane:r.lane,laneIndex:r.laneIndex,
         targetLaneIndex:r.targetLaneIndex,desiredSpeed:game.traffic.speed(r),speed:r.speed,successes:r.successes}))}:null};
-})();
+});

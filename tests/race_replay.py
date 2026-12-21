@@ -156,7 +156,7 @@ REPLAY = """async tapes=>{
   check(previous===JSON.stringify([events,saved]),'replay emitted an event or cloud write');
 }"""
 
-with sync_playwright() as pw:
+def run(pw):
     for engine, size in [(pw.chromium, (390, 844)), (pw.webkit, (768, 1024))]:
         browser = engine.launch(executable_path=os.getenv('PLAYWRIGHT_'+engine.name.upper()+'_EXECUTABLE') or None)
         page = browser.new_page(viewport=dict(width=size[0], height=size[1]), has_touch=True)
@@ -177,3 +177,8 @@ with sync_playwright() as pw:
         assert not errors, errors
         print(engine.name, 'verified five cities at 12/30/60/120 fps', flush=True)
         browser.close()
+
+
+if __name__ == '__main__':
+    with sync_playwright() as pw:
+        run(pw)

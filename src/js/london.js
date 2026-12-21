@@ -1,20 +1,5 @@
-// Regent Street. All anchors are in the existing 390 x 700 race coordinates.
-function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
-  const {sin, cos, PI} = Math;
-  const streetArt = images.london_street;
-  const team = images.london_team;
-  const fans = images.london_crowd;
-  const fish = images.london_fish;
-
-  function line(ctx,x, y, u, v, color, width) {
-    ctx.beginPath();
-    ctx.moveTo(x,y);
-    ctx.lineTo(u,v);
-    ctx.strokeStyle = color;
-    ctx.lineWidth = width;
-    ctx.stroke();
-  }
-
+// Shared with the Node verifier. Track construction must not load images or canvas.
+function createLondonTrack(){
   // Regent Street plate, cropped to the playable portion of the portrait.
   // Survey points [screen y, left kerb, right kerb]. Continue the left
   // edge beyond the frame so runners can leave through the lower left.
@@ -93,6 +78,28 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
     pack.push({...first,x:Math.min(-60,pack[pack.length-1].x-10)});
     return first.row;
   }
+  return {horizon,bodyScale,projectY,projectX,runnerX,depthRate,travelCost,makePack,movePack,takeLeader,gateX,approachLength};
+}
+if(typeof module!=='undefined' && module.exports)module.exports=createLondonTrack;
+
+// Regent Street. All anchors are in the existing 390 x 700 race coordinates.
+function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
+  const {sin, cos, PI} = Math;
+  const streetArt = images.london_street;
+  const team = images.london_team;
+  const fans = images.london_crowd;
+  const fish = images.london_fish;
+
+  function line(ctx,x, y, u, v, color, width) {
+    ctx.beginPath();
+    ctx.moveTo(x,y);
+    ctx.lineTo(u,v);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.stroke();
+  }
+
+  const {horizon,bodyScale,projectY,projectX,runnerX,depthRate,travelCost,makePack,movePack,takeLeader,gateX,approachLength}=createLondonTrack();
   function drawPack(pack){
     if(!pack)return;
     for(let i=pack.length-1;i>=0;i--){

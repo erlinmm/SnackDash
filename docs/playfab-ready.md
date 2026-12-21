@@ -179,3 +179,78 @@ Chromium and WebKit installed. It checks the same recordings on two screen
 sizes at 12, 30, 60 and 120 fps with synthetic cloud and research sessions.
 For a longer sweep, `python scripts/race_sample.py dist/Snack_Dash.html 2`
 samples two seeds per level and verifies every official recording at 30 fps.
+
+## Server verification and the local competition simulator
+
+Normal Play never waits for an account or a challenge. The shipped game
+has no score endpoint, credentials or automatic consent. Cloud saves and
+retention remain independent. A personal best from a save cannot enter the
+verified results store.
+
+### Run locally
+
+Use Node 20 or newer from the repository root.
+
+    node tools/mock_scores.cjs
+
+The process prints a loopback URL and an ephemeral demo ticket. Stop it to
+erase the synthetic accounts and results. Keep the ticket in the test adapter.
+The mock has no browser CORS grant or public listener. To run the HTTP tests
+and the game-to-server flow with synthetic accounts and clocks, use
+
+    node --test tests/test_scores.cjs
+    python scripts/build.py
+    python tests/score_server.py
+
+The last test needs Playwright with Chromium and WebKit. It uses the real
+offline HTML plus a test-only bridge. The server receives complete recordings
+through HTTP. A deliberately lost response exercises resubmission after the
+server has already committed a score.
+
+### Future provider integration
+
+A trusted account integration can call window.SnackCompetition.connect with
+the current profile object, confirmed set to true, a fresh policy callback
+and request(body, signal). The existing publicBoard capability must be
+granted independently for adult audience, region, platform, audience policy
+and consent. The provider must check eligibility and account ownership
+itself. Send credentials only through the authenticated transport. Disconnect
+immediately on withdrawal, sign-out or loss of authorization. Profile switch,
+local erase and entering debug disconnect the game client.
+
+1. Before the player presses Play, call prepare(level) for an explicitly
+   selected competitive race. The adapter sends a start operation with level.
+   The server chooses the challenge ID, seed, level, version, rule settings
+   and expiry. A new start supersedes an unfinished challenge for that account.
+2. Only a matching official tour start consumes the ready challenge. Missing,
+   delayed, mismatched or expired preparation leaves normal local play intact.
+   Practice, guide openings, debug and other modes cannot submit.
+3. After local settlement the client sends a submit operation with id and
+   tape. The server binds the ID to the authenticated account. It reconstructs
+   the race from its own settings and the ordered actions using the same
+   fixed-step engine and track geometry in Node. No canvas or artwork is loaded.
+   It checks elapsed server time including countdown, Mega Hit and final flight,
+   and compares the entire computed result. Only verified outcomes update
+   the simulator's separate best score and count.
+4. Check status() and receipt() for the decision. On a lost response the
+   session keeps one submission in memory. Call retry() to send it again.
+   There is no durable competition queue. Reloading, disconnecting or losing
+   authorization discards it. Ordinary offline races remain personal only.
+   An identical retry returns the existing receipt. A different payload for a
+   decided ID returns conflict. Quarantined submissions stay out of results.
+   The simulator keeps a digest and decision without the raw actions.
+
+### Simulator limits
+
+The demo currently allows one unfinished race per account, 12 starts per
+minute, three minutes from issuance to submission (including pauses), and
+ten minutes to retrieve the original decision. The request limit is 128 KiB.
+Expired records are pruned lazily. Each client request times out after eight
+seconds. These are test settings. Long pauses can make a race local only.
+
+This single-process simulator uses synthetic tickets and in-memory state.
+It neither authenticates PlayFab accounts nor publishes rankings. A deployed
+service needs authenticated server-side eligibility, durable atomic receipt
+and score writes, account deletion, version rollout, capacity testing and
+abuse monitoring. A valid replay establishes that a sequence was possible
+under the rules. It cannot establish that a human supplied the inputs.

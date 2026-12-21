@@ -230,7 +230,7 @@
         catch(_){warn();return false;}
       }
     });
-    return Object.freeze({id,load,save,erase,recordsByLevel,retention,cloud,
+    return Object.freeze({id,load,save,erase,recordsByLevel,retention,cloud,active,
       // A later write from a stale tab cannot un-read a city edition.
       editionRead:city=>get('editionRead:'+city)===true,
       editionQueued:city=>get('editionQueue:'+city)===true,

@@ -1,6 +1,5 @@
-// Magere Brug. One set of road coordinates for all three light plates.
-function createAmsterdamScene({ctx:c,images,berlin,festivalMotion,festivalTime,firework}){
-  const {sin,cos,PI}=Math;
+// Shared with the Node verifier. Track construction must not load images or canvas.
+function createAmsterdamTrack(berlin){
   const clamp=u=>Math.min(1,Math.max(0,u));
   // Enlarge the athletes without changing their travel time.
   const scale=y=>berlin.bodyScale(y)*(1+.32*clamp((y+48)/48));
@@ -20,6 +19,16 @@ function createAmsterdamScene({ctx:c,images,berlin,festivalMotion,festivalTime,f
   function bend(y,lane){
     return Math.tanh((runnerX(y+7,lane)-runnerX(y-7,lane))*.095);
   }
+  return {clamp,bodyScale:scale,groundY,runnerX,depthRate,bend,makePack:berlin.makePack,
+    takeLeader:berlin.takeLeader,movePack:berlin.movePack,gateX:berlin.gateX,approachLength:48};
+}
+if(typeof module!=='undefined' && module.exports)module.exports=createAmsterdamTrack;
+
+// Magere Brug. One set of road coordinates for all three light plates.
+function createAmsterdamScene({ctx:c,images,berlin,festivalMotion,festivalTime,firework}){
+  const {sin,cos,PI}=Math;
+  const track=createAmsterdamTrack(berlin);
+  const {clamp,runnerX}=track;
   function distant(pack){
     if(!pack)return;
     for(const {x,phase,row} of [...pack].reverse()){
@@ -353,6 +362,5 @@ function createAmsterdamScene({ctx:c,images,berlin,festivalMotion,festivalTime,f
     }
     c.restore();
   }
-  return {makePack:berlin.makePack,takeLeader:berlin.takeLeader,movePack:berlin.movePack,
-    gateX:berlin.gateX,approachLength:48,bodyScale:scale,groundY,runnerX,depthRate,bend,street,desk,station,paint};
+  return {...track,street,desk,station,paint};
 }

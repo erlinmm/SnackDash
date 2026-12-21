@@ -1,0 +1,99 @@
+"""Exercise the actual HTML, competition client, HTTP service and Node replay."""
+import json
+import os
+from pathlib import Path
+import subprocess
+
+from playwright.sync_api import sync_playwright
+from race_replay import URL, SETUP, RECORD
+
+ROOT = Path(__file__).resolve().parents[1]
+# The adapter owns the mock ticket. Only this test advances the server clock.
+BRIDGE = """
+const {mockScores}=require('./tools/mock_scores.cjs');
+(async()=>{
+  let time=0;
+  const service=mockScores({now:()=>time,seed:()=>42});
+  await service.listen();
+  const request=service.client(service.issue('adult'));
+  for await(const line of require('node:readline').createInterface({input:process.stdin})){
+    const body=JSON.parse(line);
+    if(body.op==='submit')time+=70000;
+    const reply=body.op==='stats'?service.stats:await request(body);
+    console.log(JSON.stringify(reply));
+  }
+  service.close();
+})().catch(e=>{console.error(e);process.exit(1);});
+"""
+CONNECT = """()=>{
+  const gate={publicBoard:true};
+  const policy=()=>({audience:'adult',region:gate,platform:gate,audiencePolicy:gate,consent:gate});
+  window.loseReceipt=true;
+  window.offline=false;
+  // Ensure the local seed would be different from the server's seed.
+  Date.now=()=>10001;
+  return SnackCompetition.connect({policy,profile:SnackProfile,confirmed:true,
+    request:async body=>{
+      if(offline)throw Error('offline');
+      const receipt=await testRequest(body);
+      if(body.op==='submit'&&loseReceipt){loseReceipt=false;throw Error('lost response');}
+      return receipt;
+    }});
+}"""
+
+
+def run(engine):
+    with subprocess.Popen(['node', '-e', BRIDGE], cwd=ROOT, text=True, stdin=subprocess.PIPE,
+                          stdout=subprocess.PIPE) as proc:
+        def request(body):
+            proc.stdin.write(json.dumps(body)+'\n')
+            proc.stdin.flush()
+            return json.loads(proc.stdout.readline())
+
+        browser = engine.launch(executable_path=os.getenv('PLAYWRIGHT_'+engine.name.upper()+'_EXECUTABLE') or None)
+        page = browser.new_page(viewport=dict(width=390, height=844), has_touch=True)
+        errors = []
+        page.on('pageerror', lambda error: errors.append(str(error)))
+        page.expose_function('testRequest', request)
+        page.add_init_script(SETUP)
+        page.goto(URL, timeout=90000)
+        assert page.evaluate("SnackCompetition.status()==='local'")
+        assert page.evaluate('async()=> (await Promise.all([0,1,2,3,4].map(i=>TourModes.art.preload(i)))).every(Boolean)')
+        assert page.evaluate(CONNECT)
+        for level in [1, 17, 23, 35, 49]:
+            # Prepare on the menu, just before the next official race.
+            page.evaluate("()=>{if(SnackDashDebug.getGame())document.querySelector('#levelsBtn').click()}")
+            assert page.evaluate('n=>SnackCompetition.prepare(n)', level)
+            tape = page.evaluate(RECORD, level)
+            assert tape['seed'] == 42
+            page.wait_for_function("SnackCompetition.status()!=='submitting'", polling=50, timeout=10000)
+            if level == 1:
+                assert page.evaluate("SnackCompetition.status()==='pending' && !SnackCompetition.receipt()")
+                assert page.evaluate("SnackCompetition.retry()")
+            receipt = page.evaluate("SnackCompetition.receipt()")
+            assert receipt and receipt['level'] == level and receipt['score'] == tape['result']['score'], receipt
+            assert page.evaluate("SnackProfile.cloud.pending().length+SnackProfile.retention.pending().length") == 0
+        stats = request(dict(op='stats'))
+        assert stats == dict(issued=5, replayed=5, duplicates=1, verified=5, quarantined=0), stats
+        page.evaluate("()=>{document.querySelector('#levelsBtn').click();window.offline=true;}")
+        assert not page.evaluate('SnackCompetition.prepare(1)')
+        page.evaluate("""()=>{
+          document.querySelectorAll('.city-stop')[0].click();
+          document.querySelector('#startBtn').click();
+          const g=SnackDashDebug.getGame();
+          check(!g.rules.challengeId && g.rules.seed!==42,'fallback');
+          g.advance(61.5);
+          check(g.finished && SnackProfile.counters().races===6,'one local result per game');
+        }""")
+        assert request(dict(op='stats')) == stats
+        assert not errors, errors
+        browser.close()
+        proc.stdin.close()
+        assert proc.wait(timeout=10) == 0
+        print(engine.name, 'verified 5 scores, one lost receipt, one offline race', flush=True)
+
+
+if __name__ == '__main__':
+    with sync_playwright() as playwright:
+        for browser_type in [playwright.chromium, playwright.webkit]:
+            run(browser_type)
