@@ -729,7 +729,7 @@ async def check_berlin(browser):
             r.y=645;r.lane=0;r.laneIndex=r.targetLaneIndex=1;
             g.draw();
             if(event%2)g.tryThrow(g.runnerX(r),g.runnerY(r));
-            r.y=740;g.draw();
+            r.y=740;g.retireExitedRunners();g.draw();
             if(g.runners.includes(r)||!g.departing.includes(r)||!g.onScreen(r))
               throw Error('Berlin bib must release its slot before the body exits');
             if(!(event%2))g.tryThrow(g.runnerX(r),688);

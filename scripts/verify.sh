@@ -12,6 +12,7 @@ python scripts/build_pwa.py dist/Snack_Dash.html site
 node --check site/sw.js
 python tests/portrait.py
 python tests/gameplay.py
+python tests/race_replay.py
 python tests/modes.py
 python tests/arcade.py
 python tests/rewards.py

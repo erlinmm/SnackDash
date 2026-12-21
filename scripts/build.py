@@ -12,6 +12,7 @@ SOURCES = {
     '<!-- BUILD:ARCADE_CSS -->': ('src/css/arcade.css', '<style>\n', '</style>'),
     '<!-- BUILD:CAPABILITIES -->': ('src/js/capabilities.js', '<script>\n', '</script>'),
     '<!-- BUILD:RULES -->': ('src/js/rules.js', '<script>\n', '</script>'),
+    '<!-- BUILD:REPLAY -->': ('src/js/race_replay.js', '<script>\n', '</script>'),
     '<!-- BUILD:PROFILES -->': ('src/js/profile_store.js', '<script>\n', '</script>'),
     '<!-- BUILD:RETENTION -->': ('src/js/retention.js', '<script>\n', '</script>'),
     '<!-- BUILD:CLOUD_PROGRESS -->': ('src/js/cloud_progress.js', '<script>\n', '</script>'),

@@ -1119,8 +1119,6 @@ function createTokyoRenderer({
           ctx.restore();
           continue;
         }
-        // Only the top edge passing the canvas bottom releases a slot.
-        if(badge.y-height/2>=700){runner.bibGone=true;continue;}
       }
       badges.push(badge);
     }

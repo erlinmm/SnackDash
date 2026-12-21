@@ -125,3 +125,57 @@ Cloud scores are personal records only.
 - removeCloud(true) requests deletion of the remote save only after confirmation.
   Failure returns false. Check delete-unconfirmed and verify before retrying.
   Account deletion and research-data deletion must be handled separately.
+
+## Local World Tour replay
+
+The production five-city tour records accepted actions in memory. It keeps
+only the current race. Returning to the menu, restarting or reloading drops
+the recording. No account, upload, extra storage or player prompt is involved.
+The guide, debug, practice, arcade modes and experimental rule sets are outside
+this protocol. A scored race after the guide records its special opening.
+
+Complete a race and run these in the browser console while still on its results
+screen. The first call returns a detached JSON-compatible object. The second
+runs a separate simulation synchronously without changing the displayed game.
+
+    const tape = SnackDashDebug.exportReplay()
+    const report = SnackDashDebug.simulateReplay(tape, 30)
+
+An unfinished or unsupported race returns null on export. A replay returns
+matches and the recomputed result. A changed score produces a mismatch.
+Incompatible versions, unknown actions, out-of-order ticks, unavailable
+targets and actions after the finish throw an error. No replay grants awards,
+records learning, changes local counters, syncs progress or emits research
+events. Use the console between races because the simulation runs on the
+browser's main thread.
+
+### Version 1
+
+- The header includes the simulation version, medal rules version, level,
+  unsigned 32-bit seed, opening variant and input buffer setting. Increment
+  the simulation version when physics, draws, scoring or action semantics change.
+- The game runs 60 fixed steps per second. A slow display processes multiple
+  steps. Countdown takes 90 steps and normal racing takes 3,600. Mega Hit
+  freezes race time for 120 steps. Pause and background time consume no steps.
+  A final throw already in flight can settle after the buzzer.
+- Each action is an ordered triple of completed tick, operation and argument.
+  Swap uses the zero-based tray slot. Target uses a runner ID for throws,
+  buffered choices or Mega toggles. Mega and cancel use zero. Cancel records
+  the effect of pausing with a queued throw. Automatic releases and removals
+  are simulated. No coordinates, timestamps, practice records or identifiers
+  for profiles or accounts are required.
+- Screen layout resolves the original tap only. Fixed track geometry drives
+  bib exits. Official draws ignore previous practice history. Live learning
+  records remain local. The summary compares scores, hits, misses, streaks,
+  reward eligibility, timing, final supplies and runner numbers.
+- More than 4,096 actions disables export for that race without interrupting
+  play. Replay is bounded to 7,200 ticks and accepts integer frame rates
+  from 1 to 240. This is a consistency check on local data. A public leaderboard
+  still needs a server-issued challenge, trusted rules and independent
+  verification. Never accept a client-provided matches flag as proof.
+
+After building production HTML, run `python tests/race_replay.py` with
+Chromium and WebKit installed. It checks the same recordings on two screen
+sizes at 12, 30, 60 and 120 fps with synthetic cloud and research sessions.
+For a longer sweep, `python scripts/race_sample.py dist/Snack_Dash.html 2`
+samples two seeds per level and verifies every official recording at 30 fps.

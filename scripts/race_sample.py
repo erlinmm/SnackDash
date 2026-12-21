@@ -43,7 +43,7 @@ with sync_playwright() as p:
               select('#startBtn');
               const g=SnackDashDebug.getGame();
               if(g.config.level!==level)throw Error('Wrong level');
-              g.phase='playing';
+              if(g.clock)g.advance(1.5);else g.phase='playing';
               const hist=[0,0,0,0,0];
               let checks=0,empty=0,pending=0;
               for(let i=0;i<1200;i++){
@@ -53,13 +53,15 @@ with sync_playwright() as p:
                     checks++;
                     const s=g.supplies.held.number;
                     const r=g.runners.find(r=>g.onScreen(r)&&GameMath.matches(s,r.number));
-                    if(r){hist[window.ratePair(s,r.number).level-1]++;g.launch(r)}
+                    if(r){hist[window.ratePair(s,r.number).level-1]++;g.selectRunner(r)}
                     else empty++;
                   }
                 }
-                g.update(.05);
+                g.advance(.05);
               }
-              while(g.phase==='settling')g.update(.05);
+              while(g.phase==='settling')g.advance(.05);
+              if(g.clock && !SnackDashDebug.simulateReplay(SnackDashDebug.exportReplay(),30).matches)
+                throw Error('Replay diverged at level '+level+' seed '+seed);
               select('#levelsBtn');
               return [level,seed,g.correct,g.wrong,checks,empty,pending,...hist];
             }""",[level,seed])
