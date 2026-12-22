@@ -54,7 +54,6 @@ def weekly_flow(page, request):
     assert page.evaluate('weeklyBtn.hidden')
     assert page.evaluate(CONNECT, True)
     assert page.evaluate('!weeklyBtn.hidden')
-    page.set_viewport_size(dict(width=320, height=568))
     click('Btn')
     wait("weekly.open && !weeklyPlay.disabled")
     assert page.evaluate("weeklyList.textContent.includes('No verified') && weekly.scrollWidth<=weekly.clientWidth")
@@ -113,7 +112,8 @@ def run(engine):
             return json.loads(proc.stdout.readline())
 
         browser = engine.launch(executable_path=os.getenv('PLAYWRIGHT_'+engine.name.upper()+'_EXECUTABLE') or None)
-        page = browser.new_page(viewport=dict(width=390, height=844), has_touch=True)
+        # Fullscreen persists between races. Choose the small viewport before the first Play.
+        page = browser.new_page(viewport=dict(width=320, height=568), has_touch=True)
         errors = []
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.expose_function('testRequest', request)
