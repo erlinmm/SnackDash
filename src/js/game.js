@@ -3238,7 +3238,7 @@
     showMessage(tr(debugMode||progress.count(prefs.stamps,selectedCity)!==10?'endless.trial':'endless.hint'),2200);
   }
   $('endlessBtn').onclick=startEndless;
-  function startLevel(level,firstRace=false,endless=false){
+  function startLevel(level,firstRace=false,endless=false,ranked=false){
     if(portraitBlocked()||game?.phase==='settling'||!isOpen(level))return;
     resetPasswordQueue();
     guideUI(false);
@@ -3251,7 +3251,7 @@
     const seed=firstRace ? firstSeed : randSeed();
     firstSeed=null;
     const localRules=window.SnackRules.snapshot(level,seed,build,debugMode,{...build.options,mode:endless?'practice':build.options.mode,tutorial:false});
-    const rules=competition.take(localRules,firstRace);
+    const rules=competition.take(localRules,firstRace,ranked);
     game=new Marathon(window.SnackRules.raceConfig(LEVELS[level-1],rules,build.options),rules,endless);
     if(!debugMode)retention.start(game);
     if(rules.saveTour && profile.rememberRace(level))lastRace=level;
@@ -3323,6 +3323,16 @@
     if(invitationOpenIndex!==null)showPendingCityInvitation();
     if(game){game.syncHUD();if(game.resultsShown)game.showResults(game.phase==='celebrate');}
     updateSoundIcon();sizeScene();
+  });
+  window.SnackWeekly.mount(competition,{
+    selected:()=>selected,
+    raceName:level=>cityText(CITIES[Math.floor((level-1)/10)],'name')+' '+String((level-1)%10+1).padStart(2,'0'),
+    play:level=>{
+      if(debugMode||game||selected!==level||portraitBlocked()||!isOpen(level))return false;
+      enterRaceFullscreen();
+      startLevel(level,false,false,true);
+      return true;
+    }
   });
   $('howToPlayBtn').addEventListener('click',()=>$('howToPlayDialog').showModal());
   $('howToPlayClose').addEventListener('click',()=>$('howToPlayDialog').close());

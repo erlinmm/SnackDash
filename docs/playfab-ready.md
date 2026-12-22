@@ -198,7 +198,7 @@ erase the synthetic accounts and results. Keep the ticket in the test adapter.
 The mock has no browser CORS grant or public listener. To run the HTTP tests
 and the game-to-server flow with synthetic accounts and clocks, use
 
-    node --test tests/test_scores.cjs
+    node --test tests/test_scores.cjs tests/test_weekly.cjs
     python scripts/build.py
     python tests/score_server.py
 
@@ -249,8 +249,69 @@ Expired records are pruned lazily. Each client request times out after eight
 seconds. These are test settings. Long pauses can make a race local only.
 
 This single-process simulator uses synthetic tickets and in-memory state.
-It neither authenticates PlayFab accounts nor publishes rankings. A deployed
+It has no PlayFab authentication or live leaderboard. A deployed
 service needs authenticated server-side eligibility, durable atomic receipt
 and score writes, account deletion, version rollout, capacity testing and
 abuse monitoring. A valid replay establishes that a sequence was possible
 under the rules. It cannot establish that a human supplied the inputs.
+
+## Opt-in weekly leaderboard
+
+The score simulator hosts the board on the same loopback HTTP endpoint.
+There is no public write-score operation. Start it with the command above
+or use the test bridge in `tests/score_server.py`. For example, from Node
+in the project root, run the following against synthetic data.
+
+```js
+const {mockScores}=require('./tools/mock_scores.cjs');
+const service=mockScores();
+await service.listen();
+const request=service.client(service.issue('sample',{weekly:true}));
+await request({op:'board',level:0,offset:0});
+service.close();
+```
+
+The normal HTML shows no trophy. An approved adult account adapter must
+opt in with `weekly: true` on both the server ticket and the competition
+grant, in addition to the publicBoard checks above. Do not embed a test
+adapter in a release. No request is made by connecting. Tap the trophy
+beside sound to see the top ten and your own place. Choose the active
+race or the global board and this week or last week. Tap Compete on the
+current week to request a ranked race. A normal Play tap, private verified
+race, offline recording or imported best never adds a weekly entry.
+
+### HTTP operations
+
+- `{op:'weeklyStart',level}` binds eligibility to a single ranked challenge.
+  The existing submit operation sends its recording. The verifier publishes
+  only the recomputed result on the first successful decision. Deduplicated
+  retries never republish, even across a week boundary.
+- `{op:'board',level,offset}` reads global (0) or a race (1–50) for the
+  current (0) or previous (1) week. The interval runs from Monday 00:00 UTC
+  inclusive to the next Monday exclusive, by server verification time.
+  The top ten rows and a separate personal row use competition ranks
+  (1, 1, 3). Earlier achievement then alias determine order within a tie.
+  Each account keeps its best single score across races and per race.
+  A random alias is shared across scopes for that week. The response has
+  no account, profile, session, challenge or analytics identifiers.
+- `{op:'appeal',id}` asks for review of your own ranked decision during
+  its ten-minute receipt window. The menu uses the latest verified or
+  quarantined weekly decision in this session. Repeating an appeal returns
+  the same case and its state. No free text or raw replay is stored.
+
+### Operator controls in the simulator
+
+Call `service.board.pause(true)` to stop new ranked starts, reads and
+publication. Local play, verification and review continue. Resume with
+`service.board.pause(false)`. Scores decided during a pause stay off the
+board. Read the review queue with `service.board.cases()` and mark a case
+reviewed with `service.board.resolve(ref)`. Review never grants points.
+Only the process has these controls. On account erasure call
+`service.revoke(account)` to remove tickets, scores and cases. Disconnect
+the client separately. Server records for boards and cases are pruned
+lazily to this week and the previous week.
+
+This mock sorts in memory on each read and resets on process exit.
+Before production, use indexed durable rankings, atomic publication with
+verified receipts, authenticated moderation, an appeal evidence policy and
+load tests. No live PlayFab data is used in these tests.

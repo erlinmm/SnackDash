@@ -9,6 +9,7 @@
   <title>@@DISPLAY@@! V26 — Natural Arrivals & Learning Loops</title>
   <!-- BUILD:CSS -->
   <!-- BUILD:ARCADE_CSS -->
+  <!-- BUILD:WEEKLY_CSS -->
 </head>
 <body>
   <main class="app" id="app">
@@ -22,6 +23,7 @@
       </div>
       <div class="top-actions">
         <button class="debug-exit-btn hidden" id="exitDebugBtn" type="button" aria-label="Exit debug mode" data-i18n-aria-label="debug.exit" data-i18n="debug.exit">EXIT DEBUG ✕</button>
+        <button class="icon-btn" id="weeklyBtn" type="button" hidden aria-haspopup="dialog">🏆</button>
         <button class="icon-btn" id="soundBtn" type="button" title="Turn sound off" aria-label="Turn sound off">🔊</button>
       </div>
     </header>
@@ -89,6 +91,22 @@
     </section>
 
     <p id="saveWarning" role="alert" hidden data-i18n="profile.warning">Not saved on this device</p>
+    <dialog id="weekly" aria-labelledby="weeklyTitle">
+      <header><h2 id="weeklyTitle"></h2><button type="button" id="weeklyClose">✕</button></header>
+      <div class="week-controls">
+        <select id="weeklyScope"><option value="0"></option><option value="1"></option></select>
+        <select id="weeklyPeriod"><option value="0"></option><option value="1"></option></select>
+      </div>
+      <p id="weeklyDates"></p>
+      <div id="weeklyList" tabindex="0"></div>
+      <p id="weeklyInfo" role="status"></p>
+      <button id="weeklyPlay" type="button"></button>
+      <div class="week-controls">
+        <button id="weeklyRefresh" type="button"></button>
+        <button id="weeklyRetry" type="button" hidden></button>
+        <button id="weeklyAppeal" type="button" hidden></button>
+      </div>
+    </dialog>
     <dialog id="profiles" aria-labelledby="profileTitle">
       <h2 id="profileTitle" data-i18n="profile.title">Local players</h2>
       <div id="avatars">
@@ -231,6 +249,7 @@
   <!-- BUILD:RETENTION -->
   <!-- BUILD:CLOUD_PROGRESS -->
   <!-- BUILD:COMPETITION -->
+  <!-- BUILD:WEEKLY -->
   <!-- BUILD:CLOUD_SAVE -->
   <!-- BUILD:I18N -->
   <!-- BUILD:LOCALES -->

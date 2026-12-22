@@ -15,24 +15,25 @@ const {mockScores}=require('./tools/mock_scores.cjs');
   let time=0;
   const service=mockScores({now:()=>time,seed:()=>42});
   await service.listen();
-  const request=service.client(service.issue('adult'));
+  const request=service.client(service.issue('adult',{weekly:true}));
   for await(const line of require('node:readline').createInterface({input:process.stdin})){
     const body=JSON.parse(line);
     if(body.op==='submit')time+=70000;
+    if(body.op==='pause'){service.board.pause(body.value);console.log('{}');continue;}
     const reply=body.op==='stats'?service.stats:await request(body);
     console.log(JSON.stringify(reply));
   }
   service.close();
 })().catch(e=>{console.error(e);process.exit(1);});
 """
-CONNECT = """()=>{
+CONNECT = """(weekly=false)=>{
   const gate={publicBoard:true};
   const policy=()=>({audience:'adult',region:gate,platform:gate,audiencePolicy:gate,consent:gate});
   window.loseReceipt=true;
   window.offline=false;
   // Ensure the local seed would be different from the server's seed.
   Date.now=()=>10001;
-  return SnackCompetition.connect({policy,profile:SnackProfile,confirmed:true,
+  return SnackCompetition.connect({weekly,policy,profile:SnackProfile,confirmed:true,
     request:async body=>{
       if(offline)throw Error('offline');
       const receipt=await testRequest(body);
@@ -40,6 +41,67 @@ CONNECT = """()=>{
       return receipt;
     }});
 }"""
+
+
+def weekly_flow(page, request):
+    def click(name):
+        page.evaluate("name=>document.getElementById('weekly'+name).click()", name)
+
+    def wait(expression):
+        page.wait_for_function(expression, polling=50, timeout=10000)
+
+    page.evaluate("document.querySelector('#levelsBtn').click()")
+    assert page.evaluate('weeklyBtn.hidden')
+    assert page.evaluate(CONNECT, True)
+    assert page.evaluate('!weeklyBtn.hidden')
+    page.set_viewport_size(dict(width=320, height=568))
+    click('Btn')
+    wait("weekly.open && !weeklyPlay.disabled")
+    assert page.evaluate("weeklyList.textContent.includes('No verified') && weekly.scrollWidth<=weekly.clientWidth")
+    click('Play')
+    wait("!weekly.open && SnackCompetition.status()==='playing'")
+    page.evaluate("""()=>{
+      const g=SnackDashDebug.getGame();
+      check(g.rules.challengeId && g.rules.seed===42,'weekly start');
+      g.advance(61.5);
+      check(g.finished && SnackProfile.counters().races===7,'weekly result');
+    }""")
+    wait("SnackCompetition.status()==='pending'")
+    page.evaluate("document.querySelector('#levelsBtn').click()")
+    click('Btn')
+    wait("!weeklyRetry.hidden && weeklyPlay.disabled")
+    click('Retry')
+    wait("SnackCompetition.status()==='verified' && !weeklyAppeal.hidden && !weeklyPlay.disabled")
+    assert page.evaluate("weeklyList.querySelector('.mine b').textContent==='#1'")
+    assert request(dict(op='stats')) == dict(issued=6, replayed=6, duplicates=2, verified=6, quarantined=0)
+    click('Appeal')
+    wait("weeklyInfo.textContent.includes('Review requested')")
+    page.evaluate("weeklyScope.value='1';weeklyScope.dispatchEvent(new Event('change'))")
+    wait("!!weeklyList.querySelector('.mine')")
+    page.evaluate("weeklyPeriod.value='1';weeklyPeriod.dispatchEvent(new Event('change'))")
+    wait("weeklyPlay.hidden && weeklyList.textContent.includes('No verified')")
+    click('Close')
+    page.evaluate("languageSelect.value='zh-Hans';languageSelect.dispatchEvent(new Event('change'))")
+    click('Btn')
+    wait("weeklyTitle.textContent.includes('全球周榜') && !!weeklyList.querySelector('.mine')")
+    request(dict(op='pause', value=True))
+    click('Refresh')
+    wait("weeklyPlay.disabled && weeklyInfo.textContent.includes('暂停')")
+    click('Appeal')
+    wait("weeklyPlay.disabled && weeklyInfo.textContent.includes('已申请复核')")
+    page.evaluate("window.offline=true")
+    click('Refresh')
+    wait("weeklyInfo.textContent.includes('本地游玩') && !weeklyList.children.length")
+    page.evaluate("SnackCompetition.disconnect()")
+    assert page.evaluate("weeklyBtn.hidden && !weekly.open && !weeklyList.textContent && !weeklyInfo.textContent")
+    assert page.evaluate(CONNECT, True)
+    page.evaluate("""()=>{
+      window.testRequest=()=>new Promise(resolve=>{window.release=resolve});
+      weeklyBtn.click();
+      SnackCompetition.disconnect();
+      release({status:'paused'});
+    }""")
+    assert page.evaluate("weeklyBtn.hidden && !weekly.open && !weeklyInfo.textContent")
 
 
 def run(engine):
@@ -86,11 +148,12 @@ def run(engine):
           check(g.finished && SnackProfile.counters().races===6,'one local result per game');
         }""")
         assert request(dict(op='stats')) == stats
+        weekly_flow(page, request)
         assert not errors, errors
         browser.close()
         proc.stdin.close()
         assert proc.wait(timeout=10) == 0
-        print(engine.name, 'verified 5 scores, one lost receipt, one offline race', flush=True)
+        print(engine.name, 'verified 5 private races, offline fallback, weekly race, retries, appeal and pause', flush=True)
 
 
 if __name__ == '__main__':

@@ -16,6 +16,8 @@ SOURCES = {
     '<!-- BUILD:PROFILES -->': ('src/js/profile_store.js', '<script>\n', '</script>'),
     '<!-- BUILD:RETENTION -->': ('src/js/retention.js', '<script>\n', '</script>'),
     '<!-- BUILD:CLOUD_PROGRESS -->': ('src/js/cloud_progress.js', '<script>\n', '</script>'),
+    '<!-- BUILD:WEEKLY_CSS -->': ('src/css/weekly.css', '<style>\n', '</style>'),
+    '<!-- BUILD:WEEKLY -->': ('src/js/weekly.js', '<script>\n', '</script>'),
     '<!-- BUILD:COMPETITION -->': ('src/js/competition.js', '<script>\n', '</script>'),
     '<!-- BUILD:CLOUD_SAVE -->': ('src/js/cloud_save.js', '<script>\n', '</script>'),
     '<!-- BUILD:METRICS -->': ('src/js/metrics_local.js', '<script>\n', '</script>'),

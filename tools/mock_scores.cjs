@@ -1,5 +1,6 @@
 'use strict';
 // Loopback-only simulator. Nothing in this file is bundled with the game.
+const {weeklyBoard}=require('./weekly_board.cjs');
 const http=require('node:http');
 const {randomUUID,randomInt,createHash}=require('node:crypto');
 const {isDeepStrictEqual}=require('node:util');
@@ -18,21 +19,23 @@ function fingerprint(tape){
 }
 
 function mockScores({now=Date.now,seed=()=>randomInt(0x100000000)}={}){
+  const weekly=weeklyBoard(now);
   const sessions=new Map(),players=new Map();
   const stats={issued:0,replayed:0,verified:0,duplicates:0,quarantined:0};
-  function issue(account,{adult=true,consent=true,maxLevel=50}={}){
+  function issue(account,{adult=true,consent=true,weekly=false,maxLevel=50}={}){
     if(typeof account!=='string'||!account||!Number.isInteger(maxLevel)||maxLevel<1||maxLevel>50)
       throw Error('invalid test account');
     if(!players.has(account))players.set(account,{entries:new Map(),best:{},count:0,starts:[]});
     const token=randomUUID();
-    sessions.set(token,{account,allowed:adult===true&&consent===true,maxLevel});
+    sessions.set(token,{account,weekly:weekly===true,allowed:adult===true&&consent===true,maxLevel});
     return {token};
   }
   function revoke(account){
     for(const [token,s] of sessions)if(s.account===account)sessions.delete(token);
     players.delete(account);
+    weekly.revoke(account);
   }
-  function start(p,level,time){
+  function start(p,level,time,ranked){
     p.starts=p.starts.filter(at=>time-at<60000);
     if(p.starts.length>=12)return {status:'limited'};
     p.starts.push(time);
@@ -40,11 +43,11 @@ function mockScores({now=Date.now,seed=()=>randomInt(0x100000000)}={}){
     for(const [id,row] of p.entries)if(!row.reply)p.entries.delete(id);
     const race=header(level,seed());
     const id=randomUUID(),expiresAt=time+TTL;
-    p.entries.set(id,{race,issuedAt:time,expiresAt});
+    p.entries.set(id,{race,issuedAt:time,expiresAt,ranked});
     stats.issued++;
     return {status:'ready',id,...race,expiresAt,ttlMs:TTL};
   }
-  function submit(p,row,id,tape,time){
+  function submit(p,row,id,tape,time,account){
     // Idempotency keys are scoped to the authenticated player and challenge.
     // Keep a digest and decision only, never the raw action history.
     let digest;
@@ -85,22 +88,39 @@ function mockScores({now=Date.now,seed=()=>randomInt(0x100000000)}={}){
     p.count++;stats.verified++;
     const level=row.race.level;
     p.best[level]=Math.max(p.best[level]??result.score,result.score);
-    return decide('verified',{level,score:result.score});
+    const reply=decide('verified',{level,score:result.score});
+    if(row.ranked){
+      // An unavailable board cannot undo a verified race or block local play.
+      try{weekly.publish(account,level,result.score,time);}
+      catch(_){weekly.admin.pause(true);}
+    }
+    return reply;
   }
   function handle(token,body){
     const s=sessions.get(token);
     if(!s?.allowed)return {status:'denied'};
     const time=now(),p=players.get(s.account);
     for(const [id,row] of p.entries)if(time>=row.expiresAt+TTL)p.entries.delete(id);
-    if(body?.op==='start' && exact(body,['op','level'])){
+    const ranked=body?.op==='weeklyStart';
+    if((ranked||body?.op==='board'||body?.op==='appeal')&&!s.weekly)return {status:'denied'};
+    if(body?.op==='board'&&exact(body,['op','level','offset'])){
+      return weekly.read(s.account,body.level,body.offset,time);
+    }
+    if(body?.op==='appeal'&&exact(body,['op','id'])){
+      const row=p.entries.get(body.id);
+      if(!row?.ranked||!row.reply||time>=row.expiresAt||row.race.level>s.maxLevel)return {status:'denied'};
+      return weekly.appeal(s.account,body.id,{level:row.race.level,...row.reply},time);
+    }
+    if((body?.op==='start'||ranked) && exact(body,['op','level'])){
+      if(ranked&&!weekly.enabled())return {status:'paused'};
       if(!Number.isInteger(body.level)||body.level<1||body.level>s.maxLevel)return {status:'denied'};
-      return start(p,body.level,time);
+      return start(p,body.level,time,ranked);
     }
     if(body?.op==='submit' && exact(body,['op','id','tape'])){
       const row=p.entries.get(body.id);
-      if(!row || row.race.level>s.maxLevel)return {status:'denied'};
+      if(!row || (row.ranked&&!s.weekly) || row.race.level>s.maxLevel)return {status:'denied'};
       if(row.reply && time>=row.expiresAt)return {status:'expired',id:body.id};
-      return submit(p,row,body.id,body.tape,time);
+      return submit(p,row,body.id,body.tape,time,s.account);
     }
     return {status:'invalid'};
   }
@@ -148,12 +168,12 @@ function mockScores({now=Date.now,seed=()=>randomInt(0x100000000)}={}){
     const p=players.get(account);
     return p && {count:p.count,best:{...p.best}};
   }
-  return {listen,issue,client,inspect,revoke,stats,close:()=>{server.closeAllConnections();server.close();}};
+  return {listen,issue,client,inspect,revoke,stats,board:weekly.admin,close:()=>{server.closeAllConnections();server.close();}};
 }
 module.exports={mockScores};
 if(require.main===module){
   const service=mockScores();
   service.listen(Number(process.argv[2]||0)).then(url=>{
-    console.log(JSON.stringify({url,...service.issue('demo')}));
+    console.log(JSON.stringify({url,...service.issue('demo',{weekly:true})}));
   });
 }
