@@ -153,3 +153,22 @@ test('practice, revoked permission and failed delete leave local progress intact
   assert.equal(a.client.status(),'delete-unconfirmed');
   assert.equal(a.profile.load().best[2],50);assert.equal(server.stats.deletes,0);
 });
+test('one reconnect drains a multi-batch backlog including a short tail after a lost receipt',async t=>{
+  const {server,device}=await setup(t),a=device();
+  await a.connect({request:async()=>{throw Error('offline');}});
+  for(let i=1;i<=103;i++)a.race((i-1)%50+1,1000+i);
+  a.client.disconnect();
+  const b=device('adult1',a.storage);
+  assert.equal(await b.connect({request:async(body,signal)=>{
+    const result=await b.request(body,signal);
+    if(body.op==='write')throw Error('receipt lost');
+    return result;
+  }}),false);
+  assert.equal(server.inspect('adult1').ids.size,50);
+  assert.equal(b.profile.cloud.pending().length,103);
+  assert.ok(await b.connect());
+  assert.equal(b.client.status(),'synced');
+  assert.equal(b.profile.cloud.pending().length,0);
+  assert.equal(server.inspect('adult1').ids.size,103);
+  assert.equal(server.inspect('adult1').data.best[3],1103);
+});

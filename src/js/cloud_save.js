@@ -68,7 +68,8 @@
             (patch && P.delta(saved.data,P.merge(saved.data,patch))))throw Error('incomplete-write');
         apply(saved);
         if(!db.clear(ids))throw Error('local-save');
-        if(db.pending().length>=5)s.again=true;
+        // Five races trigger a flush. Once syncing, drain even a short final batch.
+        if(db.pending().length)s.again=true;
         return true;
       }
       throw Error('conflict');

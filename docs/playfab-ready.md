@@ -315,3 +315,90 @@ This mock sorts in memory on each read and resets on process exit.
 Before production, use indexed durable rankings, atomic publication with
 verified receipts, authenticated moderation, an appeal evidence policy and
 load tests. No live PlayFab data is used in these tests.
+
+## M5.5 integrated checks and load tests
+
+Use Node 20 or newer, Python and the same Playwright browsers as CI. Everything
+runs on loopback with fresh synthetic accounts. The build never imports the
+simulators, browser bridge, test tickets or recorded inputs. No PlayFab title
+or network credentials are needed.
+
+    node --test tests/test_cloud*.cjs tests/test_retention.cjs tests/test_scores.cjs tests/test_weekly.cjs
+    python scripts/build.py
+    python tests/cloud_flow.py
+
+The integrated browser test uses Chromium as a phone and WebKit as a tablet.
+One adult grants three independent capabilities. The bridge holds separate
+principals for progress, verified results and research. All three services lose
+responses after committing the same race. A retry must drain the queues and
+keep one verified decision and one set of events. Then a higher offline score
+must survive a reload, sync to the tablet and stay off the weekly board.
+Deleting the cloud save must leave the local record, ranking and research
+history unchanged. The report test checks D1 and D7 throws and a D30 visit
+without a throw. It uses a separate simulated research clock. Test events are
+ignored by the report until the test relabels an in-memory copy for aggregation.
+
+The test telemetry receiver checks payload fields, event names, timestamps and
+batch size. It rejects live traffic. Redelivery uses the same receipts, keyed
+by research principal and event ID. Conflicting duplicate payloads fail the
+whole batch. This simulates the deduplication needed in the reporting pipeline.
+Actual provider delivery semantics still require a PlayFab test title.
+
+### Reproduce a burst
+
+    node tools/cloud_load.cjs 1024 128 0
+    node tools/cloud_load.cjs 1024 128 4
+    node tools/cloud_load.cjs 5000 128 4
+
+Arguments are total players (1–5000), simultaneous players (1–128, bounded
+by total players) and replay workers (0–8). Defaults are 100, 10 and 4.
+Zero runs the baseline verifier on the HTTP event loop. The default starts
+up to four lazy workers with a shared limit of 256 waiting jobs. Workers
+receive the server-issued race configuration and action list only. The main
+thread owns identity, receipt, deduplication and ranking. A pending submission
+is shared by identical retries. Queue overflow and worker failure produce a
+retryable server error. Verification checks for account removal before commit.
+
+Each wave reads progress and obtains a challenge, then sends save writes,
+telemetry and ranked submissions concurrently. Every tenth player repeats both
+submission and telemetry. All players read their rank. The test checks all
+responses, personal ranks, saved scores, unique counts and retry receipts.
+A timeout at eight seconds, an unexpected response or a mismatch fails the run.
+CI uses a small 13-player burst. Run the larger commands separately.
+
+The input in `tests/weekly_actions.json` is the action list from the browser
+recording in `tests/race_replay.py` for Tokyo 01, seed 42. The test cycles
+through 8, 20, 40 and 76 actions. The server replays every unique submission.
+Only the server race clock advances by 70 simulated seconds between start and
+finish. Timings use elapsed wall time, including worker startup and local HTTP.
+Latency percentiles use nearest rank, in milliseconds rounded up. Throughput
+covers all stages of the wave, excluding fixture preparation and shutdown.
+The load generator and simulators share a host and main event loop.
+
+### Local measurement on 23 December 2026
+
+One run per row on Node 24.24.0, Linux x64, nine logical CPUs visible to Node.
+The first row uses the original inline verifier. All others use four workers.
+All measurements use synthetic accounts, in-memory storage and loopback HTTP.
+
+| Players | Wave size | Workers | Requests | Verified/s | Save P95 ms | Events P95 ms | Submit P95 ms | Board P95 ms |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1024 | 128 | 0 | 6350 | 28.35 | 4851 | 4851 | 4851 | 31 |
+| 100 | 1 | 4 | 620 | 26.02 | 3 | 3 | 47 | 2 |
+| 256 | 8 | 4 | 1588 | 72.57 | 11 | 11 | 118 | 5 |
+| 512 | 32 | 4 | 3176 | 79.54 | 41 | 45 | 384 | 17 |
+| 1024 | 64 | 4 | 6350 | 88.83 | 71 | 99 | 657 | 41 |
+| 1024 | 128 | 4 | 6350 | 85.99 | 139 | 177 | 1375 | 75 |
+| 5000 | 128 | 4 | 31000 | 88.51 | 86 | 78 | 1264 | 144 |
+
+In the 5,000-player run, 40 waves took 56.49 seconds with up to 384
+requests in flight. The service verified 5,000 races once each, recognized
+500 repeat submissions and accepted 20,000 unique events plus 2,000
+redeliveries. All assertions passed. The slowest submission took 1,603 ms.
+A 103-race offline backlog test also found and fixed a short final batch
+left pending after reconnect. Batching still starts at five ordinary races.
+
+These are local diagnostics. The worker pool shortens mixed bursts but
+cannot model provider quotas, network latency, durable writes or regional
+traffic. Board reads still sort in memory. Do not infer production DAU or
+cost from these numbers. Repeat on a separate test title before rollout.

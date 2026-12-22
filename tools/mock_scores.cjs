@@ -1,6 +1,7 @@
 'use strict';
 // Loopback-only simulator. Nothing in this file is bundled with the game.
 const {weeklyBoard}=require('./weekly_board.cjs');
+const {replayPool}=require('./replay_pool.cjs');
 const http=require('node:http');
 const {randomUUID,randomInt,createHash}=require('node:crypto');
 const {isDeepStrictEqual}=require('node:util');
@@ -18,7 +19,8 @@ function fingerprint(tape){
   return createHash('sha256').update(content).digest('hex');
 }
 
-function mockScores({now=Date.now,seed=()=>randomInt(0x100000000)}={}){
+function mockScores({now=Date.now,seed=()=>randomInt(0x100000000),workers=4}={}){
+  const pool=workers===0?null:replayPool(workers);
   const weekly=weeklyBoard(now);
   const sessions=new Map(),players=new Map();
   const stats={issued:0,replayed:0,verified:0,duplicates:0,quarantined:0};
@@ -40,27 +42,34 @@ function mockScores({now=Date.now,seed=()=>randomInt(0x100000000)}={}){
     if(p.starts.length>=12)return {status:'limited'};
     p.starts.push(time);
     // A restart supersedes the previous unfinished challenge.
-    for(const [id,row] of p.entries)if(!row.reply)p.entries.delete(id);
+    for(const [id,row] of p.entries)if(!row.reply&&!row.pending)p.entries.delete(id);
     const race=header(level,seed());
     const id=randomUUID(),expiresAt=time+TTL;
     p.entries.set(id,{race,issuedAt:time,expiresAt,ranked});
     stats.issued++;
     return {status:'ready',id,...race,expiresAt,ttlMs:TTL};
   }
-  function submit(p,row,id,tape,time,account){
+  async function submit(p,row,id,tape,time,account){
     // Idempotency keys are scoped to the authenticated player and challenge.
     // Keep a digest and decision only, never the raw action history.
     let digest;
     try{digest=fingerprint(tape);}catch(_){return {status:'invalid'};}
-    if(row.reply){
+    if(row.reply||row.pending){
       if(row.digest!==digest)return {status:'conflict',id};
-      stats.duplicates++;
-      return row.reply;
+      const reply=row.reply||await row.pending;
+      if(row.reply)stats.duplicates++;
+      return reply;
     }
     if(time>=row.expiresAt)return {status:'expired',id};
+    row.digest=digest;
+    row.pending=verify(p,row,id,tape,time,account);
+    try{return await row.pending;}
+    finally{delete row.pending;}
+  }
+  async function verify(p,row,id,tape,time,account){
+    let decisionTime=time;
     function decide(status,fields={}){
-      row.digest=digest;
-      row.expiresAt=time+RECEIPT_TTL;
+      row.expiresAt=decisionTime+RECEIPT_TTL;
       row.reply={status,id,...fields};
       return row.reply;
     }
@@ -72,14 +81,19 @@ function mockScores({now=Date.now,seed=()=>randomInt(0x100000000)}={}){
     if(!exact(tape,[...keys,'actions','result']) || keys.some(k=>tape[k]!==row.race[k]))
       return quarantine('challenge');
     if(time-row.issuedAt<61500)return quarantine('timing');
-    let result;
+    let result,invalid=false;
     try{
       stats.replayed++;
-      result=recompute(row.race,tape.actions);
+      result=pool?await pool.run(row.race,tape.actions):recompute(row.race,tape.actions);
     }catch(error){
-      if(error.message==='Invalid or incompatible race replay')return quarantine('actions');
-      throw error; // A simulator failure is retryable, not a player violation.
+      if(error.message!=='Invalid or incompatible race replay')throw error; // retryable
+      invalid=true;
     }
+    // The ticket may have been revoked while waiting for CPU. Never commit
+    // into a replacement account. Submission time still governs race timing.
+    decisionTime=now();
+    if(players.get(account)!==p||p.entries.get(id)!==row)return {status:'denied'};
+    if(invalid)return quarantine('actions');
     if(!Number.isSafeInteger(result.score)||!isDeepStrictEqual(tape.result,result))
       return quarantine('result');
     if((time-row.issuedAt)*hz<result.ticks*1000)return quarantine('timing');
@@ -91,7 +105,7 @@ function mockScores({now=Date.now,seed=()=>randomInt(0x100000000)}={}){
     const reply=decide('verified',{level,score:result.score});
     if(row.ranked){
       // An unavailable board cannot undo a verified race or block local play.
-      try{weekly.publish(account,level,result.score,time);}
+      try{weekly.publish(account,level,result.score,decisionTime);}
       catch(_){weekly.admin.pause(true);}
     }
     return reply;
@@ -144,7 +158,7 @@ function mockScores({now=Date.now,seed=()=>randomInt(0x100000000)}={}){
       }
       body=JSON.parse(Buffer.concat(chunks).toString('utf8'));
     }catch(_){return send(400,{status:'invalid'});}
-    try{send(200,handle(token,body));}
+    try{send(200,await handle(token,body));}
     catch(_){send(500,{status:'unavailable'});}
   });
   const url=()=>'http://127.0.0.1:'+server.address().port+'/scores';
@@ -168,7 +182,7 @@ function mockScores({now=Date.now,seed=()=>randomInt(0x100000000)}={}){
     const p=players.get(account);
     return p && {count:p.count,best:{...p.best}};
   }
-  return {listen,issue,client,inspect,revoke,stats,board:weekly.admin,close:()=>{server.closeAllConnections();server.close();}};
+  return {listen,issue,client,inspect,revoke,stats,board:weekly.admin,close:()=>{pool?.close();server.closeAllConnections();server.close();}};
 }
 module.exports={mockScores};
 if(require.main===module){
