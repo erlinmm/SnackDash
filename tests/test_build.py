@@ -70,6 +70,20 @@ class BuildTests(unittest.TestCase):
             workflow=(ROOT/'.github/workflows'/(name+'.yml')).read_text()
             self.assertEqual(workflow.count('run: bash scripts/verify.sh'),1)
 
+    def test_browser_policy_rejects_server_material_and_test_adapters(self):
+        template = """<meta content="script-src 'none'; connect-src 'self';"><script>{}</script>"""
+        for marker in ['X-SecretKey','DeveloperSecretKey','demo.playfabapi.com','mockScores',
+                       'mockCloud','sendLocal','127.0.0.1','Bearer test-placeholder-only']:
+            with self.subTest(marker=marker), self.assertRaises(ValueError):
+                snack_build.secure_page(template.format(marker))
+        with self.assertRaises(ValueError):
+            snack_build.secure_page(template.format('').replace('<script>', '<script src="external.js">'))
+        first=snack_build.secure_page(template.format('let a=1;'))
+        self.assertIn("script-src 'sha256-",first)
+        self.assertEqual(snack_build.secure_page(first),first)
+        changed=snack_build.secure_page(first.replace('a=1','a=2'))
+        self.assertNotEqual(first.split(';')[0],changed.split(';')[0])
+
     def test_offline_single_file(self):
         with TemporaryDirectory() as d:
             output = snack_build.build(Path(d) / 'Snack_Dash.html')

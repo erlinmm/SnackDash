@@ -180,3 +180,16 @@ test('light intensity is opt-in per player and deletion generation',()=>{
   assert.ok(open(db).erase());
   assert.equal(open(db).reducedLights(),false);
 });
+
+test('all external adapters use the same standard production tour boundary',()=>{
+  const {standardTour}=SnackCapabilities;
+  const build={profile:'production',options:{mode:'tour'}};
+  assert.equal(standardTour(build),true);
+  for(const patch of [{mode:'practice'},{bufferInput:false},{tutorial:true},{difficulty:true},
+    {curveV2:true},{stamps:'trial'},{tokyo8Omit:[7]}]){
+    assert.equal(standardTour({...build,options:{...build.options,...patch}}),false);
+  }
+  for(const patch of [{profile:'preview'},{debug:true},{namespace:'trial:'}]){
+    assert.equal(standardTour({...build,...patch}),false);
+  }
+});

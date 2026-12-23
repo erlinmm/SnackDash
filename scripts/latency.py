@@ -6,6 +6,7 @@ at the start of each tier. Check the throws field before comparing runs.
 Intervals between browser callbacks include rendering stalls, but are not
 hardware present timestamps. Never run this side by side with other benchmarks.
 """
+from time import monotonic
 import argparse
 import json
 import os
@@ -96,7 +97,11 @@ def compare(args):
                     for(const k of ['requestFullscreen','webkitRequestFullscreen'])
                       Object.defineProperty(Element.prototype,k,{value:undefined});""")
                 page.goto(file.resolve().as_uri(), timeout=90000)
-                page.wait_for_function('TourModes.art.ready()')
+                deadline=monotonic()+30
+                while not page.evaluate('TourModes.art.ready()'):
+                    if monotonic()>=deadline:
+                        raise TimeoutError('Tour artwork did not load')
+                    page.wait_for_timeout(50)
                 if page.evaluate('TourModes.calm()'):
                     raise RuntimeError('Expected full light effects')
                 stats=page.evaluate(RUN,dict(count=args.frames,cities=args.cities))

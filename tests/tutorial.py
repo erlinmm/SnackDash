@@ -2,6 +2,7 @@
 import os
 import time
 from pathlib import Path
+from wait_state import wait_state
 from playwright.sync_api import sync_playwright
 
 URL=(Path(__file__).resolve().parents[1]/'dist'/'tutorial.html').as_uri()
@@ -43,14 +44,14 @@ with sync_playwright() as p:
                 page.screenshot(path=str(Path(__file__).resolve().parents[1]/'dist'/f'guide-{w}-{i}.png'))
                 focus()
                 expected=['30 ÷ 2 = 15','15 ÷ 5 = ?','15 ÷ 5 = 3'][i]
-                page.wait_for_function("s=>document.querySelector('#guideMath').textContent===s",arg=expected)
+                wait_state(page, "s=>document.querySelector('#guideMath').textContent===s",arg=expected)
                 assert page.inner_text('#heldNumber')==['10','5','5'][i]
             assert save()==prior,errors
             tap('guideNext')
             assert page.evaluate("""()=>{const g=SnackDashDebug.getGame();
               return g.phase==='countdown'&&g.remaining===60&&g.score===0&&g.rules.saveTour&&
                 g.runners.some(r=>r.number===40)&&g.supplies.held.number===2}"""),errors
-            page.wait_for_function("SnackDashDebug.getGame().phase==='playing'")
+            wait_state(page, "SnackDashDebug.getGame().phase==='playing'")
             page.evaluate("""()=>{
               const g=SnackDashDebug.getGame(),r=g.runners.find(r=>r.number===40);
               g.launch(r);g.tickThrow(.9);

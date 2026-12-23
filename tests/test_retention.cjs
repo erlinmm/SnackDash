@@ -76,3 +76,54 @@ test('revoking consent stops the other tab even with a stale grant',async()=>{
   a.connect(grant);b.connect(grant);a.revoke();b.start(run);await b.flush();
   assert.deepEqual(events,[]);assert.deepEqual(profile.retention.pending(),[]);
 });
+
+test('a consent withdrawal fences queued events even when storage cleanup initially fails',async()=>{
+  const {storage,create,grant,events}=fixture(),r=create();
+  assert.ok(r.connect(grant));
+  const remove=storage.removeItem;
+  storage.removeItem=()=>{throw Error('busy');};
+  r.revoke();
+  storage.removeItem=remove;
+  assert.ok(r.connect(grant));
+  await r.flush();
+  assert.deepEqual(events.map(e=>e.OriginalId),['2']);
+  r.disconnect();
+});
+
+test('reauthorizing with a longer queue lifetime does not revive expired events',async()=>{
+  const {profile,build,grant,events}=fixture();
+  let now=100000000,id=0;
+  const r=SnackRetention.create(profile,build,()=>now,()=>String(++id));
+  r.connect({...grant,queueDays:1});r.disconnect();
+  now+=2*86400000;
+  r.connect({...grant,queueDays:7});
+  await r.flush();r.disconnect();
+  assert.deepEqual(events.map(e=>e.OriginalId),['2']);
+});
+
+test('blocked profile storage does not default to an authorized first player',()=>{
+  const {profile,storage}=fixture();
+  storage.getItem=()=>{throw Error('unavailable');};
+  assert.equal(profile.active(),false);
+});
+
+test('an invalid receipt leaves the batch available for a safe retry',async()=>{
+  const {profile,create,grant}=fixture(),r=create();
+  for(const reply of [{accepted:true,AssignedEventIds:[{}]},{AssignedEventIds:['   ']}]){
+    r.connect({...grant,write:async({Events})=>({AssignedEventIds:Events.map(()=>reply.AssignedEventIds[0])})});
+    await r.flush();r.disconnect();
+    assert.ok(profile.retention.pending().length>0);
+  }
+});
+
+test('explicit consent withdrawal discards pending events before a later grant',async()=>{
+  const {profile,create,grant,events,policy}=fixture(),r=create();
+  assert.ok(r.connect(grant));
+  policy.consent={telemetry:false};
+  await r.flush();
+  assert.deepEqual(profile.retention.pending(),[]);
+  policy.consent={telemetry:true};
+  assert.ok(r.connect(grant));
+  await r.flush();r.disconnect();
+  assert.deepEqual(events.map(e=>e.OriginalId),['2']);
+});

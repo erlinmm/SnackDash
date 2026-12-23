@@ -8,6 +8,10 @@ Local profiles and race counts stay on that browser. Clearing its data loses the
 Collect qualitative feedback directly during this phase. There is no retrospective
 export of guest activity and no central retention dashboard.
 
+Before enabling live services, review the [M5.5 data boundaries and acceptance checks](playfab-security-review.md).
+The offline build uses a script hash allowlist. Package the PWA through
+`scripts/build_pwa.py` after any script change to recalculate the hashes.
+
 ## Connecting a future adult study
 
 Keep the public build playable while account setup proceeds independently.
@@ -30,7 +34,9 @@ switching profiles. Revoke clears pending local events and invalidates active
 sessions in sibling tabs. Handle server deletion separately. Live PlayFab storage,
 account registration and consent UI are independent outstanding work.
 
-Queue entries are per profile and deletion generation. Expired entries are
+Queue entries are per profile, deletion generation and consent revision.
+They expire at the earlier of their original deadline and the current policy
+limit. Unversioned test entries are discarded on the next authorized access. Expired entries are
 discarded on the next authorized queue access. At 256 events, lower-priority
 entries are dropped first. Clearing site storage, quotas or a closed browser
 can lose events. Delayed acknowledgements and concurrent tabs can duplicate
@@ -124,6 +130,9 @@ Cloud scores are personal records only.
 - The existing delete-profile button erases local data only.
 - removeCloud(true) requests deletion of the remote save only after confirmation.
   Failure returns false. Check delete-unconfirmed and verify before retrying.
+  A matching tombstone also retires the local binding and clears pending IDs
+  on other devices when they sync. A cleanup-failed state requires attention
+  to local storage even after the remote deletion was confirmed.
   Account deletion and research-data deletion must be handled separately.
 
 ## Local World Tour replay
@@ -216,7 +225,9 @@ granted independently for adult audience, region, platform, audience policy
 and consent. The provider must check eligibility and account ownership
 itself. Send credentials only through the authenticated transport. Disconnect
 immediately on withdrawal, sign-out or loss of authorization. Profile switch,
-local erase and entering debug disconnect the game client.
+local erase and entering debug disconnect the game client. On withdrawal,
+call SnackCompetition.revoke() to invalidate other tabs for this profile.
+Check its return value and revoke the server grant independently.
 
 1. Before the player presses Play, call prepare(level) for an explicitly
    selected competitive race. The adapter sends a start operation with level.

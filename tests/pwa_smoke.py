@@ -7,6 +7,7 @@ import threading
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from wait_state import wait_state_async
 from playwright.async_api import async_playwright
 
 SITE = Path(__file__).resolve().parents[1] / 'site'
@@ -25,7 +26,7 @@ async def check_cold_start(browser, url):
     await page.route('**/art/run1-*.webp',delay,times=2)
     await page.add_init_script("Object.defineProperty(navigator,'connection',{value:{saveData:true}})")
     await page.goto(url)
-    await page.wait_for_function('TourModes.art.ready()')
+    await wait_state_async(page, 'TourModes.art.ready()')
     assert sorted(name.split('-')[0] for name in images)==['normal','station'],images
     await page.locator('#startBtn').click()
     await page.locator('#artStatus').wait_for()
@@ -34,7 +35,7 @@ async def check_cold_start(browser, url):
     await retry.wait_for()
     assert await page.evaluate('SnackDashDebug.getGame().countdown===1.5 && !TourModes.art.ready()')
     await retry.click()
-    await page.wait_for_function('TourModes.art.ready() && SnackDashDebug.getGame().countdown<1.5')
+    await wait_state_async(page, 'TourModes.art.ready() && SnackDashDebug.getGame().countdown<1.5')
     await page.locator('#scene').wait_for()
     assert not any(name.startswith(('seoul_', 'london_', 'berlin_', 'amsterdam_')) for name in images)
     assert not errors,errors
@@ -64,7 +65,7 @@ async def check(url):
         page.on('pageerror', lambda error: errors.append(str(error)))
         await page.goto(url, wait_until='load')
         await page.evaluate('navigator.serviceWorker.ready')
-        await page.wait_for_function('!!navigator.serviceWorker.controller', timeout=20000)
+        await wait_state_async(page, '!!navigator.serviceWorker.controller', timeout=20000)
         await page.locator('#startBtn').wait_for()
         # The installed app has no outbound service. Simulate policy changes
         # without ever granting an actual provider or constructing a payload.
@@ -121,14 +122,14 @@ async def check(url):
         await page.locator('#profiles #tokyoStaff [value=male]').click()
         async with page.expect_navigation(wait_until='load'):
             await page.locator('#avatars [value=panda]').click()
-        await page.wait_for_function("window.SnackProfile?.id==='panda'")
+        await wait_state_async(page, "window.SnackProfile?.id==='panda'")
         assert await page.evaluate("SnackProfile.staff()==='female'")
         assert await page.locator('#raceRecords strong').all_text_contents()==['—','🦊 1,400']
         assert await page.evaluate("!SnackProfile.load().best[1] && !SnackProfile.counters()")
         await page.locator('#profileBtn').click()
         async with page.expect_navigation(wait_until='load'):
             await page.locator('#avatars [value=fox]').click()
-        await page.wait_for_function("window.SnackProfile?.id==='fox'")
+        await wait_state_async(page, "window.SnackProfile?.id==='fox'")
         assert await page.evaluate("SnackProfile.load().best[1]===1400")
         assert await page.evaluate("SnackProfile.staff()==='male'")
         assert await page.locator('#raceRecords strong').all_text_contents()==['1,400','🦊 1,400']
@@ -162,7 +163,7 @@ async def check(url):
             original=SITE.parent/'assets'/(city or 'tokyo')/(name+'.webp')
             assert (SITE/path).read_bytes()==original.read_bytes()
             allowed.add(url+path[2:])
-        await page.wait_for_function('TourModes.art.ready()')
+        await wait_state_async(page, 'TourModes.art.ready()')
         unexpected=[item for item in requests if item[0]!='GET' or item[1] not in allowed or item[2]]
         assert not unexpected, unexpected
         print('PWA asset requests',len(requests),'unexpected',len(unexpected))

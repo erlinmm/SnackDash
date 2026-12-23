@@ -15,6 +15,7 @@ python tests/gameplay.py
 python tests/race_replay.py
 python tests/score_server.py
 python tests/cloud_flow.py
+python tests/privacy_session.py
 python tests/modes.py
 python tests/arcade.py
 python tests/rewards.py

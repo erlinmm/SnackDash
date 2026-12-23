@@ -5,9 +5,8 @@
   const P=root.SnackCloudProgress;
   const label=x=>typeof x==='string' && /^[A-Za-z0-9_-]{1,96}$/.test(x);
   function create(profile,build,onRestore=()=>{},uuid=()=>root.crypto.randomUUID()){
-    const db=profile.cloud, o=build.options||{};
-    const production=build.profile==='production'&&!build.debug&&!build.namespace&&
-      o.mode==='tour'&&!o.tutorial&&!o.difficulty&&!o.curveV2&&!o.stamps;
+    const db=profile.cloud;
+    const production=root.SnackCapabilities.standardTour(build);
     let session=null, state='local';
     function disconnect(reason='local'){
       const s=session;
@@ -18,13 +17,16 @@
     function unlink(){
       disconnect();
       const old=db.binding();
-      return !old || (db.bind({...old,linked:false})&&db.clear(db.pending()));
+      if(old?.invalid)return false;
+      return !old || (db.bind({account:old.account,generation:old.generation,
+        linked:false,deleted:old.deleted===true})&&db.clear(db.pending()));
     }
     function authorized(s){
       if(!s || session!==s)return false;
       try{
         const b=db.binding();
-        if(db.active() && b?.linked && b.key===s.key &&
+        if(db.active() && b?.linked===true && b.key===s.key &&
+          b.account===s.account && b.generation===s.generation &&
           root.SnackCapabilities.resolve(s.policy(),true).cloudSave)return true;
       }catch(_){}
       disconnect();
@@ -40,7 +42,15 @@
           new Promise((_,reject)=>{timer=setTimeout(()=>{controller.abort();reject(Error('timeout'));},8000);})
         ]);
         if(!authorized(s))throw Error('inactive');
-        if(result?.status==='deleted' && result.account===s.account && result.generation===s.generation){disconnect('deleted');throw Error('deleted');}
+        if(result?.status==='deleted' && result.account===s.account && result.generation===s.generation){
+          // A tombstone can arrive through read/write on a second device.
+          // Retain provenance, never the sync key or outstanding upload IDs.
+          const retired=db.bind({account:s.account,generation:s.generation,linked:false,deleted:true});
+          const cleared=db.clear(db.pending());
+          s.deleted=retired&&cleared;
+          disconnect(s.deleted?'deleted':'cleanup-failed');
+          throw Error('deleted');
+        }
         if(result?.status==='denied'){disconnect('denied');throw Error('denied');}
         if(result?.status==='conflict')return null;
         if(result?.status!=='ok'||result.account!==s.account||result.generation!==s.generation||
@@ -111,7 +121,9 @@
         const {account,generation,policy,request}=grant, old=db.binding();
         // An unlinked profile retains provenance. Use an empty slot for a different account.
         if(old&&(old.account!==account||old.generation!==generation))return false;
+        if(old?.deleted){state='deleted';return false;}
         const key=old?.linked?old.key:uuid();
+        if(!label(key))return false;
         if(!db.bind({account,generation,key,linked:true}))return false;
         session={account,generation,key,request,policy,retry:1000,seen:new WeakSet()};
         return flush();
@@ -138,7 +150,7 @@
       try{
         await call(s,{op:'delete'});
       }catch(_){
-        if(state==='deleted'){db.clear(db.pending());return true;}
+        if(s.deleted)return true;
       }
       if(session===s)disconnect('delete-unconfirmed');
       return false;

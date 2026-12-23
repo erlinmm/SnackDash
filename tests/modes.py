@@ -1,6 +1,7 @@
 """Local mode flows using the offline artefact. No player information or network."""
 from pathlib import Path
 import os
+from wait_state import wait_state
 from playwright.sync_api import sync_playwright
 
 with sync_playwright() as pw:
@@ -23,7 +24,7 @@ with sync_playwright() as pw:
     lights.click()
     for avatar,dim in [('panda',False),('fox',True)]:
         page.locator(f'#avatars button[value="{avatar}"]').click()
-        page.wait_for_function(f"window.SnackProfile && SnackProfile.id==='{avatar}' && typeof window.TourModes?.calm==='function'")
+        wait_state(page, f"window.SnackProfile && SnackProfile.id==='{avatar}' && typeof window.TourModes?.calm==='function'")
         page.locator('#profileBtn').click()
         assert page.evaluate('TourModes.calm()')==dim
         assert lights.get_attribute('aria-checked')==str(dim).lower()

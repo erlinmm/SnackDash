@@ -7,3 +7,13 @@ node_modules/
 .DS_Store
 
 /site/
+
+# Local provider configuration and private test exports
+.env
+.env.*
+!.env.example
+*.pfx
+*.p12
+*.key
+/playfab.local.json
+/private-exports/

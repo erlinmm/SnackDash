@@ -6,6 +6,7 @@ import sys
 import re
 from pathlib import Path
 
+from build import secure_page
 from pwa_icon import icon
 
 
@@ -48,7 +49,7 @@ def package(source, site):
     version=hashlib.sha256(payload+b''.join((site/f).read_bytes() for f in ('manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','icon-maskable-512.png'))).hexdigest()[:16]
     meta=f'<meta name="snackdash-version" content="{version}">'
     page=page.replace('</head>',head+meta+'<style>'+css+'</style></head>',1).replace('</body>','<script>'+client+'</script></body>',1)
-    (site/'index.html').write_text(page,encoding='utf-8')
+    (site/'index.html').write_text(secure_page(page),encoding='utf-8')
     (site/'sw.js').write_text(worker.replace('__BUILD_VERSION__',version),encoding='utf-8')
 
 

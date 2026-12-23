@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import subprocess
 
+from wait_state import wait_state
 from playwright.sync_api import sync_playwright
 from race_replay import URL, SETUP, RECORD
 
@@ -48,7 +49,7 @@ def weekly_flow(page, request):
         page.evaluate("name=>document.getElementById('weekly'+name).click()", name)
 
     def wait(expression):
-        page.wait_for_function(expression, polling=50, timeout=10000)
+        wait_state(page, expression, polling=50, timeout=10000)
 
     page.evaluate("document.querySelector('#levelsBtn').click()")
     assert page.evaluate('weeklyBtn.hidden')
@@ -128,7 +129,7 @@ def run(engine):
             assert page.evaluate('n=>SnackCompetition.prepare(n)', level)
             tape = page.evaluate(RECORD, level)
             assert tape['seed'] == 42
-            page.wait_for_function("SnackCompetition.status()!=='submitting'", polling=50, timeout=10000)
+            wait_state(page, "SnackCompetition.status()!=='submitting'", polling=50, timeout=10000)
             if level == 1:
                 assert page.evaluate("SnackCompetition.status()==='pending' && !SnackCompetition.receipt()")
                 assert page.evaluate("SnackCompetition.retry()")

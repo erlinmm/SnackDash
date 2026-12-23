@@ -175,3 +175,30 @@ test('client keeps weekly opt-in separate, cancels stale reads and never ranks a
   assert.equal(signal.aborted,true);
   assert.equal(api.weekly.last(),null);
 });
+
+test('revoking public standings in one tab retires another tab’s prepared race',async()=>{
+  require('../src/js/profile_store.js');
+  const rows=new Map();
+  const storage={get length(){return rows.size;},key:i=>[...rows.keys()][i],
+    getItem:key=>rows.get(key)??null,setItem:(k,v)=>rows.set(k,v),removeItem:k=>rows.delete(k)};
+  const build={profile:'production',releasedCities:5,options:{mode:'tour'}};
+  const gate={publicBoard:true};
+  const policy=()=>({audience:'adult',region:gate,platform:gate,audiencePolicy:gate,consent:gate});
+  let requests=0;
+  const tab=()=>{
+    const profile=SnackProfiles.open(storage);
+    const client=SnackCompetitionClient.create(profile,build);
+    assert.ok(client.api.connect({confirmed:true,profile,weekly:true,policy,request:async()=>{
+      requests++;
+      return {...header(1,42),status:'ready',id:'race',ttlMs:180000};
+    }}));
+    return client;
+  };
+  const a=tab(),b=tab();
+  assert.ok(await b.api.weekly.prepare(1));
+  assert.ok(a.api.revoke());
+  const local=SnackRules.snapshot(1,9,build,false);
+  assert.equal(b.take(local,false,true),local);
+  assert.equal((await b.api.weekly.board()).status,'denied');
+  assert.equal(requests,1);
+});

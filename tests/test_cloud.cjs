@@ -172,3 +172,37 @@ test('one reconnect drains a multi-batch backlog including a short tail after a 
   assert.equal(server.inspect('adult1').ids.size,103);
   assert.equal(server.inspect('adult1').data.best[3],1103);
 });
+test('remote deletion retires the binding and pending IDs on every device, preserving offline records',async t=>{
+  const {device}=await setup(t),first=device(),other=device();
+  await first.connect();await other.connect();
+  first.race(2,100);other.race(3,300);
+  assert.ok(await first.client.removeCloud(true));
+  assert.equal(await other.client.flush(),false);
+  for(const d of [first,other]){
+    assert.equal(d.client.status(),'deleted');
+    assert.deepEqual(d.profile.cloud.pending(),[]);
+    assert.equal(d.profile.cloud.binding().linked,false);
+    assert.equal(await d.connect(),false);
+  }
+  assert.equal(other.profile.load().best[3],300);
+});
+
+test('a changed cloud principal invalidates the outstanding grant even when its key is unchanged',async t=>{
+  const {device,server}=await setup(t),d=device();
+  await d.connect();
+  d.race(1,1234);
+  d.profile.cloud.bind({...d.profile.cloud.binding(),generation:2});
+  assert.equal(await d.client.flush(),false);
+  assert.equal(server.stats.writes,0);
+});
+
+test('an unreadable binding does not turn private progress into an unclaimed slot',async t=>{
+  const {device,server}=await setup(t),d=device();
+  await d.connect();d.race(1,7200);d.client.disconnect();
+  const key=Array.from({length:d.storage.length},(_,i)=>d.storage.key(i)).find(k=>k.endsWith(':cloudBinding'));
+  d.storage.setItem(key,'{');
+  const next=device('different',d.storage);
+  assert.equal(await next.connect(),false);
+  assert.equal(server.stats.writes,0);
+  assert.equal(next.profile.load().best[1],7200);
+});

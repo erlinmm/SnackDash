@@ -6,9 +6,8 @@
   const names=new Set(['open','start','throw','followup','finish']);
   const label=x=>typeof x==='string' && /^[a-zA-Z0-9_.-]{1,64}$/.test(x);
   function create(profile,build,clock=Date.now,uuid=()=>root.crypto.randomUUID()){
-    const queue=profile.retention, options=build.options||{};
-    const production=build.profile==='production' && !build.debug && !build.namespace &&
-      options.mode==='tour' && !options.tutorial && !options.difficulty && !options.curveV2 && !options.stamps;
+    const queue=profile.retention;
+    const production=root.SnackCapabilities.standardTour(build);
     let session=null, timer, runs=new WeakMap();
     function disconnect(){
       clearTimeout(timer);timer=null;
@@ -19,13 +18,18 @@
     }
     function revoke(){
       disconnect();
-      queue.invalidate();
-      for(const row of queue.pending())queue.remove(row.key);
+      let ok=queue.invalidate();
+      for(const row of queue.pending())if(!queue.remove(row.key))ok=false;
+      return ok;
     }
     function allowed(s){
       if(!s || session!==s)return false;
       try{
-        if(queue.active() && s.revision===queue.revision() && root.SnackCapabilities.resolve(s.policy(),true).telemetry)return true;
+        if(queue.active() && s.revision===queue.revision()){
+          const policy=s.policy();
+          if(root.SnackCapabilities.resolve(policy,true).telemetry){s.granted=true;return true;}
+          if(s.granted&&policy?.consent?.telemetry===false){revoke();return false;}
+        }
       }catch(_){}
       disconnect();
       return false;
@@ -38,7 +42,8 @@
       const valid=[];
       for(const {key,value} of queue.pending()){
         const p=value?.event;
-        if(value?.binding!==s.binding || !p || p.id!==key || !names.has(p.kind) ||
+        if(value?.binding!==s.binding || value.revision!==s.revision ||
+           !Number.isSafeInteger(value.expiresAt)||value.expiresAt<=clock()||!p || p.id!==key || !names.has(p.kind) ||
            p.environment!==s.tags.environment || ![p.version,p.channel,p.region,key].every(label) ||
            (p.kind!=='open' && (!label(p.race)||!Number.isInteger(p.level)||p.level<1||p.level>100)) ||
            !Number.isSafeInteger(p.at) || p.at<clock()-s.ttl || p.at>clock()+300000){
@@ -72,7 +77,7 @@
         ]);
         if(!allowed(s))return;
         const ids=result?.AssignedEventIds;
-        if(ids==null ? result?.accepted!==true : (!Array.isArray(ids)||ids.length!==batch.length||!ids.every(Boolean)))throw Error('Missing receipt');
+        if(ids==null ? result?.accepted!==true : (!Array.isArray(ids)||ids.length!==batch.length||!ids.every(id=>typeof id==='string'&&id.trim().length>0)))throw Error('Missing receipt');
         for(const p of batch)if(!queue.remove(p.id))throw Error('Cannot acknowledge');
         s.retry=1000;
         if(batch.length===10)delay=100;
@@ -96,7 +101,7 @@
           const old=rows.find(p=>p.kind!=='open' && p.kind!=='throw')||rows[0];
           if(!queue.remove(old.id))return false;
         }
-        if(!queue.add(event.id,{binding:s.binding,event}))return false;
+        if(!queue.add(event.id,{binding:s.binding,revision:s.revision,expiresAt:event.at+s.ttl,event}))return false;
         if(s.busy)s.dirty=true;
         else schedule(s,500);
         return true;
@@ -110,7 +115,9 @@
            ![grant.version,grant.channel,grant.region].every(label) ||
            !Number.isInteger(grant.queueDays)||grant.queueDays<1||grant.queueDays>31)return false;
         const {environment,version,channel,region,policy,write}=grant;
-        session={policy,write,revision:queue.revision(),binding:environment+':'+grant.binding,ttl:grant.queueDays*DAY,
+        const revision=queue.revision();
+        if(!Number.isSafeInteger(revision)||revision<0)return false;
+        session={policy,write,revision,binding:environment+':'+grant.binding,ttl:grant.queueDays*DAY,
           tags:{environment,version,channel,region},retry:1000};
         if(emit('open'))return true;
       }catch(_){}
@@ -143,7 +150,7 @@
   function playFabWriter(send){
     return async(request,signal)=>{
       const response=await send(request,signal);
-      if(response?.code!==200 || response.status!=='OK' || !response.data)throw Error('Telemetry rejected');
+      if(response?.code!==200 || response.status!=='OK' || !response.data || typeof response.data!=='object' || Array.isArray(response.data))throw Error('Telemetry rejected');
       return {accepted:true,AssignedEventIds:response.data.AssignedEventIds};
     };
   }

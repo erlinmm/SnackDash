@@ -2137,6 +2137,14 @@
     }
     if(!game){reconcileCityUnlocks();renderLevelGrid();}
   });
+  // A sibling tab can change player or withdraw a grant while this tab
+  // still displays standings. Drop only the affected sessions immediately.
+  window.addEventListener('storage',event=>{
+    const change=profile.sessionChange(event.key);
+    if(change==='profile'||change==='publicBoard')competition.api.disconnect();
+    if(change==='profile'||change==='telemetry')retention.disconnect();
+    if(change==='profile'||change==='cloudSave')cloud.disconnect();
+  });
   window.addEventListener('online',cloud.flush);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)void cloud.flush();});
   window.addEventListener('pagehide',cloud.flush);

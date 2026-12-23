@@ -2,6 +2,7 @@
 import asyncio
 import os
 from pathlib import Path
+from wait_state import wait_state_async
 from playwright.async_api import async_playwright
 
 HTML = Path(__file__).resolve().parents[1] / 'dist/Snack_Dash.html'
@@ -910,7 +911,7 @@ async def check_city_mode_rendering(browser):
         assert not await page.locator('#tokyoStaff').is_visible()
         await page.locator('#startBtn').click()
         assert await page.evaluate("() => {const g=SnackDashDebug.getGame();return [g.combo,g.maxCombo,g.fever,g.inferno]}")==[combo,combo,combo>=5,combo>=10]
-        await page.wait_for_function("TourModes.art.ready()")
+        await wait_state_async(page, "TourModes.art.ready()")
         result=await page.evaluate("""(city) => {
           const g=window.SnackDashDebug.getGame();
           if(g.config.cityIndex!==city)throw Error('Wrong city scene');

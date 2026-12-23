@@ -9,6 +9,7 @@ import threading
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from wait_state import wait_state_async
 from playwright.async_api import async_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,7 +33,7 @@ async def check(url, live, next_site):
         errors=[]
         page.on('pageerror', lambda e: errors.append(str(e)))
         await page.goto(url)
-        await page.wait_for_function('!!navigator.serviceWorker.controller', timeout=20000)
+        await wait_state_async(page, '!!navigator.serviceWorker.controller', timeout=20000)
         assert await page.locator('#pwaUpdatePanel').is_hidden()
         await page.evaluate("""() => {
           const best={};for(let i=1;i<=9;i++)best[i]=10;
@@ -49,7 +50,7 @@ async def check(url, live, next_site):
         # Publish the next version while both races are open.
         shutil.copytree(next_site, live, dirs_exist_ok=True)
         await page.evaluate('navigator.serviceWorker.getRegistration().then(r=>r.update())')
-        await page.wait_for_function('async()=>!!(await navigator.serviceWorker.getRegistration()).waiting', timeout=20000)
+        await wait_state_async(page, 'async()=>!!(await navigator.serviceWorker.getRegistration()).waiting', timeout=20000)
         assert await page.locator('#pwaUpdatePanel').is_hidden()
         assert await second.locator('#pwaUpdatePanel').is_hidden()
         assert await page.locator('meta[name="snackdash-version"]').get_attribute('content') == old
@@ -73,7 +74,7 @@ async def check(url, live, next_site):
         # The version tag appears before the game and its save API are loaded.
         ready="""v=>document.querySelector('meta[name=snackdash-version]')?.content===v &&
           typeof window.SnackDashDebug?.getPrefs==='function'"""
-        await page.wait_for_function(ready,arg=new,timeout=20000)
+        await wait_state_async(page, ready,arg=new,timeout=20000)
         assert await page.locator('#pwaUpdatePanel').is_hidden()
         # No interruption in the other tab; it can update on its own terms.
         assert await second.locator('meta[name="snackdash-version"]').get_attribute('content') == old
@@ -81,7 +82,7 @@ async def check(url, live, next_site):
         await second.locator('#levelsBtn').click()
         await second.locator('#pwaUpdatePanel').wait_for(state='visible')
         await second.locator('#pwaApply').click()
-        await second.wait_for_function(ready,arg=new,timeout=20000)
+        await wait_state_async(second, ready,arg=new,timeout=20000)
         prefs=await page.evaluate("window.SnackDashDebug.getPrefs()")
         assert prefs['best']['9']==10 and prefs['sound'] is False
         assert prefs['unlockedCities']==2 and prefs['invitationsAcknowledged']==[1]

@@ -3,7 +3,9 @@
 from pathlib import Path
 import argparse
 import base64
+import hashlib
 import json
+import re
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -85,6 +87,30 @@ def tokyo_renderer(preview=False):
 PROFILES = ('production', 'preview', 'full-tour')
 
 
+def secure_page(page: str) -> str:
+    """Recompute the inline script allowlist after the last packaging step."""
+    hashes = []
+    for match in re.finditer(r'<script\b([^>]*)>(.*?)</script>', page, re.DOTALL | re.I):
+        attrs, body = match.groups()
+        if re.fullmatch(r' type="application/octet-stream" id="sheet-\w+"', attrs):
+            continue
+        if attrs:
+            raise ValueError('Unexpected executable script tag')
+        # Only non-secret, offline application code belongs in the distribution.
+        if re.search(r'X-SecretKey|DeveloperSecretKey|\.playfabapi\.com|\bBearer\s+[\w.-]{16,}|'
+                     r'127\.0\.0\.1|mock(?:Scores|Cloud|Retention)\b|\bsendLocal\b', body, re.I):
+            raise ValueError('Server or simulator marker in browser code')
+        digest = hashlib.sha256(body.encode('utf-8')).digest()
+        hashes.append("'sha256-" + base64.b64encode(digest).decode('ascii') + "'")
+    if not hashes:
+        raise ValueError('Missing game scripts')
+    directive = 'script-src ' + ' '.join(hashes) + ';'
+    page, count = re.subn(r'(?<=content=")script-src [^;]+;(?= connect-src)', directive, page)
+    if count != 1 or "connect-src 'self';" not in page:
+        raise ValueError('Missing browser content policy')
+    return page
+
+
 def build(destination: Path, *, profile='production', brand='SnackDash', mode='tour', tutorial=False, difficulty=False, buffer_input=True, tokyo8_omit=(), curve_v2=False, stamps=None) -> Path:
     omitted=sorted(set(tokyo8_omit))
     if not set(omitted).issubset({7,11,12}):
@@ -131,7 +157,7 @@ def build(destination: Path, *, profile='production', brand='SnackDash', mode='t
     page = page.replace('<!-- BUILD:CONFIG -->', '<script>window.SnackBuild=Object.freeze(' +
                         json.dumps(config, separators=(',', ':')) + ');</script>')
     destination.parent.mkdir(parents=True, exist_ok=True)
-    destination.write_text(page, encoding='utf-8')
+    destination.write_text(secure_page(page), encoding='utf-8')
     return destination
 
 
@@ -150,7 +176,7 @@ def main():
     parser.add_argument('--no-input-buffer',action='store_true')
     parser.add_argument('--tokyo8-omit', type=int, choices=(7,11,12), action='append', default=[])
     args = parser.parse_args()
-    if args.zip and (args.profile!='production' or args.mode!='tour' or args.tutorial or args.difficulty or args.tokyo8_omit or args.curve_v2 or args.stamps):
+    if args.zip and (args.no_input_buffer or args.profile!='production' or args.mode!='tour' or args.tutorial or args.difficulty or args.tokyo8_omit or args.curve_v2 or args.stamps):
         parser.error('Only the standard production tour can be zipped')
     output = build(args.output, profile=args.profile, brand=args.brand, mode=args.mode,
                    tutorial=args.tutorial, difficulty=args.difficulty, buffer_input=not args.no_input_buffer, tokyo8_omit=args.tokyo8_omit, curve_v2=args.curve_v2, stamps=args.stamps)

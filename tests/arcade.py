@@ -4,6 +4,7 @@ import threading
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from wait_state import wait_state
 from playwright.sync_api import sync_playwright
 
 HTML = Path(__file__).resolve().parents[1] / 'dist' / 'Snack_Dash.html'
@@ -346,7 +347,7 @@ def endless(page,engine):
     }""")
     assert 'Time’s up!' in page.locator('#modePanel').inner_text()
     page.locator('#modePanel .modeHead button').tap()
-    page.wait_for_function('!SnackDashDebug.getGame()')
+    wait_state(page, '!SnackDashDebug.getGame()')
     assert page.evaluate('SnackProfile.activities().endlessPoints[4]===runPoints && SnackProfile.lastRace()===null')
     page.locator('#startBtn').tap()
     assert not page.evaluate('!!SnackDashDebug.getGame().endless')

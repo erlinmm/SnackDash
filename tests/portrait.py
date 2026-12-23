@@ -6,6 +6,7 @@ import time
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from wait_state import wait_state_async
 from playwright.async_api import async_playwright
 
 HTML = Path(__file__).resolve().parents[1] / 'dist' / 'Snack_Dash.html'
@@ -40,7 +41,7 @@ async def check(browser, url, width, height, scale):
     await page.locator('#profileBtn').tap()
     await page.locator('#profiles form button').tap()
     await page.locator('#startBtn').tap()
-    await page.wait_for_function("SnackDashDebug.getGame()?.phase==='playing'")
+    await wait_state_async(page, "SnackDashDebug.getGame()?.phase==='playing'")
     assert await page.evaluate("""() => {
       const viewport=window.visualViewport;
       const controls=['#scene','#levelsBtn','#pauseBtn','#restartBtn','.game-control-strip'];
@@ -69,7 +70,7 @@ async def check(browser, url, width, height, scale):
     await prompt.wait_for(state='hidden')
     assert await page.evaluate(state)==paused
     await page.locator('#pauseBtn').tap()
-    await page.wait_for_function("SnackDashDebug.getGame().phase==='playing'")
+    await wait_state_async(page, "SnackDashDebug.getGame().phase==='playing'")
     await page.locator('#levelsBtn').tap()
     await page.locator('#startBtn').wait_for(state='visible')
     assert not errors,errors

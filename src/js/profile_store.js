@@ -197,11 +197,39 @@
     }
     // Separate keys let concurrent tabs acknowledge only their own batch.
     const queue=prefix+'retentionV1:';
-    const active=()=>live() && (read(base+'slot')||slots[0])===id;
+    // Local play tolerates inaccessible storage. External grants require a
+    // positive check against the current slot and deletion generation.
+    function active(){
+      try{
+        return (storage.getItem(marker)??'0')===generation &&
+          (storage.getItem(base+'slot')??slots[0])===id;
+      }catch(_){return false;}
+    }
+    function sessionChange(key){
+      if(key===null||key===marker||key===base+'slot')return 'profile';
+      if(key===prefix+'retentionRevision')return 'telemetry';
+      if(key===prefix+'cloudBinding')return 'cloudSave';
+      if(key===prefix+'competitionRevision')return 'publicBoard';
+      return null;
+    }
+    function revision(key){
+      try{
+        const value=JSON.parse(storage.getItem(prefix+key)??'0');
+        return Number.isSafeInteger(value)&&value>=0?value:null;
+      }catch(_){return null;}
+    }
+    function invalidate(key){
+      const n=revision(key);
+      return n!==null&&active()&&put(key,n+1);
+    }
+    const competition=Object.freeze({
+      revision:()=>revision('competitionRevision'),
+      invalidate:()=>invalidate('competitionRevision')
+    });
     const retention=Object.freeze({
       active,
-      revision:()=>get('retentionRevision')||0,
-      invalidate:()=>active() && put('retentionRevision',(get('retentionRevision')||0)+1),
+      revision:()=>revision('retentionRevision'),
+      invalidate:()=>invalidate('retentionRevision'),
       pending:()=>active()?keys(queue).map(key=>({key:key.slice(queue.length),value:parse(key)})):[],
       add:(key,value)=>active() && put('retentionV1:'+key,value),
       remove:key=>{
@@ -212,7 +240,17 @@
     const racePrefix=prefix+'cloudRace:';
     const cloud=Object.freeze({
       active,
-      binding:()=>get('cloudBinding'),
+      binding:()=>{
+        // A corrupt or unreadable binding cannot be treated as an empty slot.
+        try{
+          const raw=storage.getItem(prefix+'cloudBinding');
+          if(raw===null)return null;
+          const value=JSON.parse(raw);
+          if(object(value)&&typeof value.account==='string'&&Number.isSafeInteger(value.generation)&&
+             typeof value.linked==='boolean'&&(!value.linked||typeof value.key==='string'))return value;
+        }catch(_){warn();}
+        return {invalid:true};
+      },
       bind:value=>{
         if(!active())return false;
         for(const slot of slots){
@@ -230,7 +268,7 @@
         catch(_){warn();return false;}
       }
     });
-    return Object.freeze({id,load,save,erase,recordsByLevel,retention,cloud,active,
+    return Object.freeze({id,load,save,erase,recordsByLevel,retention,cloud,active,competition,sessionChange,
       // A later write from a stale tab cannot un-read a city edition.
       editionRead:city=>get('editionRead:'+city)===true,
       editionQueued:city=>get('editionQueue:'+city)===true,

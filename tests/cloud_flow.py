@@ -6,6 +6,7 @@ from pathlib import Path
 import subprocess
 import sys
 
+from wait_state import wait_state
 from playwright.sync_api import sync_playwright
 from race_replay import SETUP, URL
 
@@ -90,19 +91,19 @@ def run(playwright, bridge):
     assert not inspect()['history'] and not inspect()['progress']
     phone.evaluate(CONNECT)
     phone.evaluate("weeklyBtn.click()")
-    phone.wait_for_function("!weeklyPlay.disabled", polling=50)
+    wait_state(phone, "!weeklyPlay.disabled", polling=50)
     phone.evaluate("()=>{window.drop=true;weeklyPlay.click()}")
-    phone.wait_for_function("SnackCompetition.status()==='playing'", polling=50)
+    wait_state(phone, "SnackCompetition.status()==='playing'", polling=50)
     ranked = phone.evaluate(PLAY, [True, 1])
     phone.evaluate(FLUSH)
-    phone.wait_for_function("lost.size===3 && SnackCompetition.status()==='pending'", polling=50)
+    wait_state(phone, "lost.size===3 && SnackCompetition.status()==='pending'", polling=50)
     assert phone.evaluate("SnackProfile.cloud.pending().length===1 && SnackProfile.retention.pending().length>0")
     before = inspect()
     assert before['scores']['verified'] == before['ids'] == 1
     phone.evaluate("window.drop=false")
     assert phone.evaluate("SnackCompetition.retry()")
     phone.evaluate(FLUSH)
-    phone.wait_for_function(DRAINED, polling=50)
+    wait_state(phone, DRAINED, polling=50)
     after = inspect()
     assert after['scores']['duplicates'] == after['scores']['verified'] == after['ids'] == 1
     assert before['history'] == after['history'] and after['events']['duplicates'] >= 3
@@ -117,7 +118,7 @@ def run(playwright, bridge):
     phone.evaluate("window.day=1")
     assert phone.evaluate("SnackProfile.cloud.pending().length===1")
     phone.evaluate(CONNECT)
-    phone.wait_for_function(DRAINED, polling=50)
+    wait_state(phone, DRAINED, polling=50)
     tablet = device(playwright.webkit, (768, 1024))
     tablet.evaluate("window.day=7")
     tablet.evaluate(CONNECT)
@@ -131,7 +132,7 @@ def run(playwright, bridge):
         tablet.evaluate("d=>{if(SnackDashDebug.getGame())levelsBtn.click();window.day=d}", day)
         tablet.evaluate(PLAY, [False, hits])
         tablet.evaluate(FLUSH)
-        tablet.wait_for_function(DRAINED, polling=50)
+        wait_state(tablet, DRAINED, polling=50)
     final = inspect()
     assert final['ids'] == 4 and final['scores']['issued'] == final['scores']['verified'] == 1
     assert final['progress']['best']['1'] == personal

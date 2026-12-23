@@ -3,9 +3,8 @@
 (function(root){
   'use strict';
   function create(profile,build){
+    const production=root.SnackCapabilities.standardTour(build);
     const o=build.options||{};
-    const production=build.profile==='production'&&!build.debug&&!build.namespace&&
-      o.mode==='tour'&&o.bufferInput!==false&&!o.tutorial&&!o.difficulty&&!o.curveV2&&!o.stamps;
     let session=null,access=()=>{};
     function disconnect(){
       const old=session;
@@ -14,10 +13,14 @@
       old?.lookup?.abort();
       if(old?.weekly)access(false);
     }
+    function revoke(){
+      disconnect();
+      return profile.competition?.invalidate()===true;
+    }
     function allowed(s){
       if(!s||s!==session)return false;
       try{
-        if(profile.active() && root.SnackCapabilities.resolve(s.policy(),true).publicBoard)return true;
+        if(profile.active() && profile.competition?.revision()===s.revision && root.SnackCapabilities.resolve(s.policy(),true).publicBoard)return true;
       }catch(_){}
       disconnect();
       return false;
@@ -26,7 +29,9 @@
       disconnect();
       if(!production||grant?.profile!==profile||grant.confirmed!==true||
         typeof grant.policy!=='function'||typeof grant.request!=='function')return false;
-      session={policy:grant.policy,request:grant.request,state:'idle',weekly:grant.weekly===true};
+      const revision=profile.competition?.revision();
+      if(profile.competition&&(!Number.isSafeInteger(revision)||revision<0))return false;
+      session={revision,policy:grant.policy,request:grant.request,state:'idle',weekly:grant.weekly===true};
       if(!allowed(session))return false;
       if(session.weekly)access(true);
       return true;
@@ -155,7 +160,7 @@
       prepare:level=>prepare(level,true),
       cancel:cancelWeekly
     });
-    const api=Object.freeze({connect,disconnect,prepare:level=>prepare(level),retry,weekly,
+    const api=Object.freeze({connect,disconnect,revoke,prepare:level=>prepare(level),retry,weekly,
       status:()=>allowed(session)?session.state:'local',
       receipt:()=>allowed(session)?session.receipt||null:null});
     return {api,take,abandon,finished,onAccess:listener=>{access=listener;}};
