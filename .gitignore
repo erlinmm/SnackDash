@@ -17,3 +17,7 @@ node_modules/
 *.key
 /playfab.local.json
 /private-exports/
+
+# Private beta state
+*.sqlite
+*.sqlite-*

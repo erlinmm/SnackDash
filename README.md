@@ -10,6 +10,10 @@ python3 scripts/build.py --zip
 
 Open **`dist/Snack_Dash.html`** in a browser. No server, dependencies, bundler, or network connection is required. The ZIP contains just the HTML, so it can be downloaded easily on phones.
 
+## Invitation beta
+
+The [Aliyun beta deployment guide](docs/aliyun-beta.md) covers a separate build with opt-in cloud saves, retention and verified weekly scores. Run `bash scripts/verify_beta.sh` with Node.js 24, Python 3.12 and Playwright. The regular HTML and Pages builds remain offline-first and contain no beta adapter.
+
 ## Source layout
 
 - `src/index.template.html` — HTML menus and game shell; contains build placeholders.

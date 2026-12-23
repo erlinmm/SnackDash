@@ -1,0 +1,31 @@
+<dialog id="betaDialog" aria-labelledby="betaHeading">
+  <h2 id="betaHeading" data-zh="成人邀请公测">Adult invitation beta</h2>
+  <p id="betaStatus" role="status"></p>
+  <div id="betaLogin">
+    <p data-zh="关闭即可本地玩。邀请码相当于密码，请勿分享。每次打开需重新输入，最长连接 8 小时。">Close to play locally. Keep your personal pass secret. Enter it each visit for up to 8 hours.</p>
+    <label><span data-zh="个人邀请码">Private pass</span>
+      <input id="betaPass" type="password" maxlength="32" autocomplete="off" spellcheck="false">
+    </label>
+    <label><input type="checkbox" id="betaAdult"><span data-zh="我已满 18 岁，受邀参加测试并同意所选项目。">I am 18+, invited and agree to the options below.</span></label>
+    <label><input type="checkbox" id="beta-cloudSave"><span id="label-cloudSave" data-zh="合并当前本地玩家和云端的巡回进度及个人纪录">Merge this local player's tour progress and records with the cloud</span></label>
+    <label><input type="checkbox" id="beta-telemetry"><span id="label-telemetry" data-zh="统计留存，发送连接、比赛、投掷与追投事件、关卡、时间及版本">Measure retention with sign-in, race, throw and follow-up events, level, time and version</span></label>
+    <label><input type="checkbox" id="beta-publicBoard"><span id="label-publicBoard" data-zh="参加周榜时发送操作供重算，向参赛者显示随机别名、成绩和关卡">Send weekly race actions for verification and show alias, score and level to participants</span></label>
+    <p data-zh="邀请码签发 60 天后清除在线数据。周榜保留本周和上周。全部不选可仅管理和删除数据。">Online data expires 60 days after invitation. Rankings cover this week and last. Leave all options off to manage or delete data only.</p>
+    <button id="betaConnect" data-zh="连接">Connect</button>
+  </div>
+  <div id="betaManage" hidden>
+    <p id="betaGrants"></p>
+    <button id="betaSync" data-zh="立即同步">Sync now</button>
+    <button id="betaExit" data-zh="退出，停止上传并保留数据">Disconnect and keep data</button>
+    <p data-zh="撤回并删除会中断所有设备的会话。删除存档后此码不能再同步。删除全部会永久停用邀请码。">Withdrawal deletes selected data and ends all sessions. Deleting a save retires sync for this pass. Deleting everything disables the pass.</p>
+    <select id="betaScope" aria-label="Data">
+      <option value="" data-zh="选择要删除的数据">Select data to erase</option>
+      <option value="telemetry" data-zh="留存统计">Research events</option>
+      <option value="publicBoard" data-zh="周榜与复核">Rankings and appeals</option>
+      <option value="cloudSave" data-zh="云存档">Cloud save</option>
+      <option value="all" data-zh="全部线上数据及邀请码">All online data and pass</option>
+    </select>
+    <button id="betaErase" data-zh="撤回并删除…">Withdraw and delete…</button>
+  </div>
+  <button id="betaClose" data-zh="关闭">Close</button>
+</dialog>
