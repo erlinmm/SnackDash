@@ -147,3 +147,18 @@ test('Mega Hit separates unused charge, empty, invalid, single, multiple and int
     assert.equal(send(A,round({progress:{...progress,heat:{...progress.heat,...bad}}})).status,'denied');
   }
 });
+test('draft stats separate legacy builds, deduplicate snapshots and reject impossible counts',t=>{
+  const {send,round,report}=fixture(t);
+  send(A,round());
+  const link={opportunities:3,attempts:2,triggers:1,choices:2,picks:1};
+  const progress={heat,seconds:10,hits:3,misses:0,combo:3,features:{draft_link:link}};
+  const event=round({progress});
+  for(let i=0;i<2;i++)assert.equal(send(B,event).status,'ok');
+  assert.equal(send(B,round({progress:{...progress,hits:2,combo:2}})).status,'denied');
+  assert.equal(send(B,round({progress:{...progress,hits:0,misses:3,combo:0}})).status,'denied');
+  const data=report();
+  assert.match(data.catalog.draft_link,/破风/);
+  for(const f of data.features){
+    assert.deepEqual([f.players,f.games,f.triggers,f.choices,f.picks],[1,1,1,2,1]);
+  }
+});

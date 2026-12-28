@@ -48,6 +48,7 @@ def check(engine, origin, env):
             page.evaluate('weeklyPlay.click()')
             wait_state(page, "SnackCompetition.status()==='playing'")
             wait_state(page, "SnackDashDebug.getGame().phase==='playing'")
+            assert page.evaluate("!SnackDashDebug.getGame().draft")
             page.evaluate("""()=>{
               const g=SnackDashDebug.getGame();
               const target=g.runners.find(r=>g.onScreen(r)&&GameMath.matches(g.supplies.held.number,r.number));

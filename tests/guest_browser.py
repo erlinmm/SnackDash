@@ -62,7 +62,12 @@ def test_flow(engine, origin, secret, db):
         pauseBtn.click();
         const g=SnackDashDebug.getGame();
         const [a,b]=g.runners.filter(r=>g.onScreen(r)&&!r.bibGone);
-        for(let i=0;i<10;i++){
+        if(g.supplies.held.number!==2)g.swapSlot(g.supplies.queue.findIndex(s=>s.number===2));
+        g.runners.forEach((r,i)=>r.number=[18,40,7,11,30,45][i]);
+        g.launch(a);g.tickThrow(.9);
+        if(g.score!==5||g.combo!==1||g.correct!==1||a.number!==9||g.draft.best!==3)
+          throw Error('draft scoring');
+        for(let i=1;i<10;i++){
           const n=g.supplies.held.number;
           a.number=n*3;b.number=n*4;
           g.launch(a);g.tickThrow(.9);
@@ -79,7 +84,7 @@ def test_flow(engine, origin, secret, db):
     after, state = db.execute('SELECT ms,state FROM guest_runs').fetchone()
     assert state == 'won'
     counts = db.execute('SELECT name,opportunities,attempts,triggers,choices,picks FROM guest_features ORDER BY name').fetchall()
-    assert counts == [('mega_hit',1,1,1,0,0), ('multi_hit',9,9,9,9,9)], counts
+    assert counts == [('draft_link',1,1,1,1,1), ('mega_hit',1,1,1,0,0), ('multi_hit',9,9,9,9,9)], counts
     assert db.execute('SELECT fever,inferno,multiple FROM guest_progress').fetchone() == (1,1,1)
     page.evaluate('levelsBtn.click()')
     context.set_offline(True)
@@ -112,6 +117,7 @@ def test_flow(engine, origin, secret, db):
     admin.click('#progress .jump >> nth=0')
     assert admin.input_value('#scope') == '1'
     assert '9 / 9' in admin.inner_text('#stat-multi_hit')
+    assert '破风联动' in admin.inner_text('#featureCards')
     assert '成功命中多人 1 次' in admin.inner_text('#featureCards')
     admin.select_option('#city','1')
     assert admin.locator('#levels tr').count() == 11
@@ -123,6 +129,7 @@ def test_flow(engine, origin, secret, db):
         admin.click('#exportFeatures')
     csv = download.value.path().read_text(encoding='utf-8-sig').splitlines()
     record = dict(zip(csv[0].split(','), csv[1].split(','), strict=True))
+    assert record['draft_link 触发'] == '1'
     assert record['multi_hit 触发'] == '9' and record['mega_hit 触发'] == record['Mega多人'] == '1'
     if os.getenv('M56_PREVIEW'):
         admin.set_viewport_size({'width': 1200, 'height': 900})

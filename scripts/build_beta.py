@@ -19,6 +19,7 @@ with TemporaryDirectory() as temp:
     build(source)
     page = source.read_text(encoding='utf-8')
     guest = getenv('SNACK_GUEST') == '1'
+    page = page.replace('</body>', '<script>' + component('draft.js') + '</script></body>', 1)
     if guest:
         anchor = '<section id="citySkills">'
         if page.count(anchor) != 1:

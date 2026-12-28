@@ -7,7 +7,7 @@ import runpy
 import sqlite3
 from tempfile import TemporaryDirectory
 
-package = Path('dist/SnackDash-M561.zip').resolve()
+package = Path('dist/SnackDash-M57.zip').resolve()
 upgrade = runpy.run_path(str(package))['upgrade']
 g = upgrade.__globals__
 actions = []
@@ -32,6 +32,8 @@ with TemporaryDirectory() as tmp:
     def verify(ip, token):
         assert ip == '127.0.0.1'
         assert 'guestDetails' in (app/'dist/aliyun/index.html').read_text()
+        assert 'draft-v1' in (app/'dist/aliyun/index.html').read_text()
+        assert 'draft_link' in (app/'beta/features.json').read_text()
         if token is None:
             assert env.read_text() == before
             return
@@ -61,7 +63,12 @@ with TemporaryDirectory() as tmp:
         before = env.read_text()
         actions.clear()
         upgrade('install')
+        assert actions == ['is-active']
         site = app/'dist/aliyun'
+        code = {name: (app/name).read_bytes() for name in g['M56_CODE']}
+        for name in code:
+            (app/name).write_text('old '+name)
+        g['M56_CODE'] = {n: sha256(('old '+n).encode()).hexdigest() for n in code}
         files = {name: (site/name).read_bytes() for name in g['M56_SITE']}
         for name in files:
             (site/name).write_text('old '+name)
@@ -78,10 +85,12 @@ with TemporaryDirectory() as tmp:
         except RuntimeError as error:
             assert str(error) == 'synthetic failure'
         assert all((site/n).read_text() == 'old '+n for n in files)
+        assert all((app/n).read_text() == 'old '+n for n in code)
         g['verify'] = verify
         upgrade('install')
+        assert all((app/n).read_bytes() == data for n, data in code.items())
         assert all((site/n).read_bytes() == data for n, data in files.items())
-        assert before == env.read_text() and set(actions) == {'is-active'}
+        assert before == env.read_text() and actions[-3:] == ['is-active','stop','start']
         upgrade('rotate')
         assert before != env.read_text()
     backups = list(base.glob('before-m56-*/beta.sqlite'))
@@ -90,4 +99,4 @@ with TemporaryDirectory() as tmp:
         with sqlite3.connect(path) as con:
             assert con.execute('SELECT data FROM existing').fetchone() == (42,)
         con.close()
-print('M5.6.1 offline and live page upgrades, snapshot, rollback, repeated install and key rotation passed')
+print('M5.7 program and analytics upgrades, snapshot, rollback, repeated install and key rotation passed')

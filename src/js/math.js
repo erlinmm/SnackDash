@@ -488,7 +488,7 @@ function supplyDifficultyWeight(target,level){
     // Replacement constraint: maintain the CURRENT supply guarantees and at
     // least seven viable future supply choices. The old exact-signature rule
     // pinned distinctive numbers (notably 72 and 77) on the road indefinitely.
-    replacement(oldNumber,otherNumbers,protectedSupplies=[],future=null) {
+    replacement(oldNumber,otherNumbers,protectedSupplies=[],future=null,preferred=null) {
       const c=this.config,rng=this.rng,group=bibGroup(oldNumber);
       const key=group;
       let pool=this.replacementCache.get(key);
@@ -548,6 +548,13 @@ function supplyDifficultyWeight(target,level){
         // alternative draw can cover a gap. Cap the boost at one missing value.
         const boost=c.allowed.length===c.slots ? 6**Math.min(3,priority) : 1+priority*2;
         candidates.push({n,weight:weight*boost});
+        if(preferred){
+          // Apply the draft preference after all hard constraints. Never lose
+          // a last projected match to create an optional pair.
+          const gap=needs.some(x=>x.priority===3&&!matches(x.supply,n));
+          const rank=gap?0:preferred.get(n)||0;
+          if(rank)candidates[candidates.length-1].weight*=1+rank*rank*20;
+        }
       }
       let chosen=oldNumber;
       if(candidates.length){

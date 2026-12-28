@@ -21,7 +21,7 @@ function validProgress(p){
     return bounded(opportunities,1000)&&bounded(attempts,opportunities)&&bounded(triggers,attempts)&&
       bounded(choices,opportunities)&&bounded(picks,Math.min(attempts,choices))&&
       attempts-picks<=opportunities-choices&&
-      (name!=='multi_hit'||(opportunities<=p.hits+p.misses&&triggers<=p.hits));
+      (!['multi_hit','draft_link'].includes(name)||(opportunities<=p.hits+p.misses&&triggers<=p.hits));
   });
 }
 

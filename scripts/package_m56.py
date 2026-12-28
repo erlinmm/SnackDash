@@ -9,7 +9,7 @@ root = Path(__file__).resolve().parents[1]
 subprocess.run(['bash', 'scripts/package_beta.sh'], cwd=root, check=True,
                env=dict(os.environ, SNACK_GUEST='1'))
 archive = root/'dist/SnackDash-Aliyun-Beta.tar.gz'
-target = root/'dist/SnackDash-M561.zip'
+target = root/'dist/SnackDash-M57.zip'
 script = (root/'beta/upgrade.py').read_text()
 with archive.open('rb') as f:
     digest = hashlib.file_digest(f, 'sha256').hexdigest()

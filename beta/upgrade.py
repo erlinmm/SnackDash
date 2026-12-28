@@ -1,4 +1,4 @@
-"""Offline M5.6.1 update for an existing SnackDash-HTTPS installation only."""
+"""Offline M5.7 update for an existing SnackDash-HTTPS installation only."""
 from pathlib import Path
 from contextlib import closing
 import fcntl
@@ -34,6 +34,18 @@ M56_SITE = {
 }
 
 
+M561_SITE = {
+    'index.html': 'dd208ec000fa70b4cefc965f0d979e67fdb17ade63c0ea4e3aa8400c2d9ce907',
+    'sw.js': '506ce64db30a71d7d845d811fa753e9d091256a9d2e73ed7a22d0056fad7b4ba'
+}
+# Preserve customised installations. Only these known files are replaced.
+M56_CODE = {
+    'beta/features.json': '016a470226975ea3c1de6cdcfa0e700d8d87f3399b0feaf224173f7713071a95',
+    'beta/analytics.cjs': '68cb59c78d5465ae48afc46a69d6ddeb61d37d4a16000ecc4d5aed8b328e0868',
+    'dist/aliyun/admin/index.html': '14e7a92c732988426a6386584ebbe96a8a791928c1e9c0427abd8e70e5dcdbcd'
+}
+
+
 def check(ok, message):
     if not ok:
         raise RuntimeError(message)
@@ -65,7 +77,7 @@ def extract(destination):
     for path in [destination, *destination.rglob('*')]:
         path.chmod(0o755 if path.is_dir() else 0o644)
     site = destination/'dist/aliyun'
-    check((site/'admin/index.html').is_file() and 'guestDetails' in (site/'index.html').read_text(), '缺少后台或客户端')
+    check((site/'admin/index.html').is_file() and 'draft-v1' in (site/'index.html').read_text() and 'draft_link' in (destination/'beta/features.json').read_text(), '缺少后台或客户端')
 
 
 def snapshot(path):
@@ -96,8 +108,12 @@ def verify(ip, key):
 
     if key is None:
         site = BASE/'app/dist/aliyun'
-        for name in M56_SITE:
-            code, body = request('/' if name == 'index.html' else '/'+name)
+        for _ in range(25):
+            if request('/api/admin')[0] == 403:
+                break
+            time.sleep(.4)
+        for name in [*M56_SITE, 'admin/index.html']:
+            code, body = request({'index.html':'/', 'admin/index.html':'/admin/'}.get(name, '/'+name))
             check(code == 200 and body == (site/name).read_bytes(), 'HTTPS 页面验证失败 '+name)
     else:
         for _ in range(25):
@@ -117,30 +133,38 @@ def update_pages(app, ip):
     with tempfile.TemporaryDirectory(dir=BASE) as folder:
         new = Path(folder)/'app'
         extract(new)
-        fresh = new/'dist/aliyun'
         check((app/'beta/server.cjs').read_bytes() == (new/'beta/server.cjs').read_bytes(),
               '服务端版本不符，未覆盖')
-        check(all((site/name).is_file() and not (site/name).is_symlink() for name in M56_SITE),
+        files = [*M56_CODE, *('dist/aliyun/'+name for name in M56_SITE)]
+        check(all((app/name).is_file() and not (app/name).is_symlink() for name in files),
               '站点文件异常，未覆盖')
-        if all((site/name).read_bytes() == (fresh/name).read_bytes() for name in M56_SITE):
+        if all((app/name).read_bytes() == (new/name).read_bytes() for name in files):
             verify(ip, None)
             print('已是当前版本')
             return
-        for name, expected in M56_SITE.items():
-            actual = hashlib.sha256((site/name).read_bytes()).hexdigest()
-            check(actual == expected, '站点文件版本不符，未覆盖 '+name+' '+actual[:12])
-        backup = Path(tempfile.mkdtemp(prefix='before-m561-', dir=BASE))
-        for name in M56_SITE:
-            shutil.copy2(site/name, backup/name)
-        print('原页面备份目录', backup, flush=True)
+        actual = {name: hashlib.sha256((site/name).read_bytes()).hexdigest() for name in M56_SITE}
+        check(actual in (M56_SITE, M561_SITE), '站点页面版本不符，未覆盖 '+actual['index.html'][:12])
+        for name, expected in M56_CODE.items():
+            check(hashlib.sha256((app/name).read_bytes()).hexdigest() == expected,
+                  '程序版本不符，未覆盖 '+name)
+        backup = Path(tempfile.mkdtemp(prefix='before-m57-', dir=BASE))
+        for name in files:
+            (backup/name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(app/name, backup/name)
+        print('原页面和统计程序备份目录', backup, flush=True)
+        system('stop')
         try:
-            for name in M56_SITE:
-                os.replace(fresh/name, site/name)
+            snapshot(backup/'beta.sqlite')
+            for name in files:
+                os.replace(new/name, app/name)
+            system('start')
             verify(ip, None)
         except BaseException:
-            for name in M56_SITE:
-                os.replace(backup/name, site/name)
-            print('已恢复原页面')
+            system('stop')
+            for name in files:
+                os.replace(backup/name, app/name)
+            system('start')
+            print('已恢复原页面和统计程序')
             raise
 
 
@@ -157,7 +181,7 @@ def upgrade(action):
         check(config['BETA_ADMIN_HASH'] and config.get('BETA_ENABLE') == 'cloudSave,publicBoard,guest',
               '统计服务配置不符，未覆盖')
         update_pages(app, ip)
-        print('SNACKDASH M5.6.1 PASS · 保留原管理员密钥和数据库')
+        print('SNACKDASH M5.7 PASS · 保留原管理员密钥和数据库')
         return
     token = secrets.token_urlsafe(32)
     digest = hashlib.sha256(token.encode()).hexdigest()
@@ -197,7 +221,7 @@ def upgrade(action):
             system('start')
             print('已恢复原程序和配置，保留当前数据库。')
             raise
-    print('SNACKDASH M5.6.1 PASS' if action == 'install' else 'SNACKDASH KEY ROTATION PASS')
+    print('SNACKDASH M5.7 PASS' if action == 'install' else 'SNACKDASH KEY ROTATION PASS')
     print('后台地址 https://'+ip+'/admin/')
     print('管理员密钥仅显示一次，请私下保存，不要分享或截图')
     print(token)
@@ -205,7 +229,7 @@ def upgrade(action):
 
 if __name__ == '__main__':
     check(os.geteuid() == 0 and sys.version_info >= (3, 12), '请在原 Ubuntu 24.04 上使用 sudo 和系统 Python 运行')
-    check(sys.argv[1:] in ([], ['rotate']), '使用 SnackDash-M561.zip 或 SnackDash-M561.zip rotate')
+    check(sys.argv[1:] in ([], ['rotate']), '使用 SnackDash-M57.zip 或 SnackDash-M57.zip rotate')
     os.environ.clear()
     os.environ.update(PATH='/usr/sbin:/usr/bin:/sbin:/bin', LANG='C.UTF-8', HOME='/root')
     os.umask(0o077)

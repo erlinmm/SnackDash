@@ -162,6 +162,7 @@
       else fresh=true;
     }
     run.pending={opportunity:repeat,choice:repeat&&fresh,attempt:target.successes>0};
+    if(game.draft)run.draft=game.draft.options(game,target);
   }
   function impact(game,yes,outcome,mega){
     if(run?.mode!=='tour'||game!==run.game)return;
@@ -169,6 +170,13 @@
     if(outcome.infernoActivated)run.heat.inferno++;
     if(mega||!run.pending)return;
     feature('multi_hit',{...run.pending,trigger:yes});
+    if(run.draft){
+      // A pair can form after release. Count that link without inventing a free choice.
+      const trigger=outcome.draftFactor>1;
+      const decision=trigger&&!run.draft.attempt?{opportunity:true,attempt:true}:run.draft;
+      feature('draft_link',{...decision,trigger});
+      run.draft=null;
+    }
     run.pending=null;
   }
   // One usable charge = one opportunity, even across many HUD repaints or a pause.
@@ -220,6 +228,7 @@
     if(mode==='tour'){
       run.heat={fever:0,inferno:0,multiple:0,empty:0,invalid:0};
       feature('multi_hit');feature('mega_hit');
+      if(game?.draft)feature('draft_link');
     }
     snapshot();
   }

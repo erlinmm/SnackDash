@@ -843,11 +843,13 @@
   }
 
   class Marathon {
-    constructor(config,rules,endless=false,replaying=false){
+    constructor(config,rules,endless=false,replaying=false,drafting=false){
+      if(drafting&&!endless&&!rules.challengeId)this.draft=new window.SnackDraft.Draft();
       this.replaying=replaying;
       if(rules.official && !endless){
         this.clock=new SnackReplay.Clock();
-        if(!replaying)this.recorder=new SnackReplay.Recorder(rules);
+        if(!replaying)this.recorder=new SnackReplay.Recorder(this.draft?
+          {...rules,rulesVersion:window.SnackDraft.version}:rules);
       }
       this.endless=endless?new SnackArcadeRules.EndlessClock():null;
       this.rules=rules;
@@ -858,6 +860,7 @@
       this.reactionRng=seededRandom((seed^0x9e3779b9)>>>0);
       const {numbers,held}=this.director.createLineup();
       this.supplies=this.director.createSupplies(numbers,held);
+      if(this.draft)window.SnackDraft.opening(this.director,numbers,this.suppliesList(),seed);
       this.runners=[];this.departing=[];this.nextId=1;this.score=0;this.correct=0;this.wrong=0;
       // Debug only seeds the opening streak. Hits and misses follow normal rules.
       this.combo=rules.debug&&!endless?Number($('debugModeSelect').value):0;
@@ -1046,7 +1049,7 @@
         future.push(hit?transformRunnerNumber(r.number,t.supply.number):r.number);
       }
       return this.director.replacement(old.spawnNumber??old.number,
-        others.map(r=>r.number),this.suppliesList(),future);
+        others.map(r=>r.number),this.suppliesList(),future,this.draft?.plan(this,others));
     }
     spawnReplacement(old,forcedNumber=null){
       const n=forcedNumber ?? this.nextBib(old,this.runners);
@@ -1506,6 +1509,17 @@
       this.crowdCue={at:this.sceneTime,hit:yes,x:fxX,y:fxY};
       const previousMode=this.inferno?'inferno':this.fever?'fever':'normal';
       const outcome=resolveHit(this.combo,this.fever,runner.successes,yes);
+      const transformed=yes?transformRunnerNumber(t.bib??runner.number,t.supply.number):null;
+      if(this.draft&&yes){
+        // Only ordinary throws assemble a team. A volley must not reuse a stale board.
+        if(t.mega){
+          this.draft.board=null;
+          runner.drafted=false;
+        }else{
+          outcome.draftFactor=this.draft.hit(this,runner,transformed,t.supply.number);
+          outcome.delta*=outcome.draftFactor;
+        }
+      }
       if(!t.mega)this.mega.ordinaryHit(outcome);
       if(!this.replaying)window.SnackGuest?.impact(this,yes,outcome,t.mega);
       this.score+=outcome.delta;
@@ -1517,7 +1531,7 @@
         runner.successes++;this.correct++;
         // This rule is unconditional on a successful match: the old code
         // silently rolled the bib back when the future lineup was awkward.
-        runner.number=transformRunnerNumber(oldRunnerNumber,t.supply.number);
+        runner.number=transformed;
         // A runner keeps their own path even when another runner was served between hits.
         const path=[...(runner.catchPath||[oldRunnerNumber]),runner.number].slice(-3);
         runner.catchPath=path;
@@ -1525,7 +1539,7 @@
         if(!this.highlight || (repeat && !this.highlight.repeat) ||
             (repeat===this.highlight.repeat && outcome.delta>this.highlight.delta)){
           this.highlight={path,repeat,delta:outcome.delta,factor:outcome.runnerMultiplier,
-            comboPoints:outcome.comboPoints};
+            comboPoints:outcome.comboPoints,draftFactor:outcome.draftFactor};
         }
         this.learning.recordHit(t.supply.number,oldRunnerNumber,runner.number,true);
         this.director.dynamicMode=true;
@@ -1568,7 +1582,10 @@
             mode:this.inferno?'inferno':this.fever?'fever':'normal',
             life:tier===3?.55:.43});
         const transformText=oldRunnerNumber>t.supply.number ? `${oldRunnerNumber} ÷ ${t.supply.number} = ${runner.number}` : `${oldRunnerNumber} × ${t.supply.number} = ${runner.number}`;
-        if(repeat){
+        if(outcome.draftFactor>1){
+          updateMatchHint(transformText+' · ×'+outcome.draftFactor+'  +'+shortScoreText(outcome.delta));
+          if(repeat)audio.repeatCatch();
+        }else if(repeat){
           if(!t.mega)audio.repeatCatch();
           updateMatchHint(tr('rewards.repeat',{equation:transformText,
             factor:shortScoreText(outcome.runnerMultiplier),points:shortScoreText(outcome.delta)}));
@@ -1913,7 +1930,7 @@
         const breakdown=document.createElement('div');
         breakdown.className='hit-breakdown';
         breakdown.textContent=tr('rewards.breakdown',{base:fullScoreText(best.comboPoints),
-          factor:fullScoreText(best.factor),points:fullScoreText(best.delta)});
+          factor:fullScoreText(best.factor)+(best.draftFactor>1?' × '+best.draftFactor:''),points:fullScoreText(best.delta)});
         recap.append(label,best.path.join(' → '),breakdown);
       }else if(best){
         recap.textContent=tr('rewards.single',{path:best.path.join(' → '),points:shortScoreText(best.delta)});
@@ -1924,6 +1941,7 @@
       });
       $('bestCombo').textContent=tr('rewards.best',{combo:this.maxCombo})+' · '+gap;
       $('resultStats').textContent=tr('rewards.stats',{correct:this.correct,wrong:this.wrong,accuracy});
+      if(this.draft?.total)$('resultStats').textContent+=' · '+this.draft.summary();
       const passport=this.news||!!this.milestone?.cityComplete;
       if(this.milestone?.tourComplete && releasedCities===5){
         $('resultHeading').textContent=tr('result.five');
@@ -2103,6 +2121,7 @@
             drawRunner(r,this.sceneTime,x);
         }
       }
+      if(this.draft&&this.phase==='playing')this.draft.draw(ctx,this,calm(),runnerScale,runnerVisualOffset,illustrated?tokyo.plateFor:null);
       if(this.phase==='celebrate'){
         for(let i=0;i<SnackHeat.particles(this.confetti.length);i++){const c=this.confetti[i];ctx.save();ctx.translate(c.x,c.y);ctx.rotate(this.sceneTime*2+c.twist);ctx.fillStyle=c.color;ctx.fillRect(-c.size/2,-c.size/2,c.size,c.size*.62);ctx.restore();}
         if(this.celebrationTime<2.2){
@@ -3272,7 +3291,7 @@
     firstSeed=null;
     const localRules=window.SnackRules.snapshot(level,seed,build,debugMode,{...build.options,mode:endless?'practice':build.options.mode,tutorial:false});
     const rules=competition.take(localRules,firstRace,ranked);
-    game=new Marathon(window.SnackRules.raceConfig(LEVELS[level-1],rules,build.options),rules,endless);
+    game=new Marathon(window.SnackRules.raceConfig(LEVELS[level-1],rules,build.options),rules,endless,false,!!window.SnackDraft&&!ranked);
     if(!debugMode)retention.start(game);
     if(rules.saveTour && profile.rememberRace(level))lastRace=level;
     if(firstRace){
@@ -3462,8 +3481,12 @@
   showPendingCityInvitation();
 
   function simulateReplay(tape,fps){
-    return SnackReplay.simulate(tape,window.SnackBuild,(rules,opening)=>{
-      const race=new Marathon(LEVELS[rules.level-1],rules,false,true);
+    // The beta's local replay has a separate version. Ranked and legacy races
+    // never opt in, including when verified in the headless server.
+    const drafting=!!window.SnackDraft&&tape?.rulesVersion===window.SnackDraft.version;
+    const base=drafting?{...tape,rulesVersion:'medals-v1'}:tape;
+    return SnackReplay.simulate(base,window.SnackBuild,(rules,opening)=>{
+      const race=new Marathon(LEVELS[rules.level-1],rules,false,true,drafting);
       if(opening)race.followup=tutorial.opening(race);
       return race;
     },fps);
