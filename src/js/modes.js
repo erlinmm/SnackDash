@@ -44,10 +44,13 @@
   function daily(id=D.code(D.day())){
     const q=D.read(id);
     if(!q)return;
+    root.SnackGuest?.begin('daily');
     let board=q.board,selected=0,done=false;
     const {day,index,best}=q;
     TourModes.art.prepare(null,'cards');
-    if(!panel.open)panel.addEventListener('close',()=>{if(!panel.open)TourModes.art.releaseLater('cards');},{once:true});
+    if(!panel.open)panel.addEventListener('close',()=>{
+      if(!panel.open){root.SnackGuest?.end('quit','daily');TourModes.art.releaseLater('cards');}
+    },{once:true});
     screen(GameI18n.t('home.daily'),'puzzle');
     const tabRow=row('puzzleTabs');
     const tabs=[0,1,2].map(i=>{
@@ -164,6 +167,7 @@
       const eq=a+(a>b?' ÷ ':' × ')+b+' = '+board.bibs[i];
       status.textContent=eq;
       if(done){
+        root.SnackGuest?.end('done','daily');
         state.scores[id]=Math.max(state.scores[id]||0,board.combo);
         if([0,1,2].every(i=>state.scores[D.code(day,i)])&&!state.days.includes(day))state.days.push(day);
         save();advance.hidden=false;

@@ -26,6 +26,7 @@
     revision++;
     clearTimeout(expiry);
     current=null;
+    window.SnackGuest?.member(false);
     cloud.disconnect();research.disconnect();competition.disconnect();
     reset();render(message);
   }
@@ -86,6 +87,7 @@
       void send('logout',{},s).catch(()=>{});return;
     }
     current=s;
+    window.SnackGuest?.member(true);
     reset();render();
     expiry=setTimeout(()=>end(translate('Session expired.','会话已到期。')),s.ttl);
     const policy=()=>s===current&&profile.active()?{audience:'adult',consent:grants,

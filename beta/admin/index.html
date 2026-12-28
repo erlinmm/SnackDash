@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>SnackDash · 游客数据</title>
+<link rel="stylesheet" href="admin.css">
+<script defer src="admin.js"></script>
+</head>
+<body>
+<header><div><b><i>SD</i> SnackDash</b><span>公测分析</span><button hidden id="exit">退出</button></div></header>
+<main>
+<form id="login" autocomplete="off">
+  <small>SNACKDASH　/　M5.6</small>
+  <h1>游客数据后台</h1>
+  <label for="key">管理员密钥</label>
+  <input id="key" type="password" maxlength="43" required autocomplete="off" spellcheck="false">
+  <button class="dark">查看统计</button>
+  <p>只显示汇总数据。闲置 15 分钟后自动退出。</p>
+</form>
+<p id="message" role="status"></p>
+<div hidden id="board">
+  <div class="bar">
+    <div><h1>游客概览</h1><p id="stamp"></p></div>
+    <div class="tools">
+      <select id="days" aria-label="统计范围"><option value="7">近 7 天</option><option value="14">近 14 天</option><option value="30" selected>近 30 天</option><option value="60">近 60 天</option></select>
+      <button id="refresh" class="dark">刷新</button>
+      <button id="export">导出日报</button>
+      <button id="exportFeatures">导出关卡与玩法</button>
+    </div>
+  </div>
+  <p class="note" id="coverage"></p>
+  <div class="cards" id="summary"></div>
+  <section>
+    <div class="bar"><h2>每日趋势</h2><select id="chartMetric" aria-label="图表指标">
+      <option value="players">活跃游客 DAU</option><option value="visitors">访问游客</option>
+      <option value="runs">游戏局数</option><option value="mean">平均每局秒数</option></select></div>
+    <div id="chart"></div><div id="axis"></div>
+    <details open><summary>每日明细</summary><div class="scroll" id="daysTable"></div></details>
+  </section>
+  <section>
+    <h2>首次访问后的留存</h2>
+    <p>首次计入的游客中，第 N 天开过局的比例。只统计已经过完的回访日，按人数加权。分数表示回访人数 / 可观察人数。</p>
+    <div class="cards" id="rates"></div>
+    <details><summary>按首次访问日期查看</summary><div class="scroll" id="cohorts"></div></details>
+  </section>
+  <section>
+    <div class="bar"><h2>玩法使用情况</h2><select id="scope" aria-label="分析关卡"><option value="0">巡回赛全部关卡</option></select></div>
+    <p>只看巡回赛。每次机会只记一次，重复点击和暂停不会增加机会。选择任一关可单独查看。</p>
+    <div id="heat" class="cards"></div>
+    <div id="featureCards"></div>
+    <details><summary>怎么看这些数字</summary>
+      <p>Multi-hit 按普通投掷出手时的可选目标判断。当前补给能再次命中已经接过补给的跑者，算一次机会。若还能命中新跑者，才计入自由选择的分母。Mega Hit 的多目标命中不计入普通追投。</p>
+      <p>Mega Hit 每次充满并且能用时算一次机会。按下算发动，至少选中一人且全部匹配才算成功。空放、选错、发动后未结算单列。</p>
+      <p>跨局复用指至少两局有机会且成功过的游客中，在至少两局成功的人数占比。行为指标只能反映使用情况，无法直接证明喜欢或提升留存。</p>
+    </details>
+  </section>
+  <section>
+    <div class="bar"><h2>巡回赛关卡</h2><select id="city" aria-label="选择城市"><option value="-1">全部城市</option></select></div>
+    <p>通过率 = 过关局数 / 全部开局。未结算含中途退出、断线和进行中的局。东京普通纪念章也算过关。</p>
+    <div class="scroll" id="levels"></div>
+    <h3>每关游玩进度</h3>
+    <p>按比赛计时累计到达各阶段的局数。断线按最后一次上报，局均最高连击含未完赛。点选关卡查看玩法。</p>
+    <div class="scroll" id="progress"></div>
+    <h3>各关规则触发</h3>
+    <p>每格为成功次数 / 机会次数。Fever 和 Inferno 直接显示进入次数。</p>
+    <div class="scroll" id="triggers"></div>
+  </section>
+  <section><h2>模式分布</h2><div class="scroll" id="modes"></div></section>
+  <footer>每天按 UTC 统计，跨日对局归入开局日。时长只计前台非暂停时间，异常中断取最后上报值。今天的数据仍在变化。</footer>
+</div>
+</main>
+</body></html>

@@ -6,14 +6,16 @@ const {join}=require('node:path');
 const {isIP}=require('node:net');
 const {store,exact,digest}=require('./store.cjs');
 const {ranking}=require('./ranking.cjs');
+const {analytics}=require('./analytics.cjs');
 const features=['cloudSave','telemetry','publicBoard'];
 const ttl=8*3600000;
 const denied={status:'denied'};
-const mime={html:'text/html; charset=utf-8',webmanifest:'application/manifest+json',
+const mime={css:'text/css; charset=utf-8',html:'text/html; charset=utf-8',webmanifest:'application/manifest+json',
   png:'image/png',js:'text/javascript',webp:'image/webp'};
 function staticFile(req,res,site){
-  const name=new URL(req.url,'http://localhost').pathname.slice(1)||'index.html';
-  if(!/^(index\.html|manifest\.webmanifest|sw\.js|(?:apple-touch-icon|icon-192|icon-512|icon-maskable-512)\.png|art\/\w+-[a-f0-9]{20}\.webp)$/.test(name)){
+  let name=new URL(req.url,'http://localhost').pathname.slice(1)||'index.html';
+  if(name==='admin/')name+='index.html';
+  if(!/^(admin\/(?:index\.html|admin\.css|admin\.js)|index\.html|manifest\.webmanifest|sw\.js|(?:apple-touch-icon|icon-192|icon-512|icon-maskable-512)\.png|art\/\w+-[a-f0-9]{20}\.webp)$/.test(name)){
     res.writeHead(404);res.end();return;
   }
   const path=join(site,name);
@@ -24,15 +26,16 @@ function staticFile(req,res,site){
   createReadStream(path).on('error',()=>res.destroy()).pipe(res);
 }
 
-function service({path,origin,environment='test',enabled=[],site='dist/aliyun',clock=Date.now}){
+function service({path,origin,environment='test',enabled=[],site='dist/aliyun',adminHash='',clock=Date.now}){
   const local=/^http:\/\/127\.0\.0\.1:\d+$/.test(origin);
   if((!local&&!origin?.startsWith('https://'))||new URL(origin).origin!==origin||
-     (local&&environment!=='test')||enabled.some(f=>!features.includes(f)))throw Error('Invalid beta configuration');
+     (local&&environment!=='test')||enabled.some(f=>![...features,'guest'].includes(f)))throw Error('Invalid beta configuration');
   const db=store(path,environment),{sql,transaction}=db;
+  const guests=analytics(db,clock,adminHash,enabled.includes('guest'));
   const scores=ranking(db,clock),sessions=new Map(),limits=new Map();
   function prune(){
     const now=clock();
-    db.clean(now);
+    db.clean(now);guests.clean(now);
     for(const [id,s] of sessions)if(s.until<=now)sessions.delete(id);
     for(const [key,item] of limits)if(item.until<=now)limits.delete(key);
   }
@@ -104,14 +107,16 @@ function service({path,origin,environment='test',enabled=[],site='dist/aliyun',c
     };
     try{
       if(req.method==='GET')return staticFile(req,res,site);
-      const route=/^\/api\/(login|logout|erase|sync|events|scores)$/.exec(req.url)?.[1];
+      const route=/^\/api\/(guest|admin|login|logout|erase|sync|events|scores)$/.exec(req.url)?.[1];
       if(req.method!=='POST'||!route)return send(404);
       if(req.headers.origin!==origin)return send(403,denied);
       if(req.headers['content-type']?.split(';')[0]!=='application/json')return send(415);
       // In production Caddy overwrites this header with its direct peer.
       const ip=local?req.socket.remoteAddress:req.headers['x-beta-ip'];
       if(!isIP(ip)||!within('addr:'+ip,1200)||(route==='login'&&!within('login:'+ip,60)))return send(429,{status:'limited'});
-      const max=route==='scores'?131072:32768;
+      if((route==='admin'&&!within('admin:'+ip,20))||(route==='guest'&&!within('guest:'+ip,360)))
+        return send(429,{status:'limited'});
+      const max=['admin','guest'].includes(route)?1024:route==='scores'?131072:32768;
       if(Number(req.headers['content-length'])>max)return send(413);
       const chunks=[];
       let size=0,b;
@@ -123,7 +128,13 @@ function service({path,origin,environment='test',enabled=[],site='dist/aliyun',c
       try{b=JSON.parse(Buffer.concat(chunks).toString());}catch{return send(400);}
       if(!b||typeof b!=='object'||Array.isArray(b))return send(400);
       const token=/^Bearer ([a-zA-Z0-9_-]{43})$/.exec(req.headers.authorization||'')?.[1];
-      const result=await handle(route,token,b);
+      let result;
+      if(route==='admin')result=guests.report(token,b);
+      else if(route==='guest'){
+        if(!token||sessions.has(token)||digest(token)===adminHash)return send(403,denied);
+        if(!within('guest-id:'+digest(token),120))return send(429,{status:'limited'});
+        result=guests.ingest(token,b);
+      }else result=await handle(route,token,b);
       send(result.status==='denied'?403:result.status==='limited'?429:200,result);
     }catch{if(!res.headersSent)send(503,{status:'unavailable'});else res.destroy();}
   });
@@ -139,7 +150,7 @@ if(require.main===module){
   if(!path)throw Error('BETA_DB must point outside the public directory');
   const [command='serve',arg]=process.argv.slice(2);
   if(command==='serve'){
-    const app=service({path,origin,environment,enabled:BETA_ENABLE.split(',').filter(Boolean)});
+    const app=service({path,origin,environment,adminHash:process.env.BETA_ADMIN_HASH,enabled:BETA_ENABLE.split(',').filter(Boolean)});
     app.server.listen(Number(PORT),'127.0.0.1',()=>console.log('SnackDash beta ready'));
     process.once('SIGTERM',()=>app.close());
   }else{

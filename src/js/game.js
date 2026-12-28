@@ -1089,6 +1089,7 @@
       return true;
     }
     endRun(reason){
+      window.SnackGuest?.end('done');
       this.phase='results';this.throwing=null;this.buffered=null;
       audio.fail();
       const panel=$('modePanel');
@@ -1160,6 +1161,8 @@
         if(this.countdown<1e-9){
           this.phase='playing';this.goFlash=.8;
           if(!this.replaying){
+            if(!debugMode&&!guide&&!this.rules.challengeId&&(this.endless||this.rules.official))
+              window.SnackGuest?.begin(this.endless?'endless':'tour',this.endless?0:this.config.level,this);
             audio.go();
             if(!illustratedCity(this.config.cityIndex))showMessage(tr('game.ready'),1100);
           }
@@ -1504,6 +1507,7 @@
       const previousMode=this.inferno?'inferno':this.fever?'fever':'normal';
       const outcome=resolveHit(this.combo,this.fever,runner.successes,yes);
       if(!t.mega)this.mega.ordinaryHit(outcome);
+      if(!this.replaying)window.SnackGuest?.impact(this,yes,outcome,t.mega);
       this.score+=outcome.delta;
       this.combo=outcome.combo;this.fever=outcome.fever;this.inferno=outcome.inferno;
       const animatedHit = !this.replaying && illustratedCity(this.config.cityIndex) && tokyo.impact(this, runner, yes, t.supply);
@@ -1612,6 +1616,7 @@
       if(this.replaying)return true;
       this.mega.cast.bibs=illustratedCity(this.config.cityIndex)?
         this.runners.map(r=>tokyo.plateFor(r)).filter(Boolean):[];
+      window.SnackGuest?.megaStart(this);
       this.megaSnapshot=document.createElement('canvas');
       this.megaSnapshot.width=canvas.width;this.megaSnapshot.height=canvas.height;
       this.megaSnapshot.getContext('2d').drawImage(canvas,0,0);
@@ -1625,6 +1630,7 @@
       const shot=this.mega.advance(now);
       if(!shot){this.syncMega();return;}
       this.megaSnapshot=null;
+      if(!this.replaying)window.SnackGuest?.megaEnd(this,shot);
       if(!shot.targets.length){
         if(!this.replaying)showMessage(tr('mega.empty'));
       }else{
@@ -1649,6 +1655,7 @@
       if(this.replaying)return;
       const btn=$('megaBtn'),c=this.mega.cast;
       const hidden=!!this.endless||!this.inferno||!['playing','paused','countdown'].includes(this.phase);
+      window.SnackGuest?.megaReady(this);
       if(btn.hidden!==hidden)btn.hidden=hidden;
       if(hidden)return;
       const disabled=!this.canCast();
@@ -1795,6 +1802,7 @@
       this.throwing={runnerId:nearest.id,bib:nearest.number,supply:this.supplies.held,elapsed:0,hit:false,reloaded:false,feverAtRelease:this.fever};
       if(this.replaying)return;
       if (illustratedCity(this.config.cityIndex)) tokyo.reach(this, nearest, matches(this.throwing.supply.number, nearest.number));
+      window.SnackGuest?.launch(this,nearest);
       if(!debugMode)retention.action(this,nearest.successes>0);
       audio.throw();
     }
@@ -1821,6 +1829,7 @@
         retention.finish(this);
       }
       const won=!!this.award;
+      window.SnackGuest?.end(won?'won':'lost');
       const city=this.config.cityIndex;
       const finale=won && this.config.level%10===0 && illustratedCity(city);
       const firstFinale=finale && !isWon(this.config.level);
@@ -1941,6 +1950,7 @@
       else if(this.phase==='playing'||this.phase==='countdown'){
         this.wasPhase=this.phase;this.phase='paused';$('pauseBtn').dataset.paused='true';$('pauseBtn').setAttribute('aria-label',tr('game.resumeAria'));
       }
+      window.SnackGuest?.pause(this.phase==='paused');
       this.syncMega();
     }
     syncHUD(){
@@ -3229,6 +3239,7 @@
   };
   function showMenu(){
     if(game?.phase==='settling')return;
+    window.SnackGuest?.end('quit');
     guideUI(false);
     // Keep fullscreen active when returning to level selection.
     resetPasswordQueue();
@@ -3248,6 +3259,7 @@
   $('endlessBtn').onclick=startEndless;
   function startLevel(level,firstRace=false,endless=false,ranked=false){
     if(portraitBlocked()||game?.phase==='settling'||!isOpen(level))return;
+    window.SnackGuest?.end('quit');
     resetPasswordQueue();
     guideUI(false);
     stage.style.transform='';
@@ -3288,6 +3300,7 @@
   function setDebugMode(enabled){
     if(enabled){retention.disconnect();cloud.disconnect();competition.api.disconnect();}
     debugMode=Boolean(enabled);
+    window.SnackGuest?.debug(debugMode);
     $('debugModeSelect').value='0';
     resetPasswordQueue();
     if(!debugMode){
@@ -3317,7 +3330,7 @@
     if(!confirm(tr('profile.confirm')))return;
     cloud.disconnect();competition.api.disconnect();
     retention.revoke();
-    if(profile.erase())location.reload();
+    if(profile.erase()){window.SnackGuest?.forget();location.reload();}
     else $('profiles').close();
   });
   $('languageSelect').value=I18n.locale();

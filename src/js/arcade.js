@@ -38,6 +38,7 @@
     const panel=document.getElementById('arcade');
     let active=null,raf=0,loading=0,afterClose=null;
     function close(){
+      root.SnackGuest?.end('quit');
       const next=afterClose;
       afterClose=null;
       cancelAnimationFrame(raf);cancelAnimationFrame(loading);active=null;
@@ -102,16 +103,19 @@
         if(phase!=='playing'&&phase!=='countdown')return;
         elapsed=phase==='countdown'?0:performance.now()-origin;
         if(elapsed>=DUEL_MS){finish();return;}
+        root.SnackGuest?.pause(true);
         phase='paused';
         cancelAnimationFrame(raf);
         views.forEach(v=>v.overlay(t('Paused','已暂停'),t('Resume','继续'),()=>{
           if(phase!=='paused')return;
+          root.SnackGuest?.play('duel');
           phase='playing';origin=performance.now()-elapsed;
           views.forEach(view=>view.sheet.hidden=true);paint();
         },''));
       }
       function finish(){
         if(phase==='done')return;
+        root.SnackGuest?.end('done');
         phase='done';cancelAnimationFrame(raf);
         const red=match.score(0),blue=match.score(1);
         for(const v of views){
@@ -285,6 +289,7 @@
               }
             }
           }else{
+            root.SnackGuest?.begin('duel');
             phase='playing';audio.go();views.forEach(v=>v.sheet.hidden=true);
           }
         }
@@ -386,6 +391,7 @@
       function play(){
         if(!tokyo.ready())return;
         origin=performance.now()-elapsed;
+        root.SnackGuest?.play('boss');
         phase='playing';notice.hidden=true;stop.disabled=false;road.inert=!!exchange;
         if(!elapsed)audio.go();
         paint();
@@ -395,11 +401,13 @@
         elapsed=performance.now()-origin;
         draw(origin+elapsed);
         if(phase!=='playing')return;
+        root.SnackGuest?.pause(true);
         phase='paused';cancelAnimationFrame(raf);
         overlay(t('Paused','已暂停'),'',t('Resume','继续'),play);
       }
       function finish(){
         if(phase==='done')return;
+        root.SnackGuest?.end('done');
         phase='done';cancelAnimationFrame(raf);
         const won=game.outcome==='won';
         if(won){

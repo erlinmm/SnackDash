@@ -1,0 +1,12 @@
+#guestPanel{width:min(380px,92vw);box-sizing:border-box;color:#23394b;background:#fffaf1;max-height:90dvh;border:none;border-radius:20px;padding:20px;font:500 16px/1.5 system-ui;text-align:left;overflow:auto;touch-action:pan-y}
+#guestPanel::backdrop{background:#16203188}
+#guestPanel h2{font-size:21px;margin:0}
+#guestPanel button{display:block;width:100%;padding:11px;font:bold 16px system-ui;margin-top:9px;border:1px solid #148073;color:#075c55;background:#effffa;border-radius:12px}
+#guestPanel [hidden]{display:none!important}
+#guestStatus{color:#075c55;font-weight:bold}
+#menuScreen #guestEntry{background:#e1faf1;color:#075c55;border-color:#68ac9c}
+@media(max-width:450px){
+  #menuScreen .language-setting{gap:3px}
+  #menuScreen .language-setting :is(button,select){min-width:0;min-height:34px;font-size:clamp(11px,3.35vw,14px);padding-inline:4px}
+  #menuScreen .language-setting select{width:28%}
+}

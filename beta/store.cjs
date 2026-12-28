@@ -109,6 +109,6 @@ function store(path,environment){
       return {code:200,status:'OK',data:{}};
     });
   }
-  return {sql,transaction,invite,clean,sync,events,close:()=>db.close()};
+  return {exec:query=>db.exec(query),sql,transaction,invite,clean,sync,events,close:()=>db.close()};
 }
 module.exports={store,digest,exact,uuid,monday,WEEK};
