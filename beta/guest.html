@@ -1,6 +1,15 @@
-<dialog id="guestPanel" aria-labelledby="guestTitle">
-  <h2 id="guestTitle"></h2>
+<dialog id="guestPanel" aria-labelledby="guestTitle" aria-describedby="guestInfo guestNote">
+  <div class="guestHeading">
+    <span id="guestBadge"></span>
+    <button id="guestLanguage" type="button"></button>
+  </div>
+  <h2 id="guestTitle" tabindex="-1" autofocus></h2>
   <p id="guestInfo"></p>
+  <details id="guestDetails">
+    <summary id="guestMore"></summary>
+    <p id="guestData"></p>
+  </details>
+  <p id="guestNote"></p>
   <p id="guestStatus" role="status"></p>
   <button id="guestYes" type="button"></button>
   <button id="guestNo" type="button"></button>

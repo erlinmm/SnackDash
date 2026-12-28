@@ -20,9 +20,12 @@ with TemporaryDirectory() as temp:
     page = source.read_text(encoding='utf-8')
     guest = getenv('SNACK_GUEST') == '1'
     if guest:
-        page = page.replace('<button class="help-toggle" id="profileBtn"',
-                            '<button class="help-toggle" id="guestEntry" type="button">Play study</button>'
-                            '<button class="help-toggle" id="profileBtn"', 1)
+        anchor = '<section id="citySkills">'
+        if page.count(anchor) != 1:
+            raise ValueError('Profile template changed')
+        page = page.replace(anchor, '<button id="guestEntry" type="button" role="switch" aria-checked="false" '
+                            'aria-describedby="guestSetting" aria-haspopup="dialog"></button>'
+                            '<p id="guestSetting" role="status"></p>' + anchor)
         page = page.replace('</head>', '<style>' + component('guest.css') + '</style></head>', 1)
         client = component('guest.js').replace('/* GUEST_FEATURES */ {}', component('features.json'))
         page = page.replace('</body>', component('guest.html') + '<script>' + client + '</script></body>', 1)

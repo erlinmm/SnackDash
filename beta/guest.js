@@ -27,20 +27,48 @@
   function allowed(){
     return grant&&!member&&!debug&&profile.active()&&read()?.token===grant.token;
   }
+  // A local "seen" flag suppresses reminders. Only a valid, separate grant permits collection.
+  const seen=key+':seen';
   function render(message=''){
-    entry.textContent=t('Play study','游玩统计')+(grant?' ✓':'');
-    el('guestTitle').textContent=t('Guest play study','游客游玩统计');
-    el('guestInfo').textContent=t(
-      'Optional, adults only. For this local player we store a random ID, visit and start times, mode, level, active time, outcome, game progress and counts of rule opportunities, attempts and triggers to measure play and return visits for up to 90 days. Offline reports retry for 7 days. Do not opt in on a shared child profile. Withdraw here to delete the records. You can play either way.',
-      '仅限成年人自愿参加。只为本机当前档案生成随机编号，记录访问与开局时间、模式、关卡、前台时长、结果、关卡进度及规则机会、尝试和触发次数，用于统计游玩及留存，最长保留 90 天。离线记录最多补传 7 天。与孩子共用的档案请勿开启。可在此撤回并删除记录，不影响游戏。');
-    el('guestStatus').textContent=message||(get(remove)?t('Deletion pending. Reconnect to retry.','等待联网删除。'):
-      member?t('Paused while connected to cloud.','连接云端时暂停统计。'):
-      grant?t('Enabled for this player.','当前档案已开启。'):t('Off by default.','默认关闭。'));
-    el('guestYes').hidden=!!(grant||member||debug||get(remove));
-    el('guestYes').textContent=t('I am 18+ and agree','我已满 18 岁，愿意参加');
-    el('guestNo').hidden=!grant;
-    el('guestNo').textContent=t('Withdraw and delete','撤回并删除记录');
-    el('guestBack').textContent=grant?t('Close','关闭'):t('Continue without sharing','不参加，继续游戏');
+    const pending=get(remove),enabled=!!grant;
+    entry.setAttribute('aria-checked',String(enabled));
+    entry.textContent=t('Guest play stats','游客游玩统计');
+    el('guestSetting').textContent=pending?t('Off · Deletion pending until online','已关闭，联网后继续删除记录'):
+      member?t('Guest stats paused during cloud play','云端登录期间暂停游客统计'):
+      enabled?t('On for this player · Tap to turn off','当前档案已开启，点按可关闭'):
+      t('Off · Optional for adults','已关闭，仅限成年人自愿参加');
+    el('guestLanguage').textContent=t('简体中文','English');
+    el('guestBadge').textContent=t('SnackDash · Play stats','SnackDash · 游玩统计');
+    el('guestTitle').textContent=enabled?t('Turn off play stats?','关闭游玩统计？'):
+      t('Help improve the game?','愿意帮我们改进游戏吗？');
+    el('guestInfo').textContent=enabled?
+      t('We’ll stop collecting stats and delete this local player’s guest records from the server. Your game progress stays on this device.',
+        '关闭后将停止统计，并删除服务器上当前档案的游客统计记录。本机游戏进度会保留。'):
+      t('We’d like to see which levels you play, how long you play, which moves you use and whether you return. You can play the full game either way.',
+        '我们想了解你玩了哪些关卡、玩了多久、用过哪些玩法，以及之后是否回来玩。参加与否都能体验完整游戏。');
+    el('guestMore').textContent=t('What gets saved?','查看记录内容与保存期限');
+    el('guestData').textContent=t(
+      'We use a random ID for this player on this browser. We record visit and start times, mode, level, active time, progress, results and counts of chances, attempts and successful moves. We keep stats for up to 90 days. Offline reports retry for up to 7 days.',
+      '我们为本浏览器的当前档案生成随机编号，记录访问和开局时间、模式、关卡、前台时长、进度、结果及玩法机会、尝试和触发次数。统计记录最多保留 90 天，离线记录最多补传 7 天。');
+    el('guestNote').textContent=enabled?t('If offline, reconnect to finish deleting.','离线时会在重新联网后完成删除。'):
+      t('Adults only. If a child uses this player profile, skip sharing. You can turn this off and delete stats in Profile anytime.',
+        '仅限成年人参加。与孩子共用此档案时请选不参加。可随时在头像 → 本机玩家里关闭并删除统计。');
+    el('guestStatus').textContent=message||(pending||member&&!enabled?el('guestSetting').textContent:'');
+    el('guestYes').hidden=!!(enabled||member||debug||pending);
+    el('guestYes').textContent=t('I’m 18+ · Agree and play','我已满 18 岁，同意并继续');
+    el('guestNo').hidden=!enabled;
+    el('guestNo').textContent=t('Turn off and delete stats','关闭并删除统计');
+    el('guestBack').textContent=enabled?t('Keep on','保持开启'):t('Play without sharing','不参加，继续游戏');
+  }
+  function showChoice(){
+    el('guestDetails').open=false;
+    render();
+    panel.showModal();
+    panel.scrollTop=0;
+  }
+  function dismiss(){
+    if(!grant&&profile.active())set(seen,'1');
+    panel.close();
   }
   async function post(token,body){
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
@@ -58,9 +86,10 @@
       set(remove,null);render();
     }
   }
-  function forget(){
+  function forget(deletingProfile=false){
     const old=read();
     grant=run=null;lastVisit=-1;
+    set(seen,deletingProfile?null:'1');
     set(key,null);
     for(const k of keys())set(k,null);
     if(old){
@@ -203,29 +232,39 @@
       visit();void flush();
     }
   }
-  window.SnackGuest={begin,end,pause,forget,feature,launch,impact,megaReady,megaStart,megaEnd,
+  window.SnackGuest={begin,end,pause,forget:()=>forget(true),feature,launch,impact,megaReady,megaStart,megaEnd,
     play(mode){if(run?.mode===mode)pause(false);else begin(mode);},
     member(value){if(value)end('quit');member=value;render();},
     debug(value){if(value)end('quit');debug=value;render();}};
-  entry.onclick=()=>{render();panel.showModal();};
-  el('guestBack').onclick=()=>panel.close();
+  entry.onclick=showChoice;
+  el('guestLanguage').onclick=()=>GameI18n.setLocale(t('zh-Hans','en-GB'));
+  el('guestBack').onclick=dismiss;
+  panel.addEventListener('cancel',event=>{event.preventDefault();dismiss();});
   el('guestYes').onclick=()=>{
     if(!profile.active()||get(remove)||member||debug||read())return;
     if(!globalThis.crypto?.randomUUID)return render(t('This browser supports local play only.','当前浏览器仅支持本地游玩。'));
     const token=btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32))))
       .replaceAll('+','-').replaceAll('/','_').slice(0,43);
     if(!set(key,JSON.stringify({token,since:Date.now()})))return render(t('Storage unavailable','本地存储不可用'));
-    grant=read();render();visit();panel.close();
+    grant=read();
+    if(!grant)return render(t('Storage unavailable','本地存储不可用'));
+    set(seen,'1');render();visit();panel.close();
   };
-  el('guestNo').onclick=forget;
-  el('languageSelect').addEventListener('change',()=>setTimeout(()=>render(),0));
+  el('guestNo').onclick=()=>{
+    if(grant&&profile.active()&&grant.token===read()?.token)forget();
+    panel.close();
+  };
+  GameI18n.subscribe(()=>render());
   document.addEventListener('visibilitychange',()=>visibility(document.hidden));
   addEventListener('pagehide',()=>visibility(true));
   addEventListener('pageshow',()=>visibility(document.hidden));
   addEventListener('storage',e=>{
     if(e.key===key||profile.sessionChange(e.key)==='profile'){
-      run=null;grant=profile.active()?read():null;lastVisit=-1;render();
-    }
+      run=null;grant=profile.active()?read():null;lastVisit=-1;
+      if(panel.open)panel.close();
+      render();
+    }else if(e.key===seen&&e.newValue&&panel.open)panel.close();
+    else if(e.key===remove)render();
   });
   addEventListener('online',()=>{void erasePending();void flush();});
   setInterval(()=>{
@@ -234,6 +273,9 @@
     if(!hidden&&allowed()){visit();if(run&&!paused)snapshot();else void flush();}
   },15000);
   grant=read();
+  // Existing opt-ins survive the upgrade. Expired opt-ins never silently renew.
+  if((get(key)||get(remove))&&!get(seen))set(seen,'1');
   if(!grant){set(key,null);for(const k of keys())set(k,null);}
   render();void erasePending();visit();void flush();
+  if(!grant&&!get(seen)&&!get(remove)&&profile.active())showChoice();
 })();

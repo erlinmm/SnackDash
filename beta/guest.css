@@ -1,12 +1,18 @@
-#guestPanel{width:min(380px,92vw);box-sizing:border-box;color:#23394b;background:#fffaf1;max-height:90dvh;border:none;border-radius:20px;padding:20px;font:500 16px/1.5 system-ui;text-align:left;overflow:auto;touch-action:pan-y}
-#guestPanel::backdrop{background:#16203188}
-#guestPanel h2{font-size:21px;margin:0}
-#guestPanel button{display:block;width:100%;padding:11px;font:bold 16px system-ui;margin-top:9px;border:1px solid #148073;color:#075c55;background:#effffa;border-radius:12px}
-#guestPanel [hidden]{display:none!important}
-#guestStatus{color:#075c55;font-weight:bold}
-#menuScreen #guestEntry{background:#e1faf1;color:#075c55;border-color:#68ac9c}
-@media(max-width:450px){
-  #menuScreen .language-setting{gap:3px}
-  #menuScreen .language-setting :is(button,select){min-width:0;min-height:34px;font-size:clamp(11px,3.35vw,14px);padding-inline:4px}
-  #menuScreen .language-setting select{width:28%}
-}
+#guestPanel{width:min(390px,93vw);box-sizing:border-box;color:#243847;background:#fffaf1;max-height:92dvh;border:0;border-radius:22px;padding:clamp(16px,5vw,24px);font:500 15px/1.45 system-ui,sans-serif;text-align:left;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;box-shadow:0 20px 60px #16203133}
+#guestPanel::backdrop{background:#182735a6}
+#guestPanel .guestHeading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#guestBadge{font-weight:800;color:#075c55}
+#guestPanel h2{font-size:clamp(20px,5.8vw,24px);margin:8px 0;line-height:1.23;color:#402637;outline:none}
+#guestPanel p{margin:10px 0}
+#guestPanel summary{cursor:pointer;font-weight:700;color:#08685e;padding:5px 0}
+#guestPanel #guestNote,#guestData{font-size:14px;color:#4a5262}
+#guestPanel button{display:block;width:100%;min-height:46px;padding:10px 6px;font:bold 16px system-ui;margin-top:9px;border:1.5px solid #148073;color:#075c55;background:#effffa;border-radius:12px;touch-action:manipulation}
+#guestPanel #guestLanguage{white-space:nowrap;width:auto;font-size:14px;padding:6px 10px;min-height:36px;margin:0;background:white;border-color:#d4bfa5}
+#guestPanel #guestNo{color:#942536;border-color:#bf757f;background:#fff4f3}
+#guestPanel [hidden],#guestStatus:empty,#guestSetting:empty{display:none!important}
+#guestStatus,#guestSetting{color:#075c55;font-weight:bold}
+#profiles #guestEntry{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:8px 14px}
+#guestEntry:after{content:"";width:40px;height:22px;flex:none;border-radius:20px;background:radial-gradient(circle at 11px 11px,white 8px,transparent 9px),#62717d}
+#guestEntry[aria-checked=true]:after{background:radial-gradient(circle at 29px 11px,white 8px,transparent 9px),#097269}
+#profiles #guestEntry[aria-checked=true]{color:#075c55;border-color:#12887e;background:#edfffa}
+#guestSetting{margin:4px 8px 8px;font-size:13px}

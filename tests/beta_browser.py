@@ -23,6 +23,8 @@ def check(engine, origin, env):
         page.goto(origin, timeout=90000)
         assert not errors, errors
         assert not requests and page.evaluate("weeklyBtn.hidden && SnackCloudSave.status()==='local'")
+        if page.locator('#guestPanel').is_visible():
+            page.click('#guestBack')
         if device == 1:
             page.evaluate('''()=>{const p=SnackProfile.load();p.best[1]=321;SnackProfile.save(p);}''')
         page.evaluate('profileBtn.click()')

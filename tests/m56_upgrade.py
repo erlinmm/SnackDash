@@ -7,7 +7,7 @@ import runpy
 import sqlite3
 from tempfile import TemporaryDirectory
 
-package = Path('dist/SnackDash-M56.zip').resolve()
+package = Path('dist/SnackDash-M561.zip').resolve()
 upgrade = runpy.run_path(str(package))['upgrade']
 g = upgrade.__globals__
 actions = []
@@ -31,6 +31,10 @@ with TemporaryDirectory() as tmp:
 
     def verify(ip, token):
         assert ip == '127.0.0.1'
+        assert 'guestDetails' in (app/'dist/aliyun/index.html').read_text()
+        if token is None:
+            assert env.read_text() == before
+            return
         assert token not in env.read_text()
         assert sha256(token.encode()).hexdigest() in env.read_text()
         assert 'cloudSave,publicBoard,guest' in env.read_text()
@@ -55,11 +59,29 @@ with TemporaryDirectory() as tmp:
         g['verify'] = verify
         upgrade('install')
         before = env.read_text()
+        actions.clear()
+        upgrade('install')
+        site = app/'dist/aliyun'
+        files = {name: (site/name).read_bytes() for name in g['M56_SITE']}
+        for name in files:
+            (site/name).write_text('old '+name)
         try:
             upgrade('install')
-            raise AssertionError('repeated install accepted')
-        except RuntimeError:
-            assert before == env.read_text()
+            raise AssertionError('unexpected files overwritten')
+        except RuntimeError as error:
+            assert '未覆盖' in str(error)
+        g['M56_SITE'] = {n: sha256(('old '+n).encode()).hexdigest() for n in files}
+        g['verify'] = fail
+        try:
+            upgrade('install')
+            raise AssertionError('page rollback not exercised')
+        except RuntimeError as error:
+            assert str(error) == 'synthetic failure'
+        assert all((site/n).read_text() == 'old '+n for n in files)
+        g['verify'] = verify
+        upgrade('install')
+        assert all((site/n).read_bytes() == data for n, data in files.items())
+        assert before == env.read_text() and set(actions) == {'is-active'}
         upgrade('rotate')
         assert before != env.read_text()
     backups = list(base.glob('before-m56-*/beta.sqlite'))
@@ -68,4 +90,4 @@ with TemporaryDirectory() as tmp:
         with sqlite3.connect(path) as con:
             assert con.execute('SELECT data FROM existing').fetchone() == (42,)
         con.close()
-print('M5.6 offline upgrade, snapshot, rollback, repeated install and key rotation passed')
+print('M5.6.1 offline and live page upgrades, snapshot, rollback, repeated install and key rotation passed')

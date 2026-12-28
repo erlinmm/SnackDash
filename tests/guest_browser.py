@@ -22,18 +22,29 @@ def test_flow(engine, origin, secret, db):
     page.add_init_script("window.bad=[];document.addEventListener('securitypolicyviolation',e=>bad.push(e.effectiveDirective))")
     page.goto(origin)
     assert not errors, errors
+    assert page.evaluate("guestPanel.open && profiles.contains(guestEntry) && !profiles.open")
+    assert not requests and page.evaluate("!Object.keys(localStorage).some(k=>k.startsWith('sdGuest1:'))")
     for width in (320, 375, 412, 768):
         page.set_viewport_size({'width': width, 'height': max(667, width+200)})
         assert page.evaluate("""()=>[...document.querySelectorAll('.language-setting button,.language-setting select')]
           .every(b=>b.getBoundingClientRect().right<=innerWidth+1 && b.scrollWidth<=b.clientWidth+1)"""), width
     page.set_viewport_size({'width': 375, 'height': 667})
-    page.click('#guestEntry')
+    page.click('#guestLanguage')
+    assert '同意并继续' in page.inner_text('#guestYes')
+    page.click('#guestMore')
+    assert '90' in page.inner_text('#guestData')
     page.click('#guestBack')
+    page.reload()
+    assert page.evaluate("!guestPanel.open && GameI18n.locale()==='zh-Hans'")
     page.evaluate("dailyBtn.click();modePanel.close()")
     page.wait_for_timeout(200)
     assert not requests
+    page.click('#profileBtn')
+    assert page.locator('#guestEntry').get_attribute('aria-checked') == 'false'
     page.click('#guestEntry')
     page.click('#guestYes')
+    assert page.evaluate("profiles.open && !guestPanel.open && guestEntry.getAttribute('aria-checked')==='true'")
+    page.evaluate('profiles.close()')
     wait_state(page, "!Object.keys(localStorage).some(k=>k.includes(':out:'))")
     assert requests == [origin+'/api/guest'], requests
     page.evaluate("SnackProfile.markGuide();startBtn.click()")
@@ -81,9 +92,12 @@ def test_flow(engine, origin, secret, db):
     wait_state(page, "!Object.keys(localStorage).some(k=>k.includes(':out:'))")
     assert db.execute("SELECT state FROM guest_runs WHERE mode='daily'").fetchone()[0] == 'quit'
     page.evaluate("SnackDashDebug.setDebug(true);dailyBtn.click();modePanel.close();SnackDashDebug.setDebug(false)")
+    # The prior release stored grants without the new local reminder flag.
+    page.evaluate("localStorage.removeItem('sdGuest1:'+SnackProfile.id+':seen')")
     page.reload()
     wait_state(page, "!Object.keys(localStorage).some(k=>k.includes(':out:'))")
     assert not page.evaluate('bad') and not errors, errors
+    assert page.evaluate("!guestPanel.open && guestEntry.getAttribute('aria-checked')==='true'")
     admin = context.new_page()
     admin.on('pageerror', lambda e: errors.append(str(e)))
     admin.goto(origin+'/admin/')
@@ -113,11 +127,41 @@ def test_flow(engine, origin, secret, db):
     if os.getenv('M56_PREVIEW'):
         admin.set_viewport_size({'width': 1200, 'height': 900})
         admin.screenshot(path=os.environ['M56_PREVIEW'])
+    page.click('#profileBtn')
     page.click('#guestEntry')
+    page.click('#guestBack')
+    assert page.evaluate("guestEntry.getAttribute('aria-checked')==='true'")
+    page.click('#guestEntry')
+    context.set_offline(True)
     page.click('#guestNo')
+    assert page.evaluate("!guestPanel.open && guestEntry.getAttribute('aria-checked')==='false'")
+    assert '联网' in page.inner_text('#guestSetting')
+    context.set_offline(False)
     wait_state(page, "!Object.keys(localStorage).some(k=>k.endsWith(':delete'))")
     admin.click('#refresh')
     wait_state(admin, "document.querySelector('#summary strong').textContent==='0'")
+    page.reload()
+    assert not page.evaluate('guestPanel.open')
+    page.click('#profileBtn')
+    with page.expect_navigation():
+        page.click('#avatars button[value=panda]')
+    assert page.evaluate("guestPanel.open && SnackProfile.id==='panda'")
+    other = context.new_page()
+    other.goto(origin)
+    assert other.evaluate('guestPanel.open')
+    page.click('#guestYes')
+    wait_state(other, "!guestPanel.open && guestEntry.getAttribute('aria-checked')==='true'")
+    wait_state(page, "!Object.keys(localStorage).some(k=>k.includes(':out:'))")
+    assert db.execute("SELECT count(*) FROM guests").fetchone()[0] == 1
+    page.click('#profileBtn')
+    page.click('#guestEntry')
+    page.click('#guestNo')
+    wait_state(other, "guestEntry.getAttribute('aria-checked')==='false'")
+    wait_state(page, "!Object.keys(localStorage).some(k=>k.endsWith(':delete'))")
+    other.close()
+    with page.expect_navigation():
+        page.click('#avatars button[value=fox]')
+    assert page.evaluate("SnackProfile.id==='fox' && !guestPanel.open && guestEntry.getAttribute('aria-checked')==='false'")
     admin.click('#exit')
     assert not admin.locator('#summary strong').count()
     assert not errors, errors
