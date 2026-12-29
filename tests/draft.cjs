@@ -78,14 +78,14 @@ test('seeded openings preserve all 50 levels, groups, tray and supply coverage',
   console.log('200 openings with direct links, original / planned',plain,planned);
 });
 
-function invited(numbers=[24,21,27,50]){
+function invited(numbers=[24,21,27,50],Rules=SnackDraft.Timed){
   const g=game(numbers);
   g.runners.forEach((r,i)=>{r.y=110+i*40;});
-  return Object.assign(g,{draft:new SnackDraft.Draft(),config:{cityIndex:0},phase:'playing',
+  return Object.assign(g,{draft:new Rules(),config:{cityIndex:0},phase:'playing',
     runnerX:()=>166,runnerY:r=>r.y,suppliesList:()=>[g.supplies.held]});
 }
 
-test('an invitation needs a visible midpoint, two different wings and five playable seconds',()=>{
+test('v2 replay: an invitation needs a visible midpoint, two different wings and five playable seconds',()=>{
   for(const ns of [[21,27],[24,21,21],[24,24,24],[24,27,40]]){
     const g=invited(ns);
     assert.equal(g.draft.tick(g),false);
@@ -116,7 +116,7 @@ test('an invitation needs a visible midpoint, two different wings and five playa
   assert.equal(d.total,1);
 });
 
-test('all snacks work, matching ones double the team bonus, and one bib counts only once',()=>{
+test('v2 replay: all snacks work, matching ones double the team bonus, and one bib counts only once',()=>{
   for(const [size,base] of [[3,5],[5,20],[7,100]])for(let s=2;s<=13;s++){
     const g=invited([24,21,27,18,30,15,33].slice(0,size).concat(21,27));
     g.supplies.held.number=s;
@@ -131,7 +131,7 @@ test('all snacks work, matching ones double the team bonus, and one bib counts o
   }
 });
 
-test('serving a wing does not replace or shorten an invitation already on screen',()=>{
+test('v2 replay: serving a wing does not replace or shorten an invitation already on screen',()=>{
   const g=invited(),d=g.draft,[lead,low]=g.runners;
   d.tick(g);
   const q=d.current(g);
@@ -165,4 +165,102 @@ test('v2 midpoint planner preserves difficulty, supplies and seeded openings on 
   }
   console.log('v2 midpoint openings / 200',planned);
   assert.ok(planned>180);
+});
+
+const dynamic=values=>invited(values,SnackDraft.Draft);
+
+test('v3: five seconds protects every team, with no expiry, restart or final-seconds lockout',()=>{
+  const g=dynamic([24,21,27,30,35,40,79]),d=g.draft,[a,,,,b]=g.runners;
+  assert.ok(d.tick(g));
+  const hint=d.current(g);
+  const other=hint.lead===a?b:a;
+  assert.ok(d.capture(g,other));
+  for(const r of g.runners.slice(0,6))assert.ok(Number.isFinite(d.pace(r)));
+  assert.equal(d.pace(g.runners[6]),Infinity);
+  g.remaining=55.01;
+  g.runners[6].number=85;
+  d.tick(g);
+  assert.ok(Number.isFinite(d.pace(other)));
+  g.remaining=55;
+  d.tick(g);
+  assert.equal(d.pace(other),Infinity);
+  g.remaining=52;
+  d.tick(g);
+  assert.ok(d.capture(g,other)&&d.capture(g,hint.lead));
+  assert.equal(d.current(g).start,hint.start);
+  g.remaining=.04;
+  assert.ok(d.capture(g,other));
+  const late=dynamic([21,24,27]);
+  late.remaining=1;
+  assert.ok(late.draft.tick(late)&&late.draft.capture(late,late.runners[1]));
+});
+
+test('v3: capture uses live bibs, not the visible clue or a cached answer',()=>{
+  const g=dynamic([24,21,27,10,13,68,55]),d=g.draft,[a,lo,,b]=g.runners;
+  g.goFlash=.5;
+  assert.equal(d.tick(g),false);
+  assert.ok(d.capture(g,a));
+  g.goFlash=0;
+  d.tick(g);
+  assert.equal(d.current(g).lead,a);
+  lo.number=7;
+  assert.equal(d.current(g),null);
+  assert.equal(d.capture(g,a),null);
+  assert.ok(d.capture(g,b));
+  d.tick(g);
+  assert.equal(d.current(g).lead,b);
+  assert.equal(d.pace(a),Infinity);
+  lo.bibGone=true;
+  assert.equal(d.capture(g,b),null);
+  lo.bibGone=false;lo.gone=true;
+  assert.equal(d.capture(g,b),null);
+  lo.gone=false;
+  const shot={invitation:d.capture(g,b)};
+  g.runners.splice(g.runners.indexOf(lo),1);
+  d.tick(g);
+  assert.equal(d.capture(g,b),null);
+  assert.equal(d.settle(g,b,shot,false),5);
+  assert.equal(d.settle(g,b,shot,false),1);
+  assert.equal(d.total,1);
+});
+
+test('v3: a used trio cannot score twice even after rotating roles, but a new runner can join',()=>{
+  const g=dynamic([24,21,27,30]),d=g.draft,[mid,lo,hi,extra]=g.runners;
+  d.tick(g);
+  const shot={invitation:d.capture(g,mid)};
+  assert.equal(d.settle(g,mid,shot,false),5);
+  assert.equal(d.capture(g,mid),null);
+  assert.ok(d.capture(g,hi)); // 24 / 27 / 30 shares two players
+  extra.gone=true;
+  [mid.number,lo.number,hi.number]=[21,24,27];
+  assert.equal(d.capture(g,lo),null);
+  g.runners[2]={...hi,id:91};
+  assert.ok(d.capture(g,lo));
+  assert.equal(d.settle(g,lo,{invitation:d.capture(g,lo)},true),10);
+});
+
+test('v3: each pair spent in a multi-team hit is unique, any snack can be used',()=>{
+  for(const [size,base] of [[3,5],[5,20],[7,100]])for(let n=2;n<=13;n++){
+    const g=dynamic([24,21,27,18,30,15,33].slice(0,size)),d=g.draft,a=g.runners[0];
+    g.supplies.held.number=n;
+    const shot={invitation:d.capture(g,a)},match=math.matches(n,24);
+    assert.equal(d.settle(g,a,shot,match),base*(match?2:1));
+    assert.equal(d.spent.size,(size-1)/2);
+    assert.equal(d.capture(g,a),null);
+    g.runners.length=3;
+    assert.equal(d.capture(g,a),null);
+  }
+});
+
+test('v3: duplicate values count once per throw and analytics see unprompted choices',()=>{
+  const g=dynamic([24,21,27,21,27,50]),d=g.draft,[a]=g.runners;
+  g.supplies.held.number=5;
+  assert.deepEqual(d.options(g,a),{opportunity:true,attempt:true,choice:true});
+  assert.deepEqual(d.options(g,g.runners[5]),{opportunity:true,attempt:false,choice:true});
+  const first=d.capture(g,a);
+  assert.equal(first.members.length,2);
+  d.settle(g,a,{invitation:first},false);
+  const next=d.capture(g,a);
+  assert.notDeepEqual(next.keys,first.keys);
+  assert.equal(next.members.length,2);
 });

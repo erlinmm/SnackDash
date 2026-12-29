@@ -199,6 +199,7 @@
   // These are world-space limits, before the outer lanes leave each camera.
   const finishY=g=>[535,535,550,615,615][g.config.cityIndex]??535;
 
+  // Keep timed invitations only for replaying draft-v2 recordings.
   class Invitations {
     constructor(){
       this.invitation=null;
@@ -324,8 +325,167 @@
       return factor;
     }
   }
+  // A team belongs to the runners, not the values on their bibs. Spending
+  // one triple leaves every other combination of those runners available.
+  const teamKey=(a,b,c)=>[a.id,b.id,c.id].sort((x,y)=>x-y).join('/');
+  class DynamicDraft extends Invitations {
+    constructor(){
+      super();
+      this.spent=new Set();
+      this.targets=new Map();
+      this.guards=new Map();
+      this.limits=new Map();
+      this.live=[];
+      this.bibs=[];
+    }
+
+    // Scan at most nine active runners. Rebuild only on entry, exit, a bib
+    // change or a hit. Neither the hint nor any timer decides eligibility.
+    available(g){
+      const previous=this.live.length;
+      let count=0,changed=this.dirty;
+      for(const r of g.runners){
+        if(r.bibGone||r.number==null||!g.onScreen(r)||g.draftBibVisible?.(r)===false)continue;
+        if(r!==this.live[count]||r.number!==this.bibs[count])changed=true;
+        this.live[count]=r;
+        this.bibs[count++]=r.number;
+      }
+      if(!changed&&count===previous)return this.targets;
+      this.live.length=this.bibs.length=count;
+      this.dirty=false;
+      const targets=new Map();
+      for(const lead of this.live){
+        const center=lead.number,pairs=[],seen=new Set();
+        for(const lo of this.live){
+          if(lo.number>=center||seen.has(lo.number))continue;
+          const high=2*center-lo.number;
+          for(const hi of this.live){
+            if(hi.number!==high)continue;
+            const key=teamKey(lo,lead,hi);
+            if(this.spent.has(key))continue;
+            pairs.push({lo,hi,key});
+            seen.add(lo.number);
+            break;
+          }
+        }
+        if(!pairs.length)continue;
+        // Keep the displayed pair stable as other pairs join its midpoint.
+        const first=this.invitation?.lead===lead?this.invitation.keys[0]:null;
+        pairs.sort((a,b)=>Number(b.key===first)-Number(a.key===first)||b.lo.number-a.lo.number);
+        const members=[],keys=[];
+        for(const {lo,hi,key} of pairs.slice(0,3)){
+          members.push(lo,hi);
+          keys.push(key);
+        }
+        targets.set(lead,{lead,center,members,keys,base:multipliers[keys.length],
+          numbers:members.map(r=>r.number)});
+      }
+      this.targets=targets;
+      return targets;
+    }
+
+    // Five seconds protects the opportunity from an early exit. An expired
+    // speed limit never expires a team or restarts on an unrelated roster edit.
+    protect(g,targets){
+      if(this.protectedTargets!==targets){
+        const next=new Map();
+        const wait=Math.max(0,g.goFlash||0,g.throwing ? .88-(g.throwing.elapsed||0) : 0);
+        const duration=seconds+wait;
+        for(const q of targets.values())q.keys.forEach((key,i)=>{
+          let guard=this.guards.get(key);
+          if(!guard){
+            const group=[q.lead,q.members[2*i],q.members[2*i+1]];
+            guard={until:g.remaining-duration,limits:group.map(r=>{
+              const distance=g.draftRunway?.(r)??Math.max(0,finishY(g)-r.y);
+              return [r,distance/(duration+.2)];
+            })};
+          }
+          next.set(key,guard);
+        });
+        this.guards=next;
+        this.protectedTargets=targets;
+      }else if(g.remaining>this.nextRelease+epsilon)return;
+      this.nextRelease=-Infinity;
+      this.limits.clear();
+      for(const guard of this.guards.values()){
+        if(g.remaining<=guard.until+epsilon)continue;
+        this.nextRelease=Math.max(this.nextRelease,guard.until);
+        for(const [r,cap] of guard.limits)this.limits.set(r,Math.min(cap,this.pace(r)));
+      }
+    }
+    pace(r){return this.limits.get(r)??Infinity;}
+    current(g){
+      const q=this.invitation;
+      if(!q)return null;
+      const team=this.available(g).get(q.lead);
+      return team?.keys[0]===q.keys[0]&&team.center===q.center?team:null;
+    }
+    tick(g){
+      if(g.phase!=='playing'||g.remaining<=0)return false;
+      const targets=this.available(g);
+      this.protect(g,targets);
+      const current=this.current(g);
+      if(current){
+        current.start=this.invitation.start;
+        this.invitation=current;
+        return false;
+      }
+      this.invitation=null;
+      if(!targets.size||g.remaining>this.nextAt||g.goFlash>0||
+         g.pendingSupply||(g.throwing&&!g.throwing.hit)||g.mega?.cast)return false;
+      const supplies=g.suppliesList();
+      let chosen=null,best=-Infinity;
+      for(const q of targets.values()){
+        const {lead,center,members}=q;
+        // A near-exit runner still counts, even when a clearer hint wins.
+        const group=[lead,members[0],members[1]];
+        const clear=group.every(r=>g.runnerY(r)>65&&g.runnerY(r)<675&&
+          g.runnerX(r)>20&&g.runnerX(r)<370);
+        const score=(clear?100:0)+members.length*10+(supplies.some(s=>matches(s.number,center))?8:0)
+          -Math.min(15,(center-members[0].number)/2)-Math.max(...group.map(r=>r.y))/100
+          -Math.min(5,lead.successes*2);
+        if(score>best){chosen=q;best=score;}
+      }
+      if(!chosen)return false;
+      chosen.start=g.remaining;
+      this.invitation=chosen;
+      return true;
+    }
+    waving(r){
+      const q=this.invitation;
+      return !!q&&(r===q.members[0]||r===q.members[1]);
+    }
+    capture(g,target){
+      if(g.phase!=='playing'||g.remaining<=0||g.mega?.cast)return null;
+      return this.available(g).get(target)??null;
+    }
+    options(g,target){
+      const targets=this.available(g);
+      const attempt=g.throwing?!!g.throwing.invitation:targets.has(target);
+      const opportunity=attempt||targets.size>0;
+      const choice=opportunity&&this.live.some(r=>!targets.has(r)&&
+        r!==g.throwing?.invitation?.lead&&matches(g.supplies.held.number,r.number));
+      return {opportunity,attempt,choice};
+    }
+    settle(g,runner,shot,divisible){
+      const q=shot.invitation;
+      if(!q||q.lead!==runner||q.keys.some(key=>this.spent.has(key)))return 1;
+      // A five/seven-person hit spends each participating triple once.
+      // Any additional pair that arrives later can still use this midpoint.
+      for(const key of q.keys)this.spent.add(key);
+      this.dirty=true;
+      this.invitation=null;
+      this.nextAt=g.remaining-1.55;
+      const size=q.members.length+1,factor=q.base*(divisible?2:1);
+      this.burst={...q,at:g.remaining,size,factor,perfect:divisible,runner};
+      this.total++;this.best=Math.max(size,this.best);
+      return factor;
+    }
+  }
+
   Draft.prototype.opening=opening;
-  root.SnackDraft={version:'draft-v2',legacyVersion,Draft:Invitations,Legacy:Draft,
+  root.SnackDraft={version:'draft-v3',timedVersion:'draft-v2',legacyVersion,
+    Draft:DynamicDraft,Timed:Invitations,Legacy:Draft,
     team,opening,priorities,openingMidpoint};
 })(globalThis);
 
@@ -339,8 +499,8 @@
   document.querySelector('[data-i18n="mega.help"]').after(help);
   function translate(){
     help.textContent=zh()?
-      '破风联动 · 普通巡回赛中，看见两位跑者举手后，5 秒内用任意补给投中他们的中间数。例如 21 和 27 举手，就投 24。三人、五人、七人分别得 ×5、×20、×100。同时符合乘除配对，奖励再翻倍并更新号码。只命中中间数时保留原号码。一投多响单独计分。':
-      'Draft Link · When two runners wave in a tour race, throw any snack to the number halfway between them within 5 seconds. For 21 and 27, hit 24. Teams of 3, 5 and 7 score ×5, ×20 and ×100. A divisibility match doubles the bonus and changes the bib. Otherwise the bib stays the same. Mega Hit scores separately.';
+      '破风联动 · 普通巡回赛中，只要三人在场且号码等距，就能用任意补给投中间数。例如 21、24、27，投 24。举手只是提示，没举手也能组队。同一组三人每局只计一次，换队友可再次破风。三人、五人、七人分别得 ×5、×20、×100。同时符合乘除配对，奖励再翻倍并更新号码。只命中中间数时保留原号码。一投多响单独计分。':
+      'Draft Link · In a tour race, throw any snack at the middle of three evenly spaced bibs. For 21, 24 and 27, hit 24. Waves are hints. Any live trio can score once per race, even without a wave. Teams of 3, 5 and 7 score ×5, ×20 and ×100. A divisibility match doubles the bonus and changes the bib. Otherwise the bib stays the same. Mega Hit scores separately.';
   }
   translate();
   GameI18n.subscribe(translate);
@@ -441,7 +601,7 @@
   };
   Draft.prototype.hasWings=function(g,r){
     const b=this.activeBurst(g);
-    return !!b&&!r.bibGone&&(r===b.runner||(b.pace.has(r)&&b.members.includes(r)));
+    return !!b&&!r.bibGone&&(r===b.runner||b.members.includes(r));
   };
   Draft.prototype.drawWake=function(c,g,runners,poses,aspect,calm){
     const b=this.activeBurst(g);
@@ -481,23 +641,16 @@
   Draft.prototype.draw=function(c,g){
     const q=this.current(g),data=q||this.activeBurst(g);
     if(!data)return;
-    const color=q?mint:gold;
     c.save();c.textAlign='center';c.textBaseline='middle';
-    const left=q?Math.max(0,g.remaining-q.until):0;
-    const edge=left>0&&left<=1.5?gold:color;
     c.translate(9,74);
-    const height=q?78:61;
+    const height=q?70:61;
     box(c,0,3,139,height,12,'#061225aa');
     box(c,0,0,139,height,12,ink,'#ffffff58',1);
     if(q){
-      text(c,zh()?'找中间数':'FIND MIDDLE',52,13,12,edge,88);
-      box(c,101,5,31,17,6,edge);
-      text(c,Math.ceil(left-1e-8)+'s',116,13.5,12,ink,26);
+      text(c,zh()?'找中间数':'FIND MIDDLE',69,13,13,mint,121);
       box(c,54,24,31,25,7,'#195268');
       text(c,(zh()?'任意':'ANY')+' ×'+q.base,34,59,12,'#ffffff',56);
       text(c,(zh()?'配对':'MATCH')+' ×'+q.base*2,100,59,12,gold,68);
-      box(c,9,69,121,4,2,'#385c72');
-      box(c,9,69,Math.max(.5,121*left/5),4,2,edge);
     }else{
       const title=data.perfect?(zh()?'完美破风':'PERFECT'):(zh()?'破风':'DRAFT');
       text(c,title+'  ×'+data.factor,69,14,15,gold,126);

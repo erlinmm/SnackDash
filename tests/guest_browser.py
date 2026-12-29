@@ -71,7 +71,8 @@ def test_flow(engine, origin, secret, db):
           throw Error('draft scoring');
         for(let i=1;i<10;i++){
           const n=g.supplies.held.number;
-          a.number=n*3;b.number=n*4;
+          // Isolate multi-hit counts from any incidental new midpoints.
+          g.runners.forEach(r=>r.number=r===a?n*3:n*4);
           g.launch(a);g.tickThrow(.9);
         }
         for(let i=0;i<5;i++)g.syncHUD();

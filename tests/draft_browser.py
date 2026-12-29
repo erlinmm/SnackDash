@@ -22,18 +22,20 @@ RACE = """([level,seed])=>{
   g.advance(1.5);
   check(g.phase==='playing','start');
   g.advance(.9);
-  let opportunities=0,tries=0;
+  let opportunities=0,tries=0,unprompted=0;
   while(!g.finished){
     if(g.phase==='playing'&&!g.throwing&&!g.pendingSupply){
       g.assertReady();
       const live=g.runners.filter(r=>!r.bibGone&&g.onScreen(r));
-      const q=g.draft.current(g);
+      const hint=g.draft.current(g);
+      const q=[...g.draft.available(g).values()].find(team=>team.lead!==hint?.lead)||hint;
       let best=null;
       if(q){
         check(live.includes(q.lead)&&q.lead.number===q.center,'lost midpoint');
         const slot=g.suppliesList().findIndex(s=>GameMath.matches(s.number,q.center));
         best={slot:Math.max(slot,0),r:q.lead};
         opportunities++;
+        if(q.lead!==hint?.lead)unprompted++;
       }else{
         const r=live.find(r=>GameMath.matches(g.supplies.held.number,r.number));
         if(r)best={slot:0,r};
@@ -49,24 +51,23 @@ RACE = """([level,seed])=>{
     check(g.clock.tick<3900,'timeout');
   }
   const tape=debug.exportReplay();
-  check(tape.rulesVersion==='draft-v2','version');
+  check(tape.rulesVersion==='draft-v3','version');
   for(const fps of [30,120])check(debug.simulateReplay(tape,fps).matches,'replay '+fps);
   check(opportunities===g.draft.total,'lost throw');
-  return [level,tries,opportunities,g.draft.total,g.draft.best];
+  return [level,tries,opportunities,g.draft.total,g.draft.best,unprompted];
 }"""
 
 
 # Exercise exact race-clock boundaries and scoring without relying on random draws.
 SCENARIOS = """()=>{
   const check=(x,msg)=>{if(!x)throw Error(msg)};
-  function setup(seven=false){
+  function setup(bibs=[24,21,27,50,55,68,77]){
     levelsBtn.click();
     document.querySelectorAll('.city-stop')[0].click();
     document.querySelectorAll('.level-tile')[3].click();
     startBtn.click();
     const g=SnackDashDebug.getGame();
     g.advance(1.5);g.goFlash=0;
-    const bibs=seven?[24,21,27,18,30,15,33]:[24,21,27,50,55,77,79];
     g.runners.forEach((r,i)=>{r.y=115+42*i;r.number=bibs[i];r.baseSpeed=9});
     g.suppliesList().forEach((s,i)=>s.number=[5,3,2,10][i]);
     g.assertReady();
@@ -75,7 +76,7 @@ SCENARIOS = """()=>{
     return g;
   }
   // Inspect the transparent draft layers separately from city art and name plates.
-  // The overlay may paint the timer, never a line or ring on the road.
+  // The overlay may paint the clue, never a line or ring on the road.
   {
     const g=setup(),d=g.draft,q=d.current(g);
     const canvas=document.createElement('canvas');
@@ -106,7 +107,7 @@ SCENARIOS = """()=>{
     check(rearLayer()===empty,'wake cleared');
   }
   {
-    const g=setup(true),q=g.draft.current(g);
+    const g=setup([24,21,27,18,30,15,33]),q=g.draft.current(g);
     check(g.swapSlot(0),'bonus swap');
     check(g.selectRunner(q.lead),'seven');
     g.advance(.7);g.draw();
@@ -126,10 +127,40 @@ SCENARIOS = """()=>{
   }
   {
     const g=setup(),q=g.draft.current(g);
-    g.advance(5);
-    check(!g.draft.current(g),'expiry at five seconds');
+    g.advance(8);g.draw();
+    check(g.draft.current(g)?.lead===q.lead&&g.draft.pace(q.lead)===Infinity,'still valid after eight seconds');
+    g.selectRunner(q.lead);g.advance(1);
+    check(g.score===5&&g.draft.total===1&&!g.draft.capture(g,q.lead),'same team already served');
+    const n=g.suppliesList().findIndex(s=>GameMath.matches(s.number,24));
+    check(n>=0&&(!n||g.swapSlot(n-1)),'second supply');
     g.selectRunner(q.lead);g.advance(.7);
-    check(g.wrong===1&&!g.draft.total,'late throw');
+    check(g.correct===2&&g.draft.total===1,'repeat still works as an ordinary match');
+  }
+  {
+    const g=setup([24,21,27,30,35,40,79]),[a,,,lo,b,hi]=g.runners;
+    check(!g.draft.waving(lo)&&!g.draft.waving(hi),'hidden team');
+    check(g.swapSlot(0)&&g.selectRunner(b),'unprompted 35 with snack 3');
+    g.advance(1);
+    check(g.score===5&&b.number===35&&g.draft.total===1,'unprompted hit');
+    check(!g.draft.current(g)&&g.selectRunner(a),'second team during wing animation');
+    g.advance(.7);
+    check(g.correct===2&&g.draft.total===2,'no scoring cooldown');
+  }
+  {
+    const g=setup([24,21,27,10,13,68,55]),[a,helper,,b]=g.runners;
+    check(!g.draft.capture(g,b)&&g.swapSlot(0)&&g.selectRunner(helper),'setup throw');
+    g.advance(.6);
+    check(helper.number===7&&!g.draft.capture(g,a)&&g.draft.current(g)?.lead===b,'21 / 3 creates 7, 10, 13');
+    g.advance(.4);g.selectRunner(b);g.advance(.6);
+    check(g.draft.total===1&&g.correct===2,'created midpoint hit');
+  }
+  {
+    const g=setup(),q=g.draft.current(g);
+    q.members[0].y=900;
+    g.advance(.1);
+    check(!g.runners.includes(q.members[0])&&!g.draft.capture(g,q.lead),'exit cancels old group');
+    g.selectRunner(q.lead);g.advance(.75);
+    check(g.wrong===1&&!g.draft.total,'no ghost assist');
   }
   {
     const g=setup(),q=g.draft.current(g);
@@ -148,9 +179,9 @@ SCENARIOS = """()=>{
     g.advance(4.2);
     check(g.selectRunner(g.runners[3]),'ordinary throw');
     g.advance(.77);
-    check(g.selectRunner(q.lead)&&g.buffered?.invitation===q,'queue just before expiry');
+    check(g.selectRunner(q.lead)&&g.buffered?.invitation?.lead===q.lead,'queue during protection');
     g.advance(.75);
-    check(g.draft.total===1&&g.correct===2,'buffered throw after expiry');
+    check(g.draft.total===1&&g.correct===2,'buffered throw after protection');
   }
 }"""
 
@@ -170,11 +201,11 @@ with ThreadingHTTPServer(('127.0.0.1',0), Handler) as server, sync_playwright() 
         page.on('pageerror',lambda e:errors.append(str(e)))
         page.goto(f'http://127.0.0.1:{server.server_port}/dist/aliyun/')
         page.evaluate('guestBack.click();SnackProfile.markGuide()')
-        assert 'Draft Link' in page.text_content('#draftHelp')
+        assert 'Draft Link' in page.text_content('#draftHelp') and 'seconds' not in page.text_content('#draftHelp')
         levels=range(1,51) if os.getenv('DRAFT_ALL') else [1,13,26,37,50]
         results=[page.evaluate(RACE,[level,109+level]) for level in levels]
         page.evaluate(SCENARIOS)
         assert not errors,errors
-        assert sum(v[3] for v in results)>0
-        print(engine.name,len(results),'tour races, replays and timing checks passed, drafts',sum(v[3] for v in results))
+        assert sum(v[5] for v in results)>0
+        print(engine.name,len(results),'tour races, replays and timing checks passed, drafts',sum(v[3] for v in results),'unprompted',sum(v[5] for v in results))
         browser.close()

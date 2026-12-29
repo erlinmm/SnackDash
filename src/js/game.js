@@ -715,7 +715,7 @@
         }else r.y+=speed*dt;
         // A five-second pace group has to stay in reach even across a
         // mid-question Inferno transition. Apply the cap in track space.
-        if(this.game.draft?.invitation)r.y=Math.min(r.y,beforeY+dt*this.game.draft.pace(r));
+        if(this.game.draft?.pace)r.y=Math.min(r.y,beforeY+dt*this.game.draft.pace(r));
         const to=this.laneOffset(r,r.targetLaneIndex);
         const steering=this.game.entryScene ? .23+1.35*clamp(r.y/550,0,1) : LANE_CHANGE_RATE;
         r.lane=approach(r.lane,to,steering*dt);
@@ -850,7 +850,8 @@
     constructor(config,rules,endless=false,replaying=false,drafting=false){
       if(drafting&&!endless&&!rules.challengeId){
         const api=window.SnackDraft;
-        this.draft=drafting===api.legacyVersion?new api.Legacy():new api.Draft();
+        const Draft=drafting===api.legacyVersion?api.Legacy:drafting===api.timedVersion?api.Timed:api.Draft;
+        this.draft=new Draft();
       }
       this.replaying=replaying;
       if(rules.official && !endless){
@@ -1216,7 +1217,10 @@
       const y=this.runnerY(r)+runnerVisualOffset(r),top=y-68*size,bottom=y+56*size;
       return top<=H && bottom>=0 && x+29*size>=0 && x-29*size<=W;
     }
-    visibleMatchCount(number){return this.runners.filter(r=>this.onScreen(r)&&matches(number,r.number)).length;}
+    visibleMatchCount(number){
+      const count=this.runners.filter(r=>this.onScreen(r)&&matches(number,r.number)).length;
+      return count||this.draft?.available?.(this).size||0;
+    }
     retireExitedRunners(){
       // A selected runner is pinned only while the supply is in flight.
       // At the instant of impact they may already have left the viewport,
@@ -1290,6 +1294,9 @@
       for(const n of this.config.allowed){
         if(visible.some(bib=>matches(n,bib)))out.push(n);
       }
+      // Keep ordinary arithmetic draws whenever possible. A live midpoint
+      // makes any snack playable if every divisibility match has disappeared.
+      if(!out.length&&this.draft?.available?.(this).size)return this.config.allowed.slice();
       return out;
     }
     preferUnequal(choices){
@@ -1709,6 +1716,26 @@
       const x=runnerXAt(r,r.y,r.lane);
       const sway=this.entryScene?clamp(r.y/180,0,1):1;
       return x+Math.sin(this.sceneTime*1.7+r.seed)*r.sway*sway;
+    }
+    // Ordinary throws can still catch the last sliver of a departing head.
+    // A draft needs a readable number. Ignore transient jumps and lateral sway.
+    draftBibVisible(r,y=r.y,lane=r.lane){
+      const x=runnerXAt(r,y,lane),cy=runnerYAt(r,y,false);
+      return x>7&&x<W-7&&cy>=0&&cy<H-5;
+    }
+    draftRunway(r){
+      // Before the exit lock a runner may still move to either outer lane.
+      // After the lock, allow the rest of their own lane, including a turn
+      // already in progress. Leave headroom for the camera and runner scale.
+      const lanes=r.y<EXIT_LANE_LOCK_Y?LANES.map(l=>l+r.laneJitter):
+        [r.lane,LANES[r.targetLaneIndex]+r.laneJitter];
+      let low=r.y,high=H+150;
+      for(let i=0;i<14;i++){
+        const y=(low+high)*.5;
+        if(lanes.every(lane=>this.draftBibVisible(r,y,lane)))low=y;
+        else high=y;
+      }
+      return Math.max(.01,low-r.y);
     }
     // Screen-space tangent of the road, independent of stride and jump offsets.
     trackAngle(r){
@@ -3516,7 +3543,7 @@
     // The beta's local replay has a separate version. Ranked and legacy races
     // never opt in, including when verified in the headless server.
     const draftAPI=window.SnackDraft;
-    const drafting=draftAPI&&[draftAPI.version,draftAPI.legacyVersion].includes(tape?.rulesVersion)
+    const drafting=draftAPI&&[draftAPI.version,draftAPI.timedVersion,draftAPI.legacyVersion].includes(tape?.rulesVersion)
       ?tape.rulesVersion:false;
     const base=drafting?{...tape,rulesVersion:'medals-v1'}:tape;
     return SnackReplay.simulate(base,window.SnackBuild,(rules,opening)=>{
