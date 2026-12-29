@@ -2,10 +2,11 @@
 (function(root){
   'use strict';
   const {matches,transformRunnerNumber:change,legalBib,bibGroup}=root.GameMath;
-  const multipliers=[1,5,20,100],version='draft-v1';
+  const multipliers=[1,5,20,100],legacyVersion='draft-v1';
   function roster(g){
     return [...g.runners,...g.departing].filter(r=>!r.bibGone&&g.onScreen(r));
   }
+  // Retain the v1 rules for previously recorded local replays.
   // Each symmetric pair must be complete before the next layer is considered.
   // A previous leader can be represented by its bib or its pace board, never both.
   function team(runners,lead,center,step,board){
@@ -162,92 +163,296 @@
       return factor;
     }
   }
-  root.SnackDraft={version,Draft,team,opening,priorities};
+  // Start with a playable midpoint. Try reusing the whole lineup, then
+  // replace one or two unused bibs, preserving every city and tray check.
+  function openingMidpoint(director,numbers,supplies,seed){
+    const c=director.config, allowed=n=>legalBib(n,c)&&!c.allowed.includes(n);
+    const candidates=new Map();
+    function add(mid,step){
+      if(!Number.isInteger(mid)||!step||mid-step<2||step>Math.max(36,mid/2))return;
+      const p=[mid,mid-step,mid+step];
+      if(!p.every(allowed))return;
+      const missing=p.filter(n=>!numbers.includes(n)).length;
+      const bonus=supplies.some(s=>matches(s.number,mid));
+      const rank=missing*12+(bonus?0:7)+(step>12?4:0)+(mid>100?3:0);
+      candidates.set(p.join(),{p,rank});
+    }
+    for(const a of numbers){
+      for(const b of numbers)if(b>a){
+        add((a+b)/2,(b-a)/2);
+        add(a,b-a);add(b,b-a);
+      }
+      for(let d=1;d<=12;d++)add(a,d);
+    }
+    const list=[...candidates.values()];
+    if(!list.length)return null;
+    const offset=seed%list.length;
+    const order=list.slice(offset).concat(list.slice(0,offset)).sort((a,b)=>a.rank-b.rank);
+    for(const {p} of order)if(place(director,numbers,supplies,p)){
+      director.recentBibs=numbers.slice();
+      return p;
+    }
+    return null;
+  }
+
+  const seconds=5,epsilon=1e-8;
+  // These are world-space limits, before the outer lanes leave each camera.
+  const finishY=g=>[535,535,550,615,615][g.config.cityIndex]??535;
+
+  class Invitations {
+    constructor(){
+      this.invitation=null;
+      this.total=0;
+      this.best=0;
+      this.nextAt=Infinity;
+      this.burst=null;
+    }
+    opening(director,numbers,supplies,seed){
+      this.first=openingMidpoint(director,numbers,supplies,seed);
+    }
+    stage(runners){
+      if(!this.first)return;
+      // Only before countdown. Give the first puzzle enough road ahead.
+      const slots=runners.slice().sort((a,b)=>a.y-b.y);
+      const front=slots.slice(0,3);
+      for(const number of this.first){
+        if(front.some(r=>r.number===number))continue;
+        const a=runners.find(r=>r.number===number);
+        const b=front.find(r=>!this.first.includes(r.number));
+        if(!a||!b)continue;
+        a.number=a.spawnNumber=b.number;b.number=b.spawnNumber=number;
+      }
+    }
+    plan(g,others){
+      // Weights are advisory. NumberDirector still enforces the original
+      // number pool, difficulty, tray coverage and repetition constraints.
+      const active=others.filter(r=>!r.bibGone&&r.y<finishY(g)-45&&!r.drafted);
+      const wanted=new Map(),supplies=g.suppliesList();
+      function prefer(n,d,mid){
+        if(d<=0 || !Number.isInteger(n) || !legalBib(n,g.config))return;
+        const rank=(d<=12?7:d<=30?4:1)+(supplies.some(s=>matches(s.number,mid))?3:0);
+        wanted.set(n,Math.max(rank,wanted.get(n)||0));
+      }
+      for(const a of active)for(const b of active)if(b.number>a.number){
+        const x=a.number,y=b.number;
+        prefer((x+y)/2,(y-x)/2,(x+y)/2);
+        prefer(2*x-y,y-x,x);
+        prefer(2*y-x,y-x,y);
+      }
+      return wanted;
+    }
+    current(g){
+      const q=this.invitation;
+      return q&&g.remaining>q.until+epsilon?q:null;
+    }
+    tick(g){
+      if(this.invitation&&!this.current(g)){
+        this.invitation=null;
+        this.nextAt=g.remaining-1;
+      }
+      if(this.invitation||g.remaining>this.nextAt||g.remaining<seconds+.1||
+         g.goFlash>0||g.pendingSupply||g.throwing||g.mega?.cast||g.phase!=='playing')return false;
+      this.nextAt=g.remaining-.16;
+      const end=finishY(g);
+      const live=g.runners.filter(r=>!r.bibGone&&r.y<end-48&&g.onScreen(r)&&
+        g.runnerY(r)>65&&g.runnerX(r)>22&&g.runnerX(r)<368);
+      const supplies=g.suppliesList();
+      let chosen=null,best=-Infinity;
+      for(const lead of live){
+        const center=lead.number,pairs=[];
+        const used=new Set();
+        for(const lo of live){
+          if(lo.number>=center||lo.drafted||used.has(lo.number))continue;
+          const hi=live.find(r=>!r.drafted&&r.number===2*center-lo.number);
+          if(!hi)continue;
+          used.add(lo.number);
+          pairs.push([lo,hi]);
+        }
+        if(!pairs.length)continue;
+        pairs.sort((a,b)=>b[0].number-a[0].number);
+        const members=pairs.slice(0,3).flat();
+        const step=center-members[0].number;
+        const score=members.length*10+(supplies.some(s=>matches(s.number,center))?8:0)
+          -Math.min(15,step/2)-Math.max(...members.map(r=>r.y),lead.y)/100
+          -(this.last===center?12:0)-Math.min(5,lead.successes*2);
+        if(score>best){chosen={lead,center,members};best=score;}
+      }
+      if(!chosen)return false;
+      const {lead,center,members}=chosen;
+      const runners=[lead,...members];
+      // Record the invitation once. No replacement, supply swap or passing
+      // helper may rewrite the question while the player is solving it.
+      this.invitation={start:g.remaining,until:g.remaining-seconds,lead,center,members,
+        numbers:members.map(r=>r.number),base:multipliers[members.length/2],
+        pace:new Map(runners.map(r=>[r,(end-r.y)/(seconds+.2)]))};
+      this.last=center;
+      return true;
+    }
+    pace(r){
+      return this.invitation?.pace.get(r)??Infinity;
+    }
+    waving(r){
+      const q=this.invitation;
+      return !!q&&r!==q.lead&&q.pace.has(r);
+    }
+    capture(g,target){
+      const q=this.current(g);
+      return q&&target.number===q.center&&!target.bibGone&&g.onScreen(target)?q:null;
+    }
+    options(g,target){
+      const q=g.throwing?.invitation||this.current(g);
+      const choice=!!q&&roster(g).some(r=>r.number!==q.center&&matches(g.supplies.held.number,r.number));
+      return {opportunity:!!q,attempt:!!q&&target.number===q.center,choice};
+    }
+    settle(g,runner,shot,divisible){
+      runner.drafted=false;
+      // A directly served helper can leave. Its original contribution stays
+      // on the sign until the end of this invitation.
+      this.invitation?.pace.delete(runner);
+      const q=shot.invitation;
+      if(!q){
+        if(shot.mega&&this.invitation?.lead===runner)this.invitation=null;
+        return 1;
+      }
+      this.invitation=null;
+      this.nextAt=g.remaining-1.7;
+      const size=q.members.length+1;
+      const factor=q.base*(divisible?2:1);
+      for(const r of q.members)if(q.pace.has(r))r.drafted=true;
+      this.burst={...q,at:g.remaining,size,factor,perfect:divisible,runner};
+      this.total++;this.best=Math.max(size,this.best);
+      return factor;
+    }
+  }
+  Draft.prototype.opening=opening;
+  root.SnackDraft={version:'draft-v2',legacyVersion,Draft:Invitations,Legacy:Draft,
+    team,opening,priorities,openingMidpoint};
 })(globalThis);
 
-// Small trackside pace clock below the supply tray. Keep the flight path and bibs clear.
+
 (function(root){
-  'use strict';
   if(!root.document)return;
+  const {Draft}=root.SnackDraft;
   const zh=()=>GameI18n.locale()==='zh-Hans';
   const help=document.createElement('p');
   help.id='draftHelp';
   document.querySelector('[data-i18n="mega.help"]').after(help);
   function translate(){
     help.textContent=zh()?
-      '破风联动 · 普通巡回赛中，投 3 给 72 号，得到 24。若有 21 和 27（24 ± 3），三人一起破风，得分 ×5。再集齐 18 和 30（±6）得 ×20，再加 15 和 33（±9）得 ×100。不能跳层。配速牌保留上一次命中后的号码 4 秒，跑者离场也能助攻。同一人只算一次，助攻后需再次直接命中才能再助攻。一投多响不触发破风。':
-      'Draft Link · In an ordinary tour race, throw 3 to 72 to make 24. Pair 21 and 27 (24 ± 3) to score ×5. Add 18 and 30 (±6) for ×20, then 15 and 33 (±9) for ×100. Complete each pair in order. Your last result stays on the pace board for 4 seconds, even if the runner leaves. Each runner counts once and needs another direct hit to assist again. Mega Hit does not trigger a draft.';
+      '破风联动 · 普通巡回赛中，看见两位跑者举手后，5 秒内用任意补给投中他们的中间数。例如 21 和 27 举手，就投 24。三人、五人、七人分别得 ×5、×20、×100。同时符合乘除配对，奖励再翻倍并更新号码。只命中中间数时保留原号码。一投多响单独计分。':
+      'Draft Link · When two runners wave in a tour race, throw any snack to the number halfway between them within 5 seconds. For 21 and 27, hit 24. Teams of 3, 5 and 7 score ×5, ×20 and ×100. A divisibility match doubles the bonus and changes the bib. Otherwise the bib stays the same. Mega Hit scores separately.';
   }
   translate();
   GameI18n.subscribe(translate);
-  const {Draft}=root.SnackDraft;
   Draft.prototype.summary=function(){
     return zh()?'破风 '+this.total+' 次 · 最多 '+this.best+' 人':'Drafts '+this.total+' · Best team '+this.best;
   };
-  const aqua='#70ffe0',gold='#ffdc6d',ink='#102946';
-  function plate(c,x,y,w,h,edge){
+  Draft.prototype.equation=function(q){return q.numbers[0]+' · '+q.center+' · '+q.numbers[1];};
+  const ink='#09253b',mint='#52ffdc',gold='#ffdc5f';
+  function box(c,x,y,w,h,r,fill,edge,line=1){
     c.beginPath();
-    if(c.roundRect)c.roundRect(x,y,w,h,9);else c.rect(x,y,w,h);
-    c.fillStyle=ink;c.fill();c.lineWidth=2;c.strokeStyle=edge;c.stroke();
+    if(c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h);
+    if(fill){c.fillStyle=fill;c.fill()}
+    if(edge){c.lineWidth=line;c.strokeStyle=edge;c.stroke()}
   }
-  function label(c,value,x,y,size,color,width){
+  function text(c,value,x,y,size,color,width){
     c.font='900 '+size+'px system-ui,sans-serif';c.fillStyle=color;c.fillText(value,x,y,width);
   }
-  function trail(c,a,b,t,layer,calm){
-    const bend=(layer%2?1:-1)*Math.min(48,Math.abs(a.y-b.y)*.24+14);
-    const mx=(a.x+b.x)/2+bend,my=(a.y+b.y)/2-16;
-    c.beginPath();c.moveTo(a.x,a.y);c.quadraticCurveTo(mx,my,b.x,b.y);
-    c.strokeStyle='#0c4859';c.lineWidth=5;c.stroke();
-    c.strokeStyle=layer<2?aqua:gold;c.lineWidth=2.5;c.stroke();
+  // A foam race glove swivels around the cuff of the raised forearm.
+  // All paths are shared by every costume and camera.
+  const glove=new Path2D('M-6 1 Q-12 -3 -14 -10 Q-14 -14 -11 -13 L-7 -9 L-9 -20 Q-9 -24 -6 -23 L-4 -14 L-4 -25 Q-2 -28 0 -25 L1 -15 L2 -24 Q5 -27 6 -23 L6 -14 L8 -20 Q12 -22 12 -17 L10 -7 Q10 -2 6 1 Z');
+  root.SnackDraft.drawGlove=function(c,p,calm){
+    const {age,side}=p.wave,s=p.scale;
+    c.save();
+    c.translate(p.x+side*24*s,p.y-(side>0?39:42)*s);
+    c.scale(-side*Math.max(.76,s),Math.max(.76,s));
+    c.rotate(-.38+(calm?0:.39*Math.sin(age*10)));
+    c.lineJoin='round';c.lineCap='round';
+    c.lineWidth=4.4;c.strokeStyle=ink;c.stroke(glove);
+    c.fillStyle=gold;c.fill(glove);
+    c.strokeStyle='#fffabc';c.lineWidth=1.4;c.stroke(glove);
+    box(c,-7,-2,14,6,2,mint,ink,2);
+    c.beginPath();c.moveTo(-3,-6);c.quadraticCurveTo(0,-10,5,-8);
+    c.lineWidth=1.7;c.strokeStyle='#9c5312';c.stroke();
+    c.beginPath();c.moveTo(-17,-19);c.lineTo(-22,-23);c.moveTo(-13,-26);c.lineTo(-16,-32);
+    c.lineWidth=5;c.strokeStyle=ink;c.stroke();c.lineWidth=2.5;c.strokeStyle=mint;c.stroke();
+    c.restore();
+  };
+  function stream(c,a,b,t,color,calm){
+    const cx=(a.x+b.x)/2+Math.max(-42,Math.min(42,(a.y-b.y)*.30));
+    const cy=(a.y+b.y)/2+12;
+    c.beginPath();c.moveTo(a.x,a.y);c.quadraticCurveTo(cx,cy,b.x,b.y);
+    c.lineWidth=5.5;c.strokeStyle='#072a4399';c.stroke();
+    c.lineWidth=2.6;c.strokeStyle=color;c.stroke();
     if(!calm){
-      c.setLineDash([8,20]);c.lineDashOffset=-t*100;
-      c.strokeStyle='#ffffff';c.lineWidth=3;c.stroke();c.setLineDash([]);
+      c.setLineDash([9,17]);c.lineDashOffset=-t*69;
+      c.lineWidth=2.2;c.strokeStyle='white';c.stroke();c.setLineDash([]);
     }
-    c.beginPath();c.ellipse(b.x,b.y,18,6,0,0,Math.PI*2);c.stroke();
   }
   Draft.prototype.draw=function(c,g,calm,scale,offset,plateFor){
-    const board=this.current(g),burst=this.burst,age=burst?burst.at-g.remaining:Infinity;
-    const intro=!this.board&&g.remaining>54&&g.goFlash<=0;
-    if(!board&&!intro)return;
+    const q=this.current(g),result=this.burst;
+    const show=result&&result.at-g.remaining<1.55;
+    if(!q&&!show)return;
+    const data=q||result,age=(q?q.start:data.at)-g.remaining;
+    const pulse=calm ? .55 : (1+Math.sin(age*8))*.5;
+    const color=q?mint:gold;
+    const valid=r=>g.runners.includes(r)&&g.onScreen(r)&&!r.bibGone;
+    const feet=r=>({x:g.runnerX(r),y:g.runnerY(r)+offset(r)+42*scale(r)});
+    const plate=plateFor||(r=>({cx:g.runnerX(r),cy:r.y+offset(r)-3*scale(r),
+      width:60*scale(r)*r.look.width,height:30*scale(r)}));
     c.save();c.textAlign='center';c.textBaseline='middle';c.lineCap='round';
-    if(intro){
-      plate(c,12,95,111,29,aqua);
-      label(c,(zh()?'破风  结果 ±':'Draft  ±')+g.supplies.held.number,67,109,14,aqua,99);
-      c.restore();return;
+    // Cut every number out of the animated wind, including unrelated runners.
+    c.save();c.beginPath();c.rect(0,0,390,700);
+    for(const r of g.runners){
+      const b=plate(r);
+      if(b)c.rect(b.cx-b.width/2-1,b.cy-b.height/2-1,b.width+2,b.height+2);
     }
-    const show=age<1.48;
-    if(show){
-      const foot=r=>r.ghost?{x:108,y:130}:
-        {x:g.runnerX(r),y:g.runnerY(r)+offset(r)+42*scale(r)};
-      const a=foot(burst.runner);
-      c.save();c.globalAlpha=Math.min(.94,(1.48-age)*4);
-      // Let the slipstream pass behind the number plates.
-      c.beginPath();c.rect(0,0,390,700);
-      for(const r of g.runners){
-        const b=plateFor?.(r);
-        if(b)c.rect(b.cx-b.width/2-2,b.cy-b.height/2-2,b.width+4,b.height+4);
+    c.clip('evenodd');
+    for(let i=0;i<data.members.length;i+=2){
+      const a=data.members[i],b=data.members[i+1];
+      if(q){
+        if(q.pace.has(a)&&q.pace.has(b)&&valid(a)&&valid(b))
+          stream(c,feet(a),feet(b),age,color,calm);
+      }else if(valid(data.runner)){
+        for(const helper of [a,b])if(valid(helper))stream(c,feet(data.runner),feet(helper),age,color,calm);
       }
-      c.clip('evenodd');
-      burst.members.forEach((r,i)=>{
-        if(!calm&&age<Math.floor(i/2)*.09)return;
-        trail(c,a,foot(r),age,i,calm);
-      });
-      c.restore();
     }
-    const left=g.remaining-board.until;
-    c.translate(0,17);
-    plate(c,12,78,110,show?79:43,show?gold:aqua);
-    label(c,zh()?'配速':'PACE',34,96,12,aqua,34);
-    label(c,board.number,72,96,23,'white',40);
-    label(c,Math.ceil(left)+'s',106,96,12,gold,23);
-    c.fillStyle='#38516a';c.fillRect(21,111,92,4);
-    c.fillStyle=left<1?gold:aqua;c.fillRect(21,111,92*left/4,4);
-    if(show){
-      label(c,(zh()?burst.size+' 人破风':'Draft '+burst.size)+' ×'+burst.factor,67,129,14,gold,102);
-      const pair=Math.min(burst.members.length/2-1,Math.floor(age/.4))*2;
-      const [lo,hi]=burst.members.slice(pair,pair+2);
-      label(c,lo.number+' · '+burst.center+' · '+hi.number,67,145,12,'white',100);
+    for(const r of data.members){
+      if(!valid(r)||(q&&!q.pace.has(r)))continue;
+      const {x,y}=feet(r),rad=Math.max(14,scale(r)*21)+pulse*3;
+      c.beginPath();c.ellipse(x,y,rad,rad*.28,0,0,Math.PI*2);
+      c.lineWidth=5.5;c.strokeStyle=ink;c.stroke();
+      c.lineWidth=3;c.strokeStyle=color;c.stroke();
+      const b=plate(r);
+      if(!b)continue;
+      const pad=3+pulse*1.8;
+      const ring=(edge,w)=>box(c,b.cx-b.width/2-pad,b.cy-b.height/2-pad,
+        b.width+pad*2,b.height+pad*2,5,null,edge,w);
+      ring(ink,6);ring(color,3.4);
     }
+    c.restore();
+    const left=q?Math.max(0,g.remaining-q.until):0;
+    const edge=left>0&&left<=1.5?gold:color;
+    c.translate(9,74);
+    const height=q?78:61;
+    box(c,0,3,139,height,12,'#061225aa');
+    box(c,0,0,139,height,12,ink,edge,2.3);
+    if(q){
+      text(c,zh()?'找中间数':'FIND MIDDLE',52,13,12,edge,88);
+      box(c,101,5,31,17,6,edge);
+      text(c,Math.ceil(left-1e-8)+'s',116,13.5,12,ink,26);
+      box(c,54,24,31,25,7,'#195268',mint,1.2);
+      text(c,(zh()?'任意':'ANY')+' ×'+q.base,34,59,12,'#ffffff',56);
+      text(c,(zh()?'配对':'MATCH')+' ×'+q.base*2,100,59,12,gold,68);
+      box(c,9,69,121,4,2,'#385c72');
+      box(c,9,69,Math.max(.5,121*left/5),4,2,edge);
+    }else{
+      const title=data.perfect?(zh()?'完美破风':'PERFECT'):(zh()?'破风':'DRAFT');
+      text(c,title+'  ×'+data.factor,69,14,15,gold,126);
+    }
+    text(c,data.numbers[0],29,37,21,'white',43);
+    text(c,q?'?':data.center,69,37,22,q?mint:gold,q?24:39);
+    text(c,data.numbers[1],110,37,21,'white',43);
     c.restore();
   };
 })(globalThis);

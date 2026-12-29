@@ -21,21 +21,25 @@ RACE = """([level,seed])=>{
   check(g.config.level===level&&g.draft&&g.rules.official,'setup');
   g.advance(1.5);
   check(g.phase==='playing','start');
+  g.advance(.9);
   let opportunities=0,tries=0;
   while(!g.finished){
     if(g.phase==='playing'&&!g.throwing&&!g.pendingSupply){
       g.assertReady();
       const live=g.runners.filter(r=>!r.bibGone&&g.onScreen(r));
+      const q=g.draft.current(g);
       let best=null;
-      for(const [slot,s] of g.suppliesList().entries())for(const r of live){
-        if(!GameMath.matches(s.number,r.number))continue;
-        const center=GameMath.transformRunnerNumber(r.number,s.number);
-        const count=SnackDraft.team(live,r,center,s.number,g.draft.current(g)).length;
-        if(!best||count>best.count)best={slot,r,count};
+      if(q){
+        check(live.includes(q.lead)&&q.lead.number===q.center,'lost midpoint');
+        const slot=g.suppliesList().findIndex(s=>GameMath.matches(s.number,q.center));
+        best={slot:Math.max(slot,0),r:q.lead};
+        opportunities++;
+      }else{
+        const r=live.find(r=>GameMath.matches(g.supplies.held.number,r.number));
+        if(r)best={slot:0,r};
       }
       if(best){
         if(best.slot)check(g.swapSlot(best.slot-1),'swap');
-        if(best.count)opportunities++;
         check(g.selectRunner(best.r),'throw');
         tries++;
       }
@@ -45,33 +49,78 @@ RACE = """([level,seed])=>{
     check(g.clock.tick<3900,'timeout');
   }
   const tape=debug.exportReplay();
-  check(tape.rulesVersion==='draft-v1','version');
-  check(debug.simulateReplay(tape,30).matches,'replay');
+  check(tape.rulesVersion==='draft-v2','version');
+  for(const fps of [30,120])check(debug.simulateReplay(tape,fps).matches,'replay '+fps);
+  check(opportunities===g.draft.total,'lost throw');
   return [level,tries,opportunities,g.draft.total,g.draft.best];
 }"""
 
 
-# Exercise the rare full team in a real game, without relying on the random draw.
-SEVEN = """()=>{
-  levelsBtn.click();
-  document.querySelectorAll('.city-stop')[0].click();
-  document.querySelectorAll('.level-tile')[3].click();
-  startBtn.click();
-  const g=SnackDashDebug.getGame();
-  g.advance(1.5);
-  const index=g.supplies.queue.findIndex(s=>s.number===3);
-  if(index>=0)g.swapSlot(index);
-  else g.supplies.held.number=3;
-  const bibs=[72,21,27,18,30,15,33];
-  g.runners.forEach((r,i)=>r.number=bibs[i]);
-  g.selectRunner(g.runners[0]);g.advance(.7);
-  g.draw();
-  if(g.draft.best!==7||g.score!==100||g.combo!==1||g.correct!==1||
-     g.runners.some((r,i)=>r.number!==(i?bibs[i]:24)))throw Error('seven-runner team');
-  g.pause();g.advance(8);g.pause();
-  if(!g.draft.current(g))throw Error('board elapsed during pause');
-  g.advance(4);
-  if(g.draft.current(g))throw Error('expired board');
+# Exercise exact race-clock boundaries and scoring without relying on random draws.
+SCENARIOS = """()=>{
+  const check=(x,msg)=>{if(!x)throw Error(msg)};
+  function setup(seven=false){
+    levelsBtn.click();
+    document.querySelectorAll('.city-stop')[0].click();
+    document.querySelectorAll('.level-tile')[3].click();
+    startBtn.click();
+    const g=SnackDashDebug.getGame();
+    g.advance(1.5);g.goFlash=0;
+    const bibs=seven?[24,21,27,18,30,15,33]:[24,21,27,50,55,77,79];
+    g.runners.forEach((r,i)=>{r.y=115+42*i;r.number=bibs[i];r.baseSpeed=9});
+    g.suppliesList().forEach((s,i)=>s.number=[5,3,2,10][i]);
+    g.assertReady();
+    check(g.draft.tick(g)&&g.draft.current(g).center===24,'fixture');
+    g.draw();
+    return g;
+  }
+  {
+    const g=setup(true),q=g.draft.current(g);
+    check(g.swapSlot(0),'bonus swap');
+    check(g.selectRunner(q.lead),'seven');
+    g.advance(.7);g.draw();
+    check(g.draft.best===7&&g.score===200&&g.combo===1&&g.correct===1&&
+      q.lead.number===8&&q.members.every((r,i)=>r.number===q.numbers[i]),'perfect seven');
+  }
+  {
+    const g=setup(),q=g.draft.current(g);
+    g.pause();g.advance(8);g.pause();
+    check(q.start===g.remaining,'paused timer');
+    g.advance(299/60);
+    check(g.draft.current(g)===q,'last active frame');
+    check(g.selectRunner(q.lead),'last throw');
+    g.advance(.7);g.draw();
+    check(g.draft.best===3&&g.score===5&&g.combo===1&&g.correct===1&&
+      !g.wrong&&q.lead.number===24,'midpoint only, late impact');
+  }
+  {
+    const g=setup(),q=g.draft.current(g);
+    g.advance(5);
+    check(!g.draft.current(g),'expiry at five seconds');
+    g.selectRunner(q.lead);g.advance(.7);
+    check(g.wrong===1&&!g.draft.total,'late throw');
+  }
+  {
+    const g=setup(),q=g.draft.current(g);
+    g.inferno=g.fever=true;g.combo=10;
+    for(const r of [q.lead,...q.members]){r.successes=4;r.baseSpeed=85}
+    g.advance(299/60);g.draw();
+    for(const r of [q.lead,...q.members]){
+      check(g.runners.includes(r)&&!r.bibGone&&g.onScreen(r),'Inferno left early');
+    }
+    check(g.selectRunner(q.lead),'Inferno input');
+    g.advance(.7);
+    check(g.draft.total===1&&g.combo===11,'Inferno scoring');
+  }
+  {
+    const g=setup(),q=g.draft.current(g);
+    g.advance(4.2);
+    check(g.selectRunner(g.runners[3]),'ordinary throw');
+    g.advance(.77);
+    check(g.selectRunner(q.lead)&&g.buffered?.invitation===q,'queue just before expiry');
+    g.advance(.75);
+    check(g.draft.total===1&&g.correct===2,'buffered throw after expiry');
+  }
 }"""
 
 
@@ -93,8 +142,8 @@ with ThreadingHTTPServer(('127.0.0.1',0), Handler) as server, sync_playwright() 
         assert 'Draft Link' in page.text_content('#draftHelp')
         levels=range(1,51) if os.getenv('DRAFT_ALL') else [1,13,26,37,50]
         results=[page.evaluate(RACE,[level,109+level]) for level in levels]
-        page.evaluate(SEVEN)
+        page.evaluate(SCENARIOS)
         assert not errors,errors
         assert sum(v[3] for v in results)>0
-        print(engine.name,'tour draft and replay passed',results)
+        print(engine.name,len(results),'tour races, replays and timing checks passed, drafts',sum(v[3] for v in results))
         browser.close()

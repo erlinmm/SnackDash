@@ -155,9 +155,11 @@
   function launch(game,target){
     if(run?.mode!=='tour'||game!==run.game)return;
     // The supply and bib can change by impact time. Freeze the actual launch options.
+    const question=game.throwing?.invitation||game.draft?.current(game);
     let repeat=false,fresh=false;
     for(const r of [...game.runners,...game.departing]){
-      if(!game.onScreen(r)||!GameMath.matches(game.supplies.held.number,r.number))continue;
+      if(!game.onScreen(r)||r.bibGone)continue;
+      if(r.number!==question?.center&&!GameMath.matches(game.supplies.held.number,r.number))continue;
       if(r.successes>0)repeat=true;
       else fresh=true;
     }
@@ -171,7 +173,7 @@
     if(mega||!run.pending)return;
     feature('multi_hit',{...run.pending,trigger:yes});
     if(run.draft){
-      // A pair can form after release. Count that link without inventing a free choice.
+      // Count each resolved throw once, even if an invitation expired in flight.
       const trigger=outcome.draftFactor>1;
       const decision=trigger&&!run.draft.attempt?{opportunity:true,attempt:true}:run.draft;
       feature('draft_link',{...decision,trigger});

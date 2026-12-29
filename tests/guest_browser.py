@@ -63,9 +63,11 @@ def test_flow(engine, origin, secret, db):
         const g=SnackDashDebug.getGame();
         const [a,b]=g.runners.filter(r=>g.onScreen(r)&&!r.bibGone);
         if(g.supplies.held.number!==2)g.swapSlot(g.supplies.queue.findIndex(s=>s.number===2));
-        g.runners.forEach((r,i)=>r.number=[18,40,7,11,30,45][i]);
+        g.draft=new SnackDraft.Draft();g.goFlash=0;
+        g.runners.forEach((r,i)=>{r.y=130+i*53;r.number=[18,40,16,20,73,45][i]});
+        if(!g.draft.tick(g)||g.draft.current(g).lead!==a)throw Error('draft setup');
         g.launch(a);g.tickThrow(.9);
-        if(g.score!==5||g.combo!==1||g.correct!==1||a.number!==9||g.draft.best!==3)
+        if(g.score!==10||g.combo!==1||g.correct!==1||a.number!==9||g.draft.best!==3)
           throw Error('draft scoring');
         for(let i=1;i<10;i++){
           const n=g.supplies.held.number;

@@ -646,11 +646,12 @@
     }
     speed(r){
       const pace=this.racePace(r);
-      return this.game.entryScene?pace*this.game.entryScene.depthRate(r.y,r.lane):pace;
+      const speed=this.game.entryScene?pace*this.game.entryScene.depthRate(r.y,r.lane):pace;
+      return Math.min(speed,this.game.draft?.pace?.(r)??Infinity);
     }
     laneOffset(r,index){return LANES[index]+r.laneJitter;}
     // Choose the least crowded future path while avoiding rapid lane changes.
-    // There is no blocking logic: a runner ALWAYS advances at full speed.
+    // Traffic never blocks a runner. Only an active draft can set team pace.
     laneCost(r,index){
       const ownSpeed=this.speed(r),targetLane=this.laneOffset(r,index);
       let cost=Math.abs(targetLane-r.lane)*.45;
@@ -712,6 +713,9 @@
           const rate=this.game.entryScene.depthRate(r.y,r.lane);
           r.y+=speed*dt*this.game.entryScene.depthRate(r.y+speed*rate*dt*.5,r.lane);
         }else r.y+=speed*dt;
+        // A five-second pace group has to stay in reach even across a
+        // mid-question Inferno transition. Apply the cap in track space.
+        if(this.game.draft?.invitation)r.y=Math.min(r.y,beforeY+dt*this.game.draft.pace(r));
         const to=this.laneOffset(r,r.targetLaneIndex);
         const steering=this.game.entryScene ? .23+1.35*clamp(r.y/550,0,1) : LANE_CHANGE_RATE;
         r.lane=approach(r.lane,to,steering*dt);
@@ -844,7 +848,10 @@
 
   class Marathon {
     constructor(config,rules,endless=false,replaying=false,drafting=false){
-      if(drafting&&!endless&&!rules.challengeId)this.draft=new window.SnackDraft.Draft();
+      if(drafting&&!endless&&!rules.challengeId){
+        const api=window.SnackDraft;
+        this.draft=drafting===api.legacyVersion?new api.Legacy():new api.Draft();
+      }
       this.replaying=replaying;
       if(rules.official && !endless){
         this.clock=new SnackReplay.Clock();
@@ -860,7 +867,7 @@
       this.reactionRng=seededRandom((seed^0x9e3779b9)>>>0);
       const {numbers,held}=this.director.createLineup();
       this.supplies=this.director.createSupplies(numbers,held);
-      if(this.draft)window.SnackDraft.opening(this.director,numbers,this.suppliesList(),seed);
+      this.draft?.opening(this.director,numbers,this.suppliesList(),seed);
       this.runners=[];this.departing=[];this.nextId=1;this.score=0;this.correct=0;this.wrong=0;
       // Debug only seeds the opening streak. Hits and misses follow normal rules.
       this.combo=rules.debug&&!endless?Number($('debugModeSelect').value):0;
@@ -876,6 +883,7 @@
       this.goFlash=0;this.celebrationTime=0;this.resultsShown=false;this.fanfarePlayed=false;
       this.lastCheck=0;this.cheerFlash=0;this.emergencyRefills=0;
       this.populate(numbers);
+      this.draft?.stage?.(this.runners);
       if(!replaying)tokyo.prepare(config.cityIndex);
       if([2,3,4].includes(config.cityIndex)){
         this.entryScene=config.cityIndex===2?tokyo.london:config.cityIndex===4?tokyo.amsterdam:tokyo.berlin;
@@ -1177,6 +1185,10 @@
         if(this.remaining<1e-9)this.remaining=0;
         this.tickRunners(dt);
         this.tickThrow(dt);
+        if(this.draft?.tick?.(this)&&!this.replaying){
+          audio.tone(1650,.105,.045,'sine');
+          audio.tone(2050,.16,.036,'sine',.085);
+        }
         if(this.goFlash>0)this.goFlash-=dt;
         if(this.cheerFlash>0)this.cheerFlash-=dt;
         if(this.feverImpact>0)this.feverImpact=Math.max(0,this.feverImpact-dt);
@@ -1364,7 +1376,7 @@
       const top=eligible.filter(x=>x.covers>=Math.max(1,bestCover-1));
       // Break ties randomly to avoid reintroducing a fixed favourite number.
       const chosen=top[Math.floor(this.random()*top.length)].number;
-      const victim=this.runners.filter(r=>r.id!==this.throwing?.runnerId)
+      const victim=this.runners.filter(r=>r.id!==this.throwing?.runnerId&&r!==this.draft?.invitation?.lead)
         .sort((a,b)=>b.y-a.y)[0];
       if(!victim)return false;
       const snapshot=this.runners.slice();
@@ -1477,7 +1489,7 @@
         t.hit=true;
         const runner=this.runners.find(r=>r.id===t.runnerId) || this.departing.find(r=>r.id===t.runnerId);
         if(!runner)throw Error('Throw target disappeared during flight');
-        const yes=matches(t.supply.number,t.bib??runner.number);
+        const yes=!!t.invitation||matches(t.supply.number,t.bib??runner.number);
         if(this.endless&&!yes){
           this.endRun({snack:t.supply.number,bib:t.bib});
           return;
@@ -1509,10 +1521,15 @@
       this.crowdCue={at:this.sceneTime,hit:yes,x:fxX,y:fxY};
       const previousMode=this.inferno?'inferno':this.fever?'fever':'normal';
       const outcome=resolveHit(this.combo,this.fever,runner.successes,yes);
-      const transformed=yes?transformRunnerNumber(t.bib??runner.number,t.supply.number):null;
+      const bib=t.bib??runner.number;
+      const arithmetic=yes&&matches(t.supply.number,bib);
+      const transformed=arithmetic?transformRunnerNumber(bib,t.supply.number):bib;
       if(this.draft&&yes){
         // Only ordinary throws assemble a team. A volley must not reuse a stale board.
-        if(t.mega){
+        if(this.draft.settle){
+          outcome.draftFactor=this.draft.settle(this,runner,t,arithmetic);
+          outcome.delta*=outcome.draftFactor;
+        }else if(t.mega){
           this.draft.board=null;
           runner.drafted=false;
         }else{
@@ -1529,8 +1546,7 @@
       if(yes){
         const oldRunnerNumber=t.bib??runner.number;
         runner.successes++;this.correct++;
-        // This rule is unconditional on a successful match: the old code
-        // silently rolled the bib back when the future lineup was awkward.
+        // Only a legal arithmetic match changes a bib. A midpoint alone keeps it.
         runner.number=transformed;
         // A runner keeps their own path even when another runner was served between hits.
         const path=[...(runner.catchPath||[oldRunnerNumber]),runner.number].slice(-3);
@@ -1541,7 +1557,7 @@
           this.highlight={path,repeat,delta:outcome.delta,factor:outcome.runnerMultiplier,
             comboPoints:outcome.comboPoints,draftFactor:outcome.draftFactor};
         }
-        this.learning.recordHit(t.supply.number,oldRunnerNumber,runner.number,true);
+        if(arithmetic)this.learning.recordHit(t.supply.number,oldRunnerNumber,runner.number,true);
         this.director.dynamicMode=true;
         // A successful supply can produce 3×–10× speed: immediately
         // replan every fast runner before the next movement frame.
@@ -1581,7 +1597,7 @@
           this.popEffect({kind:'hitBurst',x:fxX,y:fxY-10,tier,
             mode:this.inferno?'inferno':this.fever?'fever':'normal',
             life:tier===3?.55:.43});
-        const transformText=oldRunnerNumber>t.supply.number ? `${oldRunnerNumber} ÷ ${t.supply.number} = ${runner.number}` : `${oldRunnerNumber} × ${t.supply.number} = ${runner.number}`;
+        const transformText=!arithmetic?this.draft.equation(t.invitation):oldRunnerNumber>t.supply.number ? `${oldRunnerNumber} ÷ ${t.supply.number} = ${runner.number}` : `${oldRunnerNumber} × ${t.supply.number} = ${runner.number}`;
         if(outcome.draftFactor>1){
           updateMatchHint(transformText+' · ×'+outcome.draftFactor+'  +'+shortScoreText(outcome.delta));
           if(repeat)audio.repeatCatch();
@@ -1784,6 +1800,7 @@
         if(nearest.bibGone || !this.runners.includes(nearest))return this.actionHint('input.cancel');
         this.record('target',nearest.id);
         this.buffered={id:nearest.id,bib:nearest.number,version:this.handVersion,
+          invitation:this.draft?.capture?.(this,nearest),
           supply:this.supplies.held,number:this.supplies.held.number};
         this.actionHint('input.queued');
         return true;
@@ -1811,14 +1828,14 @@
          q.number!==this.supplies.held?.number)return this.cancelBuffered();
       this.buffered=null;
       this.actionHint('hud.tapRunner');
-      this.launch(target);
+      this.launch(target,q.invitation);
     }
-    launch(nearest){
+    launch(nearest,invitation=this.draft?.capture?.(this,nearest)){
       if(this.checkEndless(false))return;
       this.swapCue=null;
-      this.throwing={runnerId:nearest.id,bib:nearest.number,supply:this.supplies.held,elapsed:0,hit:false,reloaded:false,feverAtRelease:this.fever};
+      this.throwing={runnerId:nearest.id,bib:nearest.number,invitation,supply:this.supplies.held,elapsed:0,hit:false,reloaded:false,feverAtRelease:this.fever};
       if(this.replaying)return;
-      if (illustratedCity(this.config.cityIndex)) tokyo.reach(this, nearest, matches(this.throwing.supply.number, nearest.number));
+      if (illustratedCity(this.config.cityIndex)) tokyo.reach(this, nearest, !!invitation||matches(this.throwing.supply.number,nearest.number));
       window.SnackGuest?.launch(this,nearest);
       if(!debugMode)retention.action(this,nearest.successes>0);
       audio.throw();
@@ -2079,7 +2096,7 @@
         // London and Berlin paint the station and flight inside the street depth order.
         if (this.config.cityIndex<2) tokyo.staff(this);
       } else {
-        for(const r of sorted)drawRunner(r,this.sceneTime,this.runnerX(r));
+        for(const r of sorted)drawRunner(r,this.sceneTime,this.runnerX(r),this);
         drawTable(this.supplies.queue,this.sceneTime);
         drawSwapCelebration(this.swapCue,this.sceneTime);
         drawVolunteer(this.sceneTime,this.throwing,this.phase,this.celebrationTime,this.supplies.held,this.config.level,this.fever,this.swapCue);
@@ -2118,7 +2135,7 @@
         for(const r of sorted){
           const sc=runnerScale(r),x=this.runnerX(r),y=r.y+runnerVisualOffset(r);
           if(y-68*sc<103 || y+56*sc>H-74 || x-30*sc<61 || x+30*sc>W-61)
-            drawRunner(r,this.sceneTime,x);
+            drawRunner(r,this.sceneTime,x,this);
         }
       }
       if(this.draft&&this.phase==='playing')this.draft.draw(ctx,this,calm(),runnerScale,runnerVisualOffset,illustrated?tokyo.plateFor:null);
@@ -2303,7 +2320,7 @@
   function drawScenery(t,cityIndex=0){
     // City-specific verge is painted below the existing road, never over runners.
   }
-    function drawRunner(r,t,x){
+  function drawRunner(r,t,x,game){
     const mood=r.mood, look=r.look;
     ctx.save();
     if(r.entryFade>0)ctx.globalAlpha=.64+.36*(1-r.entryFade/.24);
@@ -2337,7 +2354,11 @@
     roundedRect(-22,12,44,12,6,look.shorts,'#394657',2);
     // During Fever catches, both arms shoot up and the runner jumps with joy.
     const wildCheer=r.feverCheerTimer>0;
-    if(wildCheer){
+    if(game.draft?.waving?.(r)){
+      line(-20,-10,-34,-31,look.skin,9);line(-34,-31,-41,-45,look.skin,8);
+      window.SnackDraft.drawGlove(ctx,{x:-17,y:-3,scale:1,
+        wave:{age:game.draft.invitation.start-game.remaining,side:-1}},calm());
+    }else if(wildCheer){
       line(-20,-10,-34,-31,look.skin,9);line(-34,-31,-45,-48,look.skin,8);
       circle(-46,-48,5.5,look.skin);
     }else line(-21,-11,-28-swing*.45,11,look.skin,9);
@@ -2646,7 +2667,7 @@
     const release = launch?.time ?? 0;
     if (t.elapsed < release) return;
     const f=clamp((t.elapsed-release)/(.41-release),0,1);
-    const correct=runner && matches(t.supply.number,runner.number);
+    const correct=runner && (!!t.invitation||matches(t.supply.number,runner.number));
     const contact = bossTarget || (launch ? tokyo.target(game,runner,correct) : null);
     const endX = contact?.x ?? game.runnerX(runner);
     const endY = contact?.y ?? game.runnerY(runner) + runnerVisualOffset(runner) + (correct ? -12 : -38) * runnerScale(runner);
@@ -3484,7 +3505,9 @@
   function simulateReplay(tape,fps){
     // The beta's local replay has a separate version. Ranked and legacy races
     // never opt in, including when verified in the headless server.
-    const drafting=!!window.SnackDraft&&tape?.rulesVersion===window.SnackDraft.version;
+    const draftAPI=window.SnackDraft;
+    const drafting=draftAPI&&[draftAPI.version,draftAPI.legacyVersion].includes(tape?.rulesVersion)
+      ?tape.rulesVersion:false;
     const base=drafting?{...tape,rulesVersion:'medals-v1'}:tape;
     return SnackReplay.simulate(base,window.SnackBuild,(rules,opening)=>{
       const race=new Marathon(LEVELS[rules.level-1],rules,false,true,drafting);

@@ -840,9 +840,24 @@ function createTokyoRenderer({
   }
 
   function athleteSprite(game, r, pose, scale) {
-    const {camera, x, y, s, cel, rear} = pose;
-    const frame = cel.frame.cell;
+    const {camera,x,cel}=pose;
+    // Use each athlete's own raised-arm cel above the waist, while their
+    // running legs continue through the full stride cycle. A catch wins.
+    if (game.draft?.waving?.(r) && /^(run|fast_run|lane_left|lane_right)$/.test(cel.name)) {
+      pose.wave = {age: game.draft.invitation.start-game.remaining, side:x<68?1:-1};
+      pose.camera = pose.directional = false;
+      const stride = {...pose,cel:{...cel,frame:{cell:cel.index%8}}};
+      const top = {...stride,cel:{...cel,frame:{cell:pose.wave.side>0?42:45}}};
+      pose.top = actionSprite(top);
+      return actionSprite(stride);
+    }
     if (pose.directional || camera) return strideSprite(game, r, pose, scale);
+    return actionSprite(pose);
+  }
+
+  function actionSprite(pose) {
+    const {x,y,s,cel,rear}=pose;
+    const frame=cel.frame.cell;
     if (rear >= 0) return [prepared(images.rear), rear * 180, pose.row * 180, 180, 180,
       x - 168 * s, y - 201 * s, 336 * s, 336 * s];
     if (pose.row) {
@@ -908,7 +923,14 @@ function createTokyoRenderer({
       c.translate(2 * pose.x, 0);
       c.scale(-1, 1);
     }
-    c.drawImage(...pose.sprite);
+    if (pose.wave) {
+      const [img,u,v,w,h,x,y,dw,dh]=pose.sprite;
+      const [sheet,tx,ty,tw,th]=pose.top;
+      const split=.596;
+      c.drawImage(img,u,v+h*split,w,h*(1-split),x,y+dh*split,dw,dh*(1-split));
+      c.drawImage(sheet,tx,ty,tw,th*split,x,y,dw,dh*split);
+      if(c===ctx)window.SnackDraft.drawGlove(c,pose,reducedMotion());
+    } else c.drawImage(...pose.sprite);
     c.restore();
   }
 
@@ -1004,6 +1026,7 @@ function createTokyoRenderer({
     [1,-11],[2,-9],[1,-8],[1,-11],[1,-11],[2,-9],[-1,-8],[1,-9]
   ];
   function chest(pose, runner) {
+    if(pose.wave)return [0,-7];
     if (pose.rear >= 0) return [0,-3];
     if (pose.camera && pose.viewLane === 2) return [1,-3];
     if (pose.directional || pose.camera) return strideChest[pose.cel.index];

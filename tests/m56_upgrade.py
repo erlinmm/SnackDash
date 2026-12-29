@@ -32,7 +32,8 @@ with TemporaryDirectory() as tmp:
     def verify(ip, token):
         assert ip == '127.0.0.1'
         assert 'guestDetails' in (app/'dist/aliyun/index.html').read_text()
-        assert 'draft-v1' in (app/'dist/aliyun/index.html').read_text()
+        page = (app/'dist/aliyun/index.html').read_text()
+        assert 'draft-v2' in page and 'draft-v1' in page
         assert 'draft_link' in (app/'beta/features.json').read_text()
         if token is None:
             assert env.read_text() == before
