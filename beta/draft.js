@@ -328,6 +328,8 @@
   // A team belongs to the runners, not the values on their bibs. Spending
   // one triple leaves every other combination of those runners available.
   const teamKey=(a,b,c)=>[a.id,b.id,c.id].sort((x,y)=>x-y).join('/');
+  const guardDuration=g=>seconds+Math.max(0,g.goFlash||0,
+    g.throwing ? .88-(g.throwing.elapsed||0) : 0);
   class DynamicDraft extends Invitations {
     constructor(){
       super();
@@ -384,27 +386,33 @@
       return targets;
     }
 
+    // Keep the original speed calculation for draft-v3 recordings.
+    makeGuard(g,group,duration){
+      return {until:g.remaining-duration,limits:group.map(r=>{
+        const distance=g.draftRunway?.(r)??Math.max(0,finishY(g)-r.y);
+        return [r,distance/(duration+.2)];
+      })};
+    }
     // Five seconds protects the opportunity from an early exit. An expired
     // speed limit never expires a team or restarts on an unrelated roster edit.
     protect(g,targets){
       if(this.protectedTargets!==targets){
         const next=new Map();
-        const wait=Math.max(0,g.goFlash||0,g.throwing ? .88-(g.throwing.elapsed||0) : 0);
-        const duration=seconds+wait;
+        const duration=guardDuration(g);
         for(const q of targets.values())q.keys.forEach((key,i)=>{
           let guard=this.guards.get(key);
           if(!guard){
             const group=[q.lead,q.members[2*i],q.members[2*i+1]];
-            guard={until:g.remaining-duration,limits:group.map(r=>{
-              const distance=g.draftRunway?.(r)??Math.max(0,finishY(g)-r.y);
-              return [r,distance/(duration+.2)];
-            })};
+            guard=this.makeGuard(g,group,duration);
           }
-          next.set(key,guard);
+          if(guard)next.set(key,guard);
         });
         this.guards=next;
         this.protectedTargets=targets;
       }else if(g.remaining>this.nextRelease+epsilon)return;
+      this.applyLimits(g);
+    }
+    applyLimits(g){
       this.nextRelease=-Infinity;
       this.limits.clear();
       for(const guard of this.guards.values()){
@@ -433,6 +441,13 @@
       this.invitation=null;
       if(!targets.size||g.remaining>this.nextAt||g.goFlash>0||
          g.pendingSupply||(g.throwing&&!g.throwing.hit)||g.mega?.cast)return false;
+      const chosen=this.choose(g,targets);
+      if(!chosen)return false;
+      chosen.start=g.remaining;
+      this.invitation=chosen;
+      return true;
+    }
+    choose(g,targets){
       const supplies=g.suppliesList();
       let chosen=null,best=-Infinity;
       for(const q of targets.values()){
@@ -446,10 +461,7 @@
           -Math.min(5,lead.successes*2);
         if(score>best){chosen=q;best=score;}
       }
-      if(!chosen)return false;
-      chosen.start=g.remaining;
-      this.invitation=chosen;
-      return true;
+      return chosen;
     }
     waving(r){
       const q=this.invitation;
@@ -483,9 +495,60 @@
     }
   }
 
+  class MovingDraft extends DynamicDraft {
+    limitBoost(r,boosted){
+      return Math.min(boosted,Math.max(r.baseSpeed,this.pace(r)));
+    }
+    makeGuard(g,group,duration){
+      if(g.remaining+epsilon<duration)return null;
+      const limits=[];
+      for(const r of group){
+        // Leave room for the whole bib. Only slow boosts, never an ordinary
+        // stride. If one runner is too close to the exit let all three run.
+        const cap=g.draftTravel(r)/(duration+.2);
+        if(cap<r.baseSpeed)return null;
+        limits.push([r,cap]);
+      }
+      return {until:g.remaining-duration,limits};
+    }
+    choose(g,targets){
+      const duration=guardDuration(g);
+      if(g.remaining+epsilon<duration)return null;
+      // A team can wait behind another clue or a previous hit animation.
+      // Recheck the road left when the wave actually starts.
+      if(this.checked===targets&&g.remaining>this.retryAt)return null;
+      this.checked=targets;
+      this.retryAt=g.remaining-.2;
+      const choices=[],guards=new Map();
+      for(const q of targets.values()){
+        for(let i=0;i<q.keys.length;i++){
+          const group=[q.lead,q.members[2*i],q.members[2*i+1]];
+          const guard=this.makeGuard(g,group,duration);
+          if(!guard)continue;
+          // Another pair may be approaching the exit at this same midpoint.
+          // Keep every pair for scoring, but show a pair with room to wave.
+          if(i){
+            q.keys.unshift(...q.keys.splice(i,1));
+            q.members.unshift(...q.members.splice(2*i,2));
+            q.numbers.unshift(...q.numbers.splice(2*i,2));
+          }
+          guards.set(q,guard);
+          choices.push(q);
+          break;
+        }
+      }
+      const chosen=super.choose(g,choices);
+      if(chosen){
+        this.guards.set(chosen.keys[0],guards.get(chosen));
+        this.applyLimits(g);
+      }
+      return chosen;
+    }
+  }
+
   Draft.prototype.opening=opening;
-  root.SnackDraft={version:'draft-v3',timedVersion:'draft-v2',legacyVersion,
-    Draft:DynamicDraft,Timed:Invitations,Legacy:Draft,
+  root.SnackDraft={version:'draft-v4',dynamicVersion:'draft-v3',timedVersion:'draft-v2',legacyVersion,
+    Draft:MovingDraft,Dynamic:DynamicDraft,Timed:Invitations,Legacy:Draft,
     team,opening,priorities,openingMidpoint};
 })(globalThis);
 

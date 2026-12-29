@@ -642,12 +642,15 @@
     }
     racePace(r){
       const multipliers=this.game.inferno?INFERNO_SPEED_MULTIPLIERS:this.game.fever?FEVER_SPEED_MULTIPLIERS:CATCH_SPEED_MULTIPLIERS;
-      return r.baseSpeed*multipliers[Math.min(r.successes,4)];
+      const boosted=r.baseSpeed*multipliers[Math.min(r.successes,4)];
+      // Limit only the boost, before applying the city's perspective.
+      return this.game.draft?.limitBoost?.(r,boosted)??boosted;
     }
     speed(r){
       const pace=this.racePace(r);
       const speed=this.game.entryScene?pace*this.game.entryScene.depthRate(r.y,r.lane):pace;
-      return Math.min(speed,this.game.draft?.pace?.(r)??Infinity);
+      const draft=this.game.draft;
+      return draft?.pace&&!draft.limitBoost?Math.min(speed,draft.pace(r)):speed;
     }
     laneOffset(r,index){return LANES[index]+r.laneJitter;}
     // Choose the least crowded future path while avoiding rapid lane changes.
@@ -713,9 +716,9 @@
           const rate=this.game.entryScene.depthRate(r.y,r.lane);
           r.y+=speed*dt*this.game.entryScene.depthRate(r.y+speed*rate*dt*.5,r.lane);
         }else r.y+=speed*dt;
-        // A five-second pace group has to stay in reach even across a
-        // mid-question Inferno transition. Apply the cap in track space.
-        if(this.game.draft?.pace)r.y=Math.min(r.y,beforeY+dt*this.game.draft.pace(r));
+        // Only old recordings used a cap after projection.
+        const draft=this.game.draft;
+        if(draft?.pace&&!draft.limitBoost)r.y=Math.min(r.y,beforeY+dt*draft.pace(r));
         const to=this.laneOffset(r,r.targetLaneIndex);
         const steering=this.game.entryScene ? .23+1.35*clamp(r.y/550,0,1) : LANE_CHANGE_RATE;
         r.lane=approach(r.lane,to,steering*dt);
@@ -850,7 +853,8 @@
     constructor(config,rules,endless=false,replaying=false,drafting=false){
       if(drafting&&!endless&&!rules.challengeId){
         const api=window.SnackDraft;
-        const Draft=drafting===api.legacyVersion?api.Legacy:drafting===api.timedVersion?api.Timed:api.Draft;
+        const Draft=drafting===api.legacyVersion?api.Legacy:drafting===api.timedVersion?api.Timed:
+          drafting===api.dynamicVersion?api.Dynamic:api.Draft;
         this.draft=new Draft();
       }
       this.replaying=replaying;
@@ -1719,11 +1723,11 @@
     }
     // Ordinary throws can still catch the last sliver of a departing head.
     // A draft needs a readable number. Ignore transient jumps and lateral sway.
-    draftBibVisible(r,y=r.y,lane=r.lane){
+    draftBibVisible(r,y=r.y,lane=r.lane,inset=0){
       const x=runnerXAt(r,y,lane),cy=runnerYAt(r,y,false);
-      return x>7&&x<W-7&&cy>=0&&cy<H-5;
+      return x>7+inset&&x<W-7-inset&&cy>=0&&cy<H-5-inset;
     }
-    draftRunway(r){
+    draftRunway(r,inset=0){
       // Before the exit lock a runner may still move to either outer lane.
       // After the lock, allow the rest of their own lane, including a turn
       // already in progress. Leave headroom for the camera and runner scale.
@@ -1732,10 +1736,27 @@
       let low=r.y,high=H+150;
       for(let i=0;i<14;i++){
         const y=(low+high)*.5;
-        if(lanes.every(lane=>this.draftBibVisible(r,y,lane)))low=y;
+        if(lanes.every(lane=>this.draftBibVisible(r,y,lane,inset)))low=y;
         else high=y;
       }
       return Math.max(.01,low-r.y);
+    }
+    draftTravel(r){
+      // Reserve space for the bib and convert track depth back into units of
+      // running pace. Use the fast end of each section so the runner can still
+      // change lanes or enter Inferno without leaving during the wave.
+      const distance=this.draftRunway(r,18);
+      if(!this.entryScene)return distance;
+      const step=distance/8;
+      let travel=0;
+      for(let i=1;i<=8;i++){
+        const y=r.y+i*step;
+        // The straight centre lane has the highest depth rate. In Amsterdam
+        // use the end of the entrance bend as an upper bound on the bend.
+        const depth=this.entryScene===tokyo.amsterdam?Math.max(260,y):y;
+        travel+=step/this.entryScene.depthRate(depth,0);
+      }
+      return travel;
     }
     // Screen-space tangent of the road, independent of stride and jump offsets.
     trackAngle(r){
@@ -3543,7 +3564,7 @@
     // The beta's local replay has a separate version. Ranked and legacy races
     // never opt in, including when verified in the headless server.
     const draftAPI=window.SnackDraft;
-    const drafting=draftAPI&&[draftAPI.version,draftAPI.timedVersion,draftAPI.legacyVersion].includes(tape?.rulesVersion)
+    const drafting=draftAPI&&[draftAPI.version,draftAPI.dynamicVersion,draftAPI.timedVersion,draftAPI.legacyVersion].includes(tape?.rulesVersion)
       ?tape.rulesVersion:false;
     const base=drafting?{...tape,rulesVersion:'medals-v1'}:tape;
     return SnackReplay.simulate(base,window.SnackBuild,(rules,opening)=>{

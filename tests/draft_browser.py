@@ -51,7 +51,7 @@ RACE = """([level,seed])=>{
     check(g.clock.tick<3900,'timeout');
   }
   const tape=debug.exportReplay();
-  check(tape.rulesVersion==='draft-v3','version');
+  check(tape.rulesVersion==='draft-v4','version');
   for(const fps of [30,120])check(debug.simulateReplay(tape,fps).matches,'replay '+fps);
   check(opportunities===g.draft.total,'lost throw');
   return [level,tries,opportunities,g.draft.total,g.draft.best,unprompted];
@@ -74,6 +74,29 @@ SCENARIOS = """()=>{
     check(g.draft.tick(g)&&g.draft.current(g).center===24,'fixture');
     g.draw();
     return g;
+  }
+  // Tokyo, 37 seconds left in Fever. A new team at the bottom used to
+  // make #8 run in place for five seconds. A throw before exit still counts.
+  for(const throwNow of [false,true]){
+    const g=setup(),[low,mid]=g.runners;
+    g.draft=new SnackDraft.Draft();
+    g.fever=true;g.combo=5;g.remaining=37;
+    g.runners.forEach((r,i)=>{
+      r.number=[8,15,22,4,40,24,79][i];
+      r.y=[693,575,342,553,473,176,68][i];
+      r.baseSpeed=32;r.laneJitter=0;
+      r.laneIndex=r.targetLaneIndex=[1,2,0,1,0,0,1][i];
+      r.lane=[-.67,0,.67][r.laneIndex];
+    });
+    g.draft.tick(g);g.draw();
+    check(!g.draft.waving(low)&&g.draft.capture(g,mid),'near-exit midpoint');
+    if(throwNow)check(g.selectRunner(mid),'throw to 15');
+    g.advance(.1);
+    check(Math.abs(low.y-699.4)<1e-5&&!g.draft.capture(g,mid),'Fever exit at full speed');
+    g.advance(.7);
+    check(g.draft.total===Number(throwNow),'preserve launch decision after exit');
+    g.advance(1.2);
+    check(!g.runners.includes(low),'no runner pinned to exit');
   }
   // Inspect the transparent draft layers separately from city art and name plates.
   // The overlay may paint the clue, never a line or ring on the road.
@@ -163,11 +186,17 @@ SCENARIOS = """()=>{
     check(g.wrong===1&&!g.draft.total,'no ghost assist');
   }
   {
-    const g=setup(),q=g.draft.current(g);
+    const g=setup();
+    // Give even this exaggerated base speed enough road before the wave.
+    g.draft=new SnackDraft.Draft();
+    g.runners.slice(0,3).forEach((r,i)=>{r.y=80+i*12;r.baseSpeed=85});
+    check(g.draft.tick(g),'high-speed wave');
+    const q=g.draft.current(g);
     g.inferno=g.fever=true;g.combo=10;
-    for(const r of [q.lead,...q.members]){r.successes=4;r.baseSpeed=85}
+    for(const r of [q.lead,...q.members])r.successes=4;
     g.advance(299/60);g.draw();
     for(const r of [q.lead,...q.members]){
+      check(r.speed>=r.baseSpeed-1e-6,'Inferno floored below normal pace');
       check(g.runners.includes(r)&&!r.bibGone&&g.onScreen(r),'Inferno left early');
     }
     check(g.selectRunner(q.lead),'Inferno input');

@@ -167,7 +167,7 @@ test('v2 midpoint planner preserves difficulty, supplies and seeded openings on 
   assert.ok(planned>180);
 });
 
-const dynamic=values=>invited(values,SnackDraft.Draft);
+const dynamic=values=>invited(values,SnackDraft.Dynamic);
 
 test('v3: five seconds protects every team, with no expiry, restart or final-seconds lockout',()=>{
   const g=dynamic([24,21,27,30,35,40,79]),d=g.draft,[a,,,,b]=g.runners;
@@ -263,4 +263,72 @@ test('v3: duplicate values count once per throw and analytics see unprompted cho
   const next=d.capture(g,a);
   assert.notDeepEqual(next.keys,first.keys);
   assert.equal(next.members.length,2);
+});
+
+function moving(values){
+  const g=invited(values,SnackDraft.Draft);
+  g.runners.forEach(r=>r.baseSpeed=32);
+  g.draftTravel=r=>Math.max(0,677-r.y);
+  return g;
+}
+
+test('v4: a runner near the exit keeps full speed in every role and can still score',()=>{
+  for(const index of [0,1,2]){
+    const g=moving([8,15,22]),d=g.draft,r=g.runners[index];
+    r.y=693;
+    assert.equal(d.tick(g),false);
+    assert.equal(d.guards.size,0);
+    for(const runner of g.runners){
+      assert.equal(d.waving(runner),false);
+      assert.equal(d.limitBoost(runner,64),64);
+    }
+    const mid=g.runners[1],shot={invitation:d.capture(g,mid)};
+    assert.ok(shot.invitation);
+    r.gone=true;d.tick(g);
+    assert.equal(d.capture(g,mid),null);
+    assert.equal(d.settle(g,mid,shot,false),5);
+  }
+});
+
+test('v4: a later wave gets five seconds from display without restarting on roster changes',()=>{
+  const g=moving([8,15,22,79]),d=g.draft,[wing,lead]=g.runners;
+  d.nextAt=57;
+  assert.equal(d.tick(g),false);
+  g.remaining=57;wing.y=500;
+  assert.ok(d.tick(g)&&d.waving(wing));
+  g.remaining=52.01;
+  g.runners[3].number=81;
+  d.tick(g);
+  assert.equal(d.current(g).start,57);
+  assert.equal(d.limitBoost(wing,32),32);
+  assert.ok(d.limitBoost(wing,384)>=32&&d.limitBoost(wing,384)<35);
+  g.remaining=52;d.tick(g);
+  assert.equal(d.limitBoost(wing,384),384);
+  assert.ok(d.capture(g,lead));
+});
+
+test('v4: no new wave if the road or race clock is too short after waiting',()=>{
+  for(const reason of ['road','clock']){
+    const g=moving([8,15,22]),d=g.draft;
+    d.nextAt=57;d.tick(g);
+    g.remaining=reason==='clock'?4.99:57;
+    if(reason==='road')g.runners[2].y=600;
+    assert.equal(d.tick(g),false);
+    assert.ok(d.capture(g,g.runners[1]));
+  }
+});
+
+test('v4: use the safe pair for a wave and include the departing pair in the same hit',()=>{
+  const g=moving([15,14,16,8,22]),d=g.draft,[mid,late,,lo,hi]=g.runners;
+  late.y=671;
+  assert.ok(d.tick(g));
+  assert.ok(d.waving(lo)&&d.waving(hi)&&!d.waving(late));
+  assert.equal(d.pace(late),Infinity);
+  assert.deepEqual(d.current(g).numbers,[8,22,14,16]);
+  const shot={invitation:d.capture(g,mid)};
+  late.gone=true;
+  d.tick(g);
+  assert.deepEqual(d.current(g).numbers,[8,22]);
+  assert.equal(d.settle(g,mid,shot,true),40);
+  assert.equal(d.capture(g,mid),null);
 });
