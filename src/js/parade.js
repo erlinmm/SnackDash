@@ -1,12 +1,9 @@
 /* The parade shares the original segmented athlete art with all five cities.
    Body coordinates are in atlas pixels, street coordinates in race units. */
-function SnackParade(sheet,london,prepared){
+function SnackParade(sheet,london,prepared,locals,visitors){
   'use strict';
   const {sin,cos,PI}=Math;
   const ink='#352439',gold='#ffd96a',ivory='#fff4d5';
-  const hip=[166,165,169,168,174,172,172,172,167,165,165,166];
-  const capLine=[42,42,55,51,55,54,54,54,44,40,44,45];
-  const policeCoats=['#194573','#173460','#164c77'];
   const clamp=n=>Math.max(0,Math.min(1,n));
   const ease=n=>clamp(n)**2*(3-2*clamp(n));
   const shapes=new Map();
@@ -22,15 +19,6 @@ function SnackParade(sheet,london,prepared){
   function oval(c,x,y,w,h,col){
     c.fillStyle=col;c.beginPath();c.ellipse(x,y,w,h,0,0,2*PI);c.fill();
   }
-  function officerJacket(c,row){
-    const coat=policeCoats[row%3];
-    path(c,'M-21 -56Q0 -43 21 -56L28 -4Q0 3 -28 -4Z',coat,'#4524419e',2);
-    path(c,'M-23 -40L-20 -10L9 -7L-10 -19Z','#24063345',null);
-    path(c,'M-23 -48L-16 -47L-14 -20H14L16 -47L23 -48L24 -13H-24Z','#dfff5f',null);
-    path(c,'M-24 -15H24',null,ivory,3);
-    path(c,'M-2 -41H10V-33L4 -29L-2 -33Z',gold,null);
-  }
-
   // Wardrobes are bound to a portrait, so the same costume follows a
   // performer through a run-in, a tumble and a lift, even with lights dimmed.
   const wardrobes=[
@@ -299,113 +287,28 @@ function SnackParade(sheet,london,prepared){
 
   // Mount the limbs on common pivots. Solve each elbow from its grip so
   // both hands stay on the shaft during the pull and the recovery.
-  function figure(c,row,city,phase,run,lean,crouch,grip,prop,viewer,operator){
-    const y0=192*row,atlas=prepared(sheet);
-    const suit=operator&&wardrobes[city][row];
-    const cut=(x,y,w,h,dx,dy,dw,dh)=>c.drawImage(atlas,x,y0+y,w,h,dx,dy,dw,dh);
-    function segment(x,y,u,v,sx,sw,sy,sh,w){
-      c.save();c.translate(x,y);c.rotate(-Math.atan2(u-x,v-y));
-      cut(sx,sy,sw,sh,-w/2,-8,w,Math.hypot(u-x,v-y)+16);c.restore();
-    }
-    const cycle=sin(phase);
-    const sink=crouch*21+(Math.abs(cycle)*6-4)*run+(operator?2.5*sin(phase*.53):0);
+  function figure(c,row,city,phase,run,lean,crouch,grip,prop,operator){
+    const atlas=prepared(sheet),suit=wardrobes[city][row];
+    const cycle=sin(phase),sink=crouch*21+(Math.abs(cycle)*6-4)*run+2.5*sin(phase*.53);
     for(const d of [-1,1]){
-      const front=d*cycle,up=run*Math.max(0,front);
-      const plant=operator?operator.lock*(1-operator.dash):0;
+      const up=run*Math.max(0,d*cycle),plant=operator.lock*(1-operator.dash);
       const kx=d*16+up*17+crouch*d*12+plant*(crouch*17+4),ky=25+sink*.48-up*20;
-      const ax=d*(17+(operator?plant*13:crouch*11))+run*(operator?19:9)*cos(phase)*d,ay=53-up*27;
-      if(viewer){
-        const boot=city===2;
-        line(c,d*12,sink,kx,ky,ink,27);
-        line(c,kx,ky,ax,ay,ink,22);
-        const cloth=boot?'#384467':city===4?'#2e5b82':'#47395b';
-        line(c,12*d,sink,kx,ky,cloth,22);
-        line(c,kx,ky,ax,ay,boot?'#543949':cloth,17);
-        line(c,kx+2,ky,ax+2,ay,'#fff4c845',4);
-      }else if(operator){
-        crewLeg(c,suit,12*d,sink,kx,ky,ax,ay);
-      }else{
-        segment(12*d,sink,kx,ky,174,36,1,66,29);
-        segment(kx,ky,ax,ay,218,28,4,59,23);
-      }
-      c.save();c.translate(ax,ay);c.rotate(.12*d+up*.48);
-      if(viewer){
-        path(c,'M-10 -3Q0 -10 10 1Q24 1 23 15L-11 15Z',city===4?'#fdb13b':city===2?'#513846':'#5c4553');
-        line(c,-9,14,21,14,ivory,4);
-        line(c,4,2,13,4,'#ffdc998c',3);
-      }else if(operator)crewShoe(c,city);
-      else cut(338,up>.48?132:70,40,49,-14,-11,29,31);
-      c.restore();
+      const ax=d*(17+plant*13)+run*19*cos(phase)*d,ay=53-up*27;
+      crewLeg(c,suit,12*d,sink,kx,ky,ax,ay);
+      c.save();c.translate(ax,ay);c.rotate(.12*d+up*.48);crewShoe(c,city);c.restore();
     }
     c.save();c.translate(0,sink);c.rotate(lean);
-    if(viewer){
-      viewer.clothes();
-      c.save();c.translate(0,-63);c.rotate(viewer.headTurn);c.translate(0,63);
-      cut(0,0,164,101,-85,-hip[row],164,101);
-      c.translate(row===9?-3:4,capLine[row]-hip[row]+6);viewer.headwear();
-      c.restore();
-    }else if(operator){
-      crewBody(c,suit,operator,phase,lean);
-      operatorHead(c,atlas,row,operator,suit);
-    }else{
-      cut(0,0,164,183,-85,-hip[row],164,183);
-      officerJacket(c,row);
-      // Peaked navy cap, reflective band and brass shield.
-      c.save();c.translate(row===9?-3:4,capLine[row]-hip[row]);c.rotate(-.09);
-      path(c,'M-36 3L-44 -13Q-6 -42 43 -16L37 2Z','#213964');
-      path(c,'M-35 3L-36 -6Q-3 -11 36 -6L36 3Z','#81b6ef');
-      path(c,'M-35 4Q-8 -4 37 1L54 8Q40 14 6 9Z','#16213d');
-      path(c,'M-3 -18L13 -18L12 -8L5 -4L-2 -9Z',gold,ink,1.5);
-      c.restore();
-    }
+    crewBody(c,suit,operator,phase,lean);
+    operatorHead(c,atlas,row,operator,suit);
     for(const d of [-1,1]){
       const [u,v]=grip(d),x=19*d,y=-46;
       const dx=u-x,dy=v-y,l=Math.max(1,Math.hypot(dx,dy));
       const bend=Math.sqrt(Math.max(0,39*39-l*l/4));
-      // Swing a free arm outwards and fold both elbows below the grip under load.
-      const fold=operator?d+(1-d)*operator.lock:0;
-      const kx=x+dx*.5+(operator?-fold*dy:d*(viewer?Math.abs(dy):-dy))*bend/l;
-      const ky=y+dy*.5+(operator||viewer?Math.abs(dx):d*dx)*bend/l;
-      if(viewer){
-        const sleeve=viewer.suit.color;
-        line(c,x,y,kx,ky,ink,26);line(c,kx,ky,u,v,ink,21);
-        line(c,x,y,kx,ky,sleeve,22);
-        line(c,x+3,y,kx+3,ky,'#ffffff40',6);
-        line(c,kx,ky,u+(kx-u)*.18,v+(ky-v)*.18,sleeve,18);
-        c.save();c.lineCap='butt';
-        line(c,u+(kx-u)*.19,v+(ky-v)*.19,u+(kx-u)*.34,v+(ky-v)*.34,viewer.suit.band?gold:ivory,18);
-        c.restore();
-        oval(c,u,v,10.5,11,ink);
-        oval(c,u,v,8,9,['#ffca96','#ffc293','#965334','#ffc998','#b36d42','#ffcc9a',
-          '#ffd2a3','#ad6944','#e8a267','#ffcc99','#ffcb98','#904321'][row]);
-      }else if(operator){
-        crewArm(c,suit,x,y,kx,ky,u,v);
-      }else{
-        const sleeve=policeCoats[row%3];
-        segment(x,y,kx,ky,258,28,1,55,24);
-        segment(kx,ky,u,v,298,28,5,53,25);
-        line(c,x,y,x+(kx-x)*.68,y+(ky-y)*.68,sleeve,21);
-        line(c,x+(kx-x)*.57,y+(ky-y)*.57,x+(kx-x)*.64,y+(ky-y)*.64,ivory,21);
-      }
-      prop?.(d,u,v);
+      const fold=d+(1-d)*operator.lock;
+      const kx=x+dx*.5-fold*dy*bend/l,ky=y+dy*.5+Math.abs(dx)*bend/l;
+      crewArm(c,suit,x,y,kx,ky,u,v);
+      prop(d,u,v);
     }
-    viewer?.accessory();
-    c.restore();
-  }
-
-  function officer(c,x,y,k,i,facing,t){
-    const phase=t*(3.2+i%3*.39)+i*2.17+facing,pulse=sin(phase);
-    const row=(i*5+9+(facing===1?2:0))%12;
-    c.save();c.translate(x,y);c.scale(k*facing,k);
-    oval(c,0,0,16,4,'#21143755');
-    c.translate(0,-21);c.scale(.304,.304);
-    figure(c,row,3,phase,0,.065*pulse,Math.max(0,-pulse)*.22,
-      d=>d>0?[68,-54-39*pulse]:[-37,-8],(d,u,v)=>{
-        if(d<0)return;
-        c.save();c.translate(u,v);c.scale(3,3);c.rotate(.32*pulse);
-        line(c,0,2,8,-21,ink,5);line(c,3,-6,8,-21,'#ff422e',4);line(c,5,-9,8,-20,'#ffebad',1);
-        c.restore();
-      });
     c.restore();
   }
 
@@ -552,7 +455,7 @@ function SnackParade(sheet,london,prepared){
             const f=c.getTransform();
             const point=[(f.a*gx+f.c*gy+f.e)*390/c.canvas.width,(f.b*gx+f.d*gy+f.f)*700/c.canvas.height];
             if(d>0)hand=point;else lower=point;
-          },null,pose);
+          },pose);
         c.restore();
         if(hand&&pin){
           const [hx,hy]=hand,[px,py]=pin;
@@ -598,6 +501,6 @@ function SnackParade(sheet,london,prepared){
     }
     return {impact,paint,count:ms=>members.filter(m=>m.fall==null&&ms>=m.start).length};
   }
-  const audience=SnackAudience(london,figure,{path,line,oval,ink,ivory,gold,clamp,ease});
-  return {team,officer,audience};
+  const audience=SnackAudience(london,locals,visitors);
+  return {team,officer:audience.officer,audience};
 }

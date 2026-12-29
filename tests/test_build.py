@@ -26,7 +26,9 @@ class BuildTests(unittest.TestCase):
                 sheets=r'id="sheet-(\w+)"'
                 hero=['amsterdam_street','amsterdam_team'] if profile=='preview' else ['normal','station']
                 self.assertEqual(re.findall(sheets,before),hero)
-                self.assertEqual(len(re.findall(sheets,after)),39)
+                late=re.findall(sheets,after)
+                self.assertEqual(len(late),45)
+                self.assertTrue({'locals','visitors','seoul_locals','london_locals','berlin_locals','amsterdam_locals'}.issubset(late))
 
     def test_brand_boundaries(self):
         with TemporaryDirectory() as d:

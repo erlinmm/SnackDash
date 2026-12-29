@@ -71,7 +71,14 @@ def tokyo_renderer(preview=False):
         data = (ROOT / 'assets/amsterdam' / f'{name}.webp').read_bytes()
         images['amsterdam_' + name] = 'data:image/webp;base64,' + base64.b64encode(data).decode('ascii')
     renderer = (ROOT / 'src/js/amsterdam.js').read_text(encoding='utf-8') + '\n' + renderer
-    full = (ROOT / 'src/js/illustrated_runner.js').read_text(encoding='utf-8')
+    for city in ('tokyo', 'seoul', 'london', 'berlin', 'amsterdam'):
+        key = 'locals' if city == 'tokyo' else city + '_locals'
+        data = (ROOT / 'assets' / city / 'locals.webp').read_bytes()
+        images[key] = 'data:image/webp;base64,' + base64.b64encode(data).decode('ascii')
+    data = (ROOT / 'assets/tokyo/visitors.webp').read_bytes()
+    images['visitors'] = 'data:image/webp;base64,' + base64.b64encode(data).decode('ascii')
+    full = '\n'.join((ROOT / 'src/js' / name).read_text(encoding='utf-8')
+                     for name in ('illustrated_runner.js', 'volunteer.js'))
     spec = json.loads((ROOT / 'assets/tokyo/blue.json').read_text(encoding='utf-8'))
     renderer = renderer.replace('/* BLUE_SPEC */ {}', json.dumps(spec))
     # Keep large strings out of the JavaScript parser. Only the opening city's

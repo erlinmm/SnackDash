@@ -155,7 +155,7 @@ async def check(url):
         allowed={url+name for name in ('','index.html','manifest.webmanifest','sw.js',
             'icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png')}
         sheets=json.loads(re.search(r'const SHEETS=(\[.+?\]);',(SITE/'sw.js').read_text())[1])
-        assert len(set(sheets))==41
+        assert len(set(sheets))==47
         for path in sheets:
             assert path.startswith('./art/') and path.endswith('.webp')
             key=Path(path).name.split('-')[0]

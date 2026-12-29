@@ -2639,7 +2639,7 @@
     ctx.restore();
   }
   function drawThrownSupply(t,runners,game,bossTarget=null){
-    if(t.elapsed>.41)return;
+    if(t.hit || t.elapsed>.41)return;
     const runner=bossTarget?null:runners.find(r=>r.id===t.runnerId)||game.departing.find(r=>r.id===t.runnerId);
     if(!runner&&!bossTarget)return;
     const launch = illustratedCity(game.config.cityIndex) && tokyo.ready() ? tokyo.launch(game) : null;
@@ -2680,9 +2680,10 @@
     }
     ctx.restore();
     if (launch) {
-      const flightSize = mix(game.config.cityIndex===3 ? (t.supply.type==='orange'||t.supply.type==='apple'?19:22)*.86 : 26, t.feverAtRelease ? 46 : 38, Math.min(1, f * 4));
+      const rise=clamp(f*4,0,1);
+      const flightSize=mix(launch.size,t.feverAtRelease?46:38,rise*rise*(3-2*rise));
       const size = contact ? mix(flightSize, contact.size, clamp((f - .74) / .26, 0, 1)) : flightSize;
-      tokyo.item(t.supply, x, y, size, f * TAU - .075);
+      tokyo.item(t.supply, x, y, size, launch.angle + f * TAU);
       return;
     }
     drawSupply(t.supply,x,y,t.feverAtRelease?27:20,f*TAU*(t.feverAtRelease?3:1.5),true);

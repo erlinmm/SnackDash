@@ -461,26 +461,25 @@ function createBerlinScene({ctx:c, images, festivalMotion, festivalTime, firewor
     }
     c.restore();
   }
-  // Row order is shared with the other cities. Rotate the cropped sleeve
-  // and open palm about the elbow. The launch point uses the same transform.
-  const palms=[[236,109],[238,111],[230,108],[233,114],[225,108],[235,119]];
-  function station(g,row,elapsed,release,swap){
-    const t=festivalTime(g);
-    const tilt=festivalMotion()==='off'?0:elapsed<release ? .32*sin(PI*elapsed/release) :
-      elapsed<.41?-.35*sin(PI*(elapsed-release)/(.41-release)):.035*sin(t*3)-.14*swap;
-    const [x,y]=palms[row],dx=x-194,dy=y-136;
-    return {row,swap,tilt,grip:{x:desk.x+desk.scale*(194+dx*cos(tilt)-dy*sin(tilt)),
-      y:desk.top+desk.scale*(136+dy*cos(tilt)+dx*sin(tilt))-8}};
-  }
-  function paint(g,row,tilt){
+  function shadow(){
     c.save();c.translate(desk.x,desk.top);c.scale(desk.scale,desk.scale);
-    pool(158,298,156,36,'#211438',g.inferno?.68:.42,.025);
+    pool(158,298,156,36,'#211438',.5,.025);
     for(const [x,y] of [[73,305],[244,305],[38,297],[281,297]])
       pool(x,y,26,9,'#201230',.74);
-    const draw=()=>c.drawImage(images.berlin_team,Math.floor(row/2)*320,(row%2)*320,320,320,0,0,320,320);
-    c.save();c.beginPath();c.rect(0,0,320,320);c.rect(193,75,127,81);c.clip('evenodd');draw();c.restore();
-    c.translate(194,136);c.rotate(tilt);c.translate(-194,-136);
-    c.beginPath();c.rect(192,75,128,81);c.clip();draw();c.restore();
+    c.restore();
   }
-  return {depthRate,makePack,movePack,takeLeader,gateX,runnerX,approachLength,projectX,projectY,bodyScale,groundY,bend,desk,street,footlights,station,paint,reward};
+  function volunteer(dest,row){
+    dest.drawImage(images.berlin_team,(row>>1)*320,(row%2)*320,320,320,0,0,224,224);
+  }
+  // Separate foreground from the vendor on the original joint sheet.
+  // The flower box, bottles, tablecloth and wooden feet stay planted.
+  function counter(dest,row){
+    const top=[110,118,110,116,112,114][row];
+    dest.save();dest.beginPath();
+    dest.moveTo(0,top);dest.lineTo(93,top);dest.lineTo(103,135);
+    dest.lineTo(123,135);dest.lineTo(126,top);dest.lineTo(224,top);
+    dest.lineTo(224,224);dest.lineTo(0,224);dest.closePath();dest.clip();
+    volunteer(dest,row);dest.restore();
+  }
+  return {depthRate,makePack,movePack,takeLeader,gateX,runnerX,approachLength,projectX,projectY,bodyScale,groundY,bend,desk,street,footlights,shadow,volunteer,counter,reward};
 }

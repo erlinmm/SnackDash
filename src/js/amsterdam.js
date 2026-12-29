@@ -323,44 +323,10 @@ function createAmsterdamScene({ctx:c,images,berlin,festivalMotion,festivalTime,f
     c.restore();distant(g.entryPack);
   }
   const desk={x:-45,y:22};
-  // Foot centre, sleeve pivot, palm centre in the six original cel coordinates.
-  const anchors=[
-    [281,502,366,198,420,165],[277,1018,370,703,423,671],
-    [750,502,827,196,884,165],[750,1018,844,704,895,672],
-    [1245,502,1320,198,1375,165],[1247,1018,1340,705,1392,674]
-  ];
-  function station(g,row,elapsed,release,swap){
-    const [fx,fy,px,py,hx,hy]=anchors[row];
-    const scale=92/505,x=97,y=313;
-    const motion=festivalMotion();
-    const lift=elapsed<release?sin(PI*elapsed/(release*2)):clamp(1-(elapsed-release)/.28)**2;
-    const angle=motion==='off'?0:-.64*lift+.42*swap;
-    const lean=motion==='off'?0:.063*lift-.035*swap;
-    const dx=(hx-px)*cos(angle)-(hy-py)*sin(angle)+px-fx;
-    const dy=(hx-px)*sin(angle)+(hy-py)*cos(angle)+py-fy;
-    const grip={x:x+scale*(dx*cos(lean)-dy*sin(lean)),y:y+scale*(dx*sin(lean)+dy*cos(lean))-6};
-    return {row,frame:{fx,fy,px,py,x,y,scale,angle,lean},swap,tilt:0,grip};
+  function volunteer(c,row){
+    const x=(row>>1)*512,y=row%2?506:0,h=row%2?518:506;
+    const foot=[281,277,750,750,1245,1247][row];
+    c.drawImage(images.amsterdam_team,x,y,512,h,111+(x-foot)*.45,231-(row%2?512:502)*.45,230.4,h*.45);
   }
-  function paint(g,row,frame){
-    const {fx,fy,px,py,x,y,scale,angle,lean}=frame;
-    c.save();
-    c.fillStyle='#391e4060';c.beginPath();c.ellipse(x,y,19,3.4,0,0,2*PI);c.fill();
-    c.translate(x,y);c.rotate(lean);c.scale(scale,scale);c.translate(-fx,-fy);
-    const sx=Math.floor(row/2)*512,sy=row%2?506:0;
-    const cel=()=>c.drawImage(images.amsterdam_team,sx,sy,512,sy?518:506,sx,sy,512,sy?518:506);
-    c.imageSmoothingQuality='high';
-    if(!angle)cel();
-    else{
-      // Move the forearm from its cuff, leaving the trailing cape in place.
-      function arm(pad){
-        c.moveTo(px-pad,py-48);c.lineTo(px+116,py-85);
-        c.lineTo(px+116,py+18);c.lineTo(px-pad,py+19);c.closePath();
-      }
-      c.save();c.beginPath();c.rect(sx,sy,512,518);arm(-1);c.clip('evenodd');cel();c.restore();
-      c.translate(px,py);c.rotate(angle);c.translate(-px,-py);
-      c.beginPath();arm(4);c.clip();cel();
-    }
-    c.restore();
-  }
-  return {...track,street,desk,station,paint};
+  return {...track,street,desk,volunteer};
 }

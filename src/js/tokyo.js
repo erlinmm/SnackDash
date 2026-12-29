@@ -15,15 +15,17 @@ function createTokyoRenderer({
     ['london_street','london_team','london_crowd','london_fish','london_angel'],
     ['berlin_street','berlin_team'],['amsterdam_street','amsterdam_team']
   ];
+  const locals=['locals','seoul_locals','london_locals','berlin_locals','amsterdam_locals'];
   const teams=['team0','team1','team2','team3'];
   const strides=Array.from({length:11},(_,i)=>'run'+(i+1));
   function sheets(city,mode){
     if(mode==='cards')return ['station','run1','run5','run8','run10',...teams];
     if(mode==='duel')return [streets[city],'station','run1','run3','run5','run6','run8','run9','run11',...teams];
-    if(mode==='news')return [streets[city],'runners',...(city===2?['london_crowd']:[])];
     if(!streets[city])return [];
+    const crowd=city===3&&mode!=='race'?[locals[city]]:[locals[city],'visitors'];
+    if(mode==='news')return [streets[city],'runners',...crowd,...(city===2?['london_crowd']:[])];
     if(mode==='home')return [streets[city],staffKeys[city]];
-    const scene=[...citySheets[city],'station','runners'];
+    const scene=[...citySheets[city],'station','runners',...crowd];
     if(city!==3)scene.push('table');
     if(mode==='race')scene.push(...strides,'camera','sakura','rear','blue',...teams);
     return scene;
@@ -155,6 +157,7 @@ function createTokyoRenderer({
     clearTimeout(releaseTimer);
     releaseTimer=setTimeout(()=>{
       wanted.clear();
+      parade.audience.release();
       for (const bitmap of decoded.values()) bitmap.close();
       decoded.clear();
     },10000);
@@ -939,6 +942,7 @@ function createTokyoRenderer({
 
 
   function reach(game, runner, correct) {
+    volunteer.aim(game,runner);
     castRunners(game.runners);
     const next = window.GameMath.resolveHit(game.combo, game.fever, runner.successes, correct);
     const player = motion.get(runner).player;
@@ -1332,74 +1336,35 @@ function createTokyoRenderer({
     else plate.addEventListener('load',draw,{once:true});
   }
 
-  // Palm centres at half resolution. All costumes share the foot pivot
-  // (111,231). Leave clearance between a large fruit and the face.
-  const hands = [
-    [[138,94],[140,99],[155,96],[170,91],[168,91],[153,96],[139,95],[138,96]],
-    [[138,92],[140,96],[151,96],[170,93],[163,96],[155,97],[142,96],[140,92]],
-    [[69,81],[38,87],[118,88],[199,81],[202,73],[178,136],[104,88],[71,77]],
-    [[97,107],[61,71],[117,104],[191,91],[195,83],[181,144],[95,102],[75,91]],
-    [[65,98],[59,90],[46,90],[64,89],[174,102],[172,107],[63,96],[66,98]],
-    [[82,104],[67,89],[69,94],[167,126],[193,97],[197,101],[59,108],[84,105]]
-  ];
-  const releaseFor = game => !male && !game.fever && !game.inferno ? .15 : .105;
-
-  function staffPose(game, elapsed) {
-    const mode = game.inferno ? 2 : game.fever ? 1 : 0;
-    const row = mode * 2 + Number(male);
-    const swap = game.swapCue && !game.throwing ?
-      Math.sin(Math.PI * game.swapCue.age / game.swapCue.duration) : 0;
-    const release = releaseFor(game);
-    let frame = 0, lift = 0, tilt = 0;
-    if (elapsed < .41) {
-      // Retain the portrait throw clock. The palm opens on cel five.
-      if (elapsed < release) frame = Math.floor(elapsed / release * 4);
-      else {
-        const follow = (elapsed - release) / (.41 - release);
-        frame = follow < .26 ? 4 : follow < .54 ? 5 : follow < .78 ? 6 : 7;
-      }
-    } else {
-      if (elapsed < .6 || swap > 0) {
-        frame = 7;
-        tilt = .045 * (swap || Math.sin(Math.PI * (elapsed - .41) / .19));
-      } else if (mode === 0) {
-        // Still feet, both palms together, a small shift toward the road.
-        const beat = game.sceneTime % 2.8;
-        frame = beat < 1.65 ? 0 : beat < 1.98 ? 7 : beat < 2.43 ? 6 : 7;
-      } else if (mode === 1) {
-        // Wide stance, gathering the throwing arm under the festival sleeve.
-        const beat = game.sceneTime % 1.6;
-        frame = beat < .72 ? 0 : beat < .98 ? 7 : beat < 1.28 ? 6 : 7;
-      } else {
-        // Open arms, an accented skip, then settle on the planted feet.
-        const beat = game.sceneTime % 1.2;
-        frame = beat < .15 ? 7 : beat < .34 ? 1 : beat < .52 ? 2 :
-          beat < .68 ? 1 : beat < .90 ? 0 : beat < 1.06 ? 6 : 7;
-        const t = Math.max(0, Math.min(1, (beat - .16) / .46));
-        lift = (game.config?.cityIndex === 2 ? 1.5 : 10) * 4 * t * (1 - t);
-        tilt = -.055 * Math.sin(tau * beat / 1.2);
-      }
-      if (game.phase === 'celebrate') lift = Math.max(lift, 12 * Math.abs(Math.sin(game.sceneTime * 10)));
+  const volunteer=createVolunteerMotion();
+  const costumers=[null,seoul,london,berlin,amsterdam];
+  // World origin and art origin for each station. Berlin uses the counter
+  // as its fixed point, all the other costumes are pinned at the shoes.
+  function staffPose(game,elapsed,paint=false){
+    const city=game.config?.cityIndex??0;
+    const place={x:stationX,y:stationY,ox:111,oy:231,scale:.405,aspect:aspectCorrection};
+    if(city===2){
+      place.x=london.projectX(stationY,-1)-2-13*aspectCorrection;
+      place.scale=.33;
+    }else if(city===3){
+      Object.assign(place,{x:berlin.desk.x,y:berlin.desk.top,scale:berlin.desk.scale/.7,
+        aspect:1,ox:0,oy:0});
+    }else if(city===4){
+      Object.assign(place,{x:97,y:313,scale:92/227.25,aspect:1});
     }
-    if(game.config?.cityIndex===4)return amsterdam.station(game,row,elapsed,release,swap);
-    if (game.config?.cityIndex === 3) return berlin.station(game,row,elapsed,release,swap);
-    const londonStation = game.config?.cityIndex === 2;
-    // Leave a narrow gap between the leading shoe and the painted kerb.
-    const x = londonStation ? london.projectX(stationY, -1) - 2 - 13 * aspectCorrection : stationX;
-    const y = stationY - lift;
-    // Same scale for both volunteers and all three sets of clothes.
-    // The station is just in front of the nearest cheering row.
-    const scale = londonStation ? .33 : row === 4 ? .46 : .405;
-    const [u, v] = game.config?.cityIndex === 2 ? london.palm(row, frame) : game.config?.cityIndex === 1 ? seoul.palm(row, frame) : hands[row][frame];
-    const dx = (u - 111) * scale, dy = (v - 231) * scale;
-    return {x, y, scale, row, frame, tilt, swap,
-      grip: {x: x + aspectCorrection * (dx * Math.cos(tilt) - dy * Math.sin(tilt)),
-             y: y + dx * Math.sin(tilt) + dy * Math.cos(tilt)}};
+    return volunteer.pose(game,male,elapsed,place,paint);
   }
-
-  function launch(game) {
-    const time = releaseFor(game);
-    return {time, hand: staffPose(game, time).grip};
+  // Remember one launch transform for the lifetime of the flight. A
+  // moving target, resize or a skipped draw must not drag the origin.
+  const releases=new WeakMap();
+  function launch(game){
+    const shot=game.throwing;
+    if(shot&&releases.has(shot))return releases.get(shot);
+    const time=staffPose(game,0).release;
+    const pose=staffPose(game,time);
+    const point={time,hand:pose.grip,size:volunteer.size(pose.city,shot?.supply),angle:pose.angle};
+    if(shot)releases.set(shot,point);
+    return point;
   }
 
   // Bake the front light once per festival pose, in sprite space so
@@ -1433,67 +1398,46 @@ function createTokyoRenderer({
   }
 
   function staff(game) {
-    const elapsed = game.throwing?.elapsed ?? Infinity;
-    const releaseTime = releaseFor(game);
-    const {x, y, scale, row, frame, tilt, swap, grip} = staffPose(game, elapsed);
-    function paintStaff(c) {
-      c.save();
-      c.translate(x, y);
-      c.scale(aspectCorrection, 1);
-      c.rotate(tilt);
-      c.scale(scale, scale);
-      if (game.config?.cityIndex === 2) {
-        london.volunteer(c, row, frame);
-      } else if (game.config?.cityIndex === 1) {
-        seoul.volunteer(c, row, frame);
-      } else if (row >= 2 && c === ctx) {
-        const pose = frontLitPose(row, frame);
-        c.drawImage(pose, -111, -231, cellW, cellH);
-      } else {
-        c.drawImage(images.station, frame * cellW, row * cellH, cellW, cellH,
-          -111, -231, cellW, cellH);
-      }
+    const elapsed=game.throwing?.elapsed??Infinity;
+    const p=staffPose(game,elapsed,true);
+    const {city,row,scale,aspect,grip,x,y,swap,origin}=p;
+    const londonStation=city===2,berlinStation=city===3,canal=city===4;
+    function transform(c){
+      c.translate(x,y);c.scale(scale*aspect,scale);c.translate(-origin.ox,-origin.oy);
+    }
+    function source(c){
+      if(city!==0)costumers[city].volunteer(c,row);
+      else if(row>=2)c.drawImage(frontLitPose(row,0),0,0);
+      else c.drawImage(images.station,0,row*cellH,cellW,cellH,0,0,cellW,cellH);
+    }
+    function paint(c){
+      c.save();transform(c);
+      volunteer.body(c,p,source);
+      if(berlinStation)berlin.counter(c,row);
       c.restore();
     }
-    // Keep the shadow on the pavement and soften it through the jump.
-    const jump = Math.min(1, (stationY - y) / 10);
-    const grounded = row >= 4 ? .55 : row >= 2 ? .49 : .41;
-    const inLondon = game.config?.cityIndex === 2;
-    const inBerlin = game.config?.cityIndex === 3;
-    const inAmsterdam=game.config?.cityIndex===4;
-    if(inAmsterdam){
-      amsterdam.paint(game,row,frame);
-      ctx.save();ctx.translate(amsterdam.desk.x,amsterdam.desk.y);
-      ctx.fillStyle="#43233a52";ctx.beginPath();ctx.moveTo(67,319);ctx.lineTo(107,322);ctx.lineTo(137,278);ctx.lineTo(98,276);ctx.closePath();ctx.fill();
+    if(berlinStation)berlin.shadow();
+    else castShadow(x,y,londonStation ? .77 : .92,false,paint,row>=4 ? .55 : row>=2 ? .49 : .41);
+    paint(ctx);
+    if(!berlinStation){
+      ctx.save();
+      if(canal)ctx.translate(amsterdam.desk.x,amsterdam.desk.y);
       table(game.supplies.queue);ctx.restore();
     }
-    else if (inBerlin) berlin.paint(game, row, tilt);
-    else {
-      castShadow(x, stationY, inLondon ? .77 : .92, jump > .1, paintStaff, grounded + (.22 - grounded) * jump);
-      paintStaff(ctx);
-      table(game.supplies.queue);
-    }
-    // Keep the value stable while the hand moves through the exchange.
-    if (elapsed < releaseTime || game.throwing?.hit || !game.throwing) {
-      const supply = elapsed < releaseTime ? game.throwing.supply : game.supplies.held;
-      const pickup = game.throwing?.hit ? Math.max(0, Math.min(1, (elapsed - .41) / .19)) : 1;
-      const fruit = supply.type === 'orange' || supply.type === 'apple';
-      const size = ((fruit ? 19 : 22) + 3 * swap) * Math.sqrt(pickup) * (inLondon || inBerlin || inAmsterdam ? .86 : 1);
-      if (size > 0) {
-        item(supply, grip.x, grip.y + 9 * (1 - pickup), size, tilt - .12);
-        // The original R15 fingers sit in front of the held supply.
-        if (game.config?.cityIndex === 0 && row < 4 && (frame < 4 || frame >= 6) && pickup > .65) {
-          // The two recovery poses return to the same cupped grip.
-          const fingers = frame >= 6 ? 0 : frame;
-          ctx.drawImage(images.station, 600 + fingers * 64, 6 * cellH + row * 40, 64, 40,
-            grip.x - 16 * scale, grip.y + (row < 2 ? 5 * scale : 0), 32 * scale, 20 * scale);
-        }
-      }
-      if (game.swapCue) glint(grip.x, grip.y, size, game.swapCue.age / game.swapCue.duration);
-      const cx = inAmsterdam ? 137 : inBerlin ? berlin.desk.x+berlin.desk.scale*280 : x + (inLondon ? 30 : 36), cy = inAmsterdam ? 212 : inBerlin ? berlin.desk.top+5 : stationY - (inLondon ? 86 : 104);
-      const w = inLondon ? 17 : 21, h = inLondon ? 14 : 17;
-      roundedRect(cx - w, cy - h, 2*w, 2*h, 9, '#fff9dc', '#a62a4d', 2.6);
-      label(supply.number, cx, cy, (inLondon ? 22 : 28) + 2 * swap, ink);
+    // One item passes through three layers: glove, object and fingertips.
+    // Number feedback remains live while the hand reaches for the next item.
+    if(p.held){
+      const supply=elapsed<p.release?game.throwing.supply:game.supplies.held;
+      if(!supply)return;
+      const size=p.size+swap*2;
+      item(supply,grip.x,grip.y,size,p.angle);
+      ctx.save();transform(ctx);volunteer.hand(ctx,p,true);ctx.restore();
+      if(game.swapCue)glint(grip.x,grip.y,size,game.swapCue.age/game.swapCue.duration);
+      const cx=canal?137:berlinStation?berlin.desk.x+berlin.desk.scale*280:x+(londonStation?30:36);
+      const cy=canal?212:berlinStation?berlin.desk.top+5:stationY-(londonStation?86:104);
+      const w=londonStation?17:21,h=londonStation?14:17;
+      roundedRect(cx-w,cy-h,2*w,2*h,9,'#fff9dc','#a62a4d',2.6);
+      label(supply.number,cx,cy,(londonStation?22:28)+2*swap,ink);
     }
   }
 
@@ -1503,6 +1447,6 @@ function createTokyoRenderer({
     seoul.foreground(game, festivalMotion(), []);
   }
 
-  const parade=SnackParade(images.runners,images.london_crowd,prepared);
+  const parade=SnackParade(images.runners,images.london_crowd,prepared,locals.map(key=>images[key]),images.visitors);
   return {parade, prepare, releaseLater, berlin, amsterdam, london, seoulFallback, previewStaff, previewTour, previewRunner, drawSnack, drawRacer, drawStreet, bibAt, plateFor:r=>placed.find(b=>b.runner===r), ready, missing, preload, street, athletes, tray, trayHitY, tableSlot, hand: game => staffPose(game, game.throwing?.elapsed ?? Infinity).grip, staff, item, launch, reach, target, impact};
 }

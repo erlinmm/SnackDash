@@ -413,7 +413,7 @@ async def check_london(browser):
           let portraits;
           let poses, flags, lamps, fish, angel, front, fishLayer, mesh, layers, flightX, beamLayer;
           const fabrics=new Set();
-          const footTracks=new Map([[42,[]],[60,[]],[74,[]]]);
+          const footTracks=new Map([[65,[]],[84,[]],[105,[]]]);
           let staffHeight, neighbourHeight, frontFans, overTable;
           const unit=c.canvas.width/390;
           const feverGestures=new Set();
@@ -431,13 +431,13 @@ async def check_london(browser):
                 front=this.canvas;
                 frontFans++;
                 if(m.e>this.canvas.width*.2)throw Error('Unexpected near right flag bearer');
-              } else if(m.f/unit>223 && m.f/unit<270) {
+              } else if(m.f/unit>223 && m.f/unit<275) {
                 neighbourHeight=Math.hypot(m.c,m.d)*a[7]/unit;
               }
             }
-            if(this===c && img.width===384 && img.height===2304 && a[2]===164 && a[3]===101){
+            if(this===c && img.width===720 && [800,1600].includes(img.height) && a[2]===180 && a[3]===200){
               portraits++;
-              children.add(a[1]);
+              children.add(img.height+':'+a[1]);
             }
             if(img.width===240 && img.height===120){
               const m=this.getTransform();
@@ -1229,7 +1229,10 @@ async def check_tokyo_staff(browser):
             g.sceneTime = i / 20;
             g.draw();
             if (strip !== mode*2+sex) throw Error('Wrong staff costume');
-            idle.add(frame);
+            // The body now breathes at the belt and shoulder. Measure
+            // the actual palm trajectory rather than a source cel change.
+            const palm=TourModes.art.hand(g);
+            idle.add([palm.x.toFixed(1),palm.y.toFixed(1)].join(','));
           }
           if (idle.size < 3) throw Error('Missing staff stance cycle');
         }
@@ -1451,7 +1454,7 @@ async def check_tokyo_festival(browser, preference):
 
 
 async def check_tokyo_camera(browser, preference):
-    """The ordinary Tokyo stride and throw must use all eight authored cels."""
+    """Check all eight running cels and continuous volunteer motion at 60 Hz."""
     page = await browser.new_page(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, reduced_motion=preference)
     await page.add_init_script("""window.requestAnimationFrame=()=>0;
         Math.random=()=>.875; Date.now=()=>17290982012;""")
@@ -1463,7 +1466,6 @@ async def check_tokyo_camera(browser, preference):
       const rows = Array.from({length:10}, () => new Set());
       ctx.drawImage = (image, ...args) => {
         const [x, y, w, h] = args;
-        if (w === 224 && h === 256) rows[9].add(x / w);
         if (image.naturalHeight === 2560 && w === 192 && h === 256) {
           rows[y / h].add(x / w);
         }
@@ -1489,6 +1491,8 @@ async def check_tokyo_camera(browser, preference):
         g.sceneTime += 1/60;
         g.tickThrow(1/60);
         g.draw();
+        const palm = TourModes.art.hand(g);
+        rows[9].add([palm.x.toFixed(2),palm.y.toFixed(2)].join(','));
       }
       if (g.correct !== 1) throw Error('Camera throw did not complete');
       return rows.map(row => [...row].sort());
@@ -1496,7 +1500,7 @@ async def check_tokyo_camera(browser, preference):
     assert frames[1:3] == [list(range(8))] * 2, frames
     # The left lane returns to its forward-facing cycle after the glance.
     assert len(frames[0]) >= 2, frames
-    assert frames[9] == list(range(8)), frames
+    assert len(frames[9]) >= 32, frames
     await page.close()
 
 

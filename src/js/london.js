@@ -262,16 +262,14 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
 
   // The four illustrated adults appear once each. Keep the foreground
   // flag bearer separate for the moving runner mask and table overlap.
-  const neighbours=[[74,220,60,3,29],[60,238,63,1,0],[42,261,69,0,0]];
+  const neighbours=[[105,229,54,3,29],[84,250,59,1,0],[65,272,65,0,0]];
   const leftFan=[19,462,86,2,102];
 
   // The small flags share the large flag's fabric and light falloff.
-  // Undo the hand scale so the cloth width is measured in street pixels.
+  // The pole is planted on the pavement, with width in street coordinates.
   function handFlag(c,person,phase,t,heat){
     if(heat<person.flagHeat)return;
     c.save();
-    const unit=216/(person.h*2.3);
-    c.scale(unit,unit);
     flag(c,0,0,person.width,phase,1,person.y,t,false);
     c.restore();
   }
@@ -645,39 +643,9 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
     ctx.drawImage(front.canvas,0,0,390,700);
   }
 
-  // Atlas source is 75% of the painted 1536x1024 master. Crop each
-  // extended forearm separately and rotate it at the elbow. The held
-  // supply follows the very same rotation through the release frame.
-  const turn = [0,-.12,-.28,-.16,.19,.33,.14,0];
-  function palm(row,frame) {
-    const a=turn[frame];
-    const dx = row%2 ? 22 : 21;
-    return [148+dx*cos(a)+32*sin(a),90+dx*sin(a)-32*cos(a)];
-  }
-  function volunteer(c,row,frame) {
+  function volunteer(c,row){
     const x=[0,450,916][row>>1]*.75;
-    const y=(row%2)*384;
-    c.save();
-    c.translate(-135,-231);
-    c.scale(.45,.45);
-    const draw = () => c.drawImage(team,x,y,372,384,0,0,496,512);
-    if (!turn[frame]) {
-      draw();
-    } else {
-      const arm = new Path2D('M369 209L382 145L469 122L465 203L398 216Z');
-      const body = new Path2D(arm);
-      body.rect(0,0,496,512);
-      c.save();
-      c.clip(body,'evenodd');
-      draw();
-      c.restore();
-      c.translate(382,201);
-      c.rotate(turn[frame]);
-      c.translate(-382,-201);
-      c.clip(arm);
-      draw();
-    }
-    c.restore();
+    c.drawImage(team,x,(row%2)*384,372,384,-24,0,223.2,230.4);
   }
-  return {prepare,street,handFlag,foreground,volunteer,palm,projectX,projectY,runnerX,bodyScale,depthRate,travelCost,approachLength,gateX,makePack,movePack,takeLeader,drawPack};
+  return {prepare,street,handFlag,foreground,volunteer,projectX,projectY,runnerX,bodyScale,depthRate,travelCost,approachLength,gateX,makePack,movePack,takeLeader,drawPack};
 }
