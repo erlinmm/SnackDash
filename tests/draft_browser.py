@@ -74,6 +74,37 @@ SCENARIOS = """()=>{
     g.draw();
     return g;
   }
+  // Inspect the transparent draft layers separately from city art and name plates.
+  // The overlay may paint the timer, never a line or ring on the road.
+  {
+    const g=setup(),d=g.draft,q=d.current(g);
+    const canvas=document.createElement('canvas');
+    canvas.width=390;canvas.height=700;
+    const c=canvas.getContext('2d',{willReadFrequently:true});
+    const painted=(x,y,w,h)=>c.getImageData(x,y,w,h).data.some(v=>v!==0);
+    function checkOverlay(){
+      c.clearRect(0,0,390,700);
+      d.draw(c,g);
+      check(painted(0,0,150,160)&&!painted(0,160,390,540)&&!painted(150,0,240,160),'HUD only');
+    }
+    const others=g.runners.filter(r=>r!==q.lead&&!q.members.includes(r));
+    function rearLayer(calm=false){
+      const list=[q.lead,...q.members,others[0]];
+      const poses=list.map((r,i)=>({x:195,y:135+i*155,scale:1}));
+      c.clearRect(0,0,390,700);
+      d.drawWake(c,g,list,poses,1,calm);
+      return poses.map(p=>painted(100,p.y-105,190,145)).join();
+    }
+    const empty='false,false,false,false';
+    checkOverlay();
+    check(rearLayer()===empty&&d.waving(q.members[0])&&!d.waving(q.lead),'wave before impact');
+    check(g.selectRunner(q.lead),'visual throw');
+    g.advance(.71);g.draw();
+    checkOverlay();
+    for(const calm of [false,true])check(rearLayer(calm)==='true,true,true,false','team-only wings');
+    g.advance(1.4);g.draw();
+    check(rearLayer()===empty,'wake cleared');
+  }
   {
     const g=setup(true),q=g.draft.current(g);
     check(g.swapSlot(0),'bonus swap');

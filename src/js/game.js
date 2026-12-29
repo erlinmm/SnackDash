@@ -1593,7 +1593,7 @@
         const tier=outcome.delta<=20?1:outcome.delta<=30?2:3;
         this.popEffect({kind:'score',text:'+'+I18n.formatNumber(outcome.delta),x:fxX,y:fxY-48,
           size:tier===1?25:tier===2?29:34,color:this.inferno?'#ffdc65':this.fever?'#e8a048':'#0f9870',life:.52});
-        if(!animatedHit && !(outcome.activated||outcome.infernoActivated))
+        if(!animatedHit && !t.invitation && !(outcome.activated||outcome.infernoActivated))
           this.popEffect({kind:'hitBurst',x:fxX,y:fxY-10,tier,
             mode:this.inferno?'inferno':this.fever?'fever':'normal',
             life:tier===3?.55:.43});
@@ -1709,6 +1709,12 @@
       const x=runnerXAt(r,r.y,r.lane);
       const sway=this.entryScene?clamp(r.y/180,0,1):1;
       return x+Math.sin(this.sceneTime*1.7+r.seed)*r.sway*sway;
+    }
+    // Screen-space tangent of the road, independent of stride and jump offsets.
+    trackAngle(r){
+      const a=r.y-4,b=r.y+4;
+      return Math.atan2(runnerXAt(r,a,r.lane)-runnerXAt(r,b,r.lane),
+        runnerYAt(r,b,false)-runnerYAt(r,a,false));
     }
     trySwap(x,y){
       if(this.phase!=='playing'||this.remaining<=0||this.mega.cast)return false;
@@ -2096,12 +2102,16 @@
         // London and Berlin paint the station and flight inside the street depth order.
         if (this.config.cityIndex<2) tokyo.staff(this);
       } else {
+        if(this.draft?.activeBurst?.(this)){
+          const poses=sorted.map(r=>({x:this.runnerX(r),y:r.y+runnerVisualOffset(r),scale:runnerScale(r)}));
+          this.draft.drawWake(ctx,this,sorted,poses,1,calm());
+        }
         for(const r of sorted)drawRunner(r,this.sceneTime,this.runnerX(r),this);
         drawTable(this.supplies.queue,this.sceneTime);
         drawSwapCelebration(this.swapCue,this.sceneTime);
         drawVolunteer(this.sceneTime,this.throwing,this.phase,this.celebrationTime,this.supplies.held,this.config.level,this.fever,this.swapCue);
       }
-      if(this.buffered && !illustrated){
+      if(this.buffered && !this.buffered.invitation && !illustrated){
         const target=this.runners.find(r=>r.id===this.buffered.id);
         if(target && !target.bibGone && this.onScreen(target)){
           ctx.save();ctx.beginPath();
@@ -2138,7 +2148,7 @@
             drawRunner(r,this.sceneTime,x,this);
         }
       }
-      if(this.draft&&this.phase==='playing')this.draft.draw(ctx,this,calm(),runnerScale,runnerVisualOffset,illustrated?tokyo.plateFor:null);
+      if(this.draft&&this.phase==='playing')this.draft.draw(ctx,this);
       if(this.phase==='celebrate'){
         for(let i=0;i<SnackHeat.particles(this.confetti.length);i++){const c=this.confetti[i];ctx.save();ctx.translate(c.x,c.y);ctx.rotate(this.sceneTime*2+c.twist);ctx.fillStyle=c.color;ctx.fillRect(-c.size/2,-c.size/2,c.size,c.size*.62);ctx.restore();}
         if(this.celebrationTime<2.2){

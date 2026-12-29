@@ -432,7 +432,8 @@ function createBerlinScene({ctx:c, images, festivalMotion, festivalTime, firewor
     const n=g.combo,t=festivalTime(g),p=charge(n);
     c.save();c.globalCompositeOperation='screen';
     for(const [i,pose] of poses.entries()){
-      if(runners[i].y<0)continue;
+      // Keep the normal combo lights off the winged team during a draft.
+      if(runners[i].y<0||g.draft?.hasWings?.(g,runners[i]))continue;
       const r=runners[i],x=pose.x,y=pose.baseY+42*pose.scale;
       const u=(t*2+i*.37)%1;
       c.save();c.translate(x,y);c.scale(pose.scale,pose.scale);

@@ -378,70 +378,122 @@
     c.lineWidth=5;c.strokeStyle=ink;c.stroke();c.lineWidth=2.5;c.strokeStyle=mint;c.stroke();
     c.restore();
   };
-  function stream(c,a,b,t,color,calm){
-    const cx=(a.x+b.x)/2+Math.max(-42,Math.min(42,(a.y-b.y)*.30));
-    const cy=(a.y+b.y)/2+12;
-    c.beginPath();c.moveTo(a.x,a.y);c.quadraticCurveTo(cx,cy,b.x,b.y);
-    c.lineWidth=5.5;c.strokeStyle='#072a4399';c.stroke();
-    c.lineWidth=2.6;c.strokeStyle=color;c.stroke();
-    if(!calm){
-      c.setLineDash([9,17]);c.lineDashOffset=-t*69;
-      c.lineWidth=2.2;c.strokeStyle='white';c.stroke();c.setLineDash([]);
-    }
+  // Mirrored at the shoulder. The long flight feathers and the shorter
+  // coverts turn on separate pivots as the wing opens, beats and glides.
+  const flight=new Path2D(
+    'M0 6 Q1 -13 20 -19 C37 -23 55 -32 65 -47 Q66 -31 49 -18 '+
+    'Q58 -21 64 -27 Q61 -14 43 -7 Q51 -8 57 -12 Q53 -2 34 2 '+
+    'Q42 3 46 1 Q39 9 23 9 Q28 12 32 12 Q19 18 0 6Z');
+  const feathers=new Path2D(
+    'M8 1 Q13 -16 27 -19 Q49 -25 63 -42 Q52 -22 31 -15 '+
+    'Q42 -16 58 -23 Q45 -11 28 -9 Q42 -9 51 -10 Q40 -3 24 -3 '+
+    'Q33 1 41 2 Q30 6 17 3 Q20 8 27 11 Q14 11 8 1Z');
+  const coverts=new Path2D(
+    'M0 5 Q2 -16 20 -19 Q29 -20 38 -25 Q36 -18 27 -14 '+
+    'Q31 -14 34 -15 Q32 -9 22 -7 Q27 -6 29 -7 Q25 -1 16 -1 '+
+    'Q19 2 23 2 Q18 7 8 4 L1 8Z');
+  const crest=new Path2D('M2 1 Q5 -15 20 -17 Q29 -19 36 -22 Q29 -16 18 -14 Q7 -11 2 1Z');
+  // Short, tapered brush strokes. All coordinates are local to one runner.
+  const gust=new Path2D(
+    'M-9 0 C19 -21 2 -39 23 -67 C8 -41 26 -19 -9 0Z '+
+    'M1 -2 Q15 -12 15 -32 Q19 -13 1 -2Z');
+  const flick=new Path2D('M0 0 Q-7 -19 7 -37 Q-3 -18 0 0Z');
+  const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
+  const duration=1.55;
+
+  function wing(c,side,open,beat){
+    c.save();
+    c.scale(side,1);
+    c.translate(8,0);
+    c.rotate((1-open)*.86+beat*.18);
+    c.scale(.55+.45*open,.79+.21*open);
+    c.save();
+    c.rotate(beat*.08);
+    c.fillStyle='#c3e2ff85';c.fill(flight);
+    c.strokeStyle='#ffffff';c.lineWidth=1.6;c.stroke(flight);
+    c.fillStyle='#fcfeffcc';c.fill(feathers);
+    c.restore();
+    c.fillStyle='#e7f5ff99';c.fill(coverts);
+    c.fillStyle='#ffffff';c.fill(crest);
+    c.restore();
   }
-  Draft.prototype.draw=function(c,g,calm,scale,offset,plateFor){
-    const q=this.current(g),result=this.burst;
-    const show=result&&result.at-g.remaining<1.55;
-    if(!q&&!show)return;
-    const data=q||result,age=(q?q.start:data.at)-g.remaining;
-    const pulse=calm ? .55 : (1+Math.sin(age*8))*.5;
-    const color=q?mint:gold;
-    const valid=r=>g.runners.includes(r)&&g.onScreen(r)&&!r.bibGone;
-    const feet=r=>({x:g.runnerX(r),y:g.runnerY(r)+offset(r)+42*scale(r)});
-    const plate=plateFor||(r=>({cx:g.runnerX(r),cy:r.y+offset(r)-3*scale(r),
-      width:60*scale(r)*r.look.width,height:30*scale(r)}));
-    c.save();c.textAlign='center';c.textBaseline='middle';c.lineCap='round';
-    // Cut every number out of the animated wind, including unrelated runners.
-    c.save();c.beginPath();c.rect(0,0,390,700);
-    for(const r of g.runners){
-      const b=plate(r);
-      if(b)c.rect(b.cx-b.width/2-1,b.cy-b.height/2-1,b.width+2,b.height+2);
-    }
-    c.clip('evenodd');
-    for(let i=0;i<data.members.length;i+=2){
-      const a=data.members[i],b=data.members[i+1];
-      if(q){
-        if(q.pace.has(a)&&q.pace.has(b)&&valid(a)&&valid(b))
-          stream(c,feet(a),feet(b),age,color,calm);
-      }else if(valid(data.runner)){
-        for(const helper of [a,b])if(valid(helper))stream(c,feet(data.runner),feet(helper),age,color,calm);
-      }
-    }
-    for(const r of data.members){
-      if(!valid(r)||(q&&!q.pace.has(r)))continue;
-      const {x,y}=feet(r),rad=Math.max(14,scale(r)*21)+pulse*3;
-      c.beginPath();c.ellipse(x,y,rad,rad*.28,0,0,Math.PI*2);
-      c.lineWidth=5.5;c.strokeStyle=ink;c.stroke();
-      c.lineWidth=3;c.strokeStyle=color;c.stroke();
-      const b=plate(r);
-      if(!b)continue;
-      const pad=3+pulse*1.8;
-      const ring=(edge,w)=>box(c,b.cx-b.width/2-pad,b.cy-b.height/2-pad,
-        b.width+pad*2,b.height+pad*2,5,null,edge,w);
-      ring(ink,6);ring(color,3.4);
+
+  function wind(c,side,t,lead){
+    c.save();
+    c.scale(side,1);
+    c.fillStyle='white';
+    for(let i=0;i<(lead?3:2);i++){
+      const u=(t*1.58+i*.36+(side>0 ? .16 : 0))%1;
+      c.save();
+      c.globalAlpha*=Math.sin(Math.PI*u);
+      c.translate(22+12*i+9*u,57-62*u-i*25);
+      c.rotate(-.13+.22*u);
+      c.scale(1,lead ? 1.17 : 1);
+      c.fill(i===0?gust:flick);
+      c.restore();
     }
     c.restore();
+  }
+
+  Draft.prototype.activeBurst=function(g){
+    const b=this.burst;
+    return b&&g.remaining<=b.at&&b.at-g.remaining<duration?b:null;
+  };
+  Draft.prototype.hasWings=function(g,r){
+    const b=this.activeBurst(g);
+    return !!b&&!r.bibGone&&(r===b.runner||(b.pace.has(r)&&b.members.includes(r)));
+  };
+  Draft.prototype.drawWake=function(c,g,runners,poses,aspect,calm){
+    const b=this.activeBurst(g);
+    if(!b||g.phase!=='playing')return;
+    const age=b.at-g.remaining;
+    const fade=1-smooth((age-.86)/(duration-.86));
+    for(let i=0;i<runners.length;i++){
+      const r=runners[i];
+      if(!this.hasWings(g,r))continue;
+      const lead=r===b.runner;
+      // The two runners in each pair catch the same gust, just after the leader.
+      const pair=lead?0:1+Math.floor(b.members.indexOf(r)/2);
+      const t=age-pair*.065;
+      if(t<=0)continue;
+      const p=poses[i],size=lead ? 1 : b.size===3 ? .82 : .69;
+      const opacity=(lead ? .91 : .74)*smooth(t/.09)*fade;
+      const open=calm?1:smooth(t/.19);
+      const beat=calm?0:Math.sin((t-.22)*11)*(.92-.4*smooth(t));
+      const direction=g.trackAngle(r);
+      c.save();
+      c.globalAlpha*=calm?opacity*.78:opacity;
+      c.translate(p.x+(p.lean||0)*56*p.scale,p.y-15*p.scale);
+      const scale=Math.max(.54,p.scale)*size;
+      c.scale(scale*aspect,scale);
+      if(!calm){
+        c.save();c.rotate(direction);
+        wind(c,-1,t,lead);wind(c,1,t,lead);
+        c.restore();
+      }
+      c.rotate(direction*.14);
+      c.lineJoin='round';
+      wing(c,-1,open,beat);wing(c,1,open,beat);
+      c.restore();
+    }
+  };
+
+  Draft.prototype.draw=function(c,g){
+    const q=this.current(g),data=q||this.activeBurst(g);
+    if(!data)return;
+    const color=q?mint:gold;
+    c.save();c.textAlign='center';c.textBaseline='middle';
     const left=q?Math.max(0,g.remaining-q.until):0;
     const edge=left>0&&left<=1.5?gold:color;
     c.translate(9,74);
     const height=q?78:61;
     box(c,0,3,139,height,12,'#061225aa');
-    box(c,0,0,139,height,12,ink,edge,2.3);
+    box(c,0,0,139,height,12,ink,'#ffffff58',1);
     if(q){
       text(c,zh()?'找中间数':'FIND MIDDLE',52,13,12,edge,88);
       box(c,101,5,31,17,6,edge);
       text(c,Math.ceil(left-1e-8)+'s',116,13.5,12,ink,26);
-      box(c,54,24,31,25,7,'#195268',mint,1.2);
+      box(c,54,24,31,25,7,'#195268');
       text(c,(zh()?'任意':'ANY')+' ×'+q.base,34,59,12,'#ffffff',56);
       text(c,(zh()?'配对':'MATCH')+' ×'+q.base*2,100,59,12,gold,68);
       box(c,9,69,121,4,2,'#385c72');

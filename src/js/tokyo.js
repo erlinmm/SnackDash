@@ -1094,6 +1094,8 @@ function createTokyoRenderer({
     if (game.config?.cityIndex === 3) berlin.footlights(game, runnerPoses, runners);
     if ([2,3,4].includes(game.config?.cityIndex)) staff(game);
     if(game.entryScene===london)london.drawPack(game.entryPack);
+    // One rear layer keeps even a seven-runner draft behind every athlete and bib.
+    game.draft?.drawWake(ctx,game,runners,runnerPoses,aspectCorrection,reducedMotion());
     for (const [i, runner] of runners.entries()) {
       const pose = runnerPoses[i];
       const scale = pose.scale;
@@ -1184,7 +1186,7 @@ function createTokyoRenderer({
           Math.abs(b.cy - center) < (b.height + height) / 2 + 2));
       const pos = free ?? cy;
       placed.push({runner:badge.runner, cx, cy: pos, width, height});
-      if(game.buffered?.id===badge.runner.id){
+      if(game.buffered?.id===badge.runner.id && !game.buffered.invitation){
         ctx.save();
         const ring=()=>ctx.strokeRect(cx-width/2-3,pos-height/2-3,width+6,height+6);
         ctx.lineWidth=5;ctx.strokeStyle='#102337';ring();
