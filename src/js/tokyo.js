@@ -592,22 +592,25 @@ function createTokyoRenderer({
   }
 
   const seoul = createSeoulScene({ctx, images, firework, festivalTime, reducedMotion, prepared});
-  const london = createLondonScene({ctx, images, festivalMotion, festivalTime});
+  const london = createLondonScene({ctx, images, festivalMotion, festivalTime, spectatorHeight:y=>crowdHeight(2,y)});
   const berlin = createBerlinScene({ctx, images, festivalMotion, festivalTime, firework, glow});
   const amsterdam=createAmsterdamScene({ctx,images,berlin,festivalMotion,festivalTime,firework});
+  const crowdHeight=createCrowdHeight(runnerScale,[null,null,london,berlin,amsterdam]);
   function street(game) {
-    if(game.bonus)aspectCorrection=1;
+    // Set this before painting the pavement, including the first frame after resize.
+    cssScale = ctx.canvas.clientHeight / 700 || 1;
+    aspectCorrection = game.bonus ? 1 : cssScale / (ctx.canvas.clientWidth / 390 || 1);
     backdrop(game);
     if(!game.bonus&&game.config){
       const tools=SnackStreetProps(ctx,game.config.cityIndex,game.sceneTime);
       tools.handFlag=london.handFlag;
-      parade.audience.race(ctx,game,tools);
+      parade.audience.race(ctx,game,tools,aspectCorrection);
     }
   }
   function backdrop(game) {
     if(game.config?.cityIndex===4)return amsterdam.street(game);
     if (game.config?.cityIndex === 3) return berlin.street(game);
-    if (game.config?.cityIndex === 2) return london.street(game);
+    if (game.config?.cityIndex === 2) return london.street(game,aspectCorrection);
     if (game.config?.cityIndex === 1) return seoul.street(game);
     const {inferno, fever, sceneTime} = game;
     const plate = inferno ? images.inferno : fever ? images.fever : images.normal;
@@ -889,7 +892,7 @@ function createTokyoRenderer({
   }
 
   // Project positions across the wider road, but preserve local sprite proportions.
-  let aspectCorrection = 1;
+  let aspectCorrection = 1, cssScale = 1;
   const placed = [];
   function bibAt(x,y) {
     return placed.findLast(b => Math.abs(x-b.cx)<=b.width/2 && Math.abs(y-b.cy)<=b.height/2)?.runner;
@@ -1049,8 +1052,6 @@ function createTokyoRenderer({
 
   function athletes(game, runners) {
     // A moving athlete always strides, independent of light intensity.
-    const cssScale = ctx.canvas.clientHeight / 700 || 1;
-    aspectCorrection = cssScale / (ctx.canvas.clientWidth / 390 || 1);
     castRunners(runners);
     const badges = [];
     ctx.save();
@@ -1447,6 +1448,6 @@ function createTokyoRenderer({
     seoul.foreground(game, festivalMotion(), []);
   }
 
-  const parade=SnackParade(images.runners,images.london_crowd,prepared,locals.map(key=>images[key]),images.visitors);
+  const parade=SnackParade(images.runners,images.london_crowd,prepared,locals.map(key=>images[key]),images.visitors,crowdHeight);
   return {parade, prepare, releaseLater, berlin, amsterdam, london, seoulFallback, previewStaff, previewTour, previewRunner, drawSnack, drawRacer, drawStreet, bibAt, plateFor:r=>placed.find(b=>b.runner===r), ready, missing, preload, street, athletes, tray, trayHitY, tableSlot, hand: game => staffPose(game, game.throwing?.elapsed ?? Infinity).grip, staff, item, launch, reach, target, impact};
 }

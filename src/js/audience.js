@@ -1,6 +1,43 @@
+// Match a planted runner at the spectator's shoe line. The road is
+// parameterised by race depth, not by screen y. Only fixed kerb positions
+// enter this cache; jumps, speed and catch bonuses never affect perspective.
+function createCrowdHeight(runnerScale,tracks){
+  const neutral={look:{height:1},successes:0};
+  // Shoe line and visible height in the standing volunteer artwork. The
+  // volunteer is slightly taller than a runner in mid-stride. Blend in a
+  // third of that difference near the desk, fading back to the runner scale at a distance.
+  const stations=[[252,84],[252,83],[252,65],[tracks[3].desk.ground,80],[313,78]];
+  const heights=tracks.map(()=>new Map());
+  function runnerHeight(track,ground){
+    // London projects the runner's centre. The gate and bridge project
+    // the feet directly. All three have a separate distant approach.
+    const scale=z=>track && (track.groundY || z<0)
+      ? track.bodyScale(z) : runnerScale(neutral,z,false);
+    let lo=track?-track.approachLength:0,hi=700;
+    for(let i=0;i<17;i++){
+      const z=(lo+hi)*.5;
+      const foot=track?.groundY ? track.groundY(z) : (track?track.projectY(z):z)+42*scale(z);
+      if(foot<ground)lo=z;
+      else hi=z;
+    }
+    // Same visible head-to-shoe span as strideSprite.
+    return 112*scale((lo+hi)*.5);
+  }
+  const bias=stations.map(([y,h],city)=>(h/runnerHeight(tracks[city],y)-1)/3);
+  return function heightAt(city,ground){
+    const cache=heights[city];
+    if(!cache.has(ground)){
+      const [y,h]=stations[city];
+      const blend=Math.max(0,1-((ground-y)/(1.5*h))**2)**2;
+      cache.set(ground,runnerHeight(tracks[city],ground)*(1+bias[city]*blend));
+    }
+    return cache.get(ground);
+  };
+}
+
 /* Whole illustrated cels, registered at the shoes. Rows 0..3 belong to this
    city, 4..11 travel with the tour. Regent Street's original locals use -1..-4. */
-function SnackAudience(london,locals,visitors){
+function SnackAudience(london,locals,visitors,heightAt){
   'use strict';
   const {sin,cos,PI}=Math;
   const clamp=x=>Math.max(0,Math.min(1,x));
@@ -14,62 +51,67 @@ function SnackAudience(london,locals,visitors){
   ];
   const guests=['photo','clap','jump','wave','jump','cheer','clap','wave'];
 
-  // x, shoe line, height, actor. Boss aisles are deliberately wider than
-  // the race pavement. A newspaper uses the nearest eight of the same cast.
+  // Stature follows the character, not their position in the line.
+  const stature=[1.02,.98,.89,.97,.91,1.01,1.04,.96];
+  // x, shoe line, actor. Stagger the two sides of the bonus course.
+  // The newspaper has its own framing for the last eight cast members.
   const aisles=[
-    [[339,367,46,9],[371,395,54,11],[63,382,56,4],[22,451,61,5],
-     [343,453,68,8],[369,498,56,10],[28,526,72,0],[67,532,56,6],
-     [346,573,81,2],[32,603,81,1],[357,659,85,3],[65,664,74,7]],
-    [[371,375,52,7],[41,391,57,4],[347,412,56,2],[373,464,55,5],
-     [25,461,63,1],[66,490,55,8],[346,537,75,0],[26,545,70,10],
-     [361,613,79,11],[320,650,64,6],[27,620,77,9],[69,668,76,3]],
-    [[181,147,28,7],[159,159,33,3],[95,196,43,5],[70,218,52,2],
-     [37,263,64,-1],[361,354,54,4],[33,382,57,10],[357,429,70,-4],
-     [47,440,64,1],[23,499,56,8],[369,495,69,6],[337,512,59,11],
-     [30,554,79,-3],[355,623,92,0],[31,659,93,-2],[74,661,73,9]],
+    [[322,374,9],[367,416,11],[62,403,4],[20,457,5],
+     [324,479,8],[366,526,10],[25,559,0],[67,511,6],
+     [317,588,2],[70,615,1],[361,664,3],[25,671,7]],
+    [[365,377,7],[51,405,4],[320,434,2],[370,484,5],
+     [24,474,1],[71,516,8],[323,544,0],[23,572,10],
+     [366,594,11],[318,663,6],[70,622,9],[23,673,3]],
+    [[190,145,7],[157,163,3],[100,197,5],[70,222,2],
+     [37,268,-1],[360,398,4],[77,402,10],[313,460,-4],
+     [27,459,1],[68,507,8],[368,506,6],[323,562,11],
+     [25,561,-3],[360,650,0],[72,618,-2],[26,675,9]],
     null,
-    [[371,367,51,5],[343,392,53,4],[65,415,57,9],[26,437,67,3],
-     [371,474,67,7],[345,502,58,8],[24,527,66,10],[66,549,54,11],
-     [354,601,88,1],[27,618,84,2],[68,646,65,0],[325,664,62,6]]
+    [[289,266,5],[313,345,4],[165,284,9],[136,299,3],
+     [362,407,7],[320,491,8],[69,428,10],[23,498,11],
+     [359,555,1],[77,563,2],[30,657,0],[316,658,6]]
   ];
-  // x, ground, height, fixed performer or a visiting supporter, optional
-  // kerbside flag width and first heat. Keep the roadway clear for bibs.
+  // x, shoe line, optional local actor, flag width and first heat.
   const stops=[
-    [[226,94,22],[216,114,27],[201,136,32],[54,345,46,2],
-     [41,379,49,0],[23,415,55,1],[10,457,57,3]],
-    [[235,97,22],[221,118,29],[202,140,31],[380,162,35],[381,204,39],
-     [65,353,49,2],[42,382,50,3],[33,417,54,1],[16,458,59,0]],
-    [[217,129,21,null,13,2],[197,137,24],[182,151,28,null,18,1],
-     [168,162,31],[153,177,34,null,23,2],[136,193,36,2],
-     [126,200,37],[117,215,38,null,34,2],
-     [379,161,30,3],[379,224,37,null,26,2],
-     [44,290,57,1],[48,425,62,0]],
-    [[110,249,22],[278,254,24],[94,269,27],[298,277,28],
-     [73,294,32],[320,300,35],[48,317,39],[344,321,42,0],
-     [17,332,43,1],[374,345,48]],
-    [[219,252,21],[203,263,25],[188,273,28],[166,282,30,0],
-     [292,280,23],[134,298,43,3],[299,314,29],[309,347,32,1],[329,384,40,2]]
+    [[250,67,3],[233,94],[215,121],[198,148],
+     [55,351,2],[48,394,0],[26,430,1]],
+    [[243,92],[222,120],[202,148],[380,108],[376,178],[378,253,2],
+     [52,355,3],[43,403,1],[20,452,0]],
+    [[248,109,null,13,2],[232,115],[217,121,null,18,1],
+     [202,131],[185,144,null,23,2],[166,160,2],
+     [151,175],[123,196,null,34,2],
+     [378,158,3],[379,225,null,26,2],
+     [40,280,1],[53,427,0]],
+    [[110,249],[278,254],[94,269],[298,277],
+     [73,294],[320,300],[48,317],[344,321,0],
+     [17,332,1],[374,345]],
+    [[218,258],[201,266],[183,274],[162,285,0],
+     [289,266],[138,305,3],[300,312],[316,350,1],[347,393,2]]
   ];
-  function person(city,i,x,y,h,row,width,flagHeat){
+  function person(city,i,x,y,row,width,flagHeat){
     const role=row<0?'cheer':row<4?acts[city][row]:
       city===1&&row===8?'lantern':guests[row-4];
-    return {x,y,h,i,row,role,width,flagHeat,side:x<(city<3?300:city===4?260:195)?1:-1,
+    return {x,y,i,row,role,width,flagHeat,stature:row<4?1.04:stature[row-4],
+      side:x<(city<3?300:city===4?260:195)?1:-1,
       suit:row<0?'regent':row<4?'local':'visitor',
       phase:(Math.abs(row)*2.41+i*1.63+city*.6)%(2*PI),
       pace:1.75+.39*cos(row*3.8+i*.79)};
   }
-  const cast=aisles.map((group,city)=>group?.map(([x,y,h,row],i)=>person(city,i,x,y,h,row)));
+  const cast=aisles.map((group,city)=>group?.map(([x,y,row],i)=>person(city,i,x,y,row)));
+  // Preserve the editor's photo order while painting street figures back to front.
+  const byDepth=(a,b)=>a.y-b.y;
+  const streetCast=cast.map(rows=>rows?.slice().sort(byDepth));
   function raceCast(city,level){
     // Eight rotated permutations and two reversed lineups. No gameplay RNG.
     const day=(level-1)%10;
     let start=day+city*5;
-    return stops[city].map(([x,y,h,star,width,heat],i)=>{
+    return stops[city].map(([x,y,star,width,heat],i)=>{
       const row=star??(4+((start++*(day<8?3:5))%8));
-      return person(city,i,x,y,h,row,width,heat);
-    });
+      return person(city,i,x,y,row,width,heat);
+    }).sort(byDepth);
   }
   const groups=new WeakMap();
-  function race(c,game,tools){
+  function race(c,game,tools,aspect=1){
     const {cityIndex:city,level}=game.config;
     if(!stops[city])return;
     if(!groups.has(game))groups.set(game,raceCast(city,level||1));
@@ -82,11 +124,11 @@ function SnackAudience(london,locals,visitors){
       c.lineTo(270,240);c.bezierCurveTo(287,264,359,319,390,332);
       c.lineTo(390,0);c.lineTo(0,0);c.closePath();c.clip();
     }
-    draw(c,city,game.sceneTime,heat,0,0,tools,false,groups.get(game),game.crowdCue);
+    draw(c,city,game.sceneTime,heat,0,0,tools,false,groups.get(game),game.crowdCue,aspect);
     c.restore();
   }
   function paint(c,city,t,combo,cheer,ko,tools,photo){
-    draw(c,city,t,combo>=10?2:combo>=5?1:0,cheer,ko,tools,photo,cast[city]);
+    draw(c,city,t,combo>=10?2:combo>=5?1:0,cheer,ko,tools,photo,(photo?cast:streetCast)[city]);
   }
   // Anatomical motion and the moving props live in the same painted cel.
   // Hold the camera at eye level and put a rest between bursts of applause.
@@ -142,11 +184,12 @@ function SnackAudience(london,locals,visitors){
     c.drawImage(lighting(sheet,heat,frame,index),frame*180,index*200,180,200,
       (-90-dx)*k,-194*k,180*k,200*k);
   }
-  function officer(c,x,y,k,i,facing,t){
+  function officer(c,x,y,i,facing,t,portraitScale){
     const wave=scores.officer,clock=t*(2.12+.2*i)+i*1.7;
-    c.save();c.translate(x,y);c.scale(k*facing,k);
-    shadow(c,67,0);
-    c.rotate(.02*sin(clock));cel(c,3,2+(i%2),wave[Math.floor(clock)%wave.length],67);
+    const h=portraitScale?67*portraitScale:heightAt(3,y);
+    c.save();c.translate(x,y);c.scale(facing,1);
+    shadow(c,h,0);
+    c.rotate(.02*sin(clock));cel(c,3,2+(i%2),wave[Math.floor(clock)%wave.length],h);
     c.restore();
   }
   function shadow(c,h,air){
@@ -155,7 +198,7 @@ function SnackAudience(london,locals,visitors){
     c.fillStyle='#24142869';c.beginPath();c.ellipse(0,-.008,.162-air*.55,.024,0,0,2*PI);c.fill();
     c.restore();
   }
-  function draw(c,city,t,heat,cheer,ko,tools,photo,rows,cue){
+  function draw(c,city,t,heat,cheer,ko,tools,photo,rows,cue,aspect=1){
     const age=cue?t-cue.at:Infinity;
     for(const actor of rows){
       const {row,role,phase,pace,i}=actor;
@@ -164,7 +207,7 @@ function SnackAudience(london,locals,visitors){
       const facing=photo?(j%2===0?1:-1):actor.side;
       const x=photo?195-facing*(78+(j>>1)*31):actor.x;
       const y=photo?173+(j>>1)*24:actor.y;
-      const h=photo?58+(j>>1)*8:actor.h;
+      const h=photo?58+(j>>1)*8:heightAt(city,y)*actor.stature;
       const distance=cue?Math.hypot(x-cue.x,y-cue.y):0;
       const delay=Math.min(.145,distance*.00038)+.018*(i%4);
       const beat=sin(PI*clamp(((cue?age:.55-cheer)-delay)/.33));
@@ -181,7 +224,7 @@ function SnackAudience(london,locals,visitors){
       // In Seoul the left fist holds the lantern. The other hand cheers.
       if(role==='lantern'&&city===1)frame=Math.min(frame,1);
       if(actor.width&&heat>=actor.flagHeat){
-        c.save();c.translate(x-facing*h*.13,y-h*.54);c.scale(facing,1);
+        c.save();c.translate(x-facing*h*.13*aspect,y-h*.54);c.scale(facing,1);
         tools.handFlag(c,actor,p,t,heat);c.restore();
       }
       const jump=role==='jump'||role==='cheer'||role==='wave';
@@ -191,7 +234,7 @@ function SnackAudience(london,locals,visitors){
       const lift=jump?Math.max(hop*(.035+.023*heat),wave*.135,accent*.063):0;
       if(lift>.018)frame=3;
       const bend=(jump&&heat>0?sin(PI*clamp(cycle/.12))+sin(PI*clamp((cycle-.4)/.12)):0);
-      c.save();c.translate(x,y);c.scale(facing,1);
+      c.save();c.translate(x,y);c.scale(facing*aspect,1);
       if(city!==3)shadow(c,h,lift);
       c.translate(0,-h*lift);
       c.rotate((role==='drum'||role==='guitar' ? .033 : .017)*sin(p)+.034*accent-.065*recoil);

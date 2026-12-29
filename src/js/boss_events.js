@@ -96,8 +96,8 @@
     const wave=Math.sin(beat);
     const tools=streetProps(c,city,t);
     const {at,path,dot,rect,line,label,light,flag,tulip,lantern}=tools;
-    function person(x,y,k,i,facing=1){
-      parade.officer(c,x,y,k,i,facing,t);
+    function person(x,y,i,facing=1,portraitScale){
+      parade.officer(c,x,y,i,facing,t,portraitScale);
     }
     function policeCar(x,y,k){
       at(x,y,k,()=>{
@@ -159,20 +159,20 @@
         const right=side>0,base=right?390:0;
         if(berlin){
           if(!right)policeCar(58,208,1.04);
-          else{person(334,186,1.04,3,-1);person(373,211,1.16,0,-1);barrier(346,238,1.24);}
-          person(base-side*60,251,1.35,right?3:0,-side);
+          else{person(334,186,3,-1,1.04);person(373,211,0,-1,1.16);barrier(346,238,1.24);}
+          person(base-side*60,251,right?3:0,-side,1.35);
         }
         if(ams)for(let j=0;j<7;j++)tulip(base-side*16*j,260-j%2*8,1.2,j);
       }
       if(berlin){cone(16,245,1.3);cone(105,234,1.08);}
     }else if(berlin){
       policeCar(341,483,.91);
-      person(352,385,.86,2,-1);barrier(352,412,.9);
-      person(315,530,1.07,1,-1);person(369,553,1.25,0,-1);
+      person(352,385,2,-1);barrier(352,412,.9);
+      person(315,530,1,-1);person(369,553,0,-1);
       barrier(342,579,1.08);cone(295,583,1.06);cone(363,636,1.35);
-      person(32,507,1,3);person(72,541,.92,2);
+      person(32,507,3);person(72,541,2);
       barrier(46,570,1.13);cone(95,584,1.06);
-      person(38,650,1.3,0);cone(86,676,1.38);
+      person(38,675,0);cone(86,676,1.38);
     }else{
       garland();
       // Leave both the volunteer's grip and the tray clear on every street.

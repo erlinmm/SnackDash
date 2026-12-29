@@ -91,24 +91,91 @@ test('the first frame after a swap, another swap and immediate throw stays on th
   }
 });
 
+const london=require('../src/js/london.js')();
+const berlin=require('../src/js/berlin.js')();
+const routes=[null,null,london,berlin,require('../src/js/amsterdam.js')(berlin)];
+const neutralScale=(runner,z,cheer)=>{
+  assert.equal(cheer,false);
+  assert.equal(runner.successes,0);
+  assert.equal(runner.look.height,1);
+  const d=z/700;
+  return (.66+.48*d)*(2/3+d/3);
+};
+const heightAt=scope.createCrowdHeight(neutralScale,routes);
+
+test('street heights invert the planted shoe projection, including the approaches',()=>{
+  for(const [city,track] of routes.entries()){
+    let last=0;
+    for(let z=track?-track.approachLength:0;z<=700;z+=4){
+      const d=z/700;
+      const scale=city>=3||z<0?track.bodyScale(z):(.66+.48*d)*(2/3+d/3);
+      const floor=city>=3?track.groundY(z):(city===2?track.projectY(z):z)+42*scale;
+      const h=heightAt(city,floor);
+      assert.ok(h>=112*scale-.01 && h<=112*scale*1.10,'wrong body size at '+[city,z]);
+      assert.ok(h>last);
+      last=h;
+    }
+  }
+  // A bridge spectator beside a normal runner, plus all five stations.
+  assert.ok(heightAt(4,384)>79 && heightAt(4,384)<84);
+  for(const [city,ground] of [252,252,252,berlin.desk.ground,313].entries()){
+    const staff=[84,84,66,80,78][city];
+    const h=heightAt(city,ground);
+    assert.ok(h>=staff*.84 && h<=staff);
+  }
+});
+
 test('all fifty lineups use unique full-body cells with no cropped runner heads or police in the race',()=>{
   const locals=Array.from({length:5},()=>({})),visitors={};
-  const audience=scope.SnackAudience({},locals,visitors);
+  const audience=scope.SnackAudience({},locals,visitors,heightAt);
   for(let level=1;level<=50;level++){
     const cityIndex=Math.floor((level-1)/10);
     const game={config:{cityIndex,level},sceneTime:1.3};
     const rows=audience.raceCast(cityIndex,level);
     const seen=new Set();
-    const ctx=new Proxy({drawImage(sheet,x,y,w,h,...dest){
+    let count=0,corrected=0;
+    const aspect=1/1.32;
+    const ctx=new Proxy({scale(x,y){
+      if(Math.abs(x)===aspect && y===1)corrected++;
+    },drawImage(sheet,x,y,w,h,...dest){
+      const actor=rows[count++];
+      const ratio=dest[3]*(184/200)/heightAt(cityIndex,actor.y);
+      assert.ok(ratio>.87 && ratio<1.08,'wrong spectator scale at '+[level,actor.x,actor.y]);
       assert.ok(sheet===locals[cityIndex]||sheet===visitors);
       assert.equal(w,180);assert.equal(h,200);assert.ok(x>=0&&x<720);
       assert.ok(y>=0&&y<(sheet===visitors?1600:800));
       assert.ok(dest.every(Number.isFinite));
       seen.add((sheet===visitors?'guest':'local')+y);
     }},{get:(obj,key)=>obj[key]??(()=>{})});
-    audience.race(ctx,game,{lantern(){}});
+    audience.race(ctx,game,{lantern(){}},aspect);
+    assert.equal(corrected,rows.length);
     assert.equal(seen.size,rows.length);
     assert.ok(rows.every(actor=>actor.role!=='officer'));
     if(cityIndex===3)assert.ok(rows.some(actor=>actor.role==='scarf'));
   }
+});
+
+test('bonus crowds follow street depth while newspaper photos retain their own framing',()=>{
+  const visitors={},locals=routes.map(()=>({})),regent={};
+  const audience=scope.SnackAudience(regent,locals,visitors,heightAt);
+  const painted=[];
+  const ctx=new Proxy({drawImage(sheet,...a){
+    painted.push(a[7]*(sheet===regent?1/1.03:184/200));
+  }},{get:(obj,key)=>obj[key]??(()=>{})});
+  for(const city of [0,1,2,4]){
+    const tools={lantern(){}};
+    audience.paint(ctx,city,1,0,0,0,tools,false);
+    const line=audience.cast[city].slice().sort((a,b)=>a.y-b.y);
+    assert.equal(painted.length,line.length);
+    for(const actor of line){
+      const ratio=painted.shift()/heightAt(city,actor.y);
+      assert.ok(ratio>.87&&ratio<1.08);
+    }
+    audience.paint(ctx,city,1,0,0,0,tools,true);
+    assert.deepEqual(painted.splice(0).map(Math.round),[58,58,66,66,74,74,82,82]);
+  }
+  audience.officer(ctx,72,541,2,1,1);
+  audience.officer(ctx,334,186,3,-1,1,1.04);
+  assert.ok(Math.abs(painted[0]-heightAt(3,541))<.001);
+  assert.ok(Math.abs(painted[1]-67*1.04)<.001);
 });

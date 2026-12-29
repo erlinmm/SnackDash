@@ -1,6 +1,6 @@
 /* The parade shares the original segmented athlete art with all five cities.
    Body coordinates are in atlas pixels, street coordinates in race units. */
-function SnackParade(sheet,london,prepared,locals,visitors){
+function SnackParade(sheet,london,prepared,locals,visitors,heightAt){
   'use strict';
   const {sin,cos,PI}=Math;
   const ink='#352439',gold='#ffd96a',ivory='#fff4d5';
@@ -501,6 +501,6 @@ function SnackParade(sheet,london,prepared,locals,visitors){
     }
     return {impact,paint,count:ms=>members.filter(m=>m.fall==null&&ms>=m.start).length};
   }
-  const audience=SnackAudience(london,locals,visitors);
+  const audience=SnackAudience(london,locals,visitors,heightAt);
   return {team,officer:audience.officer,audience};
 }

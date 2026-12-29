@@ -83,7 +83,7 @@ function createLondonTrack(){
 if(typeof module!=='undefined' && module.exports)module.exports=createLondonTrack;
 
 // Regent Street. All anchors are in the existing 390 x 700 race coordinates.
-function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
+function createLondonScene({ctx, images, festivalMotion, festivalTime, spectatorHeight}) {
   const {sin, cos, PI} = Math;
   const streetArt = images.london_street;
   const team = images.london_team;
@@ -262,8 +262,8 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
 
   // The four illustrated adults appear once each. Keep the foreground
   // flag bearer separate for the moving runner mask and table overlap.
-  const neighbours=[[105,229,54,3,29],[84,250,59,1,0],[65,272,65,0,0]];
-  const leftFan=[19,462,86,2,102];
+  const neighbours=[[105,229,3,29],[84,250,1,0],[65,272,0,0]];
+  const leftFan=[19,462,2,102];
 
   // The small flags share the large flag's fabric and light falloff.
   // The pole is planted on the pavement, with width in street coordinates.
@@ -273,8 +273,10 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
     flag(c,0,0,person.width,phase,1,person.y,t,false);
     c.restore();
   }
-  function fan(ctx,i,person,mode,t,amp,hit) {
-    const [x,y,h,row,size] = person;
+  function fan(ctx,i,person,mode,t,amp,hit,aspect) {
+    const [x,y,row,size] = person;
+    // The older Regent Street cels include a little more headroom.
+    const h=spectatorHeight(y)*1.04;
     const phase = t*(2.3+.64*cos(3.94*i))+i*2.39;
     const waving = mode===2 ? size>0 : mode===1 && (person===leftFan || row===3);
     // Independent bursts, with a planted pause between hops.
@@ -308,7 +310,7 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
     const height = h*(1+amp*(.012*cos(phase*2)-.042*land));
     ctx.save();
     ctx.translate(x,y);
-    ctx.scale(h,h*.23);
+    ctx.scale(h*aspect,h*.23);
     ctx.fillStyle = 'rgba(28,14,41,'+(.38-.21*jump)+')';
     ctx.beginPath();
     ctx.arc(0,0,.19,0,2*PI);
@@ -317,10 +319,10 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
     ctx.save();
     ctx.translate(x,feet);
     ctx.rotate(amp*(person===leftFan ? .038 : waving ? .13 : .075)*sin(phase));
-    ctx.drawImage(fans,col*192+27,row*192,138,192,-height*.36,-height,height*.72,height*1.04);
+    ctx.drawImage(fans,col*192+27,row*192,138,192,-height*.36*aspect,-height,height*.72*aspect,height*1.04);
     if (waving) {
       const width = mode===1 ? size*(person===leftFan ? .90 : .76) : size;
-      flag(ctx,height*.18,-height*.91,width,phase,amp,y,t,person===leftFan);
+      flag(ctx,height*.18*aspect,-height*.91,width,phase,amp,y,t,person===leftFan);
     }
     ctx.restore();
   }
@@ -593,7 +595,7 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
     return {mode,t,amp,hit};
   }
 
-  function street(game) {
+  function street(game,aspect=1) {
     const {mode,t,amp,hit}=festival(game);
     ctx.save();
     backdrop(mode);
@@ -602,8 +604,8 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
       lights(t,amp,hit,false);
     }
     if (!game.bonus) {
-      for (let i=0;i<neighbours.length;i++)fan(ctx,i+10,neighbours[i],mode,t,1,hit);
-      if (!mode) fan(ctx,15,leftFan,mode,t,1,hit);
+      for (let i=0;i<neighbours.length;i++)fan(ctx,i+10,neighbours[i],mode,t,1,hit,aspect);
+      if (!mode) fan(ctx,15,leftFan,mode,t,1,hit,aspect);
     }
     if (mode && amp) flecks(mode,t);
     ctx.restore();
@@ -619,7 +621,7 @@ function createLondonScene({ctx, images, festivalMotion, festivalTime}) {
     if (!front) front=surface(780,1400);
     front.setTransform(2,0,0,2,0,0);
     front.clearRect(0,0,390,700);
-    fan(front,15,leftFan,mode,t,1,hit);
+    fan(front,15,leftFan,mode,t,1,hit,aspect);
 
     front.save();
     front.globalCompositeOperation='destination-out';
