@@ -157,7 +157,11 @@ if(require.main===module){
     const db=store(path,environment);
     try{
       db.clean(Date.now());
-      if(command==='invite')console.log(db.invite(Date.now()));
+      if(command==='invite'&&arg==='child'){
+        if(!origin||!BETA_ENABLE.split(',').includes('guest'))throw Error('Guest stats unavailable');
+        const code=analytics(db,Date.now,'',true).childInvite();
+        console.log(origin+'/#child='+code);
+      }else if(command==='invite'&&!arg)console.log(db.invite(Date.now()));
       else if(command==='cases')console.table(db.sql('SELECT ref,at,level,decision,reason,state FROM appeals').all());
       else if(command==='review'&&arg)console.log(db.sql("UPDATE appeals SET state='reviewed' WHERE ref=?").run(arg).changes);
       else if(command==='backup'&&arg)db.sql('VACUUM INTO ?').run(arg);

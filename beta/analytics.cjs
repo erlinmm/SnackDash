@@ -1,5 +1,5 @@
 'use strict';
-const {timingSafeEqual}=require('node:crypto');
+const {timingSafeEqual,randomBytes}=require('node:crypto');
 const {exact,digest,uuid}=require('./store.cjs');
 const DAY=86400000,ages=[1,3,7,14,30],day=t=>Math.floor(t/DAY);
 const denied={status:'denied'},ok={status:'ok'};
@@ -28,6 +28,10 @@ function validProgress(p){
 function analytics({sql,transaction,exec},clock,adminHash,enabled){
   exec(`CREATE TABLE IF NOT EXISTS guests(
     owner TEXT PRIMARY KEY, since INTEGER NOT NULL, first INTEGER NOT NULL, expires INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS child_invites(hash TEXT PRIMARY KEY, expires INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS child_grants(owner TEXT PRIMARY KEY, since INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS child_days(owner TEXT REFERENCES child_grants ON DELETE CASCADE,
+      day INTEGER, PRIMARY KEY(owner,day)) WITHOUT ROWID;
     CREATE INDEX IF NOT EXISTS guest_expiry ON guests(expires);
     CREATE TABLE IF NOT EXISTS guest_days(
       owner TEXT REFERENCES guests ON DELETE CASCADE, day INTEGER, PRIMARY KEY(owner,day)) WITHOUT ROWID;
@@ -45,7 +49,16 @@ function analytics({sql,transaction,exec},clock,adminHash,enabled){
       triggers INTEGER, choices INTEGER, picks INTEGER, PRIMARY KEY(owner,id,name),
       FOREIGN KEY(owner,id) REFERENCES guest_runs ON DELETE CASCADE) WITHOUT ROWID;
     CREATE TABLE IF NOT EXISTS guest_revoked(owner TEXT PRIMARY KEY, expires INTEGER);`);
+  // Issued only after the operator has recorded parental permission out of band.
+  // This capability cannot log in to a cloud account.
+  function childInvite(){
+    const code=randomBytes(24).toString('base64url');
+    sql('INSERT INTO child_invites VALUES(?,?)').run(digest(code),clock()+7*DAY);
+    return code;
+  }
   function clean(now){
+    sql('DELETE FROM child_invites WHERE expires<=?').run(now);
+    sql('DELETE FROM child_grants WHERE since<=?').run(now-90*DAY);
     sql('DELETE FROM guests WHERE expires<=?').run(now);
     sql('DELETE FROM guest_revoked WHERE expires<=?').run(now);
   }
@@ -62,6 +75,7 @@ function analytics({sql,transaction,exec},clock,adminHash,enabled){
     const owner=digest('guest-v1:'+token),now=clock();
     if(b.op==='forget'&&exact(b,['op'])){
       return transaction(()=>{
+        sql('DELETE FROM child_grants WHERE owner=?').run(owner);
         sql('DELETE FROM guests WHERE owner=?').run(owner);
         // No activity remains. Refuse delayed requests even if deletion arrived first.
         sql('INSERT OR REPLACE INTO guest_revoked VALUES(?,?)').run(owner,now+91*DAY);
@@ -70,6 +84,23 @@ function analytics({sql,transaction,exec},clock,adminHash,enabled){
     }
     if(!enabled)return denied;
     const {op,since,at,id,mode,level,ms,state}=b;
+    const child=sql('SELECT since FROM child_grants WHERE owner=?').get(owner);
+    if(op==='bindChild'){
+      if(!exact(b,['op','code','since'])||typeof b.code!=='string'||!/^[-_a-zA-Z0-9]{32}$/.test(b.code)||
+         !Number.isSafeInteger(since)||Math.abs(since-now)>120000||child||
+         sql('SELECT 1 FROM guests WHERE owner=? UNION SELECT 1 FROM guest_revoked WHERE owner=?').get(owner,owner))return denied;
+      return transaction(()=>{
+        if(!sql('DELETE FROM child_invites WHERE hash=? AND expires>?').run(digest(b.code),now).changes)return denied;
+        sql('INSERT INTO child_grants VALUES(?,?)').run(owner,since);
+        return ok;
+      });
+    }
+    if(child){
+      if(op!=='childDay'||!exact(b,['op','day'])||!Number.isSafeInteger(b.day)||
+         child.since<=now-90*DAY||b.day<day(child.since)||b.day<day(now)-7||b.day>day(now))return denied;
+      sql('INSERT OR IGNORE INTO child_days VALUES(?,?)').run(owner,b.day);
+      return ok;
+    }
     const fields=['op','at','since','adult','policy'];
     if(b.adult!==true||b.policy!==1||!Number.isSafeInteger(since)||!Number.isSafeInteger(at)||
        since<=now-90*DAY||since>at||at>now+120000||at<now-7*DAY)return denied;
@@ -168,8 +199,21 @@ function analytics({sql,transaction,exec},clock,adminHash,enabled){
       for(const c of cohorts)if(c.returns[i]!==null){eligible+=c.fresh;returned+=c.returns[i];}
       return {age,eligible,returned};
     });
-    return {status:'ok',enabled,now,visitors,rows,levels,catalog,features,modes,retention,cohorts};
+    // Day zero is the first observed play, never the invitation or its redemption.
+    const counts=sql(`WITH starts AS (SELECT owner,min(day) first FROM child_days GROUP BY owner)
+      SELECT first,day-first age,count(*) n FROM starts JOIN child_days USING(owner)
+      WHERE first BETWEEN ? AND ? AND day<=? AND day-first IN (0,1,3,7,14,30)
+      GROUP BY first,day`).all(from,today,today);
+    const childRetention=ages.map(age=>{
+      let eligible=0,returned=0;
+      for(const row of counts)if(row.first+age<today){
+        if(row.age===0)eligible+=row.n;
+        if(row.age===age)returned+=row.n;
+      }
+      return {age,eligible,returned};
+    });
+    return {status:'ok',childRetention,enabled,now,visitors,rows,levels,catalog,features,modes,retention,cohorts};
   }
-  return {clean,ingest,report};
+  return {clean,ingest,report,childInvite};
 }
 module.exports={analytics};

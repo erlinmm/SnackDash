@@ -112,7 +112,7 @@
   function draw(){
     const {rows,visitors,retention,cohorts}=data,today=rows.at(-1);
     el('stamp').textContent=date(rows[0].day)+' 至 '+date(today.day)+'　更新于 '+new Date(data.now).toISOString().slice(11,16)+' UTC';
-    el('coverage').textContent=(data.enabled?'':'采集已关闭。')+'仅含自愿参加的成年游客，按浏览器内的本地档案去重。未授权访问、登录后游玩及调试局不计入。';
+    el('coverage').textContent=(data.enabled?'':'采集已关闭。')+'除儿童留存外，仅含自愿参加的成年游客，按浏览器内的本地档案去重。未授权访问、登录后游玩及调试局不计入。';
     el('summary').replaceChildren();
     card('summary','区间访问游客',visitors,'新增 '+rows.reduce((n,r)=>n+r.fresh,0)+' 人');
     card('summary','今日访问游客',today.visitors,'新增 '+today.fresh+' 人');
@@ -120,6 +120,8 @@
     card('summary','今日游戏局数',today.runs,'完赛 '+today.finished+' 局');
     card('summary','今日平均每局',duration(today.ms,today.runs),'人均 '+duration(today.ms,today.players));
     trend();table('daysTable',titles,daily().reverse());
+    el('childRates').replaceChildren();
+    for(const r of data.childRetention||[])card('childRates','D'+r.age,pct(r.returned,r.eligible),r.returned+' / '+r.eligible);
     el('rates').replaceChildren();
     for(const r of retention)card('rates','D'+r.age,pct(r.returned,r.eligible),r.returned+' / '+r.eligible);
     table('cohorts',['首访日期','新增',...retention.map(r=>'D'+r.age)],
@@ -132,7 +134,7 @@
     ++request;token='';data=null;clearTimeout(timeout);
     el('login').hidden=false;el('key').value='';
     el('exit').hidden=el('board').hidden=true;
-    for(const id of ['summary','stamp','chart','axis','daysTable','rates','cohorts','modes','levels','featureCards','heat','progress','triggers'])el(id).replaceChildren();
+    for(const id of ['summary','stamp','chart','axis','daysTable','childRates','rates','cohorts','modes','levels','featureCards','heat','progress','triggers'])el(id).replaceChildren();
     el('message').textContent=message;
   }
   function touch(){

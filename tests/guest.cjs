@@ -18,7 +18,7 @@ function fixture(t){
   const round=(values={})=>({...visit(),op:'round',id:randomUUID(),mode:'tour',level:1,ms:0,state:'active',
     ...(values.mode&&values.mode!=='tour'?{}:{progress:{heat,seconds:0,hits:0,misses:0,combo:0,features:{}}}),...values});
   const report=()=>stats.report(admin,{days:60});
-  return {db,send,visit,round,report,advance:n=>now+=n*DAY};
+  return {db,stats,send,visit,round,report,advance:n=>now+=n*DAY};
 }
 test('opens, starts, mode totals, snapshot retries, quit vs result, UTC day boundary',t=>{
   const {send,visit,round,report,advance}=fixture(t);
@@ -161,4 +161,88 @@ test('draft stats separate legacy builds, deduplicate snapshots and reject impos
   for(const f of data.features){
     assert.deepEqual([f.players,f.games,f.triggers,f.choices,f.picks],[1,1,1,2,1]);
   }
+});
+
+test('child invite, isolated play days, mature retention, erasure and expiry',t=>{
+  const {stats,send,visit,report,advance,db}=fixture(t);
+  const bind={op:'bindChild',code:stats.childInvite(),since:start};
+  const play=n=>({op:'childDay',day:start/DAY-0.5+n});
+  assert.equal(send(A,play(0)).status,'denied');
+  assert.equal(send(A,{...visit(),child:true}).status,'denied');
+  assert.equal(send(A,{...bind,code:'x'.repeat(32)}).status,'denied');
+  assert.equal(send(A,bind).status,'ok');
+  assert.equal(send(B,bind).status,'denied');
+  assert.equal(send(A,visit()).status,'denied');
+  assert.equal(send(A,{...play(0),level:1}).status,'denied');
+  assert.equal(send(A,play(1)).status,'denied');
+  const unused=stats.childInvite();
+  advance(2);
+  for(const offset of [2,2,3,5,9,16,32]){
+    if(offset>2)advance(offset-({3:2,5:3,9:5,16:9,32:16})[offset]);
+    assert.equal(send(A,play(offset)).status,'ok');
+  }
+  assert.equal(report().childRetention.at(-1).eligible,0);
+  advance(1);
+  assert.equal(send(B,{...bind,code:unused,since:start+33*DAY}).status,'denied');
+  assert.deepEqual(report().childRetention,[1,3,7,14,30].map(age=>({age,returned:1,eligible:1})));
+  assert.equal(report().visitors,0);
+  assert.equal(send(A,{op:'forget'}).status,'ok');
+  assert.equal(send(A,play(32)).status,'denied');
+  assert.equal(report().childRetention[0].eligible,0);
+  assert.equal(db.sql('SELECT count(*) n FROM child_days').get().n,0);
+});
+
+test('parent link in guest client: decline, bind, daily only, delete and reject reuse',async t=>{
+  const {readFileSync}=require('node:fs');
+  const {runInNewContext}=require('node:vm');
+  const {once}=require('node:events');
+  const {mkdtempSync,rmSync}=require('node:fs');
+  const {execFileSync}=require('node:child_process');
+  const dir=mkdtempSync(require('node:path').join(require('node:os').tmpdir(),'sd-test-'));
+  const path=dir+'/test.sqlite',origin='http://127.0.0.1:8779';
+  const link=execFileSync(process.execPath,['beta/server.cjs','invite','child'],{encoding:'utf8',
+    env:{...process.env,BETA_ENV:'test',BETA_DB:path,BETA_ENABLE:'guest',BETA_ORIGIN:origin}}).trim();
+  const app=service({path,origin,enabled:['guest'],adminHash:digest(admin)});
+  t.after(()=>{app.close();rmSync(dir,{recursive:true,force:true});});
+  app.server.listen(0,'127.0.0.1');await once(app.server,'listening');
+  const base='http://127.0.0.1:'+app.server.address().port;
+  const requests=[],pending=[];
+  function client(url){
+    const nodes={},location=new URL(url);
+    const noop=()=>{};
+    const localStorage={getItem(k){return this[k]??null;},removeItem(k){delete this[k];},setItem(k,v){this[k]=v;}};
+    const window={SnackProfile:{active:()=>true,id:'fox'}};
+    runInNewContext(readFileSync('beta/guest.js','utf8'),{
+      window,location,localStorage,crypto,btoa,AbortController,setTimeout,clearTimeout,setInterval:noop,
+      history:{replaceState(){location.hash='';}},GameI18n:{locale:()=>'en',subscribe:noop},
+      addEventListener:noop,document:{addEventListener:noop,getElementById(id){
+        return nodes[id]??={setAttribute:noop,addEventListener:noop,showModal(){this.open=true;},close(){this.open=false;}};
+      }},fetch(route,options){
+        requests.push(JSON.parse(options.body));
+        options.headers.Origin=origin;
+        const response=fetch(base+route,options);
+        pending.push(response);return response;
+      }
+    });
+    assert.equal(location.hash,'');
+    return {...nodes,game:window.SnackGuest};
+  }
+  const pub=client(origin);
+  assert.equal(pub.guestYes.textContent,'Agree & Play');
+  pub.guestBack.onclick();pub.game.begin('daily');
+  const skip=client(link);skip.guestBack.onclick();skip.game.begin('daily');
+  assert.equal(requests.length,0);
+  const child=client(link);
+  await child.guestYes.onclick();
+  assert.equal(child.guestPanel.open,false);
+  child.game.begin('daily');child.game.begin('tour',1);
+  assert.equal((await pending[1]).status,200);
+  assert.deepEqual(requests.map(x=>x.op),['bindChild','childDay']);
+  assert.deepEqual(Object.keys(requests[1]),['op','day']);
+  child.guestEntry.onclick();child.guestNo.onclick();
+  assert.equal((await pending[2]).status,200);
+  const again=client(link);await again.guestYes.onclick();
+  assert.equal(again.guestPanel.open,true);
+  assert.equal(again.guestYes.hidden,true);
+  assert.equal((await pending[3]).status,403);
 });

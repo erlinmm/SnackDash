@@ -30,7 +30,7 @@ def test_flow(engine, origin, secret, db):
           .every(b=>b.getBoundingClientRect().right<=innerWidth+1 && b.scrollWidth<=b.clientWidth+1)"""), width
     page.set_viewport_size({'width': 375, 'height': 667})
     page.click('#guestLanguage')
-    assert '同意并继续' in page.inner_text('#guestYes')
+    assert '同意并开始' in page.inner_text('#guestYes')
     page.click('#guestMore')
     assert '90' in page.inner_text('#guestData')
     page.click('#guestBack')
