@@ -1,5 +1,5 @@
 'use strict';
-const {timingSafeEqual,randomBytes}=require('node:crypto');
+const {timingSafeEqual}=require('node:crypto');
 const {exact,digest,uuid}=require('./store.cjs');
 const DAY=86400000,ages=[1,3,7,14,30],day=t=>Math.floor(t/DAY);
 const denied={status:'denied'},ok={status:'ok'};
@@ -28,7 +28,6 @@ function validProgress(p){
 function analytics({sql,transaction,exec},clock,adminHash,enabled){
   exec(`CREATE TABLE IF NOT EXISTS guests(
     owner TEXT PRIMARY KEY, since INTEGER NOT NULL, first INTEGER NOT NULL, expires INTEGER NOT NULL);
-    CREATE TABLE IF NOT EXISTS child_invites(hash TEXT PRIMARY KEY, expires INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS child_grants(owner TEXT PRIMARY KEY, since INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS child_days(owner TEXT REFERENCES child_grants ON DELETE CASCADE,
       day INTEGER, PRIMARY KEY(owner,day)) WITHOUT ROWID;
@@ -49,15 +48,10 @@ function analytics({sql,transaction,exec},clock,adminHash,enabled){
       triggers INTEGER, choices INTEGER, picks INTEGER, PRIMARY KEY(owner,id,name),
       FOREIGN KEY(owner,id) REFERENCES guest_runs ON DELETE CASCADE) WITHOUT ROWID;
     CREATE TABLE IF NOT EXISTS guest_revoked(owner TEXT PRIMARY KEY, expires INTEGER);`);
-  // Issued only after the operator has recorded parental permission out of band.
-  // This capability cannot log in to a cloud account.
-  function childInvite(){
-    const code=randomBytes(24).toString('base64url');
-    sql('INSERT INTO child_invites VALUES(?,?)').run(digest(code),clock()+7*DAY);
-    return code;
-  }
+  // Older builds may still have unused link hashes. Let them expire normally.
+  const legacy=sql("SELECT 1 FROM sqlite_master WHERE type='table' AND name='child_invites'").get();
   function clean(now){
-    sql('DELETE FROM child_invites WHERE expires<=?').run(now);
+    if(legacy)sql('DELETE FROM child_invites WHERE expires<=?').run(now);
     sql('DELETE FROM child_grants WHERE since<=?').run(now-90*DAY);
     sql('DELETE FROM guests WHERE expires<=?').run(now);
     sql('DELETE FROM guest_revoked WHERE expires<=?').run(now);
@@ -86,11 +80,10 @@ function analytics({sql,transaction,exec},clock,adminHash,enabled){
     const {op,since,at,id,mode,level,ms,state}=b;
     const child=sql('SELECT since FROM child_grants WHERE owner=?').get(owner);
     if(op==='bindChild'){
-      if(!exact(b,['op','code','since'])||typeof b.code!=='string'||!/^[-_a-zA-Z0-9]{32}$/.test(b.code)||
+      if(!exact(b,['op','guardian','policy','since'])||b.guardian!==true||b.policy!==2||
          !Number.isSafeInteger(since)||Math.abs(since-now)>120000||child||
          sql('SELECT 1 FROM guests WHERE owner=? UNION SELECT 1 FROM guest_revoked WHERE owner=?').get(owner,owner))return denied;
       return transaction(()=>{
-        if(!sql('DELETE FROM child_invites WHERE hash=? AND expires>?').run(digest(b.code),now).changes)return denied;
         sql('INSERT INTO child_grants VALUES(?,?)').run(owner,since);
         return ok;
       });
@@ -214,6 +207,6 @@ function analytics({sql,transaction,exec},clock,adminHash,enabled){
     });
     return {status:'ok',childRetention,enabled,now,visitors,rows,levels,catalog,features,modes,retention,cohorts};
   }
-  return {clean,ingest,report,childInvite};
+  return {clean,ingest,report};
 }
 module.exports={analytics};

@@ -30,7 +30,9 @@ def test_flow(engine, origin, secret, db):
           .every(b=>b.getBoundingClientRect().right<=innerWidth+1 && b.scrollWidth<=b.clientWidth+1)"""), width
     page.set_viewport_size({'width': 375, 'height': 667})
     page.click('#guestLanguage')
-    assert '同意并开始' in page.inner_text('#guestYes')
+    assert page.inner_text('#guestYes') == '我是成人，同意并开始'
+    assert page.inner_text('#guestParent') == '我是家长，同意孩子参加统计'
+    assert page.inner_text('#guestBack') == '不参加，直接开始'
     page.click('#guestMore')
     assert '90' in page.inner_text('#guestData')
     page.click('#guestBack')

@@ -1,4 +1,4 @@
-"""Update the existing 37d3264 Aliyun public installation from this checkout."""
+"""Update the existing 37d3264 or 62ec89f Aliyun public installation from this checkout."""
 from pathlib import Path
 from hashlib import sha256
 import fcntl, ipaddress, os, shutil, sqlite3, subprocess, sys, tempfile, time
@@ -11,8 +11,10 @@ files = ['beta/server.cjs', 'beta/analytics.cjs'] + [
     web+n for n in ('admin/admin.js','admin/index.html','index.html','sw.js')]
 source = Path(__file__).resolve().parents[1]
 old = '2799d5592bc85f55060084efa74c11b0a39747e167372addf604da3e8dffc25f'
-new = '503da72163f601295dd3afd7b5f5f0fa3229256b69db5179889b223069d7d69a'
+previous = '503da72163f601295dd3afd7b5f5f0fa3229256b69db5179889b223069d7d69a'
 
+
+new = '35647ead1cbd78e92c3de8e52068543164f9ae189b9cb48e5e9f2693d8314bfa'
 
 def digest(base):
     h = sha256()
@@ -55,10 +57,10 @@ def install():
     before = digest(app)
     if before == new:
         verify(ip)
-        print('SNACKDASH CHILD PASS')
+        print('SNACKDASH SHARED QR PASS')
         return
-    if before != old:
-        sys.exit('Expected 37d3264. No changes. '+before)
+    if before not in (old, previous):
+        sys.exit('Expected 37d3264 or 62ec89f. No changes. '+before)
     service('is-active')
     subprocess.run(['/usr/bin/python3','-I','-c',
         "import sys,runpy;sys.path.insert(0,'scripts');runpy.run_path('scripts/build_beta.py')"],
@@ -93,7 +95,7 @@ def install():
             shutil.copyfile(backup/name,app/name)
         service('start')
         raise
-    print('SNACKDASH CHILD PASS')
+    print('SNACKDASH SHARED QR PASS')
 
 
 if __name__=='__main__':

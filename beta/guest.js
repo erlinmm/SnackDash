@@ -1,4 +1,4 @@
-// Optional beta. A parent link is redeemed once, never queued with play data.
+// Shared beta URL. The organiser confirms parental permission offline.
 (()=>{
   'use strict';
   const catalog=/* GUEST_FEATURES */ {};
@@ -6,16 +6,9 @@
   const panel=el('guestPanel'),entry=el('guestEntry'),day=86400000;
   const t=(en,zh)=>GameI18n.locale()==='zh-Hans'?zh:en;
   const key='sdGuest1:'+profile.id,queue=key+':out:',remove=key+':delete';
-  const childKey=key+':child';
-  let code=null,binding=false;
-  function takeLink(){
-    if(!location.hash.startsWith('#child='))return;
-    code=location.hash.slice(7);
-    history.replaceState(history.state,'',location.pathname+location.search);
-    if(!read())set(childKey,'1');
-  }
-  takeLink();
-  const childMode=()=>code!==null||!!get(childKey)||!!grant?.child;
+  // Discard legacy invitation fragments. They never grant consent.
+  if(location.hash.startsWith('#child='))history.replaceState(history.state,'',location.pathname+location.search);
+  let binding=false,choice=0;
   let run=null,paused=false,debug=false,member=false,hidden=document.hidden;
   let grant=null,lastVisit=-1,busy=false,failed=false;
   function get(k){try{return localStorage.getItem(k);}catch{return null;}}
@@ -35,50 +28,46 @@
     return null;
   }
   function allowed(){
-    return grant&&(!get(childKey)||grant.child)&&!member&&!debug&&profile.active()&&read()?.token===grant.token;
+    return grant&&!member&&!debug&&profile.active()&&read()?.token===grant.token;
   }
   // A local "seen" flag suppresses reminders. Only a valid, separate grant permits collection.
   const seen=key+':seen';
   function render(message=''){
     const pending=get(remove),enabled=!!grant;
-    const child=childMode();
     entry.setAttribute('aria-checked',String(enabled));
     entry.textContent=t('Guest play stats','游客游玩统计');
     el('guestSetting').textContent=pending?t('Off · Deletion pending until online','已关闭，联网后继续删除记录'):
       member?t('Guest stats paused during cloud play','云端登录期间暂停游客统计'):
-      enabled?t('On for this player · Tap to turn off','当前档案已开启，点按可关闭'):
-      child?t('Off · Parent link needed','已关闭，需家长邀请链接'):t('Off · Optional','已关闭，自愿参加');
+      grant?.child?t('Child retention · Tap to turn off','儿童留存统计已开启，点按可关闭'):
+      enabled?t('Adult stats · Tap to turn off','成人统计已开启，点按可关闭'):
+      t('Off · Optional','已关闭，自愿参加');
     el('guestLanguage').textContent=t('简体中文','English');
     el('guestBadge').textContent=t('SnackDash · Play stats','SnackDash · 游玩统计');
     el('guestTitle').textContent=enabled?t('Turn off play stats?','关闭游玩统计？'):
-      child?t('Parent permission','家长授权'):t('Help us improve SnackDash!','帮助我们改进游戏！');
+      t('Help us improve SnackDash!','帮助我们改进游戏！');
     el('guestInfo').textContent=enabled?
-      t('We’ll stop collecting stats and delete this local player’s guest records from the server. Your game progress stays on this device.',
-        '关闭后将停止统计，并删除服务器上当前档案的游客统计记录。本机游戏进度会保留。'):
-      child?t('Parents or guardians only. For this child’s own profile, may we count which days they play to see if they return?',
-        '请由家长或监护人确认。这是孩子的独立档案吗？我们想记录孩子在哪些天开始游戏，了解孩子是否回来玩。'):
-      t('We’d like to see which levels you play, how long you play, which moves you use and whether you return. You can play the full game either way.',
-        '我们想了解你玩了哪些关卡、玩了多久、用过哪些玩法，以及之后是否回来玩。参加与否都能体验完整游戏。');
+      t('Stop sharing and delete this player’s stats from the server? Your progress stays on this device.',
+        '关闭后将删除服务器上当前档案的统计记录，保留本机进度。'):
+      t('Adults can share levels, play time and return visits. For children we only count which days they play. Use a separate profile for each player.',
+        '成人可分享关卡、游玩时长和回访情况。儿童只统计在哪些天开局。请每人使用独立档案。');
     el('guestMore').textContent=t('What gets saved?','查看记录内容与保存期限');
-    el('guestData').textContent=child&&!enabled?t(
-      'We link a random ID and a child label to UTC play dates for up to 90 days. Offline dates retry for up to 7 days. No names, contacts, scores or levels.',
-      '使用随机编号和儿童标记关联开局日期（UTC），最多保留 90 天，离线最多补传 7 天。不记录姓名、联系方式、分数或关卡。'):t(
-      'We use a random ID for this player on this browser. We record visit and start times, mode, level, active time, progress, results and counts of chances, attempts and successful moves. We keep stats for up to 90 days. Offline reports retry for up to 7 days.',
-      '我们为本浏览器的当前档案生成随机编号，记录访问和开局时间、模式、关卡、前台时长、进度、结果及玩法机会、尝试和触发次数。统计记录最多保留 90 天，离线记录最多补传 7 天。');
+    el('guestData').textContent=t(
+      'We use a random ID per profile, without names or contact details. For adults we record visits, round times, modes, levels, active time, progress, results and move counts. For children we store the child label, consent time and UTC play dates. Stats expire within 90 days. Offline reports retry for up to 7 days.',
+      '每个档案使用随机编号，不收集姓名和联系方式。成人记录访问和开局时间、模式、关卡、前台时长、进度、结果及玩法次数。儿童记录儿童标记、授权时间和开局日期（UTC）。统计最多保留 90 天，离线最多补传 7 天。');
     el('guestNote').textContent=enabled?t('If offline, reconnect to finish deleting.','离线时会在重新联网后完成删除。'):
-      child?t('Sharing is optional. Turn it off and delete records anytime in Profile.','不参加也能完整游戏。可随时在个人设置中关闭并删除记录。'):
-      t('For your own adult profile only. For children, skip sharing and use a parent invitation. Delete stats anytime in Profile.',
-        '仅为自己的成人档案开启。孩子请选不参加，由家长通过专属链接授权。可随时在个人设置中关闭并删除统计。');
+      t('Only a parent or guardian who agreed with the organiser may opt in for a child. Sharing is optional. Turn it off and delete stats in Profile.',
+        '请由已与组织者线下确认的家长或监护人为孩子选择。无论是否参加都能完整游戏，可在个人设置中关闭并删除统计。');
     el('guestDetails').hidden=enabled;
-    el('guestYes').disabled=binding;
-    if(!message&&child&&!enabled&&!code)message=t('Open a new parent link to share.','请打开新的家长链接以参加统计。');
-    if(code!==null&&enabled)message=t('Use a separate profile with sharing off. Reopen the link there.','请切换到未开启统计的独立档案，再重新打开邀请链接。');
     el('guestStatus').textContent=message||(pending||member&&!enabled?el('guestSetting').textContent:'');
-    el('guestYes').hidden=!!(enabled||member||debug||pending||(child&&!code));
-    el('guestYes').textContent=child?t('I’m the guardian · Agree & play','我是监护人，同意并开始'):t('Agree & Play','同意并开始');
+    for(const id of ['guestYes','guestParent']){
+      el(id).hidden=!!(enabled||member||debug||pending);
+      el(id).disabled=binding;
+    }
+    el('guestYes').textContent=t('I’m an adult · Agree & play','我是成人，同意并开始');
+    el('guestParent').textContent=t('I’m a parent or guardian · Agree for my child','我是家长，同意孩子参加统计');
     el('guestNo').hidden=!enabled;
     el('guestNo').textContent=t('Turn off and delete stats','关闭并删除统计');
-    el('guestBack').textContent=enabled?t('Keep on','保持开启'):t('Play without sharing','不参加，继续游戏');
+    el('guestBack').textContent=enabled?t('Keep on','保持开启'):t('Play without sharing','不参加，直接开始');
   }
   function showChoice(){
     el('guestDetails').open=false;
@@ -87,7 +76,7 @@
     panel.scrollTop=0;
   }
   function dismiss(){
-    code=null;
+    choice++;
     if(!grant&&profile.active())set(seen,'1');
     panel.close();
   }
@@ -283,30 +272,26 @@
   el('guestLanguage').onclick=()=>GameI18n.setLocale(t('zh-Hans','en-GB'));
   el('guestBack').onclick=dismiss;
   panel.addEventListener('cancel',event=>{event.preventDefault();dismiss();});
-  addEventListener('hashchange',()=>{
-    if(!location.hash.startsWith('#child='))return;
-    takeLink();run=null;showChoice();
-  });
-  el('guestYes').onclick=async()=>{
-    if(binding||(childMode()&&!code))return;
+  el('guestYes').onclick=()=>agree(false);
+  el('guestParent').onclick=()=>agree(true);
+  async function agree(child){
+    if(binding||!panel.open)return;
     if(!profile.active()||get(remove)||member||debug||read())return;
     if(!globalThis.crypto?.randomUUID)return render(t('This browser supports local play only.','当前浏览器仅支持本地游玩。'));
     const token=btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32))))
       .replaceAll('+','-').replaceAll('/','_').slice(0,43);
-    const since=Date.now(),child=childMode();
+    const since=Date.now();
     if(child){
-      const link=code;
+      const request=++choice;
       binding=true;render();
-      const status=await post(token,JSON.stringify({op:'bindChild',code:link,since}));
+      const status=await post(token,JSON.stringify({op:'bindChild',guardian:true,policy:2,since}));
       binding=false;
-      if(status!==200){
-        if(status===403)code=null;
-        return render(status===403?t('Invalid or used link. Request a new one.','链接无效或已使用，请申请新链接。'):t('Please reconnect and retry.','请联网后重试。'));
+      if(!panel.open||request!==choice||!profile.active()||read()||member||debug||get(remove)){
+        if(status===200)void post(token,'{"op":"forget"}');
+        render();return;
       }
-      if(!panel.open||code!==link||!profile.active()||read()||member||debug||get(remove)){
-        void post(token,'{"op":"forget"}');render();return;
-      }
-      code=null;
+      if(status!==200)return render(t('Sharing is off. Check your connection and retry, or play without sharing.',
+        '统计未开启。请检查网络后重试，或选择不参加直接开始。'));
     }
     if(!set(key,JSON.stringify({token,since,child}))){
       if(child)void post(token,'{"op":"forget"}');
@@ -315,7 +300,7 @@
     grant=read();
     if(!grant)return render(t('Storage unavailable','本地存储不可用'));
     set(seen,'1');render();visit();panel.close();
-  };
+  }
   el('guestNo').onclick=()=>{
     if(grant&&profile.active()&&grant.token===read()?.token)forget();
     panel.close();
@@ -343,5 +328,5 @@
   if((get(key)||get(remove))&&!get(seen))set(seen,'1');
   if(!grant){set(key,null);for(const k of keys())set(k,null);}
   render();void erasePending();visit();void flush();
-  if((code!==null||(!grant&&!get(seen)&&!get(remove)))&&profile.active())showChoice();
+  if(!grant&&!get(seen)&&!get(remove)&&profile.active())showChoice();
 })();
